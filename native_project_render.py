@@ -263,10 +263,13 @@ class ProjectVideo:
     def run(self,command,cwd):
         self.check()
         self.active = subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
-                                       stderr=subprocess.PIPE,cwd=cwd,creationflags=CREATE_FLAGS)
+                                       stderr=subprocess.DEVNULL,cwd=cwd,creationflags=CREATE_FLAGS)
         try:
-            self.active.communicate()
-            if self.active.returncode:
+            # The watchdog can exit during Popen, before it sees the new child.
+            self.check()
+            status = self.active.wait()
+            self.check()
+            if status:
                 raise NativeFailure("The managed audio, mux or authoring process failed")
         finally:
             stop(self.active)
