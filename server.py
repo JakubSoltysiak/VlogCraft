@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import collections
 import json
+import logging
 import math
 import mimetypes
 import os
@@ -23,19 +24,26 @@ import uuid
 import webbrowser
 import zipfile
 from copy import deepcopy
+from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+from app_version import VERSION
+import export_jobs
+import export_scratch
+import editor_preferences
 import project_store
 import animation
 import timing
 import source_frames
+import proxy_clock
 import sequences
 import grading
 import encoders
 import timeline_proposal
 import ai_bridge
+from hdr10plus_index import HDR10PlusIndex
 import render_engine as engine
 
 ROOT=Path(__file__).resolve().parent
@@ -43,9 +51,16 @@ WEB=ROOT/'web'
 WORK=Path(os.environ.get('VLOGCRAFT_WORK',ROOT/'workspace'))
 PROJECT=Path(os.environ.get('VLOGCRAFT_PROJECT',WORK/'project.json'))
 FRAME_INDEX=source_frames.FrameIndex(WORK/'frame-index')
+HDR10PLUS_INDEX=HDR10PlusIndex(WORK/'hdr10plus-index')
 CACHE_WORKERS=ThreadPoolExecutor(max_workers=2,thread_name_prefix='media-cache')
+THUMB_REPLACEMENTS={}
+THUMB_LOCK=threading.RLock()
 MEDIA=WORK/'media'; THUMBS=WORK/'thumbnails'; PROXIES=WORK/'proxies'; REVIEWS=WORK/'reviews'; EXPORTS=WORK/'exports'
 AI_UNDO=WORK/'ai_undo.json'
+import preview_cache
+PROGRAM_PREVIEW=preview_cache.PreviewCache(WORK/'preview-cache')
+NATIVE_PLAYBACK=None
+PERFORMANCE_DIAGNOSTICS=None
 LOCK=threading.RLock(); UPLOAD_LOCK=threading.RLock(); JOB_LOCK=threading.RLock()
 VIDEO={'.mp4','.mov','.mkv','.m4v','.avi','.wmv','.webm','.mpg','.mpeg','.mts','.m2ts'}
 IMAGE={'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'}
@@ -55,8 +70,14 @@ MAX_CHUNK=16*1024*1024  # keep resident uploads small; NOT a file size limit
 UPLOADS={}
 JOBS={'export':{'status':'idle','percent':0,'message':'','path':None,'error':None},'proxy':{'status':'idle','percent':0,'message':'','assetId':None,'error':None}}
 DESKTOP_ACTION=None
+DESKTOP_RECOVERY=None
+EXPORT_PREFERENCES=WORK/'export-location.json'
+EDITOR_PREFERENCES=None
 PROXY_QUEUE=collections.deque()
 CURRENT_PROCESS={'export':None,'proxy':None}
+NATIVE_PROJECT_RUNTIME=None
+NATIVE_EXPORT_THREAD=None
+CHOOSE_COMPARISON_MASTER=lambda:None
 CANCEL={'export':threading.Event(),'proxy':threading.Event()}
 AI_PREVIEW={'token':None,'digest':None,'created':0}
 
@@ -135,8 +156,9 @@ def save_state(candidate=None):
 
 def probe(path):
     p=subprocess.run(['ffprobe','-v','error','-show_entries',
-                      'format=format_name,duration,start_time:stream=time_base,start_pts,duration_ts,avg_frame_rate,codec_type,codec_name,width,height,r_frame_rate,channels,color_transfer,color_primaries,color_space,pix_fmt',
-                      '-of','json',str(path)],capture_output=True,text=True,timeout=75)
+                      'format=format_name,duration,start_time:stream=time_base,start_pts,duration_ts,avg_frame_rate,codec_type,codec_name,profile,width,height,r_frame_rate,channels,channel_layout,sample_rate,sample_aspect_ratio,bits_per_raw_sample,color_transfer,color_primaries,color_space,color_range,pix_fmt:stream_side_data',
+                      '-of','json',str(path)],capture_output=True,text=True,timeout=75,
+                     creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     if p.returncode:raise ValueError(f'FFprobe could not read {Path(path).name}: {p.stderr[-500:]}')
     info=json.loads(p.stdout);streams=info.get('streams',[])
     v=next((x for x in streams if x.get('codec_type')=='video'),None)
@@ -151,12 +173,27 @@ def probe(path):
     video_end=duration
     if v and v.get('duration_ts') is not None:
         video_end=float((int(v.get('start_pts') or 0)+int(v['duration_ts']))*timing.rational(v['time_base'])-timing.rational(info.get('format',{}).get('start_time') or 0))
-    return {'container':info.get('format',{}).get('format_name',''),'duration':duration,'videoEnd':video_end,'timeBase':(v or a or {}).get('time_base','1/1000000000'),
+    import color_management
+    frame=None
+    if v and v.get('color_transfer') in ('smpte2084','arib-std-b67'):
+        try:
+            first=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-read_intervals','%+#1','-show_frames',
+                '-show_entries','frame=best_effort_timestamp:frame_side_data','-of','json',str(path)],capture_output=True,text=True,timeout=30,
+                creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+            if first.returncode==0:frame=next(iter(json.loads(first.stdout).get('frames',[])),None)
+        except (OSError,subprocess.TimeoutExpired,ValueError):pass
+    return {'colorMetadata':color_management.metadata(v or {},frame),
+            'container':info.get('format',{}).get('format_name',''),'duration':duration,'videoEnd':video_end,'timeBase':(v or a or {}).get('time_base','1/1000000000'),
             'nominalRate':rate,'averageRate':(v or {}).get('avg_frame_rate','0/1'),
             'formatStart':info.get('format',{}).get('start_time','0'),'streamStartPts':(v or a or {}).get('start_pts',0),
             'width':(v or {}).get('width') or 0,
             'height':(v or {}).get('height') or 0,'hasAudio':bool(a),
             'codec':(v or a or {}).get('codec_name','unknown'),'fps':fps,
+            'rotation':next((d['rotation'] for d in (v or {}).get('side_data_list',[]) if 'rotation' in d),0),
+            'pixelFormat':(v or {}).get('pix_fmt','unknown'),'sampleAspectRatio':(v or {}).get('sample_aspect_ratio','unknown'),
+            'colorPrimaries':(v or {}).get('color_primaries','unknown'),'colorSpace':(v or {}).get('color_space','unknown'),
+            'colorRange':(v or {}).get('color_range','unknown'),'audioChannels':(a or {}).get('channels'),
+            'audioChannelLayout':(a or {}).get('channel_layout'),'audioSampleRate':(a or {}).get('sample_rate'),
             'colorTransfer':(v or {}).get('color_transfer','unknown'),
             'hdr':(v or {}).get('color_transfer') in ('smpte2084','arib-std-b67')}
 
@@ -228,11 +265,30 @@ def create_thumbnail(asset):
     if out.exists():return
     args=['ffmpeg','-hide_banner','-nostdin','-v','error','-y']
     if asset['kind']=='video':args+=['-ss',str(min(1,max(0,asset['duration']*.25)))]
+    temporary=out.with_name(out.stem+'-'+uuid.uuid4().hex+'.part.jpg')
     args+=['-i',asset['path'],'-frames:v','1','-vf',
            'scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2:black',
-           '-q:v','5',str(out)]
-    try:subprocess.run(args,capture_output=True,timeout=55)
+           '-q:v','5',str(temporary)]
+    try:
+        result=subprocess.run(args,capture_output=True,timeout=55,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        if result.returncode==0 and temporary.is_file():
+            os.replace(temporary,out)
     except (OSError,subprocess.TimeoutExpired):pass
+    finally:temporary.unlink(missing_ok=True)
+
+
+def thumbnail_on_demand(asset):
+    key=cache_id(asset)
+    def finished(_):
+        with THUMB_LOCK:THUMB_REPLACEMENTS.pop(key,None)
+    with THUMB_LOCK:
+        future=THUMB_REPLACEMENTS.get(key)
+        if future is None:
+            future=CACHE_WORKERS.submit(create_thumbnail,asset)
+            THUMB_REPLACEMENTS[key]=future
+            future.add_done_callback(finished)
+    try:future.result(timeout=3)
+    except FutureTimeout:pass
 
 def _number(value,what,lo,hi):
     try:n=float(value)
@@ -294,7 +350,7 @@ def validate_state(d, base=None):
             if asset and asset['kind']!='image' and end>float(asset['duration'])+.12:
                 raise ValueError('Clip exceeds source duration: '+asset['name'])
             if kind in ('image','title') and start!=0:raise ValueError('Still/title in-point must be zero')
-            speed=_number(src.get('speed',1),'Playback speed',.25,4)
+            speed=_number(src.get('speed',1),'Playback speed',.1,4)
             c={'id':cid,'assetId':assetId,'kind':kind,
                'position':_number(src.get('position',0),'Position',0,1e12),'start':start,'end':end,
                'speed':speed,'volume':_number(src.get('volume',1),'Clip volume',0,3),
@@ -306,13 +362,19 @@ def validate_state(d, base=None):
                'fadeIn':_number(src.get('fadeIn',0),'Fade in',0,30),
                'fadeOut':_number(src.get('fadeOut',0),'Fade out',0,30),
                'locked':bool(src.get('locked',False))}
+            import color_management
+            if 'inputColor' in src:
+                c['inputColor']=color_management.validate_input(src['inputColor'])
+                if c['inputColor']['profile']==color_management.STILL_SRGB_OVERRIDE and kind!='image':
+                    raise ValueError('The sRGB interpretation override applies to still pictures')
+            if 'hdrExposure' in src:c['hdrExposure']=_number(src['hdrExposure'],'HDR linear exposure',-8,8)
             for prop,default in [('rotation',0),('brightness',0),('contrast',1),('saturation',1),('maskRadius',.5)]:
                 c[prop]=_number(src.get(prop,default),prop,*animation.LIMITS[prop])
             if src.get('wipe','none') not in ('none','left','right','up','down'):raise ValueError('Unknown wipe direction')
             if src.get('wipe','none')!='none':
                 c['wipe']=src['wipe'];c['wipeDuration']=_number(src.get('wipeDuration',.5),'Wipe duration',.001,30)
             c['mask']=src.get('mask','none')
-            if c['mask'] not in ('none','ellipse'):raise ValueError('Unknown clip mask')
+            if c['mask'] not in ('none','ellipse','rectangle'):raise ValueError('Unknown clip mask')
             c['feather']=_number(src.get('feather',.1),'Mask feather',0,1)
             c['chroma']=bool(src.get('chroma',False))
             c['keyColor']=src.get('keyColor','#00ff00')
@@ -330,9 +392,16 @@ def validate_state(d, base=None):
                 if src['lutId'] not in base.get('luts',{}):raise ValueError('Missing project LUT')
                 c['lutId']=src['lutId']
             if 'keys' in src:c['keys']=animation.validate(src['keys'])
+            if src.get('transitionIn'):
+                import timeline_transitions
+                c['transitionIn']=timeline_transitions.spec(src['transitionIn'],t['type'])
             if c['grade'] not in engine.GRADES:raise ValueError('Invalid color grade')
             if c['fit'] not in ('contain','cover'):raise ValueError('Invalid fit')
             if kind=='title':
+                from hdr_layers import TITLE_FONTS
+                font=src.get('titleFont','segoe')
+                if not isinstance(font,str) or font not in TITLE_FONTS:raise ValueError('Unsupported title font')
+                if font!='segoe':c['titleFont']=font
                 c.update(text=str(src.get('text','Title'))[:250],
                          color=src.get('color','white') if src.get('color','white') in ('white','yellow','cyan','black','#ffffff','#f5ce8a','#a6ffdf') else 'white',
                          titleAlign=src.get('titleAlign','center') if src.get('titleAlign') in ('center','lower') else 'center',
@@ -352,6 +421,27 @@ def validate_state(d, base=None):
     if encoder not in encoders.NAMES:raise ValueError('Unknown video encoder')
     result['output']={'width':w,'height':h,'fps':fps,'crf':crf,'preset':preset,'encoder':encoder,
                       'bitrate':_number(output.get('bitrate',0),'Video bitrate',0,2000)}
+    if output.get('defaultMotion') is not None:
+        result['output']['defaultMotion']=animation.validate_default_motion(output['defaultMotion'])
+    for key,track_type in (('defaultVideoTransition','video'),('defaultAudioTransition','audio')):
+        if key in output:
+            import timeline_transitions
+            raw=output[key]
+            if not isinstance(raw,dict) or 'from' in raw:raise ValueError('Invalid default transition')
+            resolved=timeline_transitions.spec({**raw,'from':'template'},track_type)
+            result['output'][key]={name:value for name,value in resolved.items() if name!='from'}
+    removed=output.get('removedMedia',[])
+    if not isinstance(removed,list) or any(not isinstance(ident,str) or ident not in assets for ident in removed):
+        raise ValueError('Invalid removed media list')
+    if removed:
+        removed_ids=set(removed)
+        if any(c.get('assetId') in removed_ids for c in sequences.clips(new)):
+            raise ValueError('Media referenced by a timeline clip cannot be removed from the project')
+        result['output']['removedMedia']=sorted(removed_ids)
+    if output.get('color') is not None:
+        import color_management
+        result['output']['color']=color_management.validate_output(output['color'])
+        if result['output']['color']['output']=='hdr10' and encoder!='libx265':raise ValueError('Managed HDR10 output currently requires HEVC CPU (libx265)')
     return result
 
 def client_state():
@@ -361,6 +451,7 @@ def client_state():
     for asset in snapshot['assets']:asset['missing']=not Path(asset['path']).is_file()
     snapshot['desktop']=DESKTOP_ACTION is not None
     snapshot['recovered']=RECOVERED
+    snapshot['desktopEpoch']=DESKTOP_RECOVERY.model.epoch if DESKTOP_RECOVERY else 0
     return snapshot
 
 
@@ -405,28 +496,108 @@ def choose_files():
     try:return list(filedialog.askopenfilenames(title='Link original media'))
     finally:tk.destroy()
 
-def choose_save_path():
+def export_dialog_defaults(suggested=''):
+    folder = PROJECT.resolve().parent
+    try:
+        previous = Path(json.loads(EXPORT_PREFERENCES.read_text(encoding='utf8'))['folder'])
+        if previous.is_dir():
+            folder = previous
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    name = PROJECT.stem + '.mp4'
+    if isinstance(suggested, str) and suggested.strip():
+        proposed = Path(suggested.strip())
+        if proposed.is_absolute() and proposed.parent.is_dir():
+            folder = proposed.parent
+        if proposed.name:
+            name = proposed.name
+    return folder, name
+
+
+def export_destination(value, assets):
+    from pathlib import PureWindowsPath
+
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError('Enter an output filename and folder')
+    path = Path(value.strip()).expanduser()
+    if not path.is_absolute():
+        path = export_dialog_defaults()[0] / path
+    if not path.suffix:
+        path = path.with_suffix('.mp4')
+    if path.suffix.lower() != '.mp4':
+        raise ValueError('Choose an MP4 output file')
+    if PureWindowsPath(path.name).is_reserved() or any(ord(c)<32 or c in '<>:"|?*' for c in path.name):
+        raise ValueError('Enter a valid Windows output filename')
+    path = path.resolve()
+    if not path.parent.is_dir() or (path.exists() and not path.is_file()):
+        raise ValueError('Choose an existing output folder and an MP4 filename')
+    for asset in assets:
+        source = Path(asset['path']).resolve()
+        if path == source or (path.exists() and source.exists() and path.samefile(source)):
+            raise ValueError('Refusing to overwrite your original footage')
+    return path
+
+
+def remember_export_folder(dest):
+    try:
+        EXPORT_PREFERENCES.parent.mkdir(parents=True, exist_ok=True)
+        project_store.atomic_write(EXPORT_PREFERENCES, json.dumps({'folder':str(dest.parent)}).encode('utf8'))
+    except OSError:
+        pass
+
+
+def choose_save_path(suggested=''):
+    folder, name = export_dialog_defaults(suggested)
     if os.name=='nt':
         ps=('Add-Type -AssemblyName System.Windows.Forms; '
             '$d=New-Object System.Windows.Forms.SaveFileDialog; $d.Filter="MP4 video|*.mp4"; '
-            '$d.DefaultExt="mp4"; $d.FileName="Kenya_Vlog_4K.mp4"; '
+            '$d.DefaultExt="mp4"; $d.FileName=$env:VLOGCRAFT_EXPORT_NAME; '
+            '$d.InitialDirectory=$env:VLOGCRAFT_EXPORT_FOLDER; '
             'if($d.ShowDialog() -eq "OK") {$d.FileName}')
-        r=subprocess.run(['powershell.exe','-NoProfile','-STA','-Command',ps],capture_output=True,text=True,timeout=300)
+        r=subprocess.run(['powershell.exe','-NoProfile','-STA','-Command',ps],capture_output=True,text=True,timeout=300,
+                         env={**os.environ,'VLOGCRAFT_EXPORT_NAME':name,'VLOGCRAFT_EXPORT_FOLDER':str(folder)})
         if r.returncode:raise RuntimeError(r.stderr[-500:])
         return r.stdout.strip() or None
     from tkinter import filedialog,Tk
     tk=Tk();tk.withdraw();tk.attributes('-topmost',True)
-    try:return filedialog.asksaveasfilename(defaultextension='.mp4',initialfile='Kenya_Vlog_4K.mp4',filetypes=[('MP4','*.mp4')]) or None
+    try:return filedialog.asksaveasfilename(defaultextension='.mp4',initialfile=name,initialdir=str(folder),filetypes=[('MP4','*.mp4')]) or None
     finally:tk.destroy()
 
+def reconcile_export_jobs():
+    with JOB_LOCK:
+        try:
+            status = export_jobs.reconcile(WORK)
+        except (OSError, ValueError):
+            logging.exception('Reconciling local export receipts')
+            return
+        if JOBS['export']['status'] == 'idle' and status and status['status'] == 'interrupted':
+            JOBS['export'] = status
+
+
+def record_export_progress(job, force=False):
+    record = job.get('_receipt')
+    now = time.monotonic()
+    if record is None or (not force and now - job['_last_receipt'] < 5):
+        return
+    job['_last_receipt'] = now
+    status = {key: value for key, value in job.items() if not key.startswith('_')}
+    status['elapsedSeconds'] = round(job.get('_finished', now) - job['_started'], 1)
+    try:
+        export_jobs.write(WORK, record, status)
+    except (OSError, ValueError):
+        logging.exception('Saving local export progress')
+
+
 def job_status(which,**kw):
-    with JOB_LOCK:JOBS[which].update(kw)
+    with JOB_LOCK:
+        job = JOBS[which]
+        job.update(kw)
+        if which == 'export':
+            record_export_progress(job, force=job['status'] != 'rendering')
 
 def exec_process(command,cwd,which):
     if CANCEL[which].is_set():raise RuntimeError('Cancelled')
     creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0
-    start=JOBS[which]['percent']
-    total=JOBS[which].get('duration',0)
     with tempfile.TemporaryFile() as errors:
         cmd=[command[0],'-progress','pipe:1',*command[1:]]
         p=subprocess.Popen(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=errors,creationflags=creationflags)
@@ -434,11 +605,14 @@ def exec_process(command,cwd,which):
             CURRENT_PROCESS[which]=p
             if CANCEL[which].is_set():p.terminate()
         try:
+            fields = {}
             for line in p.stdout:
-                if total and start<96 and line.startswith(b'out_time_us='):
-                    try:seconds=int(line.split(b'=')[1])/1e6
-                    except ValueError:continue
-                    job_status(which,percent=min(94,round(start+91*seconds/total)))
+                key, _, value = line.strip().partition(b'=')
+                if key in (b'frame', b'fps', b'out_time_us'):
+                    fields[key] = value
+                if key == b'progress':
+                    update_export_progress(fields)
+                    fields.clear()
             p.wait()
             if CANCEL[which].is_set():raise RuntimeError('Cancelled')
             if p.returncode:
@@ -446,48 +620,248 @@ def exec_process(command,cwd,which):
                 raise RuntimeError('FFmpeg: '+errors.read().decode(errors='replace'))
         finally:
             p.stdout.close()
+            if p.poll() is None:
+                p.kill()
+                p.wait()
             with JOB_LOCK:CURRENT_PROCESS[which]=None
 
-def run_export(snapshot,path,review=False):
+
+EXPORT_STAGES = {
+    'video': ('Encoding video', 0, .90),
+    'audio': ('Rendering audio', .90, .08),
+    'segment-mux': ('Joining segment streams', .98, .02),
+    'final-mux': ('Muxing final MP4', 0, 1),
+}
+AUTHORED_DELIVERIES = {'hdr10plus-master','samsung-hdr10plus'}
+HDR_DELIVERY_PROFILES = {
+    'samsung-hdr10plus': {'width':3840,'height':2160,'fps':60,'crf':17,'bitrate':0},
+    'youtube-hdr': {'width':3840,'height':2160,'fps':60,'crf':20,'bitrate':75},
+}
+
+
+def update_export_progress(fields):
+    with JOB_LOCK:
+        job = JOBS['export']
+        stage = job.get('stage')
+        if stage not in EXPORT_STAGES:
+            return
+        try:
+            seconds = int(fields.get(b'out_time_us', 0)) / 1e6
+        except ValueError:
+            seconds = 0
+        try:
+            frames = int(fields.get(b'frame', 0))
+            fps = float(fields.get(b'fps', 0))
+        except ValueError:
+            frames, fps = 0, 0
+        segment_length = job['_end'] - job['_start']
+        # Video PTS may lag submissions due to B-frame reordering.
+        fraction = frames / max(1, job['_frames']) if stage == 'video' else seconds / max(.001, segment_length)
+        fraction = min(1, max(job['stageFraction'], fraction))
+        if fraction > job['stageFraction']:
+            job['_activity'] = time.monotonic()
+        _, offset, weight = EXPORT_STAGES[stage]
+        pct = 96 + 3 * fraction if stage == 'final-mux' else 2 + 94 * (
+            job['_start'] + segment_length * (offset + weight * fraction)
+        ) / job['duration']
+        if job.get('delivery') in AUTHORED_DELIVERIES:
+            pct*=.92
+        job.update(percent=max(job['percent'], min(99, int(pct))),stageFraction=fraction)
+        if stage == 'video':
+            job['frames'] = job['_first'] + round(job['_frames'] * fraction)
+            job['encodedSeconds'] = job['_start'] + segment_length * fraction
+            job['fps'] = fps if math.isfinite(fps) and fps > 0 else None
+        record_export_progress(job)
+
+
+def publish_export(part, dest, assets, overwrite):
+    export_destination(str(dest), assets)
+    if overwrite:
+        os.replace(part,dest)
+    elif os.name == 'nt':
+        os.rename(part,dest)  # Windows rejects an existing destination.
+    else:
+        os.link(part,dest)  # Atomic no-clobber publication on POSIX.
+
+
+def run_export(snapshot,path,review=False,overwrite=False,delivery='render',authored_frames=0,comparison=None,first_time=False,*,mixed=False):
     dest=Path(path)
-    temp=None
+    owned=ExitStack()
     try:
-        temp=Path(tempfile.mkdtemp(prefix='.vlogcraft_',dir=str(dest.parent)))
+        temp=owned.enter_context(export_scratch.create(WORK,dest))
         encoder=snapshot['output'].get('encoder','libx264')
         fallback=''
         if not review and encoder.split('_')[-1] in encoders.BACKENDS and encoder not in encoders.available():
             replacement=encoders.CODECS[encoder.split('_')[0]][0]
             snapshot['output']['encoder']=replacement
             fallback=' · used '+encoders.NAMES[replacement]+' (hardware unavailable)'
-        job_status('export',duration=engine.sequence_duration(snapshot))
+        job_status('export',duration=engine.sequence_duration(snapshot),fallback=fallback.strip(' ·'))
+        def stage(name,index,count,start,end,fps):
+            first,last = timing.frame_at(start,fps),timing.frame_at(end,fps)
+            job_status('export',stage=name,message=EXPORT_STAGES[name][0],segment=index,segments=count,
+                       _start=start,_end=end,_first=first,_frames=last-first,_activity=time.monotonic(),
+                       stageFraction=0,fps=None,encoder='libx264' if review else snapshot['output'].get('encoder','libx264'))
+        def publish(part,target):
+            if delivery in AUTHORED_DELIVERIES:
+                import hdr10plus_master
 
-        job_status('export',status='rendering',percent=1,message='Preparing timeline…',path=None,error=None)
+                def authoring_stage(message,percent):
+                    job_status('export',stage='hdr10plus-authoring',message=message,percent=percent,
+                               segment=None,segments=None,fps=None,_activity=time.monotonic())
+
+                def own_analysis(process):
+                    with JOB_LOCK:
+                        CURRENT_PROCESS['export']=process
+                        if process and CANCEL['export'].is_set() and process.poll() is None:
+                            process.terminate()
+
+                authored=temp/'master.partial.mp4'
+                hdr10plus_master.author(part,authored,temp,snapshot['output']['fps'],authored_frames,
+                                        lambda c,d:exec_process(c,d,'export'),authoring_stage,
+                                        CANCEL['export'].is_set,own_analysis)
+                if CANCEL['export'].is_set():raise RuntimeError('Export cancelled')
+                part=authored
+            if mixed and comparison is not None:
+                from mixed_project_delivery import protect_comparison_master
+                protect_comparison_master(target,comparison)
+            publish_export(part,target,snapshot['assets'],overwrite)
         def deliver():
             return engine.render(snapshot,dest,temp,review=review,cancelled=CANCEL['export'].is_set,
+                                 audio_bitrate='384k' if delivery=='youtube-hdr' else '192k',
                                  popen=lambda c,d:exec_process(c,d,'export'),
-                                 on_progress=lambda pct,msg:job_status('export',percent=pct,message=msg))
+                                 on_stage=stage,publish=publish)
+        def deliver_native():
+            from hdr10plus_fast import author_options
+            from native_project_render import export_native
+
+            runtime=NATIVE_PROJECT_RUNTIME
+            def progress(percent,message):
+                job_status('export',stage='native-project',percent=percent,message=message,_activity=time.monotonic())
+            def reference_fallback():
+                job_status('export',percent=1,stage='preparing',frames=0,encodedSeconds=0,
+                           fallback='Reference fallback after GPU admission or verification',
+                           message='Rendering with the reference backend')
+                deliver()
+            if mixed:
+                from mixed_project_delivery import export_mixed_editor
+                progress(1,'Preparing mixed GPU project render')
+                receipt=export_mixed_editor(snapshot,dest,comparison,runtime,temp,
+                                            cancelled=CANCEL['export'].is_set,progress=progress,
+                                            fallback=reference_fallback,
+                                            publish=lambda part,target:publish_export(part,target,snapshot['assets'],overwrite))
+                job_status('export',**receipt)
+                return
+            progress(1,'Preparing GPU project render')
+            try:
+                authoring=author_options(runtime/'hdr-statistics.dll')
+            except (OSError,ValueError):
+                reference_fallback()
+                return
+            receipt=export_native(snapshot,dest,comparison,runtime/'VlogCraftProject.exe',runtime,
+                                  authoring=authoring,cancelled=CANCEL['export'].is_set,progress=progress,timeout=1200,
+                                  fallback=reference_fallback,scratch=temp,first_time=first_time,
+                                  publish=lambda part,target:publish_export(part,target,snapshot['assets'],overwrite))
+            job_status('export',deliveredBackend=receipt['delivered_backend'],
+                       verificationPolicy=receipt['verification_policy'])
         try:
-            deliver()
+            if comparison is None and not first_time and not mixed:
+                deliver()
+            else:
+                deliver_native()
         except Exception:
             chosen=snapshot['output'].get('encoder','libx264')
             if review or CANCEL['export'].is_set() or chosen.split('_')[-1] not in encoders.BACKENDS:raise
             replacement=encoders.CODECS[chosen.split('_')[0]][0]
             snapshot['output']['encoder']=replacement
             fallback=' · used '+encoders.NAMES[replacement]+' after hardware encoder failure'
-            job_status('export',percent=1,message='Hardware encoder failed. Retrying with '+encoders.NAMES[replacement])
+            job_status('export',percent=1,stage='preparing',frames=0,encodedSeconds=0,
+                       fallback=fallback.strip(' ·'),message='Hardware encoder failed. Retrying with '+encoders.NAMES[replacement])
             deliver()
-        job_status('export',status='done',percent=100,path=str(dest),message='Export completed'+fallback)
+        message='Verified edited HDR10+ master completed' if authored_frames else 'Export completed'+fallback
+        job_status('export',status='done',percent=100,path=str(dest),message=message,_finished=time.monotonic())
     except Exception as ex:
-        job_status('export',status='cancelled' if CANCEL['export'].is_set() else 'error',error=str(ex),message='Export stopped')
+        job_status('export',status='cancelled' if CANCEL['export'].is_set() else 'error',error=str(ex),message='Export stopped',_finished=time.monotonic())
     finally:
-        if temp:shutil.rmtree(temp,ignore_errors=True)
+        owned.close()
+
+
+def run_hdr10plus_copy(snapshot,path,overwrite):
+    import hdr10plus_export
+
+    dest = Path(path)
+    cancelled = CANCEL['export'].is_set
+
+    def stage(message,percent):
+        job_status('export',stage='preservation',message=message,percent=percent,
+                   encoder='HEVC stream copy',_activity=time.monotonic())
+
+    try:
+        stage('Checking original HDR10+ pictures and metadata',1)
+        with export_scratch.create(WORK,dest) as scratch:
+            part = scratch/'preserved.mp4'
+            frames = hdr10plus_export.render(snapshot,part,lambda c,d:exec_process(c,d,'export'),stage,cancelled)
+            if cancelled():
+                raise RuntimeError('Export cancelled')
+            publish_export(part,dest,snapshot['assets'],overwrite)
+        job_status('export',status='done',percent=100,path=str(dest),frames=frames,
+                   message='Verified HDR10+ copy completed',_finished=time.monotonic())
+    except Exception as error:
+        job_status('export',status='cancelled' if cancelled() else 'error',error=str(error),
+                   message='HDR10+ copy stopped',_finished=time.monotonic())
+
 
 def cache_id(asset):
     return asset.get('cacheId',asset['id'])
 
 
+def storage_usage(snapshot):
+    def size(path):
+        try:
+            return path.stat().st_size if path.is_file() else 0
+        except OSError:
+            return 0
+
+    def folder_size(folder):
+        if not folder.is_dir() or not folder.resolve().is_relative_to(WORK.resolve()):
+            return 0
+        return sum(size(path) for path in folder.rglob('*') if not path.is_symlink())
+
+    sources={Path(a['path']).resolve() for a in snapshot['assets']}
+    return {
+        'Source dependencies':sum(size(path) for path in sources),
+        'Project and backup':size(PROJECT)+size(project_store.backup_path(PROJECT)),
+        'Recovery':sum(size(path) for path in WORK.glob('recovery-*.json')),
+        'Thumbnails and audio caches':folder_size(THUMBS),
+        'Proxies':folder_size(PROXIES),
+        'Preview cache':folder_size(WORK/'preview-cache'),
+        'HDR10+ metadata indexes':folder_size(WORK/'hdr10plus-index'),
+        'Registered export scratch':export_scratch.usage(WORK),
+    }
+
+
+def clear_removed_thumbnails(snapshot):
+    gone=set(snapshot['output'].get('removedMedia',[]))
+    if not THUMBS.is_dir() or THUMBS.resolve()!=WORK.resolve()/'thumbnails':
+        return 0
+    required={Path(a['path']).resolve() for a in snapshot['assets']}
+    active={cache_id(a) for a in snapshot['assets'] if a['id'] not in gone}
+    removed=0
+    for a in snapshot['assets']:
+        name=cache_id(a)
+        if a['id'] not in gone or name in active or not re.fullmatch(r'[a-zA-Z0-9_-]{1,64}',name):
+            continue
+        path=THUMBS/(name+'.jpg')
+        if path.is_file() and not path.is_symlink() and path.resolve() not in required:
+            path.unlink()
+            removed+=1
+    return removed
+
+
+LEGACY_PROXY_REQUESTS = set()
+
+
 def proxy_path(asset):
-    return PROXIES/(cache_id(asset)+'.mp4')
+    return PROXIES/(cache_id(asset)+'.pts-v1.mp4')
 
 
 def needs_proxy(asset):
@@ -521,9 +895,11 @@ def run_proxy(asset):
         cmd=['ffmpeg','-hide_banner','-nostdin','-v','error','-y','-progress','pipe:1','-i',asset['path'],
              '-map','0:v:0','-map','0:a:0?','-vf','scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1',
              '-c:v','libx264','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-g','24',
+             '-fps_mode:v','passthrough','-enc_time_base:v','demux',
              '-c:a','aac','-b:a','160k','-movflags','+faststart',str(tmp)]
         with tempfile.TemporaryFile() as errors:
-            with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=errors,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
+            flags=getattr(subprocess,'CREATE_NO_WINDOW',0) | getattr(subprocess,'BELOW_NORMAL_PRIORITY_CLASS',0)
+            with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=errors,creationflags=flags) as proc:
                 with JOB_LOCK:
                     CURRENT_PROCESS['proxy']=proc
                     if CANCEL['proxy'].is_set():proc.terminate()
@@ -536,6 +912,8 @@ def run_proxy(asset):
                 if CANCEL['proxy'].is_set():raise ValueError('Proxy cancelled')
                 if proc.wait():
                     errors.seek(0);raise ValueError(errors.read()[-1200:].decode(errors='replace'))
+        proxy_clock.verify(asset['path'],tmp,CANCEL['proxy'].is_set)
+        if CANCEL['proxy'].is_set():raise ValueError('Proxy cancelled')
         os.replace(tmp,dest)
         result=dict(status='done',percent=100,message='Proxy ready')
     except Exception as exc:
@@ -612,7 +990,7 @@ def prepare_proposal(proposal,base):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='VlogCraftStudio/3.3'
+    server_version='VlogCraftStudio/'+VERSION
     protocol_version='HTTP/1.1'
     def handle(self):
         try:super().handle()
@@ -675,11 +1053,52 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path=='/api/state':
                 return self.json_response(client_state())
+            if path=='/api/app-info':
+                return self.json_response({'version':VERSION})
+            if path=='/api/editor-preferences':
+                return self.json_response(editor_preferences.read(EDITOR_PREFERENCES or WORK/'editor-preferences'))
+            if path=='/api/performance/status':return self.json_response(PERFORMANCE_DIAGNOSTICS.status() if PERFORMANCE_DIAGNOSTICS else {'status':'unavailable'})
+            if path=='/api/native/capabilities':return self.json_response(NATIVE_PLAYBACK.capabilities() if NATIVE_PLAYBACK else {'available':False,'experimental':True})
+            if path=='/api/desktop/recovery':return self.json_response(DESKTOP_RECOVERY.model.status() if DESKTOP_RECOVERY else {'epoch':0,'phase':'browser','restore':None})
+            if path=='/api/native/status':return self.json_response(NATIVE_PLAYBACK.status() if NATIVE_PLAYBACK else {'running':False})
+            if path=='/api/native/audio':
+                if not self.check_origin() or self.headers.get('Sec-Fetch-Site')=='cross-site':return self.json_response({'error':'Forbidden origin'},403)
+                if not NATIVE_PLAYBACK:raise ValueError('Native preview is unavailable')
+                args=parse_qs(parsed.query);samples,end,stream=NATIVE_PLAYBACK.audio(int(args['generation'][0]),int(args['frame'][0]))
+                self.send_response(200);self.send_header('Content-Type','application/octet-stream');self.send_header('Content-Length',str(samples*4));self.send_header('X-End-Frame',str(end));self.send_header('Cache-Control','no-store');self.end_headers()
+                try:
+                    for chunk in stream:self.wfile.write(chunk)
+                except (BrokenPipeError,ConnectionError,ValueError):self.close_connection=True
+                finally:stream.close()
+                return
+            if path=='/api/preview/status':
+                return self.json_response(PROGRAM_PREVIEW.status(parse_qs(parsed.query).get('id',[''])[0]))
+            if path.startswith('/preview/'):
+                key=path.rsplit('/',1)[-1].removesuffix('.mp4')
+                return self.file_response(PROGRAM_PREVIEW.path(key),'video/mp4')
             if path=='/api/source/status':
                 return self.json_response(FRAME_INDEX.status(parse_qs(parsed.query).get('assetId',[''])[0]))
             if path=='/api/encoders':return self.json_response(encoders.available())
+            if path=='/api/export/native-project':
+                available=NATIVE_PROJECT_RUNTIME is not None
+                if available:
+                    from mixed_export import MAX_FRAMES, MAX_SPANS
+                    return self.json_response({'available':True,'mixedMaxFrames':MAX_FRAMES,'mixedMaxSpans':MAX_SPANS})
+                return self.json_response({'available':False})
+            if path=='/api/storage':
+                with LOCK:snapshot=deepcopy(STATE)
+                return self.json_response({'bytes':storage_usage(snapshot)})
             if path=='/api/jobs':
                 with JOB_LOCK:jobs=deepcopy(JOBS);jobs['proxy']['queued']=len(PROXY_QUEUE)
+                export = jobs['export']
+                now = time.monotonic()
+                started = export.get('_started')
+                if started is not None:
+                    export['elapsedSeconds'] = round(export.get('_finished',now)-started,1)
+                    export['activityAge'] = round(now-export.get('_activity',started),1)
+                for key in list(export):
+                    if key.startswith('_'):
+                        del export[key]
                 with LOCK:
                     jobs['readyProxies']=[a['id'] for a in STATE['assets'] if proxy_path(a).is_file()]
                     jobs['readyAudio']=[a['id'] for a in STATE['assets'] if (THUMBS/(cache_id(a)+'.flac')).is_file()]
@@ -712,8 +1131,16 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK:a=next((a for a in STATE['assets'] if a['id']==aid),None)
                 if not a:return self.json_response({'error':'Unknown asset'},404)
                 proxy=proxy_path(a)
-                if parse_qs(parsed.query).get('proxy',['0'])[0]=='1' and proxy.is_file():
-                    return self.file_response(proxy,'video/mp4')
+                representation=parse_qs(parsed.query).get('proxy',['0'])[0]
+                if representation in ('1','pending'):
+                    if representation=='1' and proxy.is_file():
+                        return self.file_response(proxy,'video/mp4')
+                    key=cache_id(a)
+                    if (PROXIES/(key+'.mp4')).is_file():
+                        with JOB_LOCK:
+                            rebuild=key not in LEGACY_PROXY_REQUESTS
+                            LEGACY_PROXY_REQUESTS.add(key)
+                        if rebuild:queue_proxy(a)
                 return self.file_response(a['path'])
             if path.startswith(('/thumb/','/wave/')):
                 aid=path.split('/')[2]
@@ -721,7 +1148,10 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK:asset=next((a for a in STATE['assets'] if a['id']==aid),None)
                 if not asset:return self.json_response({'error':'Unknown asset'},404)
                 if path.startswith('/wave/'):return self.file_response(THUMBS/(cache_id(asset)+'.wave.png'),'image/png')
-                return self.file_response(THUMBS/(cache_id(asset)+'.jpg'),'image/jpeg')
+                thumb=THUMBS/(cache_id(asset)+'.jpg')
+                if not thumb.is_file() and parse_qs(parsed.query).get('restore')==['1']:
+                    thumbnail_on_demand(asset)
+                return self.file_response(thumb,'image/jpeg')
             if path.startswith('/download/'):
                 name=Path(path).name
                 if not re.fullmatch(r'[\w.\-]{1,130}',name):return self.json_response({'error':'Invalid filename'},404)
@@ -729,7 +1159,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not target.exists():target=EXPORTS/name
                 return self.file_response(target)
             if path=='/' or path=='/index.html':return self.file_response(WEB/'index.html','text/html; charset=utf-8')
-            if path in ('/app.js','/studio.js','/animation.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
+            if path in ('/branding/vlogcraft-approved.ico',*(f'/branding/vlogcraft-{n}.png' for n in (16,24,32,48,64,128,256))):
+                return self.file_response(WEB/path.lstrip('/'))
+            if path in ('/app.js','/color.js','/workspace.js','/workspace.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
                 return self.file_response(WEB/path.lstrip('/'))
             return self.json_response({'error':'Not found'},404)
         except (BrokenPipeError,ConnectionAbortedError,ConnectionResetError):return
@@ -764,6 +1196,31 @@ class Handler(BaseHTTPRequestHandler):
         path=urlparse(self.path).path
         try:
             data=self.read_json()
+            if path=='/api/editor-preferences':
+                return self.json_response(editor_preferences.write(EDITOR_PREFERENCES or WORK/'editor-preferences',data))
+            if path=='/api/color/validate':
+                import color_management
+                return self.json_response({'color':color_management.validate_output(data.get('color'))})
+            if path=='/api/storage/clear-removed-thumbnails':
+                if data.get('confirmed') is not True:
+                    raise ValueError('Confirm removal of the removed media thumbnails')
+                with LOCK:count=clear_removed_thumbnails(STATE)
+                return self.json_response({'count':count})
+            if path=='/api/storage/clear-export-scratch':
+                if data.get('confirmed') is not True:raise ValueError('Confirm abandoned export scratch cleanup')
+                with LOCK:required=[PROJECT,*(a['path'] for a in STATE['assets'])]
+                return self.json_response({'count':export_scratch.clear(WORK,required)})
+            if path in ('/api/color/index/start','/api/color/index/status','/api/color/index/cancel'):
+                aid = data.get('assetId')
+                with LOCK:
+                    asset = deepcopy(next((a for a in STATE['assets'] if a['id']==aid),None))
+                if asset is None or asset['kind']!='video':
+                    raise ValueError('Select an original video to index')
+                if path.endswith('/start'):
+                    return self.json_response(HDR10PLUS_INDEX.start(asset))
+                if path.endswith('/cancel'):
+                    HDR10PLUS_INDEX.cancel(asset)
+                return self.json_response(HDR10PLUS_INDEX.status(asset))
             if path=='/api/upload/start':
                 name=Path(str(data.get('name','')).replace('\\','/')).name
                 size=int(data.get('size',0))
@@ -797,6 +1254,27 @@ class Handler(BaseHTTPRequestHandler):
                 with UPLOAD_LOCK:u=UPLOADS.pop(uid,None)
                 if u:Path(u['tmp']).unlink(missing_ok=True)
                 return self.json_response({'cancelled':bool(u)})
+            if path=='/api/performance/start':
+                if not PERFORMANCE_DIAGNOSTICS:raise ValueError('Local diagnostics require the desktop app')
+                return self.json_response(PERFORMANCE_DIAGNOSTICS.start(bool(data.get('storage',False))))
+            if path.startswith('/api/native/'):
+                if not NATIVE_PLAYBACK:raise ValueError('Native preview is unavailable')
+                command=path.rsplit('/',1)[-1]
+                if command=='start':
+                    with LOCK:snap=deepcopy(STATE)
+                    return self.json_response(NATIVE_PLAYBACK.start(snap,data))
+                if command=='clock':return self.json_response(NATIVE_PLAYBACK.clock(data.get('microseconds',0),data.get('playing',False),int(data.get('generation',-1))))
+                if command=='seek':return self.json_response(NATIVE_PLAYBACK.seek(data['frame'],data.get('generation')))
+                if command=='bounds':NATIVE_PLAYBACK.bounds(data['rect'],data.get('visible',True));return self.json_response({'updated':True})
+                if command=='stop':NATIVE_PLAYBACK.stop();return self.json_response({'stopped':True})
+                raise ValueError('Unknown native command')
+            if path=='/api/preview/cancel':
+                PROGRAM_PREVIEW.cancel()
+                return self.json_response({'cancelRequested':True})
+            if path=='/api/preview':
+                with LOCK:snap=deepcopy(STATE)
+                proxies={a['id']:proxy_path(a) for a in snap['assets'] if proxy_path(a).is_file()} if data.get('proxies',True) else {}
+                return self.json_response(PROGRAM_PREVIEW.prepare(snap,data.get('frame'),data.get('width',1280),proxies))
             if path=='/api/lut/import':
                 ident,entry=grading.import_cube(data['text'],str(data.get('name','LUT')))
                 with LOCK:
@@ -830,6 +1308,35 @@ class Handler(BaseHTTPRequestHandler):
                     engine._run(cmd,str(jobdir))
                     import base64
                     return self.json_response({'frame':frame,'image':'data:image/png;base64,'+base64.b64encode(dest.read_bytes()).decode('ascii')})
+            if path=='/api/transition/check':
+                import timeline_transitions
+                edits=data.get('edits')
+                if not isinstance(edits,list) or not edits:raise ValueError('Choose at least one clip boundary')
+                with LOCK:trial=deepcopy(STATE)
+                by_id={t['id']:t for t in trial['tracks']}
+                accepted,skipped=[],[]
+                for edit in edits:
+                    if not isinstance(edit,dict):raise ValueError('Invalid transition edit')
+                    track=by_id.get(edit.get('track'))
+                    clip=next((c for c in track['clips'] if c['id']==edit.get('clip')),None) if track else None
+                    if not clip or track.get('locked') or clip.get('locked'):
+                        skipped.append('Boundary is locked or missing')
+                        continue
+                    previous=clip.pop('transitionIn',None)
+                    try:
+                        if edit.get('transition'):
+                            if track['type']=='video' and not trial['output'].get('color'):
+                                raise ValueError('Apply managed color before adding video transitions')
+                            clip['transitionIn']=timeline_transitions.spec(edit['transition'],track['type'])
+                            left=next((c for c in track['clips'] if c['id']==clip['transitionIn']['from']),None)
+                            if left and left.get('locked'):raise ValueError('The outgoing clip is locked')
+                            timeline_transitions.plan(sequences.playback(trial))
+                        accepted.append({'track':track['id'],'clip':clip['id'],'transition':clip.get('transitionIn')})
+                    except ValueError as error:
+                        clip.pop('transitionIn',None)
+                        if previous:clip['transitionIn']=previous
+                        skipped.append(str(error))
+                return self.json_response({'accepted':accepted,'skipped':skipped})
             if path=='/api/source/cancel':
                 FRAME_INDEX.cancel(str(data.get('assetId','')))
                 return self.json_response({'cancelled':True})
@@ -856,9 +1363,12 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     job_status('motion',status='idle')
                 return self.json_response(analysis)
+            if path=='/api/desktop/recovery/ready':
+                if DESKTOP_RECOVERY:DESKTOP_RECOVERY.ready(int(data['epoch']))
+                return self.json_response({'ready':True})
             if path=='/api/desktop':
                 if DESKTOP_ACTION is None:raise ValueError('Open the desktop application')
-                return self.json_response(DESKTOP_ACTION(data.get('action')))
+                return self.json_response(DESKTOP_ACTION(data))
             if path=='/api/relink':
                 aid=data.get('assetId')
                 paths=choose_files()
@@ -878,8 +1388,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response({'assets':assets,'errors':errs})
             if path=='/api/state':
                 with LOCK:
+                    if DESKTOP_RECOVERY:DESKTOP_RECOVERY.model.check_epoch(data.get('_desktopEpoch',0))
                     s=validate_state(data)
                     save_state(s)
+                    if DESKTOP_RECOVERY:DESKTOP_RECOVERY.model.note_saved(int(data.get('_desktopEpoch',0)),int(data.get('_editRevision',0)))
                     return self.json_response(client_state())
             if path=='/api/title':return self.json_response({'clip':default_title()})
             if path=='/api/proxy':
@@ -888,28 +1400,124 @@ class Handler(BaseHTTPRequestHandler):
                 if not a or a['kind']!='video':raise ValueError('Select a video to create proxy')
                 queue_proxy(a)
                 return self.json_response({'started':True})
+            if path in ('/api/export/browse','/api/export/destination'):
+                with LOCK:assets=deepcopy(STATE['assets'])
+                choice=data.get('path','')
+                if path.endswith('/browse'):
+                    choice=choose_save_path(choice)
+                    if not choice:return self.json_response({'cancelled':True})
+                dest=export_destination(choice,assets)
+                return self.json_response({'path':str(dest),'exists':dest.exists()})
+            if path=='/api/export/open-folder':
+                with JOB_LOCK:
+                    job=JOBS['export']
+                    result=job.get('path') if job['status']=='done' else None
+                if not result or os.name!='nt':
+                    raise ValueError('No completed Windows export folder to open')
+                os.startfile(Path(result).parent)
+                return self.json_response({'opened':True})
+            if path=='/api/export/comparison-master':
+                chosen=CHOOSE_COMPARISON_MASTER() if NATIVE_PROJECT_RUNTIME is not None else None
+                return self.json_response({'path':chosen,'cancelled':not chosen})
             if path=='/api/export' or path=='/api/review/video':
+                global NATIVE_EXPORT_THREAD
                 with JOB_LOCK:
                     if JOBS['export']['status']=='rendering':raise ValueError('Another export is active')
                 with LOCK:snap=deepcopy(STATE)
                 if engine.sequence_duration(snap)<=0:raise ValueError('Timeline empty')
                 review=path=='/api/review/video'
+                delivery=data.get('delivery','render')
+                if (not isinstance(delivery,str) or
+                    delivery not in {'render','hdr10plus-copy',*AUTHORED_DELIVERIES,*HDR_DELIVERY_PROFILES} or
+                    (review and delivery!='render')):
+                    raise ValueError('Unknown export delivery mode')
+                authored_frames=0
+                if delivery in AUTHORED_DELIVERIES or delivery in HDR_DELIVERY_PROFILES:
+                    import hdr10plus_master
+                    settings=data.get('settings',{})
+                    allowed={'width','height','fps','crf','preset','encoder','bitrate','color'}
+                    if not isinstance(settings,dict) or set(settings)-allowed:
+                        raise ValueError('Invalid HDR10+ export settings')
+                    profile=HDR_DELIVERY_PROFILES.get(delivery,{})
+                    snap['output']=validate_state({'tracks':snap['tracks'],
+                                                   'output':{**snap['output'],**settings,**profile}},snap)['output']
+                    authored=delivery in AUTHORED_DELIVERIES
+                    frame_count=hdr10plus_master.preflight(snap,require_mastering=authored)
+                    if 'libx265' not in encoders.available():
+                        raise ValueError('The required HEVC CPU encoder is unavailable')
+                    if authored:authored_frames=frame_count
                 if review:
                     snap['output'].update(width=1280,height=720,fps=24,crf=27,preset='veryfast')
                     dest=REVIEWS/f'Kenya_Review_{uuid.uuid4().hex[:10]}.mp4'
                 else:
                     save_to=data.get('path') or choose_save_path()
                     if not save_to:return self.json_response({'cancelled':True})
-                    dest=Path(save_to).expanduser().resolve()
-                    if dest.suffix.lower()!='.mp4':raise ValueError('Choose an MP4 output file')
-                    if dest in {Path(a['path']).resolve() for a in snap['assets']}:
-                        raise ValueError('Refusing to overwrite your original footage')
+                    dest=export_destination(save_to,snap['assets'])
+                overwrite=not review and (data.get('overwrite') is True or not data.get('path'))
+                if dest.exists() and not overwrite:
+                    raise ValueError('Output already exists. Confirm replacement to export.')
+                comparison=None
+                first_time=data.get('experimentalFirstExport') is True
+                mixed=data.get('experimentalMixedExport') is True
+                mixed_first=data.get('experimentalMixedFirstExport') is True
+                if 'experimentalFirstExport' in data and (
+                    not first_time or delivery!='hdr10plus-master' or NATIVE_PROJECT_RUNTIME is None or
+                    'comparisonMaster' in data or 'experimentalMixedFirstExport' in data
+                ):
+                    raise ValueError('Experimental first export requires an edited HDR10+ master and its own verification mode')
+                if 'experimentalMixedExport' in data and (
+                    not mixed or delivery!='hdr10plus-master' or NATIVE_PROJECT_RUNTIME is None or
+                    'comparisonMaster' not in data or 'experimentalFirstExport' in data or
+                    'experimentalMixedFirstExport' in data
+                ):
+                    raise ValueError('Mixed GPU export requires an edited HDR10+ delivery and its matching comparison master')
+                if 'experimentalMixedFirstExport' in data and (
+                    not mixed_first or delivery!='hdr10plus-master' or NATIVE_PROJECT_RUNTIME is None or
+                    'comparisonMaster' in data or 'experimentalMixedExport' in data or 'experimentalFirstExport' in data
+                ):
+                    raise ValueError('Mixed first export requires an edited HDR10+ master and the optional GPU runtime')
+                if 'comparisonMaster' in data:
+                    if delivery!='hdr10plus-master' or NATIVE_PROJECT_RUNTIME is None:
+                        raise ValueError('Experimental GPU project export is unavailable for this delivery')
+                    location=data['comparisonMaster']
+                    if not isinstance(location,str) or len(location)>32768:
+                        raise ValueError('Choose a verified local comparison master')
+                    comparison=Path(location)
+                    if not comparison.is_absolute() or comparison.suffix.lower()!='.mp4' or not comparison.is_file():
+                        raise ValueError('Choose a verified local MP4 comparison master')
+                    comparison=comparison.resolve()
+                    if comparison==dest.resolve() or (dest.exists() and comparison.samefile(dest)):
+                        raise ValueError('Choose a destination different from the comparison master')
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 with JOB_LOCK:
                     if JOBS['export']['status']=='rendering':raise ValueError('Another export is active')
                     CANCEL['export'].clear()
-                    job_status('export',status='rendering',percent=0,path=None,error=None,message='Starting…')
-                    threading.Thread(target=run_export,args=(snap,str(dest),review),daemon=True).start()
+                    status = dict(status='rendering',percent=0,path=None,error=None,message='Preparing export',
+                                  stage='preparing',frames=0,encodedSeconds=0,delivery=delivery)
+                    receipt = export_jobs.start(WORK,snap,dest,{
+                        'review':review, 'overwrite':overwrite, 'experimental_first_export':first_time,
+                        'comparison_master':str(comparison) if comparison is not None else None,
+                        **({'experimental_mixed_export':True} if mixed else {}),
+                        **({'experimental_mixed_first_export':True} if mixed_first else {}),
+                    },status)
+                    started = time.monotonic()
+                    JOBS['export'] = dict(status,_started=started,_last_receipt=started,_receipt=receipt)
+                    if delivery=='hdr10plus-copy':
+                        target,args=run_hdr10plus_copy,(snap,str(dest),overwrite)
+                    else:
+                        target,args=run_export,(snap,str(dest),review,overwrite,delivery,authored_frames)
+                    native=first_time or mixed_first or comparison is not None
+                    if native:
+                        args=(*args,comparison,first_time)
+                    thread=threading.Thread(target=target,args=args,kwargs={'mixed':True} if mixed or mixed_first else {},daemon=True)
+                    NATIVE_EXPORT_THREAD=thread if native else None
+                    try:
+                        thread.start()
+                    except RuntimeError:
+                        NATIVE_EXPORT_THREAD=None
+                        job_status('export',status='error',message='Could not start the export worker',_finished=time.monotonic())
+                        raise
+                if not review:remember_export_folder(dest)
                 return self.json_response({'started':True,'url':'/download/'+dest.name if review else None})
             if path=='/api/job/cancel':
                 kind=data.get('job','export')
@@ -977,6 +1585,7 @@ def main():
     for app in ('ffmpeg','ffprobe'):
         if not shutil.which(app):raise SystemExit(f'{app} not in PATH. Windows: winget install Gyan.FFmpeg')
     for p in (MEDIA,THUMBS,PROXIES,REVIEWS,EXPORTS):p.mkdir(parents=True,exist_ok=True)
+    reconcile_export_jobs()
     server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
     server.daemon_threads=True
     url='http://127.0.0.1:'+str(server.server_address[1])+'/'
@@ -985,5 +1594,8 @@ def main():
     if not args.no_browser:threading.Timer(.6,lambda:webbrowser.open(url)).start()
     try:server.serve_forever(.25)
     except KeyboardInterrupt:pass
-    finally:server.server_close()
+    finally:
+        PROGRAM_PREVIEW.close()
+        HDR10PLUS_INDEX.close()
+        server.server_close()
 if __name__=='__main__':main()

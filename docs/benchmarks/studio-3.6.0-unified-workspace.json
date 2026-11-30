@@ -1,0 +1,223 @@
+{
+  "scope": "Offline Windows 11 Pro build 26300, local administrative MSI deployment. Hosted CI packages a separate build.",
+  "source_commit": "36b4f484cafbff3fe4cd04335a997e0dec5e429b",
+  "msi_bytes": 286405207,
+  "local_msi_sha256": "f97b752832eda00fb39bda3b152455748d201206f993590ab6279150dfb2eea1",
+  "offline_python_tests": 304,
+  "offline_python_seconds": 121.561,
+  "offline_python_skips": 0,
+  "node_tests": 38,
+  "continuous_preview_unchanged_threshold": 7,
+  "extra_continuous_preview_runs_passed": 5,
+  "bundle_assertions": 59,
+  "all_bundle_assertions_passed": true,
+  "physical_workflows": {
+    "workspace": {
+      "exit": 0,
+      "seconds": 25.125
+    },
+    "switcher": {
+      "exit": 0,
+      "seconds": 30.063
+    },
+    "library": {
+      "exit": 0,
+      "seconds": 36.312
+    },
+    "edits": {
+      "exit": 0,
+      "seconds": 21.656
+    },
+    "monitor": {
+      "exit": 0,
+      "seconds": 47.609
+    },
+    "geometry": {
+      "exit": 0,
+      "seconds": 7.922
+    },
+    "hdr": {
+      "exit": 0,
+      "seconds": 196.094
+    }
+  },
+  "additional_file_edit_view_commands": true,
+  "menu_rows": {
+    "File": 8,
+    "Edit": 9,
+    "Timeline": 12,
+    "Clip": 8,
+    "View": 12,
+    "Tools": 3,
+    "Help": 1
+  },
+  "screenshot_viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      2560,
+      1440
+    ]
+  ],
+  "webview_dpi_emulation": [
+    [
+      1,
+      1366,
+      768
+    ],
+    [
+      1.25,
+      1093,
+      614
+    ],
+    [
+      1.5,
+      911,
+      512
+    ],
+    [
+      2,
+      683,
+      384
+    ]
+  ],
+  "physical_window_dpi": 168,
+  "native_bounds_abs_errors_px": {
+    "before": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "after_resize": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "after_collapse": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "native_surface_yields_to_menu": true,
+  "library": {
+    "assets": 252,
+    "linked_clip_persistence": true,
+    "decoded_PCM_bytes": 38400,
+    "separation_PCM_equal": true,
+    "removed_and_restored_thumbnail": true,
+    "all_sources_unchanged": true
+  },
+  "real_edit_protected_hash_count": 7,
+  "real_edit_originals_unchanged": true,
+  "monitor_cases": [
+    {
+      "sequence_frame": 1320,
+      "selection": "auto",
+      "views_checked": [
+        "live",
+        "playing",
+        "source",
+        "reference",
+        "composited"
+      ]
+    },
+    {
+      "sequence_frame": 11280,
+      "selection": "auto",
+      "views_checked": [
+        "live",
+        "playing",
+        "source",
+        "reference",
+        "composited"
+      ]
+    },
+    {
+      "sequence_frame": 11881,
+      "selection": "auto",
+      "views_checked": [
+        "live",
+        "playing",
+        "source",
+        "reference",
+        "composited"
+      ]
+    },
+    {
+      "sequence_frame": 1320,
+      "selection": "original",
+      "views_checked": [
+        "live",
+        "playing",
+        "source",
+        "composited"
+      ]
+    },
+    {
+      "sequence_frame": 11280,
+      "selection": "original",
+      "views_checked": [
+        "live",
+        "playing",
+        "source",
+        "composited"
+      ]
+    },
+    {
+      "sequence_frame": 11881,
+      "selection": "original",
+      "views_checked": [
+        "live",
+        "playing",
+        "source",
+        "composited"
+      ]
+    }
+  ],
+  "first_export": {
+    "offline_msi_image_gpu_export": true,
+    "default_reference": true,
+    "native_opt_in": true,
+    "active_native_worker_cancelled_without_publication": true,
+    "originals_and_project_unchanged": true,
+    "owned_survivors": 0,
+    "comparison": {
+      "verifiedFrames": 48,
+      "verifiedHdr10PlusFrames": 48,
+      "verifiedAudioSamples": 38400,
+      "x265PoolWorkers": 2
+    },
+    "mixed_verified_first_editor": true,
+    "minimum_raw_psnr_db": 51.82967812642323
+  },
+  "managed_fallback": {
+    "reference_required_before_launch": true,
+    "unsupported_managed_contrast_fallback": true,
+    "mixed_first_managed_fallback": true,
+    "exact_hdr10plus_picture_associations": 12,
+    "exact_reference_pictures_and_pcm": true,
+    "project_inputs_unchanged": true
+  },
+  "protected_all_sources": {
+    "checked": 33,
+    "unchanged": true
+  },
+  "isolated_desktop_sessions": 14,
+  "surviving_owned_processes": 0,
+  "new_terminal_windows_after": 0,
+  "prior_failures": [
+    "First MSI lost requested clip positions and the native preview fell back.",
+    "Older library harness still expected the retired width slider.",
+    "Earlier hosted continuous-preview frame-17 mean RGB difference 7.941 exceeded the unchanged ceiling of 7."
+  ]
+}

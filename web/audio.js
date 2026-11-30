@@ -11,8 +11,11 @@ function transportNow(){return transportClock?transportClock.currentTime*1000:pe
 function updateMeter(){
   const meter=$('masterMeter');if(!meter||!bus)return;
   bus.getFloatTimeDomainData(meterBuffer);let peak=0;
-  for(const x of meterBuffer)peak=Math.max(peak,Math.abs(x));
-  const db=20*Math.log10(Math.max(.001,peak));meter.value=db;meter.title=db.toFixed(1)+' dBFS';
+  for(let i=0;i<meterBuffer.length;i++)peak=Math.max(peak,Math.abs(meterBuffer[i]));
+  updateMeter.peak=Math.max(updateMeter.peak||0,peak);
+  const now=performance.now();if(now-(updateMeter.lastPaint??-Infinity)<1000/30)return;
+  const db=20*Math.log10(Math.max(.001,updateMeter.peak));updateMeter.peak=0;updateMeter.lastPaint=now;
+  if(Number(meter.value)!==db)meter.value=db;const title=db.toFixed(1)+' dBFS';if(meter.title!==title)meter.title=title;
 }
 function mixSource(media,c,gain){
   if(!mixer){media.volume=clamp(gain,0,1);return;}
@@ -38,7 +41,7 @@ function syncMediaTime(media,target,speed,force){
     try{media.currentTime=Math.max(0,target);}catch{}
   }
   const correction=isPlaying&&!force&&Math.abs(drift)<hard?clamp(drift*.32,-.02,.02):0;
-  media.playbackRate=clamp(speed*(1+correction),.25,4);
+  media.playbackRate=clamp(speed*(1+correction),.1,4);
 }
 function mixerControls(c,track){
   const voices=state.tracks.filter(t=>t.id!==track.id && t.clips.some(k=>assetById(k.assetId)?.hasAudio&&!k.audioDetached));

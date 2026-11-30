@@ -1,0 +1,362 @@
+{
+  "tested_source_sha": "625600d59ef12e47a3ddae98d3a384e04eb87b8a",
+  "absolute_original_frame_range": [
+    37201,
+    37801
+  ],
+  "original_camera_scene": [
+    7201,
+    37883
+  ],
+  "source_window_seconds": [
+    500,
+    510
+  ],
+  "scope": "Serial staged original on AC. UHD60 Main10 Rec.2020 PQ, x265 Slow CRF 20, pool two, 50 dB floor.",
+  "software_identity": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "unchanged_vs_archived_120_source_and_tool_hashes": true
+  },
+  "historical_five_120_picture_slots": {
+    "physical_observer_wall_through_publication_seconds": 1481.8398112000432,
+    "stages": "Initial checkpoint, extension by four checkpoints, separate verified publication",
+    "stage_external_wall_seconds": {
+      "first120": 287.3712239000015,
+      "enlarged600": 1102.8431910999934,
+      "publication600": 91.62539620004827
+    },
+    "encoder_path_seconds": 501.34644759999355,
+    "independent_segment_verification_seconds": 818.4656139000435,
+    "lowest_raw_psnr_db": 54.36526018075728,
+    "sampled_peak_tree_bytes": 3750653952,
+    "sampled_peak_shared_gpu_mib": 129.95,
+    "sampled_peak_scratch_bytes": 94634825,
+    "master_sha256": "436dbea999f6dad276fe38f2602137dc7ff5050fc0634e687ff9d87bf8d501bc"
+  },
+  "new_single_600_picture_slot": {
+    "physical_observer_wall_through_publication_seconds": 762.7130216000369,
+    "stage_external_observations": {
+      "checkpoint": {
+        "external_wall_seconds": 675.72287160001,
+        "all_samples_on_ac": true,
+        "sampled_peak_tree_bytes": 3743014912,
+        "minimum_available_memory_bytes": 8571895808,
+        "sampled_peak_scratch_bytes": 3973128,
+        "owned_survivors": 0,
+        "exit_code": 0,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 1303,
+            "total_wall_seconds": 2.679238799959421,
+            "maximum_sample_wall_ms": 4.111899994313717,
+            "mean_sample_wall_ms": 2.056207828057883,
+            "maximum_engine_instances": 689,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 66,
+              "Shared Usage": 66
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 10.84,
+            "Shared Usage": 120.7
+          },
+          "memory_counter_errors": {},
+          "samples": 1303,
+          "unavailable": null,
+          "peak_engine_percent": {
+            "3D": 0,
+            "Copy": 0,
+            "Compute 0": 0,
+            "Timer 0": 0,
+            "Security 1": 0,
+            "Video JPEG 0": 0,
+            "Video Processor": 0,
+            "Video Codec Engine": 0
+          },
+          "mean_engine_percent": {
+            "3D": 0.0,
+            "Copy": 0.0,
+            "Compute 0": 0.0,
+            "Timer 0": 0.0,
+            "Security 1": 0.0,
+            "Video JPEG 0": 0.0,
+            "Video Processor": 0.0,
+            "Video Codec Engine": 0.0
+          }
+        }
+      },
+      "publish": {
+        "external_wall_seconds": 86.99015000002692,
+        "all_samples_on_ac": true,
+        "sampled_peak_tree_bytes": 1291231232,
+        "minimum_available_memory_bytes": 11513819136,
+        "sampled_peak_scratch_bytes": 71164964,
+        "owned_survivors": 0,
+        "exit_code": 0,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 168,
+            "total_wall_seconds": 0.29821879998780787,
+            "maximum_sample_wall_ms": 2.9648999916389585,
+            "mean_sample_wall_ms": 1.7751119046893327,
+            "maximum_engine_instances": 681,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 65,
+              "Shared Usage": 65
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 0.0,
+            "Shared Usage": 0.0
+          },
+          "memory_counter_errors": {},
+          "samples": 168,
+          "unavailable": null,
+          "peak_engine_percent": {},
+          "mean_engine_percent": {}
+        }
+      },
+      "compare": {
+        "external_wall_seconds": 24.406181400001515,
+        "all_samples_on_ac": true,
+        "sampled_peak_tree_bytes": 652918784,
+        "minimum_available_memory_bytes": 12089274368,
+        "sampled_peak_scratch_bytes": 6679056,
+        "owned_survivors": 0,
+        "exit_code": 0,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 47,
+            "total_wall_seconds": 0.09304619993781671,
+            "maximum_sample_wall_ms": 3.6275999736972153,
+            "mean_sample_wall_ms": 1.9797063816556746,
+            "maximum_engine_instances": 681,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 65,
+              "Shared Usage": 65
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 0.0,
+            "Shared Usage": 0.0
+          },
+          "memory_counter_errors": {},
+          "samples": 47,
+          "unavailable": null,
+          "peak_engine_percent": {},
+          "mean_engine_percent": {}
+        }
+      }
+    },
+    "encoder_path_seconds": 355.9115760999848,
+    "encoder_feed_and_wait_seconds": 307.42375889996765,
+    "encoder_and_raster_ffmpeg_cpu_seconds": 789.454,
+    "indexed_source_decode_seconds": 0.626445,
+    "indexed_source_seek_seconds": 0.0169249,
+    "independent_segment_verification_seconds": 286.3413695000345,
+    "canonical_raster_and_decoded_picture_audit_seconds": 281.7067461999832,
+    "retained_checkpoint_reused_in_fresh_owner": true,
+    "exact_encoder_inputs_and_indexed_source_selections": 600,
+    "lowest_raw_psnr_db": 54.37520311867098,
+    "lowest_raw_psnr_at_absolute_frame": 37800,
+    "pictures_below_50_db": 0,
+    "encoded_packet_payloads_equal_before_hdr10plus": 600,
+    "isolated_and_joined_decodes_equal": 600,
+    "verified_hdr10plus_records": 600,
+    "hdr10plus_authoring_and_internal_verification_seconds": 18.520162099972367,
+    "absolute_original_pcm_range": [
+      29760800,
+      30240800
+    ],
+    "samples_per_channel": 480000,
+    "canonical_pcm_equals_full_original_mix": true,
+    "aac_priming_samples": 1024,
+    "master_sha256": "5fd981e7ef56bd8d900a33482db7a90ce3ed4a5e55016360b267fd7f02cdbd11"
+  },
+  "independent_layout_comparison": {
+    "original_pts_and_dts_equal": 600,
+    "checkpoint_codec_configurations_match": true,
+    "presentation_clocks_match": true,
+    "static_hdr_match": true,
+    "decoded_pcm_matches": true,
+    "relative_minimum_psnr_db": "56.08",
+    "relative_overall_psnr_db": "58.771049",
+    "equal_decoded_pictures": 99,
+    "equal_hdr10plus_records": 99,
+    "passed": true
+  },
+  "observed_staged_wall_reduction_percent": 48.52932038704194,
+  "planning_extrapolation": {
+    "previous_full_edit_serial_hours": [
+      46,
+      55
+    ],
+    "candidate_camera_encode_and_check_seconds_per_picture": [
+      1.0704215760000322,
+      1.1757643440000054
+    ],
+    "changed_scene_only_serial_model_hours": [
+      37.18379855412028,
+      42.46036155628005
+    ],
+    "scope": "Use the sampled rates for 30,682 pictures in the one measured rotated scene. Hold older model for other footage, stills and final assembly.",
+    "full_project_delivery_measured": false
+  },
+  "same_implementation_five_120_picture_slots": {
+    "physical_observer_wall_through_publication_seconds": 824.1379004999762,
+    "stage_external_observations": {
+      "checkpoint": {
+        "external_wall_seconds": 738.4640842999797,
+        "sampled_peak_tree_bytes": 3737657344,
+        "minimum_available_memory_bytes": 8861265920,
+        "sampled_peak_scratch_bytes": 3708069,
+        "owned_survivors": 0,
+        "all_samples_on_ac": true,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 1424,
+            "total_wall_seconds": 2.8554964991635643,
+            "maximum_sample_wall_ms": 6.723100028466433,
+            "mean_sample_wall_ms": 2.0052643954800313,
+            "maximum_engine_instances": 689,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 66,
+              "Shared Usage": 66
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 8.08,
+            "Shared Usage": 122.7
+          },
+          "memory_counter_errors": {},
+          "samples": 1423,
+          "unavailable": null,
+          "peak_engine_percent": {
+            "3D": 0,
+            "Copy": 0,
+            "Compute 0": 0,
+            "Timer 0": 0,
+            "Security 1": 0,
+            "Video JPEG 0": 0,
+            "Video Processor": 0,
+            "Video Codec Engine": 0
+          },
+          "mean_engine_percent": {
+            "3D": 0.0,
+            "Copy": 0.0,
+            "Compute 0": 0.0,
+            "Timer 0": 0.0,
+            "Security 1": 0.0,
+            "Video JPEG 0": 0.0,
+            "Video Processor": 0.0,
+            "Video Codec Engine": 0.0
+          }
+        }
+      },
+      "publish": {
+        "external_wall_seconds": 85.67381619999651,
+        "sampled_peak_tree_bytes": 1306132480,
+        "minimum_available_memory_bytes": 11794243584,
+        "sampled_peak_scratch_bytes": 65255131,
+        "owned_survivors": 0,
+        "all_samples_on_ac": true,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 165,
+            "total_wall_seconds": 0.2918305998900905,
+            "maximum_sample_wall_ms": 2.4204999790526927,
+            "mean_sample_wall_ms": 1.768670302364185,
+            "maximum_engine_instances": 681,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 65,
+              "Shared Usage": 65
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 0.0,
+            "Shared Usage": 0.0
+          },
+          "memory_counter_errors": {},
+          "samples": 165,
+          "unavailable": null,
+          "peak_engine_percent": {},
+          "mean_engine_percent": {}
+        }
+      },
+      "compare": {
+        "external_wall_seconds": 23.948358199966606,
+        "sampled_peak_tree_bytes": 627179520,
+        "minimum_available_memory_bytes": 12619747328,
+        "sampled_peak_scratch_bytes": 6837673,
+        "owned_survivors": 0,
+        "all_samples_on_ac": true,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 46,
+            "total_wall_seconds": 0.08762020006543025,
+            "maximum_sample_wall_ms": 3.7110999692231417,
+            "mean_sample_wall_ms": 1.9047869579441359,
+            "maximum_engine_instances": 681,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 65,
+              "Shared Usage": 65
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 0.0,
+            "Shared Usage": 0.0
+          },
+          "memory_counter_errors": {},
+          "samples": 46,
+          "unavailable": null,
+          "peak_engine_percent": {},
+          "mean_engine_percent": {}
+        }
+      }
+    },
+    "encoder_path_seconds": 402.61330979998456,
+    "encoder_feed_and_wait_seconds": 327.0710880999686,
+    "encoder_and_raster_ffmpeg_cpu_seconds": 747.1400000000001,
+    "indexed_source_decode_seconds": 1.169616,
+    "indexed_source_seek_seconds": 0.07082730000000001,
+    "independent_segment_verification_seconds": 302.8452966000186,
+    "canonical_raster_and_decoded_picture_audit_seconds": 297.4779856999521,
+    "retained_checkpoints_reused_in_fresh_owner": 5,
+    "exact_encoder_inputs_and_indexed_source_selections": 600,
+    "lowest_raw_psnr_db": 54.36526018075728,
+    "pictures_below_50_db": 0,
+    "absolute_joins": [
+      37321,
+      37441,
+      37561,
+      37681
+    ],
+    "encoded_packet_payloads_equal_before_hdr10plus": 600,
+    "isolated_and_joined_decodes_equal": 600,
+    "verified_hdr10plus_records": 600,
+    "hdr10plus_authoring_and_internal_verification_seconds": 16.795921500015538,
+    "samples_per_channel": 480000,
+    "canonical_pcm_equals_full_original_mix": true,
+    "aac_priming_samples": 1024,
+    "checkpoint_artifacts_equal_legacy": 5,
+    "master_sha256": "436dbea999f6dad276fe38f2602137dc7ff5050fc0634e687ff9d87bf8d501bc",
+    "published_bytes_equal_legacy": true
+  },
+  "same_implementation_layout_comparison": {
+    "same_code_and_input_fingerprints": true,
+    "physical_observer_wall_through_publication_600_vs_120_reduction_percent": 7.453228259818534,
+    "encoder_and_segment_verification_600_vs_120_reduction_percent": 8.959513744190616,
+    "original_pts_and_dts_equal": 600,
+    "presentation_clocks_match": true,
+    "static_hdr_match": true,
+    "decoded_pcm_matches": true,
+    "relative_minimum_psnr_db": "56.08",
+    "relative_overall_psnr_db": "58.771049",
+    "equal_decoded_pictures": 99,
+    "equal_hdr10plus_records": 99,
+    "passed": true
+  }
+}

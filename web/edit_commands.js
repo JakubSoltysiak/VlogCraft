@@ -4,9 +4,10 @@ function editingIds(){
   return multiple.has(selectedId)?[...multiple]:[selectedId];
 }
 function chosenClip(id){return id===selectedId || (multiple.has(selectedId)&&multiple.has(id));}
-function commitEdit(command,args={},ids=editingIds()){
+function commitEdit(command,args={},ids=editingIds(),prepare){
   try{
     const change=['nest','expand'].includes(command)?nestEdit(state.tracks,ids,command,sequenceRate(),uid):editTimeline(state.tracks,state.assets,sequenceRate(),ids,command,args,uid);
+    prepare?.(change);
     snapshot();state.tracks=change.tracks;multiple=new Set(change.ids);selectedId=change.ids[0]||null;
     redraw();save();return true;
   }catch(error){toast(error.message,true);redraw();return false;}

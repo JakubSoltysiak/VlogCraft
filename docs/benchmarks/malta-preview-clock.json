@@ -1,0 +1,112 @@
+{
+  "project_assets": 9,
+  "unchanged_project_and_linked_files": 8,
+  "project_rate": "60/1",
+  "reviewed_timeline_frames": [
+    11280,
+    11881,
+    1320
+  ],
+  "portrait": {
+    "source_frames": 370,
+    "source_time_base": "1/90000",
+    "coded_size": [
+      3840,
+      2160
+    ],
+    "rotation": -90,
+    "proxy_display_size": [
+      406,
+      720
+    ],
+    "legacy_mismatched_floor_selections": 246,
+    "evaluated_output_positions": 926,
+    "legacy_max_pts_change_ms": 16.8667,
+    "fixed_mismatched_picture_pts": 0,
+    "video_track_endpoint_difference_seconds": -1.1111111111111112e-05
+  },
+  "webview": {
+    "installed1": {
+      "observations": 27,
+      "live_picture_advance": [
+        {
+          "position": 11280,
+          "source_mode": "auto",
+          "pictures_advanced": 18,
+          "media_seconds_advanced": 0.7095
+        },
+        {
+          "position": 11881,
+          "source_mode": "auto",
+          "pictures_advanced": 18,
+          "media_seconds_advanced": 0.7681
+        },
+        {
+          "position": 1320,
+          "source_mode": "auto",
+          "pictures_advanced": 24,
+          "media_seconds_advanced": 0.7692
+        },
+        {
+          "position": 11280,
+          "source_mode": "original",
+          "pictures_advanced": 19,
+          "media_seconds_advanced": 0.7558
+        },
+        {
+          "position": 11881,
+          "source_mode": "original",
+          "pictures_advanced": 19,
+          "media_seconds_advanced": 0.7743
+        },
+        {
+          "position": 1320,
+          "source_mode": "original",
+          "pictures_advanced": 24,
+          "media_seconds_advanced": 0.7692
+        }
+      ]
+    },
+    "source-candidate1": {
+      "observations": 27,
+      "live_picture_advance": [
+        {
+          "position": 11280,
+          "source_mode": "auto",
+          "pictures_advanced": 19,
+          "media_seconds_advanced": 0.7307
+        },
+        {
+          "position": 11881,
+          "source_mode": "auto",
+          "pictures_advanced": 19,
+          "media_seconds_advanced": 0.7698
+        },
+        {
+          "position": 1320,
+          "source_mode": "auto",
+          "pictures_advanced": 23,
+          "media_seconds_advanced": 0.7656
+        },
+        {
+          "position": 11280,
+          "source_mode": "original",
+          "pictures_advanced": 20,
+          "media_seconds_advanced": 0.8
+        },
+        {
+          "position": 11881,
+          "source_mode": "original",
+          "pictures_advanced": 20,
+          "media_seconds_advanced": 0.7891
+        },
+        {
+          "position": 1320,
+          "source_mode": "original",
+          "pictures_advanced": 24,
+          "media_seconds_advanced": 0.7808
+        }
+      ]
+    }
+  }
+}

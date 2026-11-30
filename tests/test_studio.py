@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from copy import deepcopy
 from unittest import mock
 from pathlib import Path
 from http.server import ThreadingHTTPServer
@@ -20,6 +21,17 @@ def mark_sparse(path):
     if os.name=='nt':
         subprocess.run(['fsutil','sparse','setflag',str(path)],check=True,capture_output=True)
 
+
+def sparse_length(file,size):
+    """Set sparse EOF with Win32; CRT truncate may physically zero-fill multi-GB holes."""
+    if os.name!='nt':
+        file.truncate(size);return
+    import ctypes,msvcrt
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    seek=kernel.SetFilePointerEx;seek.argtypes=[ctypes.c_void_p,ctypes.c_longlong,ctypes.c_void_p,ctypes.c_uint32];seek.restype=ctypes.c_int
+    end=kernel.SetEndOfFile;end.argtypes=[ctypes.c_void_p];end.restype=ctypes.c_int
+    handle=msvcrt.get_osfhandle(file.fileno())
+    if not seek(handle,size,None,0) or not end(handle):raise ctypes.WinError(ctypes.get_last_error())
 
 class StudioTests(unittest.TestCase):
     def setUp(self):
@@ -50,6 +62,28 @@ class StudioTests(unittest.TestCase):
         c.request(method,path,body=body,headers=headers or {})
         r=c.getresponse();raw=r.read();c.close()
         return r.status,json.loads(raw.decode())
+    def test_editing_preferences_persist_without_a_project_change(self):
+        port=self.start()
+        self.addCleanup(self.http.server_close)
+        self.addCleanup(self.http.shutdown)
+        original=deepcopy(server.STATE)
+        path='/api/editor-preferences'
+        self.assertEqual(self.req(port,'GET',path),(200,{'autoAppendMedia':True,'libraryView':'grid','workspace':{}}))
+        self.assertEqual(self.req(port,'POST',path,{'autoAppendMedia':False}),
+                         (200,{'autoAppendMedia':False,'libraryView':'grid','workspace':{}}))
+        self.assertEqual(self.req(port,'POST',path,{'libraryView':'list'}),
+                         (200,{'autoAppendMedia':False,'libraryView':'list','workspace':{}}))
+        self.assertEqual(self.req(port,'POST',path,{'autoAppendMedia':'false'})[0],400)
+        self.assertEqual(server.STATE,original)
+        self.assertFalse(server.PROJECT.exists())
+        with ThreadingHTTPServer(('127.0.0.1',0),server.Handler) as reopened:
+            thread=threading.Thread(target=reopened.serve_forever,daemon=True)
+            thread.start()
+            try:
+                self.assertEqual(self.req(reopened.server_address[1],'GET',path),
+                                 (200,{'autoAppendMedia':False,'libraryView':'list','workspace':{}}))
+            finally:
+                reopened.shutdown()
     def test_multitrack_video_audio_and_text_export(self):
         source=self.media();a=server.add_asset(source,auto_add=False)
         state=server.default_state();state['assets']=[a]
@@ -61,10 +95,13 @@ class StudioTests(unittest.TestCase):
         title=server.default_title(.12);title['end']=.4;title['text']='KENYA';overlay['clips']=[title]
         audio=server.default_clip(a,.0,'audio');audio['end']=1.;audio['volume']=.2;a2['clips']=[audio]
         out=self.root/'edited.mp4'
-        with tempfile.TemporaryDirectory(dir=self.root) as tmp:
-            def bounded(command,cwd):
-                subprocess.run(command,cwd=cwd,capture_output=True,check=True,timeout=20)
-            engine.render(state,out,tmp,popen=bounded)
+        for attempt in range(3):
+            with tempfile.TemporaryDirectory(dir=self.root) as tmp:
+                def bounded(command,cwd):
+                    subprocess.run(command,cwd=cwd,capture_output=True,check=True,timeout=20)
+                engine.render(state,out,tmp,popen=bounded)
+            video=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(out)]))['streams'][0]
+            self.assertEqual(int(video['nb_frames']),24)
         info=server.probe(out)
         self.assertEqual(info['width'],320);self.assertTrue(info['hasAudio'])
         self.assertGreater(out.stat().st_size,10000)
@@ -120,7 +157,7 @@ class StudioTests(unittest.TestCase):
         source=self.media().rename(self.root/'camera-file.unknown')
         data=server.add_asset(source)
         self.assertEqual(data['kind'],'video')
-        self.assertEqual(Path(data['path']),source)
+        self.assertEqual(Path(data['path']),source.resolve())
         self.assertIn('mp4',data['container'])
         doc=json.loads(server.PROJECT.read_bytes())
         server.CACHE_WORKERS.shutdown(wait=True)
@@ -131,7 +168,7 @@ class StudioTests(unittest.TestCase):
         video=self.root/'sparse-range.bin';size=4*1024**3+615000000
         video.touch();mark_sparse(video)
         with video.open('r+b') as file:
-            file.truncate(size)
+            sparse_length(file,size)
             file.seek(size-4);file.write(b'END!')
         aid='a'*32
         server.STATE['assets'].append({'id':aid,'name':video.name,'path':str(video),'kind':'video',
@@ -157,7 +194,7 @@ class StudioTests(unittest.TestCase):
             with server.UPLOAD_LOCK:
                 u=server.UPLOADS[id];u['offset']=big_size-64
                 mark_sparse(u['tmp'])
-                with Path(u['tmp']).open('r+b') as f:f.truncate(big_size-64)
+                with Path(u['tmp']).open('r+b') as f:sparse_length(f,big_size-64)
             c=http.client.HTTPConnection('127.0.0.1',port,timeout=10)
             c.request('PUT',f'/api/upload/chunk?id={id}&offset={big_size-64}',body=b'X'*64)
             resp=c.getresponse();payload=json.loads(resp.read());c.close()
@@ -204,7 +241,7 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(status,200,response)
             self.assertEqual(response['asset']['id'],asset['id'])
             restored,_=server.project_store.load(server.PROJECT,server.validate_document)
-            self.assertEqual(restored['assets'][0]['path'],str(new))
+            self.assertEqual(restored['assets'][0]['path'],str(new.resolve()))
             self.assertEqual(restored['tracks'][2]['clips'][0]['assetId'],asset['id'])
             bad=self.root/'broken.mp4';bad.write_bytes(b'invalid media')
             with self.assertRaises(ValueError):server.add_asset(bad)

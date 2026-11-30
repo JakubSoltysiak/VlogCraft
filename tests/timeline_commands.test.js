@@ -59,3 +59,87 @@ test('selected clips can link and unlink without changing source times',()=>{
   const independent=run(linked,['A'],'unlink',{}).tracks;
   assert.equal(run(independent,['A'],'delete',{}).tracks[0].clips.length,2);
 });
+
+const photo={id:'p',kind:'image'};
+const music={id:'music',kind:'audio',duration:40,hasAudio:true};
+function place(tracks,at,command='insert',extra={}){
+  let id=0;
+  return editTimeline(tracks,[...assets,photo,music],fps,[],command,{
+    at,trackId:'t',clip:{...clip('photo'+at,0,0,5*fps),assetId:photo.id,kind:'image'},...extra,
+  },()=>`insert-${++id}`);
+}
+const starts=t=>Object.fromEntries(t.clips.map(c=>[c.id,frame(c.position)]));
+
+test('append and free placement preserve existing positions, while ripple opens five seconds in frames',()=>{
+  const input=sequence(),span=frame(5);
+  assert.deepEqual(starts(place(input,10,'append').tracks[0]),{A:0,B:10,C:20,photo10:35});
+  assert.deepEqual(starts(place(input,10,'place').tracks[0]),{A:0,B:10,C:20,photo10:10});
+  assert.deepEqual(starts(place(input,0).tracks[0]),{A:span,B:10+span,C:20+span,photo0:0});
+  assert.deepEqual(starts(place(input,10).tracks[0]),{A:0,B:10+span,C:20+span,photo10:10});
+  assert.deepEqual(starts(place(input,35).tracks[0]),{A:0,B:10,C:20,photo35:35});
+  const once=place(input,10).tracks;
+  const again=place(once,10,'insert',{clip:{...once[0].clips.at(-1),id:'another'}}).tracks;
+  assert.deepEqual(starts(again[0]),{A:0,B:10+2*span,C:20+2*span,photo10:10+span,another:10});
+  assert.deepEqual(starts(input[0]),{A:0,B:10,C:20});
+});
+
+function withSoundtrack(){
+  let s=run(sequence(),['B'],'extractAudio',{}).tracks;
+  s=run(s,['C'],'extractAudio',{}).tracks;
+  s.push({id:'music',type:'audio',clips:[{...clip('track',0,20,80),assetId:'music',kind:'audio'}]});
+  return s;
+}
+
+test('ripple splits separated camera audio with its video and leaves independent audio fixed',()=>{
+  const input=withSoundtrack(),original=structuredClone(input),span=frame(5);
+  const {tracks:[video,audio,soundtrack],changed}=place(input,14);
+  const head=video.clips[1],tail=video.clips.find(c=>c.id.startsWith('insert-'));
+  const audioHead=audio.clips[0],audioTail=audio.clips.find(c=>c.id.startsWith('insert-'));
+  assert.equal(head.end,tail.start);
+  assert.equal(frame(tail.start),54);
+  assert.equal(tail.end,original[0].clips[1].end);
+  assert.equal(frame(tail.position),14+span);
+  assert.deepEqual([audioHead.position,audioHead.start,audioHead.end,audioHead.linkId],[head.position,head.start,head.end,head.linkId]);
+  assert.deepEqual([audioTail.position,audioTail.start,audioTail.end,audioTail.linkId],[tail.position,tail.start,tail.end,tail.linkId]);
+  assert.notEqual(head.linkId,tail.linkId);
+  assert.equal(frame(audio.clips[1].position),20+span);
+  assert.deepEqual([...changed.keys()],[video.id,audio.id]);
+  assert.deepEqual(soundtrack,original[2]);
+  assert.deepEqual(input,original);
+});
+
+test('ripple rejects locked, inconsistent, unavailable, nested or colliding edits atomically',()=>{
+  const trials=[
+    [s=>{s[1].locked=true;},/locked/],
+    [s=>{s[1].clips[0].locked=true;},/locked/],
+    [s=>{s[1].clips[0].position=sec(15);},/separate linked/],
+    [s=>{s[1].clips[0].start+=.001;},/Align the linked camera audio/],
+    [s=>{s[1].clips.shift();},/separate linked/],
+    [s=>{s[1].clips.push({...clip('bed',170,0,24),assetId:'music',kind:'audio'});},/overlap/],
+    [s=>{s[0].clips[1].fadeIn=1;},/fade or wipe/],
+    [s=>{s[0].clips.at(-1).kind='sequence';},/Expand the sequence/],
+  ];
+  for(const [mutate,message] of trials){
+    const input=withSoundtrack();mutate(input);
+    const original=structuredClone(input);
+    assert.throws(()=>place(input,14),message);
+    assert.deepEqual(input,original);
+  }
+  const input=withSoundtrack();
+  assert.throws(()=>place(input,14,'insert',{removed:new Set(['p'])}),/Restore or relink/);
+  assert.throws(()=>place(input,14,'insert',{trackId:'music'}),/compatible stream/);
+});
+
+test('a downstream transition moves intact and insertion through its cut or handles is rejected',()=>{
+  const input=withSoundtrack(),span=frame(5);
+  input[0].clips[2].transitionIn={from:'B',kind:'dissolve',frames:6,audio:'equal-power'};
+  const original=structuredClone(input);
+  const {tracks:[video]}=place(input,11);
+  const outgoing=video.clips.find(c=>c.id.startsWith('insert-'));
+  const incoming=video.clips.find(c=>c.id==='C');
+  assert.equal(incoming.transitionIn.from,outgoing.id);
+  assert.equal(frame(incoming.position),20+span);
+  assert.equal(frame(outgoing.position+outgoing.end-outgoing.start),20+span);
+  for(const at of [18,20,22])assert.throws(()=>place(input,at),/transition/);
+  assert.deepEqual(input,original);
+});
