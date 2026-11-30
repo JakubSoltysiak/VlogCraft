@@ -59,7 +59,7 @@ def layer_contract(assets,c,w,h):
  if min(aw,ah)<=0 or not square:raise ValueError('Managed HDR requires known square source pixels; an explicit pixel-aspect override is available')
  return a,(aw,ah),hdr_layers.VIDEO_ORIENTATION[angle],color.interpretation(a,c)
 
-def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,camera_seek=None):
+def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,camera_seek=None,opaque_camera=False):
  import render_engine as engine
  state=sequences.playback(state);o=state['output'];contract=color.validate_output(o['color'])
  w,h=int(o['width']),int(o['height']);fps=timing.rate(o['fps']);first,last=timing.frame_at(start,fps),timing.frame_at(end,fps)
@@ -67,14 +67,27 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
  if camera_context is not None and (not 0<=camera_context<=first or len(video)!=1 or
                                      video[0][1]['kind']!='video'):
   raise ValueError('An original picture context requires one camera')
+ if opaque_camera:
+  from mixed_export import camera_clip
+  pictures,_=timeline_transitions.plan(state)
+  clip=camera_clip(state,assets,first,last,fps,pictures)
+  if (contract['output']!='hdr10' or quality!='final' or clip is None or
+      timing.frame_at(clip['position'],fps)>first or timing.frame_at(engine.clip_finish(clip),fps)<last):
+   raise ValueError('The canonical camera raster requires one opaque neutral camera covering the complete range')
+  _,source,orientation,_=layer_contract(assets,clip,w,h)
+  opaque_camera=bool(orientation and source[0]*h!=source[1]*w)
  # Parallelize independent rows. Decode and zimg's resampling/dither
  # remain serial to preserve picture selection and the original raster.
  filter_threads=min(4,os.cpu_count() or 1)
- cmd=['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-noauto_conversion_filters','-filter_complex_threads',str(filter_threads),'-y',
-      '-f','lavfi','-i',f'color=black:s={w}x{h}:r={fps}:d={engine._num(end-start)}']
- linear='zscale=threads=1:agamma=0:pin=709:tin=709:min=709:rin=limited:p=2020:t=linear:m=gbr:r=full:npl=100,format=gbrpf32le'
- filters=['[0:v]'+linear+'[base0]'];back='base0'
- input_count=0
+ cmd=['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-noauto_conversion_filters',
+      '-filter_complex_threads',str(filter_threads),'-y']
+ filters=[];back='base0'
+ input_count=-1
+ if not opaque_camera:
+  cmd+=['-f','lavfi','-i',f'color=black:s={w}x{h}:r={fps}:d={engine._num(end-start)}']
+  linear='zscale=threads=1:agamma=0:pin=709:tin=709:min=709:rin=limited:p=2020:t=linear:m=gbr:r=full:npl=100,format=gbrpf32le'
+  filters.append('[0:v]'+linear+'[base0]')
+  input_count=0
  def append_layer(back,c):
   nonlocal input_count
   input_count+=1
@@ -104,7 +117,17 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    cadence+=f'trim=start_frame={skip}:end_frame={skip+count},setpts=PTS-STARTPTS,'
   convert=hdr_layers.luma_linear(p,t,m,r)
   oriented=(orientation+',' if orientation else '')+'setsar=1'
-  if spatial:
+  if opaque_camera:
+   # Each covered pixel is the neutral camera on a black canvas. Skip the
+   # alpha and matte passes while retaining the independent source decode,
+   # original cadence, linear-light geometry and PQ quantization.
+   chain=f'[{n}:v]{cadence}{convert},format=gbrpf32le,{oriented}'
+   chain=hdr_layers.canvas_fit(filters,chain,f'fit{n}',source=source,canvas=(w,h),fit='contain',fps=fps,
+                               opaque_camera=True)
+   # Match maskedmerge's repeat-last behavior when the source ends before the canvas.
+   filters.append(f'{chain},trim=end_frame={count},setpts=PTS-STARTPTS,'
+                  f'tpad=stop={count}:stop_mode=clone[base{n}]')
+  elif spatial:
    input_chain=(hdr_layers.linear_still(filters,n,convert) if still else
                 f'[{n}:v]{cadence}{convert},format=gbrapf32le')
    chain=input_chain+f',{oriented},premultiply=inplace=1'
