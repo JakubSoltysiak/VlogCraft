@@ -6,6 +6,8 @@ from windows_session import session
 def main(a):
  with session(a.executable,a.results,offline=True) as (page,proc,project,errors):
   original=page.evaluate('JSON.stringify(state.output)')
+  if page.locator('#menuTools').count() and not page.locator('#performanceBtn').is_visible():
+   page.click('#menuTools')
   page.locator('#performanceBtn').click();page.locator('#performanceDisk').check();page.locator('#performanceRun').click()
   page.wait_for_function("performanceReport?.status==='complete'",timeout=60000)
   r=page.evaluate('performanceReport')

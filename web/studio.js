@@ -102,14 +102,6 @@ function setupStudio() {
       redraw();
     } catch (error) { toast(error.message,true); }
   });
-  const grip = $('panelResize');
-  grip.onpointerdown = e => {
-    grip.setPointerCapture(e.pointerId);
-    const panel = document.querySelector('.timeline-panel');
-    const top = e.clientY, height = panel.offsetHeight;
-    grip.onpointermove = move => panel.style.height = Math.max(180,Math.min(innerHeight-330,height+top-move.clientY)) + 'px';
-    grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; };
-  };
   if (state.recovered) toast('Recovered the previous saved revision. The primary project file was unreadable.',true);
   new ResizeObserver(sizeMonitor).observe(document.querySelector('.viewer-body'));
   watchMediaJobs();

@@ -49,6 +49,8 @@ def main(executable,results):
           Object.assign(state.output,{width:128,height:72,fps:24,crf:15,preset:'ultrafast',encoder:'libx265',color});
           selectedId=second.id;redraw();save();await flushSave();
         }""",{'paths':list(map(str,files)),'color':CONTRACT})
+        if page.locator('#menuClip').count() and not page.locator('#boundaryBtn').is_visible():
+         page.click('#menuClip')
         page.click('#boundaryBtn')
         page.fill('#boundaryFrames','4')
         page.click('#boundaryApply')

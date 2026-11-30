@@ -40,12 +40,16 @@ function sel(){for(const t of state.tracks){const c=t.clips.find(c=>c.id===selec
 function trackById(id){return state.tracks.find(t=>t.id===id);}
 function assetById(id){return state.assets.find(a=>a.id===id);}
 function defaultTrack(kind){return [...state.tracks].reverse().find(t=>t.type===kind);}
-function clipFromAsset(a,trackType){return {id:uid(),assetId:a.id,kind:trackType==='audio'?'audio':a.kind,position:0,start:0,end:a.kind==='image'?5:a.duration,speed:1,volume:1,opacity:1,scale:1,x:0,y:0,grade:'neutral',fit:'contain',fadeIn:0,fadeOut:0,locked:false};}
+function clipFromAsset(asset, position=0, trackType=null){
+ const kind=trackType==='audio'?'audio':asset.kind;
+ return {id:uid(),assetId:asset.id,kind,position,start:0,end:asset.kind==='image'?5:Math.max(1/sequenceRate(),asset.duration||5),
+   speed:1,volume:1,opacity:1,scale:1,x:0,y:0,grade:'neutral',fit:'contain',fadeIn:0,fadeOut:0,locked:false};
+}
 function canPlace(a,track){return !!(a&&track&&(track.type==='audio'?a.hasAudio:a.kind!=='audio'));}
 function placementArgs(a,track,at,marks){
  if(!a||a.missing)throw Error('Relink the missing source before placing it');
  if(!canPlace(a,track))throw Error('That file type cannot go on this track');
- const clip=clipFromAsset(a,track.type);
+ const clip=clipFromAsset(a,0,track.type);
  if(marks)Object.assign(clip,marks);
  applyDefaultMotion(clip);
  return {trackId:track.id,at,clip,removed:new Set(state.output.removedMedia)};
@@ -173,7 +177,9 @@ function renderProjectInspector(){
 const field=(label,key,value,min,max,step=.1)=>`<div class="property"><label>${label}</label><input data-prop="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${round(value)}"></div>`;
 const range=(label,key,value,min,max,step=.05,percent=true)=>`<div class="property"><label>${label}</label><div class="range-line"><input data-prop="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output>${percent?Math.round(value*100)+'%':round(value)}</output></div></div>`;
 function renderInspector(){let html='';if(insTab==='project'){html=renderProjectInspector();}else{
- const current=sel();if(!current)html='<div class="inspector-empty-art"><strong>◇</strong>Choose a clip on the timeline to begin grading, trimming or mixing audio.</div>';
+ const current=sel();
+ if(!current)html=sequenceSummary();
+ else if(editingIds().length>1)html='<h3>'+editingIds().length+' clips selected</h3><button id="selectionCommands" class="button secondary">Edit selection…</button>';
  else{
  if(current.clip.kind==='sequence'){
    $('inspectorContent').innerHTML='<div class="section-label">NESTED SEQUENCE</div><p class="dialog-note">Move the sequence as one clip. Expand it to edit its original tracks and keyframes.</p><button class="button secondary" id="expandNested">Expand sequence</button>';
@@ -199,6 +205,7 @@ function renderInspector(){let html='';if(insTab==='project'){html=renderProject
    html+=range('Opacity','opacity',c.opacity,0,1,.01)+field('Horizontal offset','x',c.x,-2,2,.01)+field('Vertical offset','y',c.y,-2,2,.01);
    if(state.output.color)html+=range('Scale','scale',c.scale,.1,3,.05,false)+field('Rotation (degrees)','rotation',c.rotation??0,-360,360,1)+effectControls(c);
  }
+ if(t.type==='video'&&kind!=='title')html+='<button class="button secondary" id="gradeOpen">Curves, wheels &amp; LUT</button>';
  if((a?.hasAudio||kind==='audio'))html+='<div class="section-label">AUDIO MIX</div>'+range('Source volume','volume',c.volume,0,3,.05)+(!c.audioDetached?mixerControls(c,t):'');
  if(a?.kind==='video'&&a.hasAudio){
    const audioFormat=[a.audioSampleRate?Number(a.audioSampleRate)/1000+' kHz':'',a.audioChannelLayout||''].filter(Boolean).join(' · ');
@@ -207,15 +214,17 @@ function renderInspector(){let html='';if(insTab==='project'){html=renderProject
    if(kind==='video'&&!c.audioDetached&&!c.linkId)html+='<button type="button" id="separateCameraAudio" class="button secondary">Separate and link camera audio</button>';
    if(c.linkId&&(kind==='audio'||c.audioDetached))html+='<button type="button" id="unlinkCameraAudio" class="button secondary">Unlink camera audio</button>';
  }
- if(t.type==='video'&&kind!=='title')html+='<button class="button secondary" id="gradeOpen">Curves, wheels &amp; LUT</button>';
- if(a || kind==='title')html+=animationControls(c);
- if(kind==='video')html+='<div class="property-actions"><button id="motionOpen" class="button secondary">TRACK / STABILIZE</button></div>';
+ if(a || kind==='title')html+='<div class="section-label">ANIMATION</div>'+animationControls(c);
+ if(kind==='video')html+='<div class="property-actions"><button id="motionOpen" class="button secondary">Track / stabilize</button></div>';
  html+='<div class="section-label">TRANSITIONS</div><div class="prop-row">'+field('Fade in (s)','fadeIn',c.fadeIn,0,30,.05)+field('Fade out (s)','fadeOut',c.fadeOut,0,30,.05)+'</div>';
  if(t.type==='video'&&kind!=='title')html+='<div class="property"><label>Entrance wipe</label><select data-prop="wipe">'+['none','right','left','down','up'].map(v=>'<option value="'+v+'" '+(v===(c.wipe||'none')?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+field('Wipe duration (s)','wipeDuration',c.wipeDuration??.5,.001,30,.05);
+ html+='<div class="section-label">CLIP ACTIONS</div>';
  if(a?.kind==='video')html+='<div class="property-actions"><button id="makeProxyBtn" class="button secondary">CREATE 720p PROXY</button></div><small>Proxies make large 4K/HDR sources easier to scrub. Export remains original quality.</small>';
  html+='<div class="property-actions"><button id="rippleDeleteBtn" class="button secondary">RIPPLE DELETE</button><button id="deleteClipInspector" class="button secondary">'+svg('trash')+' REMOVE CLIP</button><button id="duplicateClipInspector" class="button secondary">'+svg('copy')+' DUPLICATE</button></div>';
  }}
  $('inspectorContent').innerHTML=html;
+ groupInspector();
+ $('selectionCommands')?.addEventListener('click',commandDialog);
  bindInputColor();
  $('storageUsage')?.addEventListener('click',openProjectStorage);
  if($('gradeOpen'))$('gradeOpen').onclick=gradeDialog;
@@ -691,7 +700,8 @@ function setAutoAppend(enabled){
  const button=$('autoAppendMedia');
  button.setAttribute('aria-pressed',String(enabled));
  button.classList.toggle('active',enabled);
- button.querySelector('[aria-hidden]').textContent=enabled?'ON':'OFF';
+ button.querySelector('[aria-hidden]').textContent=enabled?'Append':'Insert';
+ button.setAttribute('aria-label','Auto-Append Media '+(enabled?'ON':'OFF'));
  button.title=enabled?'Add and double-click append. Drag to place freely.':'Add and double-click insert at the playhead. Drag to ripple insert.';
 }
 function saveEditorPreference(changes){
@@ -907,5 +917,5 @@ function setup(){
   request('editor-preferences').catch(()=>({autoAppendMedia:true,libraryView:'grid'}))]);
  document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent=app.version;});
  setAutoAppend(preferences.autoAppendMedia);$('libraryView').value=preferences.libraryView;
- state=project;redraw();setupStudio();await setupNative();await recoveryInitialize();
+ state=project;redraw();setupStudio();setupWorkspace(preferences.workspace);await setupNative();await recoveryInitialize();
 }catch(e){toast('Editor failed to initialize: '+e.message,true);}})();
