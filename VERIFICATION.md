@@ -2,6 +2,8 @@
 
 ## Original-timeline HDR10+ first delivery in the Windows editor
 
+The final local loopback-only Windows regression ran 297 Python tests in 116.039 seconds with zero skips, using the native project worker, shared FFmpeg runtime and Zig compiler. All 34 Node tests passed. The editor UX branch has its own 37-test Node suite and its physical project-editing acceptance.
+
 The same physical MSI also passed both fallback controls on a generated contrast edit outside the accelerated profile. The mixed first-export request supplied no comparison file. The editor identified managed delivery and reported the GPU admission reason. Each output matched the independent managed render in all 12 decoded pictures, all 12 HDR10+ associations and decoded PCM. Both protected inputs remained unchanged.
 
 An offline administrative deployment of the experimental x64 MSI built from `2a2bac237d9bebd14dc3696df36da5a75fd40758` passed the mixed-project first-export workflow on the Radeon workstation. The editor sent no comparison master to the renderer. The output contained 48 HEVC Main10 UHD60 pictures, 48 picture-associated HDR10+ records and 38,400 original audio sample positions per channel. The lowest individual picture scored 51.830 dB against canonical quantized Main10. The job reached completion in 162.3 seconds. A separate comparison after publication matched the archived managed master's decoded pictures, HDR10+ associations, decoded audio and AAC packet clock.
