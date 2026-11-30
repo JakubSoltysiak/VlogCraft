@@ -8,11 +8,19 @@ import subprocess
 import sys
 import time
 
+import psutil
+
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from benchmarks.owned_process import ProcessScope
+from tools.performance_record import fingerprint
+
 PHASES = {
-    "export": ["test_hdr10plus_master", "test_original_timeline_audio", "test_mixed_reference_quality", "test_segment_resume"],
+    "export": ["test_hdr10plus_master", "test_original_timeline_audio", "test_mixed_reference_quality", "test_segment_resume",
+               "test_mixed_export.MixedExportTests.test_parallel_audit_preserves_vfr_prefix_and_terminal_hold"],
     "playback": ["test_proxy_clock", "test_native_source_seek", "test_preview_dependencies", "test_native_transport", "test_native_pcm_lock"],
-    "recovery": ["test_export_jobs", "test_desktop_recovery", "test_preview_persistence"],
+    "recovery": ["test_export_jobs", "test_desktop_recovery", "test_preview_persistence",
+                 "test_preview_cache_faults", "test_export_scratch", "test_pcm_disconnect"],
 }
 
 def sha(path):
@@ -28,7 +36,7 @@ def suite(results, worker=None):
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "source_diff_sha256": hashlib.sha256(subprocess.check_output(
             ["git", "diff", "--binary", "HEAD"], cwd=ROOT)).hexdigest(),
-        "python": sys.version.split()[0], "worker_sha256": sha(worker) if worker else None, "harness_sha256": sha(Path(__file__)), "stages": [],
+        "application_fingerprint": fingerprint(), "python": sys.version.split()[0], "worker_sha256": sha(worker) if worker else None, "harness_sha256": sha(Path(__file__)), "stages": [],
     }
     # unittest normally reports success on skipped tests. The selected fixtures are mandatory.
     run_tests = ("import sys,unittest; s=unittest.defaultTestLoader.loadTestsFromNames(sys.argv[1:]); "
@@ -47,16 +55,33 @@ def suite(results, worker=None):
     for name, command in stages:
         start = time.perf_counter()
         print(name, flush=True)
-        with (results / (name + ".log")).open("wb") as stream:
+        with (results / (name + ".log")).open("wb") as stream, ProcessScope() as owner:
+            child = owner.launch(command, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT)
             try:
-                status = subprocess.run(command, cwd=ROOT, env=env, stdout=stream, stderr=subprocess.STDOUT,
-                                        timeout=180, check=False).returncode
+                status = child.wait(timeout=180)
             except subprocess.TimeoutExpired:
                 status = "timeout"
-        report["stages"].append(dict(name=name, exit=status, seconds=round(time.perf_counter()-start, 3)))
+            members = owner.members()
+            at_exit = []
+            for pid in members:
+                try:
+                    at_exit.append(psutil.Process(pid).name())
+                except psutil.NoSuchProcess:
+                    at_exit.append("already exited")
+            # Use the same natural child-exit window as the desktop session.
+            drain = time.monotonic()
+            while members and status != "timeout" and time.monotonic() - drain < 3:
+                time.sleep(.025)
+                members = owner.members()
+            drain_ms = round((time.monotonic() - drain) * 1000, 3)
+        cleanup = owner.report
+        report["stages"].append(dict(name=name, exit=status, seconds=round(time.perf_counter()-start, 3),
+                                     roles_at_command_exit=at_exit, drain_ms=drain_ms,
+                                     children_at_cleanup=cleanup["job_members_at_cleanup"],
+                                     survivors=cleanup["remaining_owned_processes"]))
         (results / "matrix.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        if status != 0:
-            raise SystemExit(f"{name} failed ({status}). See the retained stage log.")
+        if status != 0 or cleanup["job_members_at_cleanup"] or cleanup["remaining_owned_processes"]:
+            raise SystemExit(f"{name} exit {status}, {cleanup['job_members_at_cleanup']} processes at cleanup. See the stage log.")
     return report
 
 if __name__ == "__main__":
@@ -65,4 +90,3 @@ if __name__ == "__main__":
     parser.add_argument("--worker", type=Path, help="Local D3D11 test worker with the matching DLLs on PATH")
     args = parser.parse_args()
     suite(args.results, args.worker)
-
