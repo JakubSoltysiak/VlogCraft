@@ -6880,9 +6880,9 @@
       "cause": "The old binding checked the historical Phase 3A measurement against changed Phase 3B source. CI now verifies Phase 3A using its archived commit, then checks the new record."
     }
   ],
-  "source_fingerprint": "735e0bff6021030a43c9ea3a74b0ce1e6bddb1a37ca3ed08df2d2af3d22d11c8",
+  "source_fingerprint": "ad05c66b88ab4876b6bfaba9f01a72d21132dd0018f1be42a443297d86a0f5af",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "d9ada7bff23fef4327f3ae5aeeeec3b90ce1ffc7d184fd0ab1dc233888f5527f",
+  "benchmark_protocol_fingerprint": "3bc3c09aee73ec1bac28dd1f1fec2c5e7b40690ab6001ce3d70e3303f233442b",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -85100,5 +85100,10 @@
     "interpretation": "The compositor continues polling while the copy fence is pending. The measured interval includes prior queued GPU work and fence observation, so it cannot assign duration to the copy command itself, execution on a particular engine, or driver submission. No consumer keyed-mutex timeout occurs. Copy and fence scheduling is unchanged.",
     "next_measurement": "In one serial cut trace, align the submitted copy and signal fence points to same-context DxgKrnl queue packet timestamps. After each tested copy completes, read the existing D3D11 GPU timestamp pair under the producer context lock outside the copy deadline path to separate copy execution from queued work and fence completion. Verify exact matching and event coverage before changing scheduling.",
     "scope": "Raw slot serials and frame or texture identity keys stay in ignored local evidence. Recorder-on results are diagnostic; use the existing recorder-off ordinary pair for any timing qualification."
+  },
+  "malta_proxy_presentation_clock": {
+    "receipt": "docs/benchmarks/malta-preview-clock.json",
+    "receipt_sha256": "4b852df927063dec3a4f2de2f0411b792d032c31f20ca2f25c831849e31e3a48",
+    "test_code": "97564c2a99a45bb2a982fca737c2ff57c89da1a84a0390053eff0982ebb680a3"
   }
 }
