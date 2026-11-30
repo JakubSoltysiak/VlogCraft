@@ -2,6 +2,34 @@
 
 ## Phase 3 convergence
 
+### Root-cause campaign, 1 December 2026
+
+The original camera ranges `[57694, 57814)` and `[57814, 57821)` each reproduced their rejected accelerated output through independent managed Main10 reconstruction and matched closed-GOP encoding. All 127 input, coded and decoded picture identities and the integer picture errors matched their controls. On the seven-frame range, the full managed composition and encoder invocation also reproduced the original video file hash. These failures arise during lossy x265 encoding. [Matched source and encoder evidence](docs/phase3a-quality-context.md).
+
+| Original pictures | Baseline minimum | Explicit repaired minimum | Pictures below 50 dB before / after | Video bytes before / after |
+|---|---:|---:|---:|---:|
+| 120 | 48.546 dB | 51.288 dB | 65 / 0 | 4,063,909 / 10,914,244 |
+| 7 | 49.097 dB | 52.167 dB | 6 / 0 | 229,886 / 715,973 |
+
+The repair kept the saved Slow preset, CRF 20 and complete HEVC configuration. It applied an explicit block quantization offset only to the rejected intervals. The contiguous standalone output passed independent checks of all 127 final Main10 pictures, 127 picture-associated HDR10+ records and 101,600 original stereo sample positions per channel with the original AAC packet clock. The ordinary checkpoint grid still requires a separately verified repair admission and restart policy. [Repair and verification procedure](docs/phase3a-quality-context.md).
+
+On the existing original grid, the study encoded only `[7217, 7233)` and joined it to the verified `[6901, 7217)` camera/photograph delivery. All 332 final Main10 pictures, 332 HDR10+ records and 265,600 original sample positions per channel passed. The entire previous decoded prefix matched. The 16 new pictures scored at least 54.916 dB and the combined minimum remained 52.457 dB. The current checkout reopened the verified output in 16.961 s with identical bytes. [Source intervals and checkpoint reuse](docs/phase3a-quality-context.md).
+
+The default-policy playback diagnostic matched 42 decoder floor/successor pictures across seven backward cuts and another 66 across eleven cuts. At cut 90 in the second capture, three same-picture decoder packets retired 19.727, 54.194 and 92.759 ms after the boundary. The compositor submitted those surfaces and the CPU returned from `Present` within 0.684 ms. The graphics packet retired at 103.001 ms, measured GPU composition took 2.562 ms, and DXGI identified display at 105.828 ms. The trace establishes late GPU readiness on the ordinary path. The exact kernel wait edge and per-picture video decode execution duration remain unobserved. [Instrumented and historical results](docs/phase3b-ordinary-dependency.md).
+
+The development worker now prefers an existing key picture only at the first picture of an adopted backward cut when clip, transport generation, decoder pool, floor PTS and successor PTS match. Direct readback gave byte-identical NV12 and P010 compositor outputs for the two surfaces. The diagnostic replay displayed all eleven cuts within 6.088–13.262 ms of their boundaries. Fresh decode work still finished later. There was no additional retained frame allocation. [Implementation and physical evidence](docs/phase3b-ordinary-dependency.md).
+
+| Recorder-off 958 × 539, three UHD60 layers | Distinct FPS | Skips | Maximum active gap |
+|---|---:|---:|---:|
+| Forward, frozen | 59.304 | 35 | 412.825 ms |
+| Forward, corrected | 59.752 | 0 | 34.423 ms |
+| Reverse, corrected | 59.554 | 0 | 47.217 ms |
+| Reverse, frozen | 59.679 | 0 | 31.387 ms |
+
+All four trials reached frame 3599 with 2,880,000 PCM frames, zero underruns and zero surviving processes. The corrected worker passed both comparison orders. The frozen forward run accumulated all 35 skips before the first backward cut. The separate instrumented evidence establishes the improvement at the cuts. [Worker, host, timing protocol and per-attempt diagnostics](docs/phase3b-ordinary-dependency.md).
+
+The Windows source host reproduced the superseded-start leak on the frozen controller. Its correction left exactly one current worker and zero workers after Stop. The export control completed a late write after cancellation. The corrected export reaped the child before that write, preserved the existing master and completed the retry. [Unit and Windows fault controls](docs/benchmarks/convergence/windows-worker-lifetime.json).
+
 A clean Git for Windows extraction exposed a source-identity mismatch when reopening the verified 316-picture master. Pinning the join coordinator's checkout line endings restored exact receipt reuse in 18.000 s. All 12 protected files retained their bytes, file IDs and modification times. The eight-stage integrated matrix was repeated with the checkout regression fixture. [Matched Windows checkout results](docs/benchmarks/convergence/ledger-003.json).
 
 The continuation of draft #27 passed the full local offline Windows suite (335 Python tests in 117.363 s, zero skips) and all 41 JavaScript tests. The final cross-phase matrix passed all eight stages, including actual native rewind and source-timebase checks, WARP device-loss fallback and a process-limited allocation failure. Each stage left zero owned processes. Two original projects and their 31 linked files matched the retained SHA-256 manifest. The local daily-editing MSI still matches the #26 artifact. [Continuation matrix and exact binaries](docs/benchmarks/convergence/continuation-matrices.json) · [Chronological ledger](docs/benchmarks/convergence/ledger-002.json).

@@ -2,9 +2,9 @@
 
 | Convergence candidate | Status | Verified scope |
 | --- | --- | --- |
-| Original-camera HDR10+ audit | Tested subset | A bounded 120-picture UHD60 comparison preserved the complete master bytes and exact original audio. A fresh join verified 240 adjacent pictures, their HDR10+ records and 192,000 original samples per channel. Full-length delivery is open. |
-| Native playback | Partial | The real seek/edit recovery and 18 generation-matched edit intervals passed. Early rewind retry failed the reversed ordinary gate. The original shared-device worker remains the default. |
-| Cache, PCM and WebView release | Tested subset | Real Windows long-path publication and reopen, cancelled native audio admission, export scratch rollback and confirmed WebView close have scoped qualification. Physical device recovery and long-session qualification remain open. |
+| Original-camera HDR10+ audit | Tested subset | Verified scopes include a 332-picture original camera/photograph join and an explicit quality repair delivering 127 UHD60 Main10 pictures, 127 HDR10+ records and 101,600 original stereo sample positions per channel. Ordinary repaired checkpoint admission and full-length delivery are open. |
+| Native playback | Partial | The shared-device exact-key-picture correction passed both original three-layer comparison orders with zero skips, underruns or survivors. It keeps NV12/P010 readback parity. Long-session and multi-workstation release qualification remain open. |
+| Cache, PCM and WebView release | Tested subset | Real Windows tests cover long-path cache publication, superseded native starts, PCM release, export child cancellation and retry, scratch rollback and confirmed WebView close. Physical device recovery and long-session qualification remain open. |
 
 [Measurements and rollback package](docs/PHASE_3_CONVERGENCE.md).
 
