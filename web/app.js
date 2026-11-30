@@ -40,12 +40,16 @@ function sel(){for(const t of state.tracks){const c=t.clips.find(c=>c.id===selec
 function trackById(id){return state.tracks.find(t=>t.id===id);}
 function assetById(id){return state.assets.find(a=>a.id===id);}
 function defaultTrack(kind){return [...state.tracks].reverse().find(t=>t.type===kind);}
-function clipFromAsset(a,trackType){return {id:uid(),assetId:a.id,kind:trackType==='audio'?'audio':a.kind,position:0,start:0,end:a.kind==='image'?5:a.duration,speed:1,volume:1,opacity:1,scale:1,x:0,y:0,grade:'neutral',fit:'contain',fadeIn:0,fadeOut:0,locked:false};}
+function clipFromAsset(asset, position=0, trackType=null){
+ const kind=trackType==='audio'?'audio':asset.kind;
+ return {id:uid(),assetId:asset.id,kind,position,start:0,end:asset.kind==='image'?5:Math.max(1/sequenceRate(),asset.duration||5),
+   speed:1,volume:1,opacity:1,scale:1,x:0,y:0,grade:'neutral',fit:'contain',fadeIn:0,fadeOut:0,locked:false};
+}
 function canPlace(a,track){return !!(a&&track&&(track.type==='audio'?a.hasAudio:a.kind!=='audio'));}
 function placementArgs(a,track,at,marks){
  if(!a||a.missing)throw Error('Relink the missing source before placing it');
  if(!canPlace(a,track))throw Error('That file type cannot go on this track');
- const clip=clipFromAsset(a,track.type);
+ const clip=clipFromAsset(a,0,track.type);
  if(marks)Object.assign(clip,marks);
  applyDefaultMotion(clip);
  return {trackId:track.id,at,clip,removed:new Set(state.output.removedMedia)};

@@ -34,6 +34,12 @@ def slates(folder):
 def verify_workspace(page, results):
     signature = """() => JSON.stringify([state.tracks,state.output,editingIds(),playhead,
         isPlaying,$('previewSource').value,$('playbackEngine').value])"""
+    assert page.evaluate("""() => {
+      const asset={id:'clock-probe',kind:'video',duration:9};
+      const picture=clipFromAsset(asset,1.5,'video'), sound=clipFromAsset(asset,1.5,'audio');
+      return picture.position===1.5 && sound.position===1.5 && picture.kind==='video' &&
+        sound.kind==='audio' && picture.end===sound.end && picture.id!==sound.id;
+    }""")
     baseline = page.evaluate(signature)
     audit = {}
     for label in ('File','Edit','Timeline','Clip','View','Tools','Help'):
