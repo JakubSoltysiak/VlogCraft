@@ -6882,7 +6882,7 @@
   ],
   "source_fingerprint": "880166d2eccffa1179bf9d3c124b12177b1af7d48299269db38f64907ec30ba3",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "d41169d5d85a5bf93cc734c93438f7be16f1d4e047d864630650ecda67efaf07",
+  "benchmark_protocol_fingerprint": "09a90e4b7b8d37cb3fd0ee4d0b6c198882c663e03bd543c6c72d67c3641a1fcc",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
