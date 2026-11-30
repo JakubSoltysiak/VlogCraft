@@ -79,6 +79,20 @@ class NativeTransport(unittest.TestCase):
    self.assertEqual(c.generation,3)
    self.assertEqual(c.seek(12,3),{'generation':4})
   finally:c.close()
+ def test_abandoned_pcm_before_first_read_reaps_encoder_and_allows_retry(self):
+  c=native_playback.Controller(None,self.root,self.root);c.snapshot=self.audio_state();c.generation=1
+  try:
+   samples,end,stream=c.audio(1,0)
+   process,=c.audio_processes
+   stream.close()
+   self.assertIsNotNone(process.poll())
+   self.assertTrue(process.stdout.closed)
+   self.assertFalse(c.audio_processes)
+   self.assertFalse(list(c.cache.glob('pcm-*')))
+   retry,again,data=c.audio(1,0)
+   self.assertEqual((samples,end),(retry,again))
+   self.assertEqual(len(b''.join(data)),retry*4)
+  finally:c.close()
  def test_obsolete_pcm_cancels_and_reaps(self):
   s=self.audio_state();c=native_playback.Controller(None,self.root,self.root);c.snapshot=s;c.generation=1
   samples,end,chunks=c.audio(1,0);next(chunks);old=list(c.audio_processes)

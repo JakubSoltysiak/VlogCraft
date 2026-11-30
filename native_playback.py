@@ -197,6 +197,9 @@ class Controller:
   def chunks():
    count=0
    try:
+    # Enter the cleanup scope before HTTP headers can be written. Closing an
+    # unstarted generator otherwise leaves its already launched encoder alive.
+    yield None
     while count<samples*4:
      with self.guard:
       if self.generation!=generation:raise ValueError('Native audio superseded')
@@ -209,4 +212,6 @@ class Controller:
     self._terminate(p);p.stdout.close()
     with self.guard:self.audio_processes.discard(p)
     folder.cleanup()
-  return samples,end,chunks()
+  stream=chunks()
+  next(stream)
+  return samples,end,stream

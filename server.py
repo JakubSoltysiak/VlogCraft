@@ -1065,8 +1065,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not self.check_origin() or self.headers.get('Sec-Fetch-Site')=='cross-site':return self.json_response({'error':'Forbidden origin'},403)
                 if not NATIVE_PLAYBACK:raise ValueError('Native preview is unavailable')
                 args=parse_qs(parsed.query);samples,end,stream=NATIVE_PLAYBACK.audio(int(args['generation'][0]),int(args['frame'][0]))
-                self.send_response(200);self.send_header('Content-Type','application/octet-stream');self.send_header('Content-Length',str(samples*4));self.send_header('X-End-Frame',str(end));self.send_header('Cache-Control','no-store');self.end_headers()
                 try:
+                    self.send_response(200);self.send_header('Content-Type','application/octet-stream');self.send_header('Content-Length',str(samples*4));self.send_header('X-End-Frame',str(end));self.send_header('Cache-Control','no-store');self.end_headers()
                     for chunk in stream:self.wfile.write(chunk)
                 except (BrokenPipeError,ConnectionError,ValueError):self.close_connection=True
                 finally:stream.close()
