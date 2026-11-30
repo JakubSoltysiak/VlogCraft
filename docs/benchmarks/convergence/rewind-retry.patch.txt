@@ -1,0 +1,54 @@
+--- a/native/player.cpp
++++ b/native/player.cpp
+@@ -159,10 +159,12 @@
+    producers.clear();currentClip.clear();parked.clear();lastActive.clear();retryOnFailure.clear();
+    useHandoff=false;ready=false;retrySharedPicture=true;++handoffFallbacks;
+   };
+-  auto primeRewinds=[&](int64_t frame,int64_t epoch){
+-   if(software||selected.size()<2)return;
++  auto primeRewinds=[&](int64_t frame,int64_t epoch,unsigned eligible){
++   unsigned retry=0;
++   if(software||selected.size()<2)return 0u;
+    // Stagger the leads when same-file backwards boundaries coincide.
+    for(size_t layer=0;layer<selected.size();layer++){
++    if(!(eligible&(1u<<layer)))continue;
+     auto* c=selected[layer].first;
+     const auto lead=c->end-frame;
+     if(lead<1||lead>3-(int64_t)layer)continue;
+@@ -175,10 +177,14 @@
+       const auto& lane=handoff.lanes[layer];
+       return !useHandoff||(lane&&lane->coversRemaining(outgoing,epoch));
+      });
++     if(!primed)retry|=1u<<layer;
+      if(primed&&handoffTrace)handoffTrace->add("prime_rewind",0,(int)layer,epoch,frame);
+     }
+    }
++   return retry;
+   };
++  unsigned retryRewindMask=0;
++
+   while(!input.stop){
+    double loopGap=seconds(lastLoop)*1000;lastLoop=Clock::now();
+    {WatchStage stage("dispatch_messages");MSG message;while(PeekMessageW(&message,nullptr,0,0,PM_REMOVE)){TranslateMessage(&message);DispatchMessageW(&message);}}
+@@ -226,8 +232,10 @@
+        handoff.service(i,*clip,picture,*producers.at(clip->asset),frame,epoch,renderer.device);
+       }
+      }catch(const std::runtime_error&){fallbackFromHandoff();continue;}
+-     if(playing)primeRewinds(frame,epoch);
+-    }
++     if(playing)primeRewinds(frame,epoch,7);
++    }
++    if(!useHandoff&&playing&&selectedForDrawnFrame&&retryRewindMask)
++     retryRewindMask=primeRewinds(frame,epoch,retryRewindMask);
+     if(seconds(lastReport)>.1){report("status",frame);lastReport=Clock::now();}
+     WatchStage stage("wait_clock_deadline");
+     deadline.wait(playing?std::clamp<int64_t>(av_rescale_q(previous+1,av_inv_q(plan.rate),AV_TIME_BASE_Q)-us,100,5000):20000);
+@@ -386,7 +394,7 @@
+    if(useHandoff&&!selected.empty())++handoffDraws;
+    if(flight&&(previous!=frame||drawnGeneration!=epoch))flight->submit.set({frame,epoch,flight->now()});
+    if(traceCompletion&&epoch==completion.generation&&frame==plan.end-1&&!completion.draw)completion.draw=CompletionStamps::now();
+-   if(playing)primeRewinds(frame,epoch);
++   retryRewindMask=playing?primeRewinds(frame,epoch,7):0;
+    releaseRefills();
+    if(!first)first=seconds(launch);
+    previous=frame;drawnGeneration=generation;

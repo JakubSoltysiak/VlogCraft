@@ -1,0 +1,305 @@
+{
+  "base": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+  "build": {
+    "head_at_build": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+    "native_build_inputs_sha256": "a749887650c17a537794244d772c29d72a7e0f1b7e5b1aeba4add3a34f7ca140",
+    "worker": {
+      "sha256": "76336dcb8d5d0a586657a77a7bfec4cca4709d0d389f0ddd2da5fa79837e8210"
+    }
+  },
+  "experiment_patch_sha256": "c1f3cf15a3c469a0c0cf24c452e69257ea857bcfbc959b8fd5c69c34444e174d",
+  "control_package": "8047cde8308fe394abc2fa2c6543d6c02f8b5dd2dc6ed7accfdb34e76daa0cf5",
+  "fixture_sha256": [
+    "b9afde2760e3fdbcc551d0f15563e3cd2f88f5ea96d5484d91b39c7bfb5a8b8c",
+    "135a23fe7a9160719d52c0048b0da5c5023dddef1f965b3a9f79db34c8361d9f",
+    "9e5eb133025e13f751ff7094868d6cfca64611c7d6f65569c4f9c6de0fead75a"
+  ],
+  "window": "60s; original synchronized 0/.5/1-second source offsets, 3 video and 3 audio layers, 3840x2160/60, audio master 48000 Hz",
+  "trials": [
+    {
+      "trial": "pair-1-1-r",
+      "valid": true,
+      "gate": {
+        "at_least_59_5_fps": false,
+        "under_30_skips": true,
+        "at_most_100ms_gap": true
+      },
+      "controls": {
+        "supervisor_passed": true,
+        "exact_editor_geometry": true,
+        "ac_observed": true,
+        "visible_foreground_unobscured": true,
+        "owned_process_cleanup": true,
+        "exact_audio_and_endpoint": true,
+        "declared_workload": true,
+        "expected_hold_counters": true,
+        "matched_binary_and_flag": true,
+        "native_recorders_off": true,
+        "effective_bounded_poll_policy": true,
+        "display_unchanged": true,
+        "observer_protocol": true
+      },
+      "host": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+      "worker": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "fps": 59.49152766572159,
+      "skips": 1,
+      "gap_ms": 42.7388,
+      "interval": {
+        "count": 3597,
+        "mean_ms": 16.6713,
+        "p50_upper_ms": 16.7,
+        "p95_upper_ms": 17.8,
+        "p99_upper_ms": 18.6,
+        "max_ms": 42.7388,
+        "overflow_100ms": 0
+      },
+      "preview_px": [
+        958,
+        539
+      ],
+      "conditions": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168
+      },
+      "final": 3599,
+      "samples": 2880000,
+      "underruns": 0,
+      "rss_MiB": 3850.8,
+      "gpu_process_memory_MiB": {
+        "Dedicated Usage": 142.8,
+        "Shared Usage": 2711.86
+      },
+      "cpu_machine_pct": 6.19,
+      "system_cpu_pct_range": [
+        0.0,
+        47.8
+      ],
+      "available_memory_MiB_min": 7839,
+      "survivors": 0,
+      "adopted_per_decoder": [
+        39,
+        39,
+        39
+      ],
+      "queue_plus_tail_peak": 4
+    },
+    {
+      "trial": "pair-1-2-f",
+      "valid": true,
+      "gate": {
+        "at_least_59_5_fps": true,
+        "under_30_skips": true,
+        "at_most_100ms_gap": true
+      },
+      "controls": {
+        "supervisor_passed": true,
+        "exact_editor_geometry": true,
+        "ac_observed": true,
+        "visible_foreground_unobscured": true,
+        "owned_process_cleanup": true,
+        "exact_audio_and_endpoint": true,
+        "declared_workload": true,
+        "expected_hold_counters": true,
+        "matched_binary_and_flag": true,
+        "native_recorders_off": true,
+        "effective_bounded_poll_policy": true,
+        "display_unchanged": true,
+        "observer_protocol": true
+      },
+      "host": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+      "worker": "76336dcb8d5d0a586657a77a7bfec4cca4709d0d389f0ddd2da5fa79837e8210",
+      "fps": 59.55809811358382,
+      "skips": 1,
+      "gap_ms": 43.3048,
+      "interval": {
+        "count": 3597,
+        "mean_ms": 16.6717,
+        "p50_upper_ms": 16.7,
+        "p95_upper_ms": 17.8,
+        "p99_upper_ms": 18.6,
+        "max_ms": 43.3048,
+        "overflow_100ms": 0
+      },
+      "preview_px": [
+        958,
+        539
+      ],
+      "conditions": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168
+      },
+      "final": 3599,
+      "samples": 2880000,
+      "underruns": 0,
+      "rss_MiB": 3699.7,
+      "gpu_process_memory_MiB": {
+        "Dedicated Usage": 192.27,
+        "Shared Usage": 2684.61
+      },
+      "cpu_machine_pct": 6.01,
+      "system_cpu_pct_range": [
+        0.0,
+        37.7
+      ],
+      "available_memory_MiB_min": 8168,
+      "survivors": 0,
+      "adopted_per_decoder": [
+        39,
+        39,
+        38
+      ],
+      "queue_plus_tail_peak": 4
+    },
+    {
+      "trial": "pair-2-1-f",
+      "valid": true,
+      "gate": {
+        "at_least_59_5_fps": false,
+        "under_30_skips": true,
+        "at_most_100ms_gap": false
+      },
+      "controls": {
+        "supervisor_passed": true,
+        "exact_editor_geometry": true,
+        "ac_observed": true,
+        "visible_foreground_unobscured": true,
+        "owned_process_cleanup": true,
+        "exact_audio_and_endpoint": true,
+        "declared_workload": true,
+        "expected_hold_counters": true,
+        "matched_binary_and_flag": true,
+        "native_recorders_off": true,
+        "effective_bounded_poll_policy": true,
+        "display_unchanged": true,
+        "observer_protocol": true
+      },
+      "host": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+      "worker": "76336dcb8d5d0a586657a77a7bfec4cca4709d0d389f0ddd2da5fa79837e8210",
+      "fps": 59.33306255750532,
+      "skips": 20,
+      "gap_ms": 117.923,
+      "interval": {
+        "count": 3578,
+        "mean_ms": 16.7601,
+        "p50_upper_ms": 16.7,
+        "p95_upper_ms": 17.8,
+        "p99_upper_ms": 18.8,
+        "max_ms": 117.923,
+        "overflow_100ms": 2
+      },
+      "preview_px": [
+        958,
+        539
+      ],
+      "conditions": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168
+      },
+      "final": 3599,
+      "samples": 2880000,
+      "underruns": 0,
+      "rss_MiB": 3894.8,
+      "gpu_process_memory_MiB": {
+        "Dedicated Usage": 180.16,
+        "Shared Usage": 2747.11
+      },
+      "cpu_machine_pct": 6.34,
+      "system_cpu_pct_range": [
+        0.0,
+        40.2
+      ],
+      "available_memory_MiB_min": 7712,
+      "survivors": 0,
+      "adopted_per_decoder": [
+        39,
+        39,
+        39
+      ],
+      "queue_plus_tail_peak": 4
+    },
+    {
+      "trial": "pair-2-2-r",
+      "valid": true,
+      "gate": {
+        "at_least_59_5_fps": true,
+        "under_30_skips": true,
+        "at_most_100ms_gap": true
+      },
+      "controls": {
+        "supervisor_passed": true,
+        "exact_editor_geometry": true,
+        "ac_observed": true,
+        "visible_foreground_unobscured": true,
+        "owned_process_cleanup": true,
+        "exact_audio_and_endpoint": true,
+        "declared_workload": true,
+        "expected_hold_counters": true,
+        "matched_binary_and_flag": true,
+        "native_recorders_off": true,
+        "effective_bounded_poll_policy": true,
+        "display_unchanged": true,
+        "observer_protocol": true
+      },
+      "host": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+      "worker": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "fps": 59.90765000215204,
+      "skips": 0,
+      "gap_ms": 28.5133,
+      "interval": {
+        "count": 3598,
+        "mean_ms": 16.6667,
+        "p50_upper_ms": 16.7,
+        "p95_upper_ms": 17.8,
+        "p99_upper_ms": 18.7,
+        "max_ms": 28.5133,
+        "overflow_100ms": 0
+      },
+      "preview_px": [
+        958,
+        539
+      ],
+      "conditions": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168
+      },
+      "final": 3599,
+      "samples": 2880000,
+      "underruns": 0,
+      "rss_MiB": 3634.2,
+      "gpu_process_memory_MiB": {
+        "Dedicated Usage": 183.54,
+        "Shared Usage": 2632.86
+      },
+      "cpu_machine_pct": 6.24,
+      "system_cpu_pct_range": [
+        0.0,
+        48.1
+      ],
+      "available_memory_MiB_min": 7998,
+      "survivors": 0,
+      "adopted_per_decoder": [
+        39,
+        39,
+        39
+      ],
+      "queue_plus_tail_peak": 4
+    }
+  ],
+  "disposition": "Reject. Both orders required; reversal failed FPS and active gap."
+}

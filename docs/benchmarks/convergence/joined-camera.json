@@ -1,0 +1,325 @@
+{
+  "source_commit": "d547d03501057531519b4c834f66dc7f8c0870d7",
+  "absolute_frame_range": [
+    36961,
+    37201
+  ],
+  "boundary_frame": 37081,
+  "newly_verified_slots": [
+    248
+  ],
+  "reused_slots_at_extension": [
+    249
+  ],
+  "reused_slots_at_assembly": [
+    248,
+    249
+  ],
+  "read_only_coordinator_validated_slots": [
+    248,
+    249
+  ],
+  "checkpoint_sha256": [
+    "befadf1c31fffa1f561ffe5c342f49968256f38b64365b6d8160331e58b75d49",
+    "4c43ac494d3ee061558d447b41977ecfc985d9563016180136652cd1ae25e866"
+  ],
+  "master_sha256": "33e9386da410e6a57975ccb834b3bbd271929652a95c93b340c7e6fef2113c74",
+  "prior_slot_receipts_and_artifacts_unchanged": true,
+  "baseline_scratch_bytes": 1426171,
+  "unchanged_archive_identities": 37,
+  "preflight_free_scratch_bytes": [
+    141912080384,
+    141911117824
+  ],
+  "preflight_scratch_budget_bytes": [
+    1105277824,
+    1256813824
+  ],
+  "nominal_full_project_scratch_headroom": true,
+  "whole_project_slots_missing": 627,
+  "external_observations": {
+    "extend": {
+      "external_wall_seconds": 208.08235649997368,
+      "all_samples_on_ac": true,
+      "sampled_peak_tree_bytes": 3697360896,
+      "minimum_available_memory_bytes": 9347493888,
+      "sampled_peak_scratch_bytes": 2477495,
+      "owned_survivors": 0,
+      "exit_code": 0,
+      "gpu_observer": {
+        "observer_cost": {
+          "sample_calls": 399,
+          "total_wall_seconds": 1.0645869001746178,
+          "maximum_sample_wall_ms": 6.919600011315197,
+          "mean_sample_wall_ms": 2.668137594422601,
+          "maximum_engine_instances": 752,
+          "maximum_memory_instances": {
+            "Dedicated Usage": 69,
+            "Shared Usage": 69
+          }
+        },
+        "peak_process_gpu_memory_MiB": {
+          "Dedicated Usage": 39.56,
+          "Shared Usage": 83.95
+        },
+        "memory_counter_errors": {},
+        "samples": 399,
+        "unavailable": null,
+        "peak_engine_percent": {
+          "3D": 0,
+          "Copy": 0,
+          "Compute 0": 0,
+          "Timer 0": 0,
+          "Security 1": 0,
+          "Video JPEG 0": 0,
+          "Video Processor": 0,
+          "Video Codec Engine": 0
+        },
+        "mean_engine_percent": {
+          "3D": 0.0,
+          "Copy": 0.0,
+          "Compute 0": 0.0,
+          "Timer 0": 0.0,
+          "Security 1": 0.0,
+          "Video JPEG 0": 0.0,
+          "Video Processor": 0.0,
+          "Video Codec Engine": 0.0
+        }
+      }
+    },
+    "publish": {
+      "external_wall_seconds": 62.203100999991875,
+      "all_samples_on_ac": true,
+      "sampled_peak_tree_bytes": 1306476544,
+      "minimum_available_memory_bytes": 11897987072,
+      "sampled_peak_scratch_bytes": 85784346,
+      "owned_survivors": 0,
+      "exit_code": 0,
+      "gpu_observer": {
+        "observer_cost": {
+          "sample_calls": 120,
+          "total_wall_seconds": 0.23720140021760017,
+          "maximum_sample_wall_ms": 3.249199944548309,
+          "mean_sample_wall_ms": 1.9766783351466681,
+          "maximum_engine_instances": 744,
+          "maximum_memory_instances": {
+            "Dedicated Usage": 68,
+            "Shared Usage": 68
+          }
+        },
+        "peak_process_gpu_memory_MiB": {
+          "Dedicated Usage": 0.0,
+          "Shared Usage": 0.0
+        },
+        "memory_counter_errors": {},
+        "samples": 120,
+        "unavailable": null,
+        "peak_engine_percent": {},
+        "mean_engine_percent": {}
+      }
+    },
+    "continuity": {
+      "external_wall_seconds": 14.51038479997078,
+      "all_samples_on_ac": true,
+      "sampled_peak_tree_bytes": 726536192,
+      "minimum_available_memory_bytes": 12397735936,
+      "sampled_peak_scratch_bytes": 3611551,
+      "owned_survivors": 0,
+      "exit_code": 0,
+      "gpu_observer": {
+        "observer_cost": {
+          "sample_calls": 28,
+          "total_wall_seconds": 0.055280800035689026,
+          "maximum_sample_wall_ms": 2.4158000014722347,
+          "mean_sample_wall_ms": 1.9743142869888939,
+          "maximum_engine_instances": 744,
+          "maximum_memory_instances": {
+            "Dedicated Usage": 68,
+            "Shared Usage": 68
+          }
+        },
+        "peak_process_gpu_memory_MiB": {
+          "Dedicated Usage": 0.0,
+          "Shared Usage": 0.0
+        },
+        "memory_counter_errors": {},
+        "samples": 28,
+        "unavailable": null,
+        "peak_engine_percent": {},
+        "mean_engine_percent": {}
+      }
+    },
+    "readiness": {
+      "external_wall_seconds": 17.52614899998298,
+      "all_samples_on_ac": true,
+      "sampled_peak_tree_bytes": 55607296,
+      "minimum_available_memory_bytes": 13056401408,
+      "sampled_peak_scratch_bytes": 1,
+      "owned_survivors": 0,
+      "exit_code": 0,
+      "gpu_observer": {
+        "observer_cost": {
+          "sample_calls": 34,
+          "total_wall_seconds": 0.06249420007225126,
+          "maximum_sample_wall_ms": 2.6280999882146716,
+          "mean_sample_wall_ms": 1.83806470800739,
+          "maximum_engine_instances": 744,
+          "maximum_memory_instances": {
+            "Dedicated Usage": 68,
+            "Shared Usage": 68
+          }
+        },
+        "peak_process_gpu_memory_MiB": {
+          "Dedicated Usage": 0.0,
+          "Shared Usage": 0.0
+        },
+        "memory_counter_errors": {},
+        "samples": 34,
+        "unavailable": null,
+        "peak_engine_percent": {},
+        "mean_engine_percent": {}
+      }
+    }
+  },
+  "continuity": {
+    "decoded_hashes_matched": 240,
+    "hdr10plus_records": 240,
+    "unchanged_hdr10plus_records_on_reused_slot": 120,
+    "absolute_boundary_frame": 37081,
+    "absolute_frames": [
+      37080,
+      37081
+    ],
+    "delivered_presentation_ticks": [
+      238000,
+      240000
+    ],
+    "delivered_time_base": "1/120000",
+    "boundary_decoded_sha256": [
+      "0bccb768ead94be975329298fc05edaad37c19de0477641c90bfc3e3929cee36",
+      "fd707c226a815422587d011a7e66c3561d87403cf3f3db88fca7c453ab4400bf"
+    ],
+    "source_pts": [
+      44818051,
+      44819551
+    ],
+    "source_dts": [
+      44818051,
+      44819551
+    ],
+    "source_time_base": "1/90000",
+    "raw_input_quality": [
+      {
+        "canonical_audit_windows": 2,
+        "encoder_input_hash_chain": "4956d602b020f985dc3a1eb92517a476f296f39b64465041d2b0f2b3e60121b3",
+        "encoder_input_hashes_checked": 120,
+        "minimum_psnr_db": 53.00802649840226,
+        "minimum_absolute_frame": 37031,
+        "raster_and_decode_audit_seconds": 59.839871799980756
+      },
+      {
+        "canonical_audit_windows": 2,
+        "encoder_input_hash_chain": "8ecb367907cfe1de1999d57fcee92e096d34c97e50abcb23fab3e84228ccda86",
+        "encoder_input_hashes_checked": 120,
+        "minimum_psnr_db": 55.07655747370566,
+        "minimum_absolute_frame": 37199,
+        "raster_and_decode_audit_seconds": 36.995073799975216
+      }
+    ],
+    "pcm_comparison": {
+      "absolute_samples": [
+        29568800,
+        29664800,
+        29760800
+      ],
+      "left_sha256": "71d2d091fe4eb498d1fab5dc1d6745f51d0de7544c8689672b106bacae70d1f6",
+      "right_sha256": "a099f0e7d36b4a6bf99cee7238b9fa5da7ed7651197b30c5d8689c1769544552",
+      "joined_sha256": "51c8de216951176d94b0b96fbe1ec55a412da7c4f17b537ac9b102c775f3fdb4"
+    },
+    "original_aac": {
+      "aac_packet_sha256": "68ffcd6eba6a0619f868cd1a1ac2c5027430d53c4e4b03513e662b1209b959ad",
+      "aac_priming_samples": 1024,
+      "audio_endpoint_samples": 192000,
+      "decoded_including_aac_tail_samples": 192000,
+      "decoded_pcm_sha256": "dd004e617e8d71044c2c538f8693fad2d1f25b633d7306a3632ca6b835c9d86f"
+    }
+  },
+  "live_worktree_read_only_coordinator": {
+    "source_head": "d547d03501057531519b4c834f66dc7f8c0870d7",
+    "entry_point": "benchmarks/phase3a_original_project.py",
+    "entry_point_sha256": "7c758b0a3f470766972a379811e0dde066ec869dd37b047b23237cd4bedb464e",
+    "implementation_files_matching_source_before_and_after": 34,
+    "session_implementation_sha256": "9b476fc1d3292cd8e1dde0e2b37dc017a3a79ccf3fa229b90d5c1c3e74a6af98",
+    "same_pinned_assets_and_tools": true,
+    "mapped_scene": 13,
+    "verified_slots": [
+      248,
+      249
+    ],
+    "verified_absolute_frame_ranges": [
+      [
+        36961,
+        37081
+      ],
+      [
+        37081,
+        37201
+      ]
+    ],
+    "verified_pictures": 240,
+    "unchanged_checkpoint_sha256": [
+      "befadf1c31fffa1f561ffe5c342f49968256f38b64365b6d8160331e58b75d49",
+      "4c43ac494d3ee061558d447b41977ecfc985d9563016180136652cd1ae25e866"
+    ],
+    "unchanged_joined_master_sha256": "33e9386da410e6a57975ccb834b3bbd271929652a95c93b340c7e6fef2113c74",
+    "unchanged_artifact_and_receipt_count": 9,
+    "whole_project_slots_missing": 627,
+    "external_observation": {
+      "external_wall_seconds": 22.82822570001008,
+      "all_samples_on_ac": true,
+      "sampled_peak_tree_bytes": 54624256,
+      "minimum_available_memory_bytes": 12801458176,
+      "sampled_peak_scratch_bytes": 1,
+      "owned_survivors": 0,
+      "exit_code": 0,
+      "gpu_observer": {
+        "observer_cost": {
+          "sample_calls": 44,
+          "total_wall_seconds": 0.10724750015651807,
+          "maximum_sample_wall_ms": 3.8861000211909413,
+          "mean_sample_wall_ms": 2.4374431853754106,
+          "maximum_engine_instances": 744,
+          "maximum_memory_instances": {
+            "Dedicated Usage": 68,
+            "Shared Usage": 68
+          }
+        },
+        "peak_process_gpu_memory_MiB": {
+          "Dedicated Usage": 0.0,
+          "Shared Usage": 0.0
+        },
+        "memory_counter_errors": {},
+        "samples": 44,
+        "unavailable": null,
+        "peak_engine_percent": {},
+        "mean_engine_percent": {}
+      }
+    }
+  },
+  "native_export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+  "failed_attempts": [],
+  "whole_project_readiness": {
+    "all_project_checkpoints_verified": false,
+    "exact_project_frame_and_audio_plan": true,
+    "compatible_codec_configuration": false,
+    "ready_for_separate_assembly_qualification": false,
+    "nominal_scratch_headroom": true,
+    "free_bytes": 141910167552,
+    "pictures": 78427,
+    "samples_per_channel": 62741600,
+    "verified_pictures": 240,
+    "nominal_scratch_budget_bytes": 60897857423
+  },
+  "external_wall_seconds_through_publication": 270.28545749996556,
+  "external_wall_seconds_all_frozen_stages": 302.3219912999193
+}

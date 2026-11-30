@@ -1,5 +1,14 @@
 # Professional editing capability matrix
 
+| Convergence candidate | Status | Verified scope |
+| --- | --- | --- |
+| Original-camera HDR10+ audit | Tested subset | A bounded 120-picture UHD60 comparison preserved the complete master bytes and exact original audio. A fresh join verified 240 adjacent pictures, their HDR10+ records and 192,000 original samples per channel. Full-length delivery is open. |
+| Native playback | Partial | The real seek/edit recovery and 18 generation-matched edit intervals passed. Early rewind retry failed the reversed ordinary gate. The original shared-device worker remains the default. |
+| Cache, PCM and WebView release | Tested subset | Real Windows long-path publication and reopen, cancelled native audio admission, export scratch rollback and confirmed WebView close have scoped qualification. Physical device recovery and long-session qualification remain open. |
+
+[Measurements and rollback package](docs/PHASE_3_CONVERGENCE.md).
+
+
 The [3.6 baseline inclusion matrix](docs/DEVELOPMENT_3_6_BASELINE.md#feature-inclusion-matrix) maps the integrated capabilities to implementation, tests and use restrictions.
 
 Tested means the specific check in VERIFICATION.md passed. Implemented means code is available with further acceptance coverage needed. Partial identifies implemented behavior with material gaps. Missing identifies an unavailable capability. A test result qualifies its fixture and environment.

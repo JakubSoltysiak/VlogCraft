@@ -1,0 +1,732 @@
+{
+  "audit2": {
+    "commit": "4c5344fd38a01f5a2bd2a8a8a825e79fe76e93d0",
+    "source_diff_sha256": "a95de74a4fba1f72ec9dadc97ac5764106ace2645332dbea04baaed9ecb1ff44",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "f81b36d1ec44ede4cb00e0226b2e8549708239d5a06c3a2664e1e2be18336d25",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 15.339,
+        "tests": 13
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.083,
+        "tests": 25
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 2.457,
+        "tests": 23
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.281,
+        "tests": 25
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 8.977,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.375,
+        "source_frame_pairs": 117,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 32.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.807
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 34.576
+    }
+  },
+  "b1-first": {
+    "commit": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+    "source_diff_sha256": "b54ff6a5a86c9ce4e4c46bc819dc137ce43d7f118da6ce71fd2b9c8d03b5a918",
+    "python": "3.11.9",
+    "worker_sha256": "76336dcb8d5d0a586657a77a7bfec4cca4709d0d389f0ddd2da5fa79837e8210",
+    "harness_sha256": "f81b36d1ec44ede4cb00e0226b2e8549708239d5a06c3a2664e1e2be18336d25",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 15.915,
+        "tests": 13
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 1.966,
+        "tests": 24
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 2.344,
+        "tests": 23
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.263,
+        "tests": 25
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 9.041,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.457,
+        "source_frame_pairs": 117,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 16.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.805
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 35.032
+    }
+  },
+  "cache": {
+    "commit": "e42293be9eb641d981345e33036d6faf2dce3db3",
+    "source_diff_sha256": "d2628099a0b0e05c76bb5a94c88a5c7973e827350a837388eb3b0b21557dde93",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "f81b36d1ec44ede4cb00e0226b2e8549708239d5a06c3a2664e1e2be18336d25",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 15.663,
+        "tests": 13
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.054,
+        "tests": 25
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 2.372,
+        "tests": 23
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.248,
+        "tests": 25
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 9.079,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.319,
+        "source_frame_pairs": 117,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 31.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.77
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 34.755
+    }
+  },
+  "final-matrix": {
+    "commit": "d547d03501057531519b4c834f66dc7f8c0870d7",
+    "source_diff_sha256": "03b5387a57391c5e15206c0f0e83ef00ed1da67c87267027de08aeb2cab1b299",
+    "application_fingerprint": "77d36ec22fb4c61cec6f3b99e02cf532380d8971d79ef85f0818de94a1022383",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "1d82a7ef6238bc8f32bf08ef8560b840343786116d4436b2bcb6014fe574541b",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 18.391,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 32.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 14
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.382,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 16.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 25
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 3.215,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 38
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.39,
+        "roles_at_command_exit": [
+          "already exited"
+        ],
+        "drain_ms": 16.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 25
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 9.83,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 16.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.488,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "source_frame_pairs": 120,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 15.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.85,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 39.905
+    }
+  },
+  "focus-matrix": {
+    "commit": "d547d03501057531519b4c834f66dc7f8c0870d7",
+    "source_diff_sha256": "93f3366550440c3256d84f13f4e3fa7ea02808bd4f72b45428fef3ff010cabab",
+    "application_fingerprint": "c2a8a56318973e418deb666ae8be0b28f65f0bd0927414160209c531e4cebf77",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "1d82a7ef6238bc8f32bf08ef8560b840343786116d4436b2bcb6014fe574541b",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 19.262,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 14
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.293,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 16.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 25
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 2.788,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 38
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.383,
+        "roles_at_command_exit": [],
+        "drain_ms": 0.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 27
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 10.069,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 32.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.424,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "source_frame_pairs": 117,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 31.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.887,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 40.472
+    }
+  },
+  "pcm": {
+    "commit": "3b5d74d95cdb2b0497e5d2f4541b0bd2edc65335",
+    "source_diff_sha256": "74985465111fcbe8ef81c79f360d0374e8138257c711f3c9b225face0ca78d08",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "f81b36d1ec44ede4cb00e0226b2e8549708239d5a06c3a2664e1e2be18336d25",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 15.639,
+        "tests": 13
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.189,
+        "tests": 25
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 2.308,
+        "tests": 23
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.301,
+        "tests": 25
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 9.078,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.396,
+        "source_frame_pairs": 117,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 31.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.772
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 34.881
+    }
+  },
+  "rollback": {
+    "commit": "3b5d74d95cdb2b0497e5d2f4541b0bd2edc65335",
+    "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "f81b36d1ec44ede4cb00e0226b2e8549708239d5a06c3a2664e1e2be18336d25",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 15.38,
+        "tests": 13
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.036,
+        "tests": 24
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 2.348,
+        "tests": 23
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.26,
+        "tests": 25
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 8.821,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.419,
+        "source_frame_pairs": 120,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 31.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.846
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 34.295
+    }
+  },
+  "scratch": {
+    "commit": "e0a11a74735e2d7ba68bba9feb5625b5540524df",
+    "source_diff_sha256": "ca98fb1022c80dd1d89ec11f1bc02d8bbba96c62b5a0db96f43dee7537e11899",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "f81b36d1ec44ede4cb00e0226b2e8549708239d5a06c3a2664e1e2be18336d25",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 15.105,
+        "tests": 13
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.05,
+        "tests": 25
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 2.591,
+        "tests": 23
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.243,
+        "tests": 25
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 8.953,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.42,
+        "source_frame_pairs": 120,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 16.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.906
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 34.458
+    }
+  },
+  "t0-control": {
+    "commit": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+    "source_diff_sha256": "b54ff6a5a86c9ce4e4c46bc819dc137ce43d7f118da6ce71fd2b9c8d03b5a918",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "f81b36d1ec44ede4cb00e0226b2e8549708239d5a06c3a2664e1e2be18336d25",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 16.593,
+        "tests": 13
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 1.966,
+        "tests": 24
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 2.471,
+        "tests": 23
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.308,
+        "tests": 25
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 9.288,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.525,
+        "source_frame_pairs": 120,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 32.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.789
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 36.132
+    }
+  },
+  "webrelease": {
+    "commit": "fe064d5f16e036cc422bbffb684ef72fcc439317",
+    "source_diff_sha256": "fe1243b63016ba714da8d0fdbd6baee8c936807dc58b4623707bcf410ca98eb3",
+    "application_fingerprint": "77d36ec22fb4c61cec6f3b99e02cf532380d8971d79ef85f0818de94a1022383",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "398f1a18fc9f8da6f44c3e78c7c0a4e4dd69fce01848081b86dff9b0edddabb9",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 15.709,
+        "children_at_cleanup": 1,
+        "survivors": 0,
+        "tests": 14
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 1,
+      "seconds": 16.03
+    }
+  },
+  "webrelease2": {
+    "commit": "fe064d5f16e036cc422bbffb684ef72fcc439317",
+    "source_diff_sha256": "4784ed0126e671e0256df87cbf64308d81327e65e0c4a6ac66fe23cecd267295",
+    "application_fingerprint": "77d36ec22fb4c61cec6f3b99e02cf532380d8971d79ef85f0818de94a1022383",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "1d82a7ef6238bc8f32bf08ef8560b840343786116d4436b2bcb6014fe574541b",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 15.994,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 14
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.321,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 25
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 3.081,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 38
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.393,
+        "roles_at_command_exit": [
+          "already exited"
+        ],
+        "drain_ms": 32.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 25
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 9.154,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 1
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.42,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "source_frame_pairs": 117,
+        "exact_seek_during_pending_rewind": true,
+        "closed_during_another_pending_rewind": true,
+        "close_ms": 31.0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 1.061,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 16.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "suite": {
+      "exit": 0,
+      "seconds": 36.652
+    }
+  }
+}

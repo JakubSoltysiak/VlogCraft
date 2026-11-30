@@ -1,0 +1,114 @@
+{
+  "change": "Use a 1 MiB Windows anonymous pipe for both independently audited raw Main10 streams.",
+  "disposition": "rejected for deployment; the observed timing difference was smaller than baseline variation",
+  "base_commit": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+  "range_half_open": [
+    37201,
+    37321
+  ],
+  "order": [
+    "default",
+    "1 MiB",
+    "1 MiB",
+    "default"
+  ],
+  "absolute_pcm_endpoint": "NOT MEASURED",
+  "final_mux": "NOT MEASURED",
+  "input_and_artifact_hashes_unchanged": 37,
+  "control_mean_seconds": 52.02671080001164,
+  "candidate_mean_seconds": 51.5237443500082,
+  "observations": [
+    {
+      "arm": "a",
+      "phase_file_sha256": "e1fd0571ef003f5b5f8da5d19d34e46d2a53be2f64f7c9189e717dade8de4407",
+      "absolute_range": [
+        37201,
+        37321
+      ],
+      "measurement_seconds": 50.61480019998271,
+      "decoded_frame_count": 120,
+      "original_chain": "2dde9531c54e9dc05de9a2e1dc1fa59b94cfa8566dfb1cb69c4526f6bb049c0e",
+      "archived_artifact_sha256": "90ad3e07575f974776015006875634ea64f425ed565f08570e3f1fb1cf6b9590",
+      "archived_encoder_inputs_matched": true,
+      "archived_decoded_hashes_matched": true,
+      "archived_squared_errors_matched": true,
+      "minimum_psnr_db": 54.49109699327241,
+      "all_samples_on_ac": true,
+      "external_wall_seconds": 51.61265610001283,
+      "sampled_peak_tree_bytes": 1527623680,
+      "minimum_available_memory_bytes": 11861495808,
+      "sampled_peak_scratch_bytes": 1132,
+      "owned_survivors": 0,
+      "exit_code": 0
+    },
+    {
+      "arm": "b",
+      "phase_file_sha256": "154392576dda951fd0b6649a6c5a77b4ff383f6845b63c3fad1eb1d80a787760",
+      "absolute_range": [
+        37201,
+        37321
+      ],
+      "measurement_seconds": 51.42950260004727,
+      "decoded_frame_count": 120,
+      "original_chain": "2dde9531c54e9dc05de9a2e1dc1fa59b94cfa8566dfb1cb69c4526f6bb049c0e",
+      "archived_artifact_sha256": "90ad3e07575f974776015006875634ea64f425ed565f08570e3f1fb1cf6b9590",
+      "archived_encoder_inputs_matched": true,
+      "archived_decoded_hashes_matched": true,
+      "archived_squared_errors_matched": true,
+      "minimum_psnr_db": 54.49109699327241,
+      "all_samples_on_ac": true,
+      "external_wall_seconds": 52.14456220000284,
+      "sampled_peak_tree_bytes": 1528950784,
+      "minimum_available_memory_bytes": 11819638784,
+      "sampled_peak_scratch_bytes": 1132,
+      "owned_survivors": 0,
+      "exit_code": 0
+    },
+    {
+      "arm": "b",
+      "phase_file_sha256": "154392576dda951fd0b6649a6c5a77b4ff383f6845b63c3fad1eb1d80a787760",
+      "absolute_range": [
+        37201,
+        37321
+      ],
+      "measurement_seconds": 51.61798609996913,
+      "decoded_frame_count": 120,
+      "original_chain": "2dde9531c54e9dc05de9a2e1dc1fa59b94cfa8566dfb1cb69c4526f6bb049c0e",
+      "archived_artifact_sha256": "90ad3e07575f974776015006875634ea64f425ed565f08570e3f1fb1cf6b9590",
+      "archived_encoder_inputs_matched": true,
+      "archived_decoded_hashes_matched": true,
+      "archived_squared_errors_matched": true,
+      "minimum_psnr_db": 54.49109699327241,
+      "all_samples_on_ac": true,
+      "external_wall_seconds": 52.103524399979506,
+      "sampled_peak_tree_bytes": 1527889920,
+      "minimum_available_memory_bytes": 11883888640,
+      "sampled_peak_scratch_bytes": 1132,
+      "owned_survivors": 0,
+      "exit_code": 0
+    },
+    {
+      "arm": "a",
+      "phase_file_sha256": "e1fd0571ef003f5b5f8da5d19d34e46d2a53be2f64f7c9189e717dade8de4407",
+      "absolute_range": [
+        37201,
+        37321
+      ],
+      "measurement_seconds": 53.438621400040574,
+      "decoded_frame_count": 120,
+      "original_chain": "2dde9531c54e9dc05de9a2e1dc1fa59b94cfa8566dfb1cb69c4526f6bb049c0e",
+      "archived_artifact_sha256": "90ad3e07575f974776015006875634ea64f425ed565f08570e3f1fb1cf6b9590",
+      "archived_encoder_inputs_matched": true,
+      "archived_decoded_hashes_matched": true,
+      "archived_squared_errors_matched": true,
+      "minimum_psnr_db": 54.49109699327241,
+      "all_samples_on_ac": true,
+      "external_wall_seconds": 54.18116649996955,
+      "sampled_peak_tree_bytes": 1526173696,
+      "minimum_available_memory_bytes": 11895312384,
+      "sampled_peak_scratch_bytes": 1132,
+      "owned_survivors": 0,
+      "exit_code": 0
+    }
+  ]
+}

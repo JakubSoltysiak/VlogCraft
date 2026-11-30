@@ -1,5 +1,11 @@
 # VlogCraft Studio development qualification
 
+## Phase 3 convergence
+
+The source candidate combines bounded HDR10+ audit, PCM disconnect, export scratch, Windows cache and WebView shutdown fixes. It keeps the original playback worker. The reverse-order native timing trial failed. The protected #26 package remains the daily-editing baseline. [Combined results, gates and identities](docs/PHASE_3_CONVERGENCE.md) · [Per-stage source and worker receipts](docs/benchmarks/convergence/matrices.json).
+
+On the integrated export code, a fresh process joined 240 real camera pictures, 240 HDR10+ records and 192,000 original samples per channel. On the final preview code, the physical paused-seek/edit comparison moved from fallback to picture and PCM generation 5. The 180-second ownership test observed 0 underruns over 18 edits. Both short native timing failures and the incomplete endurances remain visible. [Physical integration and failures](docs/PHASE_3_CONVERGENCE.md#combined-source-host-qualification).
+
 ## Canonical 3.6 development baseline
 
 [Replacement MSI identity, regression and physical acceptance](docs/DEVELOPMENT_3_6_BASELINE.md) · [Branch audit and promotion gates](docs/DEVELOPMENT_3_6_AUDIT.md). The records below describe earlier package revisions.

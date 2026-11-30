@@ -1,0 +1,453 @@
+{
+  "base": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+  "integrated_application": "33641af7138944590bcc476ea65cf8e206b10c49",
+  "integrated_observer": "f425d5dcb6178e3b15614c99f0828d4c063fc90c",
+  "export_snapshot": "d547d03501057531519b4c834f66dc7f8c0870d7",
+  "timeline_units": "Half-open ranges. PCM per channel at 48 kHz.",
+  "invariants": {
+    "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+    "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+    "C": "offline cancellation, project recovery, snapshot and export ownership"
+  },
+  "matrix_binding": "Matrices were run on candidate working changes before commit. Use application_fingerprint, source_diff_sha256, harness_sha256 and exact worker in matrices.json alongside the resulting commit below.",
+  "missing_measurements": "NOT MEASURED unless a receipt supplies a value",
+  "cycles": [
+    {
+      "id": "T0",
+      "source": "3b5d74d95cdb2b0497e5d2f4541b0bd2edc65335",
+      "parent": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+      "disposition": "accept",
+      "hypothesis": "A single serial preflight can identify the first failing cross-phase dependency.",
+      "subsystems": [
+        "test runner",
+        "Windows CI"
+      ],
+      "matrix_keys": [
+        "t0-control"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership"
+      },
+      "measurements": {
+        "evidence": "matrices.json"
+      },
+      "regression": null,
+      "action": "Bind worker and application/harness hashes and stage exits.",
+      "resources": "Physical runtime statistics in individual evidence; unit-test RSS NOT MEASURED."
+    },
+    {
+      "id": "A1",
+      "source": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+      "parent": "923af3de67187bf2a4dda354504871380caae2ed",
+      "disposition": "reject experiment",
+      "hypothesis": "A larger pipe may reduce independent UHD raster audit cost.",
+      "subsystems": [
+        "Main10 transport",
+        "independent audit"
+      ],
+      "matrix_keys": [
+        "t0-control"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "ABBA readback and independent 120-frame hash/error comparisons"
+      },
+      "measurements": {
+        "seconds": [
+          50.615,
+          51.43,
+          51.618,
+          53.439
+        ],
+        "minimum_dB": 54.491,
+        "evidence": "pipe-audit.json"
+      },
+      "regression": "No repeatable advantage relative to control spread.",
+      "action": "Retained default pipe size.",
+      "resources": "Per-arm working set, available RAM and GPU counter details in receipt."
+    },
+    {
+      "id": "B1",
+      "source": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+      "parent": "923af3de67187bf2a4dda354504871380caae2ed",
+      "disposition": "reject experiment",
+      "hypothesis": "A layer may accept an earlier rewind when existing clock wakeups retry declined preparation.",
+      "subsystems": [
+        "shared GPU decoder",
+        "per-layer refill"
+      ],
+      "matrix_keys": [
+        "b1-first",
+        "rollback"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "Four recorder-off physical 3+3 trials and isolated build; native offscreen parity tracked in integration.json"
+      },
+      "measurements": {
+        "evidence": "playback.json",
+        "patch": "rewind-retry.patch.txt",
+        "historical_fenced": [
+          43.788,
+          945,
+          648.758
+        ]
+      },
+      "regression": "Correctness passed. Reverse candidate recorded 59.333 distinct FPS, 20 skips and a 117.923 ms gap.",
+      "action": "Keep canonical shared worker, run rollback A/B/C matrix. No native headers incorporated.",
+      "resources": "Per-arm working set, GPU memory, system CPU and available RAM in receipt."
+    },
+    {
+      "id": "B2",
+      "source": "4c5344fd38a01f5a2bd2a8a8a825e79fe76e93d0",
+      "parent": "3b5d74d95cdb2b0497e5d2f4541b0bd2edc65335",
+      "disposition": "accept",
+      "hypothesis": "A disconnect before streaming starts can leave a PCM child holding its slot.",
+      "subsystems": [
+        "native audio stream",
+        "HTTP teardown"
+      ],
+      "matrix_keys": [
+        "pcm"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "18 PCM/transport tests including real FFmpeg, six Malta monitor observations, VC-EDIT-001/002"
+      },
+      "measurements": {
+        "before": "encoder remains registered on first header disconnect",
+        "after": "slot, child and temporary directory released; exact PCM retry",
+        "evidence": "faults.json"
+      },
+      "regression": "A real monitor then required two forced WebView exits. No PCM request had occurred; matched repeat and baseline ended normally.",
+      "action": "Retain stream fix. Track independent close outlier under C3.",
+      "resources": "No unit-fixture RSS measurement."
+    },
+    {
+      "id": "A2",
+      "source": "e42293be9eb641d981345e33036d6faf2dce3db3",
+      "parent": "4c5344fd38a01f5a2bd2a8a8a825e79fe76e93d0",
+      "disposition": "accept bounded scope",
+      "hypothesis": "Two independently sought audit windows could reduce validation wall time without changing any picture.",
+      "subsystems": [
+        "source cadence",
+        "rotation",
+        "zimg Main10",
+        "audit subprocesses"
+      ],
+      "matrix_keys": [
+        "audit2"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "Real camera [37201,37321); same source and settings; fresh checkpoint and final process per arm"
+      },
+      "measurements": {
+        "end_to_end_s": [
+          229.277,
+          212.345
+        ],
+        "audit_s": [
+          60.827,
+          38.817
+        ],
+        "minimum_dB": 54.491,
+        "all_inputs_pinned": 37,
+        "evidence": "camera-delivery.json"
+      },
+      "regression": null,
+      "action": "Keep single-worker admission and serial fallback.",
+      "resources": "Checkpoint peak tree 3.427 / 3.448 GiB; sampled GPU/available RAM in delivery receipt."
+    },
+    {
+      "id": "C1",
+      "source": "e0a11a74735e2d7ba68bba9feb5625b5540524df",
+      "parent": "e42293be9eb641d981345e33036d6faf2dce3db3",
+      "disposition": "accept",
+      "hypothesis": "Long cache destinations and a failed manifest can lose the preview or leave a stale output.",
+      "subsystems": [
+        "preview renderer",
+        "NTFS publication",
+        "HTTP ranges"
+      ],
+      "matrix_keys": [
+        "cache"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "Real source/candidate/exact-length physical NTFS; permission, interruption and protected-link tests"
+      },
+      "measurements": {
+        "source_length": 226,
+        "destination_length": 268,
+        "before": "WinError 3",
+        "after": "200/206, persisted cache hit, 12 exact PTS, 24000 AAC timeline samples",
+        "evidence": "faults.json"
+      },
+      "regression": "Canonical publish failed. Initial manifest fault also left orphan media.",
+      "action": "Use short same-volume staging and long-path-aware commit with rollback.",
+      "resources": "Unit/NTFS fixture RSS NOT MEASURED."
+    },
+    {
+      "id": "C2",
+      "source": "fe064d5f16e036cc422bbffb684ef72fcc439317",
+      "parent": "e0a11a74735e2d7ba68bba9feb5625b5540524df",
+      "disposition": "accept",
+      "hypothesis": "A catalog rename denial before registration can strand owned workspace files.",
+      "subsystems": [
+        "export scratch",
+        "catalog",
+        "worker ownership"
+      ],
+      "matrix_keys": [
+        "scratch"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "Existing master, unrelated and linked files, lease, denial, retry and registered owner death"
+      },
+      "measurements": {
+        "before": "orphan owner marker and unregistered storage",
+        "after": "retry succeeds and existing/foreign files preserved",
+        "evidence": "matrices.json"
+      },
+      "regression": "Injected initial registration denial leaked scratch and temporary catalog.",
+      "action": "Acquire lease before writing scratch and use file identities for constrained rollback.",
+      "resources": "Unit fixture RSS NOT MEASURED."
+    },
+    {
+      "id": "C3",
+      "source": "df94d9ff76fd0669057feea42c0f70ed5f98b681",
+      "parent": "fe064d5f16e036cc422bbffb684ef72fcc439317",
+      "disposition": "accept scoped recovery",
+      "hypothesis": "Dispose the WebView explicitly on the UI thread after close and save approval, then observe normal browser exit.",
+      "subsystems": [
+        "WebView lifetime",
+        "desktop close",
+        "active export approval"
+      ],
+      "matrix_keys": [
+        "webrelease",
+        "webrelease2"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "Malta close control and repeat; injected renderer/browser loss, reopen/undo; physical workspace geometry"
+      },
+      "measurements": {
+        "evidence": [
+          "faults.json",
+          "integration.json"
+        ],
+        "before": "two WebView members at the existing 3 s cutoff",
+        "after": "normal browser acknowledgement in targeted source hosts"
+      },
+      "regression": "First immediate ownership matrix failed despite export command exit 0. No forced-member role was recorded for that event.",
+      "action": "Timed diagnostic found a transient console host. Retained failure and corrected accounting in next slice.",
+      "resources": "Per-role natural release and cutoff in receipts. Multi-machine incidence NOT MEASURED."
+    },
+    {
+      "id": "C4",
+      "source": "d547d03501057531519b4c834f66dc7f8c0870d7",
+      "parent": "df94d9ff76fd0669057feea42c0f70ed5f98b681",
+      "disposition": "accept",
+      "hypothesis": "Distinguish an exiting child from a process surviving the existing desktop cleanup window.",
+      "subsystems": [
+        "test supervisor",
+        "process tree"
+      ],
+      "matrix_keys": [
+        "webrelease",
+        "webrelease2",
+        "final-matrix"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership"
+      },
+      "measurements": {
+        "before": "1 member immediately after command return",
+        "after": "record both checkpoints, all fixture children release by 3 s",
+        "evidence": "matrices.json"
+      },
+      "regression": "Immediate-only supervision had no natural drain window.",
+      "action": "Record exit roles, wait up to the existing 3 s, fail any surviving child. Retain all pre-fix results.",
+      "resources": "Per-stage drain times and member counts in matrix receipts."
+    },
+    {
+      "id": "A3",
+      "source": "d547d03501057531519b4c834f66dc7f8c0870d7",
+      "parent": "df94d9ff76fd0669057feea42c0f70ed5f98b681",
+      "disposition": "accept bounded scope",
+      "hypothesis": "The final integrated source configuration must verify its own deep slot and fresh publication.",
+      "subsystems": [
+        "original timeline",
+        "segment receipts",
+        "PCM",
+        "export storage"
+      ],
+      "matrix_keys": [
+        "final-matrix"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "Deep camera slot 249, fresh reuse/final mux and third read-only whole-scene readiness"
+      },
+      "measurements": {
+        "frames": [
+          37081,
+          37201
+        ],
+        "seconds": 206.037,
+        "minimum_dB": 55.076557,
+        "pcm": [
+          29664800,
+          29760800
+        ],
+        "evidence": "integrated-camera.json"
+      },
+      "regression": null,
+      "action": "Retain source-specific cohort and all older checkpoint identities.",
+      "resources": "Peak 3.432 GiB working set; shared GPU 71.95 MiB; minimum available 8.913 GiB."
+    },
+    {
+      "id": "A4",
+      "source": "d547d03501057531519b4c834f66dc7f8c0870d7",
+      "parent": "df94d9ff76fd0669057feea42c0f70ed5f98b681",
+      "disposition": "see physical receipt",
+      "hypothesis": "A new adjoining slot can reuse the existing cohort and preserve its original seam in a separately published range.",
+      "subsystems": [
+        "segment join",
+        "source identity",
+        "original audio",
+        "HDR10+"
+      ],
+      "matrix_keys": [
+        "final-matrix"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "Preflight exact source/session; extend one slot, independent seam and PCM comparison, read-only revalidation"
+      },
+      "measurements": {
+        "evidence": "joined-camera.json"
+      },
+      "regression": null,
+      "action": "Preserve every old slot and compare resumed publication to isolated renders.",
+      "resources": "Per-stage workstation results in receipt."
+    },
+    {
+      "id": "Integrated",
+      "source": "d547d03501057531519b4c834f66dc7f8c0870d7",
+      "parent": "df94d9ff76fd0669057feea42c0f70ed5f98b681",
+      "disposition": "partial qualification",
+      "hypothesis": "Run combined source after fault and ownership changes against the same physical workflows.",
+      "subsystems": [
+        "real source-host export",
+        "Windows recovery",
+        "editing",
+        "offline setup",
+        "resource ownership"
+      ],
+      "matrix_keys": [
+        "final-matrix"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "See integration.json for failed setups, corrected attempts, resource snapshots, source ZIP, integrity and offline suites."
+      },
+      "measurements": {
+        "evidence": [
+          "integration.json",
+          "faults.json",
+          "matrices.json"
+        ]
+      },
+      "regression": "The first two source-host export attempts lacked the bundle runtime and stopped before the UI could submit.",
+      "action": "Stage the exact verified project worker and DLLs in disposable source host and retain all attempts.",
+      "resources": "GPU memory for ordinary playback and original camera stages in separate receipts; editing RSS/private/heap in integration.json."
+    },
+    {
+      "id": "B3",
+      "source": "33641af7138944590bcc476ea65cf8e206b10c49",
+      "parent": "d547d03501057531519b4c834f66dc7f8c0870d7",
+      "disposition": "accept scoped edit recovery",
+      "hypothesis": "A timeline edit can replace the playback worker and leave status polling blocked by the previous seek. A newer gesture can arrive during replacement.",
+      "subsystems": [
+        "edit seek",
+        "worker generation",
+        "audio readiness",
+        "concurrent startup"
+      ],
+      "matrix_keys": [
+        "focus-matrix"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "Two deterministic JS regressions, frozen/fixed physical editing, 18-batch resource observation, real editor regressions and matched normal transport."
+      },
+      "measurements": {
+        "before": "115/116 samples blocked by superseded seek; fallback",
+        "after": "frame 458 and 33792 consumed samples in generation 5, zero blocked observations",
+        "further_timing": "integration.json"
+      },
+      "regression": "The original source-host editing probe fell back after the first edit. A second fault lost the newest gesture while startup was pending.",
+      "action": "Adopt the exact replacement picture and PCM generation, coalesce newer gestures and ignore superseded replies. Retain the conservative shared worker.",
+      "resources": "Full edit working set and per-role data in integration.json."
+    },
+    {
+      "id": "C5",
+      "source": "f425d5dcb6178e3b15614c99f0828d4c063fc90c",
+      "parent": "33641af7138944590bcc476ea65cf8e206b10c49",
+      "disposition": "accept observer correction",
+      "hypothesis": "The Windows source launcher and actual WinForms window can have different process IDs. Silent fallback can invalidate editing and memory metrics.",
+      "subsystems": [
+        "foreground and cover",
+        "process identity",
+        "PCM/picture liveness"
+      ],
+      "matrix_keys": [
+        "focus-matrix"
+      ],
+      "tests": {
+        "A": "HDR10+ final frames, timeline PCM, decoded Main10, checkpoint reuse and injected removal with managed WARP fallback",
+        "B": "VFR floor/successor, three-layer rewind, real worker and 1/1000 timebase, transport and browser audio",
+        "C": "offline cancellation, project recovery, snapshot and export ownership",
+        "focused": "Visible, covered-unfocused, and visible controls on source and package; 180 s real editing and natural idle."
+      },
+      "measurements": {
+        "before": "0/156 reported foreground, 156/156 center unobscured; all later active picture observations absent",
+        "after": "132/132 visible foreground, 18/18 generation-matched edit intervals with zero observed underruns",
+        "evidence": "integration.json"
+      },
+      "regression": "Old observer misattributed source-host focus; old resource test counted edit commands even after reference fallback.",
+      "action": "Bind focus to the actual verified editor owner and require generation-matched active native transport before edits and a resumed transport afterwards. No historical timing result reclassified.",
+      "resources": "Peak owned tree RSS 3603.52 MiB, private commit 4951.15 MiB. Separate sampled GPU peak 122.23 MiB dedicated / 1728.54 MiB shared."
+    }
+  ]
+}
