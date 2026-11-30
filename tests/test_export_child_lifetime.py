@@ -1,5 +1,6 @@
 """Inject a cancellation in the interval between child creation and publication to the watchdog."""
 from pathlib import Path
+import json
 import subprocess
 import sys
 import tempfile
@@ -12,6 +13,13 @@ from native_project_render import NativeFailure, ProjectVideo
 
 
 class ExportChildLifetimeTests(unittest.TestCase):
+    def test_discarded_child_diagnostics_stay_out_of_parent_heap(self):
+        script = Path(__file__).resolve().parents[1] / 'benchmarks/export_child_memory.py'
+        output = subprocess.check_output([sys.executable, str(script)], timeout=30)
+        report = json.loads(output)
+        self.assertTrue(report['reaped'])
+        self.assertLess(report['parent_traced_peak_bytes'], report['stderr_bytes_written'] // 2)
+
     def test_cancel_during_launch_reaps_the_newly_owned_muxer(self):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)

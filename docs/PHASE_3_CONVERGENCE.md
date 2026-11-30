@@ -180,3 +180,32 @@ The hardware measurements were serial. The two late camera slots, frozen-host la
 ### Replay from a fresh Windows checkout
 
 The first successful restart used the original working copy. A second test extracted the committed source through Git for Windows with automatic CRLF conversion. That changed the exact source digest embedded in the mixed join's receipt. The coordinator rejected the existing master in 17.421 s. Pinning the coordinator's checkout line endings to LF restored the original source bytes. A new Windows extraction reopened the same master in 18.000 s. All 12 protected project, master, receipt and checkpoint files retained their bytes, file identities and modification times in both trials. The restart checked the stored master hash against the receipt for the independently verified picture and audio data. The eight cross-phase stages passed again in 39.755 s with zero surviving owned processes. [Before/after identities and integrated matrix](benchmarks/convergence/ledger-003.json).
+
+## Root-cause investigation from 1f70613
+
+### Windows worker lifetime
+
+At the published checkpoint, a Stop during native plan compilation returned successfully, then the obsolete start launched a worker. If a replacement start completed first, the obsolete preparation overwrote its plan and process handle. A controlled overlap produced two live child processes where the editor should own one. The corrected controller checks the generation again before creating the window surface or launching the child. Concurrent stops wait for the displaced worker to drain. The normal clock and source-plan compiler run outside the teardown lock. Both failing fixtures passed on the correction. [Controller regression](../tests/test_native_lifecycle.py).
+
+The export watchdog had a separate ownership gap. Cancellation could arrive during creation of an audio or mux child, after the initial cancellation check and before the watchdog could see its handle. The watchdog exited, the child kept running and its operation returned success in the fixture. The corrected runner rechecks cancellation after acquiring the child and after waiting for its exit. It discards unused diagnostic output at the subprocess boundary. [Export cancellation regression](../tests/test_export_child_lifetime.py).
+
+| Windows observation | Published control | Corrected controller or runner |
+|---|---:|---:|
+| Live preview workers after the two overlapping starts | 2 | 1 |
+| Live preview workers immediately after Stop | 1 | 0 |
+| Frontend / backend picture generation | 3 / 4 | 3 / 3 |
+| Export child writes after cancellation during launch | Yes | No |
+| Time from controlled launch through return | 1.060 s | 0.113 s |
+| Peak traced allocations in the Python parent for 32 MiB discarded child stderr | 34,625,324 bytes | 5,730 bytes |
+
+The Windows source hosts used the same packaged playback binary. The fixed host presented sequence frame 34 and consumed 29,824 PCM samples on generation 3 with zero observed underruns. Both complete host sessions exited with zero survivors. An initial test used an unsupported preview width and both versions rejected the request for that reason. The matched test used two supported widths and checked the exact supersession response. The export control and correction both preserved the existing synthetic master and completed the next job. The heap observation covers the managed child call alone. [Matched physical results, including the invalid controls](benchmarks/convergence/windows-worker-lifetime.json) · [Windows fixture](../tests/windows_native_start_ownership.py) · [Reproduce the allocation measurement](../benchmarks/export_child_memory.py).
+
+### Interpreting the encoder and GPU evidence
+
+x265 chooses picture quantizers within CRF rate control. Its maximum-quantizer option is a separate setting, and its encoder-information SEI records encoding parameters. A successful capped trial therefore has a distinct configuration identity even when the preset and CRF labels agree. The project keeps its complete codec-configuration comparison. [x265 rate control](https://x265.readthedocs.io/en/stable/cli.html#cmdoption-qpmax).
+
+The scoped repair gives x265 a negative quantization offset over the full picture only for the rejected interval. FFmpeg passes the region's offset through its libx265 wrapper as block quantizer offsets. The independently hashed Main10 samples entering the encoder stay the same. The resulting bitstream can spend more bits on those pictures while retaining the saved encoder profile. [FFmpeg libx265 implementation](https://ffmpeg.org/doxygen/trunk/libx265_8c_source.html).
+
+The D3D11 investigation follows both the retained decoder texture and its array slice. FFmpeg represents the pair separately. libplacebo gives the shader view a specific first slice and size, and mpv requests shader-readable decoder surfaces. These are concrete mechanisms for sampling a decoder-owned frame directly. None supplies the timestamp of an individual VlogCraft GPU command. [FFmpeg D3D11 frames](https://ffmpeg.org/doxygen/trunk/hwcontext__d3d11va_8c_source.html) · [libplacebo texture views](https://github.com/haasn/libplacebo/blob/master/src/d3d11/gpu_tex.c) · [mpv D3D11 device setup](https://github.com/mpv-player/mpv/blob/master/video/d3d.c).
+
+Moonlight serializes access when its decoder and renderer share the immediate context. GStreamer likewise protects immediate-context calls and exposes GPU completion as a separate operation. For the ordinary VlogCraft investigation, decoder readiness, context acquisition, GPU submission, completion and the swap-chain presentation must each be established for the same requested picture. [Moonlight renderer](https://github.com/moonlight-stream/moonlight-qt/blob/master/app/streaming/video/ffmpeg-renderers/d3d11va.cpp) · [GStreamer D3D11 device and fence](https://github.com/GStreamer/gstreamer/blob/main/subprojects/gst-plugins-bad/gst-libs/gst/d3d11/gstd3d11device.cpp).
