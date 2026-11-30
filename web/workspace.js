@@ -1,0 +1,237 @@
+/* Layout and command presentation. Editing, transport and export keep their own handlers. */
+const workspaceGroups = new Map();
+let workspacePreset = 'Edit';
+
+function sequenceSummary() {
+  const rows = [['Frame size', state.output.width+' × '+state.output.height],
+    ['Frame rate', rateLabel(state.output.fps)+' fps'], ['Duration', timecode(duration())],
+    ['Tracks', state.tracks.length], ['Media', state.assets.length-(state.output.removedMedia||[]).length]];
+  return '<h3>'+esc(state.name)+'</h3><dl class="sequence-summary">'+rows.map(([key,value])=>
+    '<dt>'+key+'</dt><dd>'+esc(String(value))+'</dd>').join('')+'</dl>';
+}
+
+function groupInspector() {
+  const host=$('inspectorContent');
+  if(!sel() || insTab==='project')return;
+  let group;
+  for(const node of Array.from(host.children)){
+    if(node.classList.contains('section-label')){
+      const key=node.textContent.trim();
+      group=document.createElement('details');
+      group.className='inspector-group';
+      const summary=document.createElement('summary');summary.textContent=key.toLowerCase();
+      group.append(summary);node.replaceWith(group);
+      group.open=workspaceGroups.get(key) ?? (key==='TIMING' || (workspacePreset==='Audio'&&key==='AUDIO MIX'));
+      const details=group;
+      details.addEventListener('toggle',()=>{if(details.isConnected)workspaceGroups.set(key,details.open);});
+    }else if(group)group.append(node);
+  }
+}
+
+function setupWorkspace(saved) {
+  const prefs={preset:'Edit',media:true,inspector:true,...saved};
+  const persist=()=>saveEditorPreference({workspace:{...prefs}});
+  const grid=document.querySelector('.workspace');
+  const bar=$('menuBar');
+  const popup=document.createElement('div');
+  popup.id='commandMenu';popup.setAttribute('role','menu');popup.dataset.editorPopover='';popup.hidden=true;
+  document.body.append(popup);
+  const title=(tag,label)=>{const node=document.createElement(tag);node.textContent=label;return node;};
+  const quick=(host,id,label)=>{
+    const b=title('button',label);b.type='button';b.id=id;b.className='menu-trigger';host.append(b);return b;
+  };
+  const add=quick(document.querySelector('.timeline-tools'),'quickTrack','+ Track');
+  const monitor=quick(document.querySelector('.viewer-panel .panel-heading'),'monitorSettings','Monitor options');
+  const preset=document.createElement('select');preset.id='workspacePreset';preset.setAttribute('aria-label','Workspace');
+  for(const name of ['Edit','Color','Audio','Export'])preset.add(new Option(name,name));
+  document.querySelector('.top-buttons').insertBefore(preset,$('exportBtn'));
+  const presetTools=document.createElement('div');presetTools.className='preset-tools';
+  document.querySelector('.viewer-panel .panel-heading').after(presetTools);
+  const scopeLabel=title('label','Scopes ');const scopeShortcut=document.createElement('select');
+  scopeShortcut.setAttribute('aria-label','Color workspace scope');
+  for(const o of $('scopeChoice').options)scopeShortcut.add(new Option(o.text,o.value));
+  scopeLabel.append(scopeShortcut);presetTools.append(scopeLabel);
+  scopeShortcut.onchange=()=>{$('scopeChoice').value=scopeShortcut.value;$('scopeChoice').dispatchEvent(new Event('change'));};
+  $('scopeChoice').addEventListener('change',()=>scopeShortcut.value=$('scopeChoice').value);
+  const delivery=quick(presetTools,'deliveryWorkspace','Delivery settings and job progress…');
+  delivery.onclick=()=>$('exportBtn').click();
+  const liveSelectors=new Set(['playbackEngine','previewSource']);
+  for(const id of liveSelectors)monitor.before($(id));
+  const clip=()=>sel(), ids=()=>editingIds();
+  const asset=()=>previousArea==='library'&&librarySelection.size?
+    (librarySelection.size===1?assetById([...librarySelection][0]):null):assetById(clip()?.clip.assetId);
+  const needsClip=()=>ids().length?'':'Select a timeline clip';
+  const editable=()=>needsClip()||(state.tracks.some(t=>t.clips.some(c=>ids().includes(c.id)&&(c.locked||t.locked)))?'Unlock selected clips and tracks':'');
+  const desktop=()=>state.desktop?'':'Open the Windows desktop editor';
+  const single=()=>ids().length===1?'':'Select one timeline clip';
+  const sourceReason=()=>asset()&&!asset().missing?'':'Select one available source';
+  let anchor=null,menu='',previousArea='timeline';
+  document.addEventListener('focusin',e=>{const area=e.target.closest('[data-edit-area]');if(area)previousArea=area.dataset.editArea;});
+  function applyLayout(){
+    scopeShortcut.value=$('scopeChoice').value;
+    workspacePreset=prefs.preset;document.body.dataset.workspace=prefs.preset;preset.value=prefs.preset;
+    grid.classList.toggle('media-closed',!prefs.media);grid.classList.toggle('inspector-closed',!prefs.inspector);
+    if(prefs.libraryWidth)grid.style.setProperty('--library-width',prefs.libraryWidth+'px');
+    if(prefs.inspectorWidth)grid.style.setProperty('--inspector-width',prefs.inspectorWidth+'px');
+    $('timelinePane').style.setProperty('--timeline-height',prefs.timelineHeight?prefs.timelineHeight+'px':prefs.preset==='Audio'?'46vh':'32vh');
+    nativeState.geometryDirty=true;sizeMonitor();
+  }
+  function choose(name){
+    Object.assign(prefs,{preset:name,media:name==='Edit',inspector:name!=='Export'});delete prefs.timelineHeight;
+    applyLayout();persist();
+    if(name==='Audio')document.querySelector('.audio-row')?.scrollIntoView({block:'nearest'});
+    if(name==='Color'||name==='Audio'){
+      const group=[...document.querySelectorAll('.inspector-group')].find(n=>n.firstChild.textContent===(name==='Audio'?'audio mix':'composition'));
+      if(group)group.open=true;
+    }
+    if(name==='Export')$('exportBtn').click();
+  }
+  preset.onchange=()=>choose(preset.value);
+  function inspect(section){
+    prefs.inspector=true;applyLayout();persist();
+    document.querySelector('[data-tab="clip"]').click();
+    const groups=[...document.querySelectorAll('.inspector-group')];
+    const target=groups.find(n=>n.firstChild.textContent===section);
+    if(target){target.open=true;target.firstChild.focus();}
+    else document.querySelector('[data-tab="clip"]').focus();
+  }
+  const action=(label,run,why)=>({label,run,why});
+  const click=(id,label,why)=>action(label,()=>$(id).click(),why);
+  const native=(id,label,why)=>({id,label,why});
+  const desk=(op,label)=>action(label,()=>document.querySelector('#projectSwitcher [data-command="'+op+'"]').click(),desktop);
+  const choice=(id,label)=>({id,label,select:true});
+  const show=(key,label)=>action(label,()=>{prefs[key]=!prefs[key];applyLayout();persist();});
+  const placement=label=>action(label,()=>{sourceMonitor(asset());if($('sourcePlacement'))$('sourcePlacement').value=label.startsWith('Overwrite')?'overwrite':'insert';},sourceReason);
+  const clearSelection=()=>{librarySelection.clear();syncLibrarySelection();select(null);};
+  const monitorItems=[choice('playbackEngine','Playback engine'),native('referenceButton','Reference frame'),choice('previewSource','Preview media'),choice('scopeChoice','Paused scopes')];
+  const tracks=[native('addVideoTrack','Add video track'),native('addAudioTrack','Add audio track'),native('addTitle','Insert title')];
+  const menus={
+    File:[desk('new','New project…'),desk('open','Open project…'),action('Save project',()=>flushSave()),desk('save-as','Save as…'),
+      click('projectMenu','Project switcher…',desktop),click('linkBtn','Link media…'),click('dropBtn','Copy media into project…'),click('exportBtn','Export…')],
+    Edit:[click('undoBtn','Undo',()=>undoStack.length?'':'No edits to undo'),click('redoBtn','Redo',()=>redoStack.length?'':'No edits to redo'),
+      click('splitBtn','Split at playhead',editable),native('duplicateBtn','Duplicate clips',editable),
+      action('Delete selection',()=>previousArea==='library'?changeLibrarySelection():removeSelected(),()=>previousArea==='library'?($('libraryRemove').disabled||$('showRemovedMedia').checked?'Select available library items':''):editable()),
+      action('Ripple delete',rippleDelete,editable),placement('Insert from source…'),action('Deselect all',clearSelection),native('editCommands','Advanced timeline edits…',needsClip)],
+    Timeline:[click('snapBtn','Toggle snapping'),choice('snapGrid','Snap interval'),click('autoAppendMedia','Toggle append / insert'),
+      placement('Insert from source…'),placement('Overwrite from source…'),...tracks,choice('timelineFollow','Follow playhead'),
+      click('jumpStart','Go to start'),click('stepBack','Previous frame'),click('stepForward','Next frame')],
+    Clip:[action('Clip properties',()=>inspect('timing'),single),action('Source monitor…',()=>sourceMonitor(asset()),sourceReason),
+      action('Trim and source timing',()=>inspect('timing'),single),native('motionPresetsBtn','Motion presets…'),native('boundaryBtn','Transitions…'),
+      action('Transform and effects',()=>inspect('composition'),()=>single()||(clip()?.track.type==='video'?'':'Select a picture clip')),
+      action('Color curves, wheels and LUT…',gradeDialog,()=>single()||(clip()?.track.type==='video'&&clip()?.clip.kind!=='title'?'':'Select a video or photo')),
+      action('Audio adjustments',()=>inspect('audio mix'),()=>single()||(clip()?.clip.kind==='audio'||assetById(clip()?.clip.assetId)?.hasAudio?'':'Select a clip with audio'))],
+    View:[...['Edit','Color','Audio','Export'].map(name=>action(name+' workspace',()=>choose(name))),
+      show('media','Toggle Media Library'),show('inspector','Toggle Inspector'),...monitorItems,
+      click('zoomIn','Zoom timeline in'),click('zoomOut','Zoom timeline out')],
+    Tools:[native('aiBtn','AI Director…'),native('performanceBtn','Local performance diagnostics…'),action('Project storage…',openProjectStorage)],
+    Help:[native('helpBtn','Editing guide, shortcuts and about…')],
+    Tracks:tracks,Monitor:monitorItems
+  };
+  // Keep the original element (including handlers and drag data) when relocating a control.
+  const parking=document.createElement('div');parking.hidden=true;document.body.append(parking);
+  for(const item of Object.values(menus).flat())if(item.id&&!liveSelectors.has(item.id))parking.append($(item.id));
+  parking.append($('deleteBtn'));
+  function close(restore=true){
+    if(!anchor)return;
+    const origin=anchor;
+    for(const control of popup.querySelectorAll('[data-menu-original]'))parking.append(control);
+    popup.hidden=true;popup.replaceChildren();origin.setAttribute('aria-expanded','false');anchor=null;
+    if(restore)origin.focus();
+  }
+  function place(){
+    if(!anchor)return;
+    const r=anchor.getBoundingClientRect(),w=popup.offsetWidth;
+    popup.style.left=Math.max(4,Math.min(innerWidth-w-4,r.left))+'px';
+    const top=r.bottom+4,below=innerHeight-top,above=r.top-4;
+    popup.style.maxHeight=Math.max(60,Math.max(below,above)-6)+'px';
+    popup.style.top=(below>=popup.offsetHeight||below>=above?top:Math.max(4,r.top-popup.offsetHeight-4))+'px';
+  }
+  function open(button,name){
+    if(anchor===button){close();return;}
+    close(false);anchor=button;menu=name;popup.hidden=false;popup.setAttribute('aria-label',name);
+    button.setAttribute('aria-expanded','true');
+    for(const entry of menus[name]){
+      const original=entry.id&&$(entry.id);
+      const mirror=original&&liveSelectors.has(entry.id);
+      const node=mirror?original.cloneNode(true):original||title('button',entry.label);
+      if(mirror){
+        node.removeAttribute('id');node.value=original.value;
+        node.onchange=()=>{original.value=node.value;original.dispatchEvent(new Event('change'));close();};
+      }else if(original)node.dataset.menuOriginal='';
+      if(entry.select){
+        const label=title('label',entry.label);label.className='menu-option';label.append(node);popup.append(label);
+      }else{
+        node.textContent=entry.label;node.setAttribute('role','menuitem');node.tabIndex=-1;
+        const reason=entry.why?.()||'';
+        node.setAttribute('aria-disabled',String(!!reason));
+        node.title=reason||entry.label;
+        if(reason){const hint=title('small',reason);node.append(hint);}
+        if(!entry.id)node.onclick=entry.run;
+        popup.append(node);
+      }
+    }
+    place();popup.querySelector('button,select')?.focus();
+  }
+  popup.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.getAttribute('aria-disabled')==='true'){e.preventDefault();e.stopImmediatePropagation();return;}
+    // Restore focus before invoking a command which may move it into a dialog.
+    const origin=anchor;origin?.focus();
+    queueMicrotask(()=>{if(anchor===origin)close(false);});
+  },true);
+  const main=[];
+  function trigger(b,name){
+    b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','commandMenu');
+    b.onclick=()=>open(b,name);
+    b.onkeydown=e=>{
+      if(e.key==='ArrowDown'){e.preventDefault();if(!anchor)open(b,name);}
+      if(main.includes(b)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();main[(main.indexOf(b)+(e.key==='ArrowLeft'?-1:1)+main.length)%main.length].focus();}
+    };
+  }
+  for(const name of ['File','Edit','Timeline','Clip','View','Tools','Help']){
+    const b=quick(bar,'menu'+name,name);b.setAttribute('role','menuitem');main.push(b);trigger(b,name);
+  }
+  trigger(add,'Tracks');trigger(monitor,'Monitor');
+  popup.addEventListener('change',e=>{if(e.target.matches('select'))close();});
+  popup.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
+    if(e.key==='Tab'){close();return;}
+    if(e.target.tagName==='SELECT')return;
+    const items=[...popup.querySelectorAll('button,select')];
+    if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+      e.preventDefault();items[e.key==='Home'?0:e.key==='End'?items.length-1:(items.indexOf(e.target)+(e.key==='ArrowUp'?-1:1)+items.length)%items.length].focus();
+    }else if(main.includes(anchor)&&['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();const next=main[(main.indexOf(anchor)+(e.key==='ArrowLeft'?-1:1)+main.length)%main.length];open(next,next.textContent);
+    }
+  };
+  document.addEventListener('pointerdown',e=>{if(anchor&&!popup.contains(e.target)&&!e.target.closest('.menu-trigger'))close(false);});
+  window.addEventListener('resize',place);
+  function handle(grip,property,panel,vertical=false){
+    const size=()=>vertical?panel.offsetHeight:panel.offsetWidth;
+    const min=vertical?135:160;
+    const max=()=>Math.max(min,vertical?innerHeight-240:Math.min(550,innerWidth*.43));
+    const set=n=>{prefs[property]=Math.round(clamp(n,min,max()));applyLayout();};
+    const status=()=>{grip.setAttribute('aria-valuenow',size());grip.setAttribute('aria-valuemin',min);grip.setAttribute('aria-valuemax',Math.floor(max()));};
+    new ResizeObserver(status).observe(panel);
+    grip.onkeydown=e=>{
+      const delta=vertical?{ArrowUp:10,ArrowDown:-10}:{ArrowLeft:10,ArrowRight:-10};
+      if(!(e.key in delta)&&!['Home','End'].includes(e.key))return;
+      e.preventDefault();set(e.key==='End'?max():e.key==='Home'?min:size()+delta[e.key]*(e.shiftKey?4:1));persist();
+    };
+    grip.onpointerdown=e=>{
+      if(e.button!==0)return;
+      e.preventDefault();grip.focus();grip.setPointerCapture(e.pointerId);
+      const origin=vertical?e.clientY:e.clientX,initial=size();
+      grip.onpointermove=m=>set(initial+origin-(vertical?m.clientY:m.clientX));
+      grip.onpointerup=()=>{grip.onpointermove=null;persist();};
+      grip.onpointercancel=()=>{grip.onpointermove=null;set(initial);};
+    };
+  }
+  handle($('panelResize'),'timelineHeight',$('timelinePane'),true);
+  handle($('inspectorResize'),'inspectorWidth',$('inspectorPane'));
+  const library=$('libraryResize');
+  const remember=()=>{prefs.libraryWidth=$('mediaLibrary').offsetWidth;persist();};
+  library.addEventListener('pointerup',remember);
+  library.addEventListener('keyup',e=>{if(['Home','End','ArrowLeft','ArrowRight'].includes(e.key))remember();});
+  applyLayout();
+}

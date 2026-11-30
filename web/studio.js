@@ -83,13 +83,7 @@ function setupStudio() {
   };
   $('stopProxy').onclick = () => request('job/cancel','POST',{job:'proxy'}).catch(e => toast(e.message,true));
   if (state.desktop) {
-    $('projectMenu').hidden = false;
-    $('projectMenu').onchange = async e => {
-      const action = e.target.value;
-      e.target.selectedIndex = 0;
-      try { await flushSave(); await request('desktop','POST',{action}); }
-      catch (error) { toast(error.message,true); }
-    };
+    setupProjectSwitcher();
     $('linkBtn').onclick = $('firstImport').onclick = async () => {
       try { const result = await request('desktop','POST',{action:'media'}); if(result.paths.length) await importNative(result.paths); }
       catch(error) { toast(error.message,true); }
@@ -108,14 +102,6 @@ function setupStudio() {
       redraw();
     } catch (error) { toast(error.message,true); }
   });
-  const grip = $('panelResize');
-  grip.onpointerdown = e => {
-    grip.setPointerCapture(e.pointerId);
-    const panel = document.querySelector('.timeline-panel');
-    const top = e.clientY, height = panel.offsetHeight;
-    grip.onpointermove = move => panel.style.height = Math.max(180,Math.min(innerHeight-330,height+top-move.clientY)) + 'px';
-    grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; };
-  };
   if (state.recovered) toast('Recovered the previous saved revision. The primary project file was unreadable.',true);
   new ResizeObserver(sizeMonitor).observe(document.querySelector('.viewer-body'));
   watchMediaJobs();

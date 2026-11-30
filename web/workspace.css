@@ -1,0 +1,60 @@
+/* Compact editing chrome. Panel sizes are in WebView CSS pixels. */
+:root {--bg:#111418;--panel:#1a1e23;--panel2:#20252b;--line:#353a41;--muted:#a3acb7}
+.topbar {height:44px;padding:0 12px;gap:14px;background:#20242a;justify-content:flex-start}
+.brand {gap:7px;flex:none}.brand .brand-icon {width:25px;height:25px}
+.brand .brand-name {font:600 14px "Segoe UI",sans-serif;letter-spacing:.1px}.brand .brand-name span {font:inherit;color:#aeb6be}
+.brand-sub,.subbar,.top-middle,.heading-tag,.drop-hint,.timeline-title .sequence-tag,.timeline-tools i,.brand-sub,.footer,.timeline-bottom>div+div {display:none}
+#menuBar,.top-buttons {display:flex;align-items:center;gap:2px}.top-buttons {margin-left:auto;gap:8px;min-width:0}
+.menu-trigger,#workspacePreset {border:1px solid transparent;border-radius:4px;background:transparent;color:#d7dde3;padding:5px 8px;font:12px "Segoe UI",sans-serif;white-space:nowrap}
+.menu-trigger:hover,.menu-trigger[aria-expanded=true] {background:#363c44}.top-buttons #workspacePreset,.top-buttons #projectMenu {color:#d8dfe6;background:#292f36;border:1px solid #454c56;max-width:16vw;text-overflow:ellipsis;height:29px}
+.top-buttons #exportBtn {height:29px;min-height:0;padding:3px 13px;background:#9fc8e6;border:0;color:#101d26;font:600 12px "Segoe UI",sans-serif}
+.workspace {--left:clamp(var(--library-min),var(--library-width,clamp(205px,20vw,310px)),var(--library-max));--right:clamp(155px,var(--inspector-width,19vw),34%);--lg:5px;--rg:5px;
+ grid-template-columns:var(--left) var(--lg) minmax(0,1fr) var(--rg) var(--right);grid-template-rows:minmax(0,1fr);min-height:0;gap:0;padding:4px 5px 0}
+.workspace.media-closed {--left:0px;--lg:0px}.workspace.inspector-closed {--right:0px;--rg:0px}
+.media-closed :is(#mediaLibrary,#libraryResize),.inspector-closed :is(#inspectorPane,#inspectorResize) {visibility:hidden}
+.panel,.timeline-panel {background:var(--panel);border:1px solid #30353c;border-radius:4px;min-width:0}
+.inspector-panel {display:flex;margin:0}
+.panel-heading,.timeline-toolbar {min-height:31px;height:31px;padding:0 10px;background:#22272d;border-bottom:1px solid #32383f}
+.panel-heading>span:first-child,.timeline-title {color:#d6dae0;font:600 12px "Segoe UI",sans-serif;letter-spacing:.25px}
+.panel-heading svg,.timeline-title .orange-bar,.viewer-panel .heading-actions {display:none}
+#monitorReadout {margin-left:auto;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#a9b3bd;font-size:11px}
+#monitorSettings {padding:3px 6px;color:#ccdae7}
+.viewer-body {padding:6px;background:#111417}.preview-stage {box-shadow:none}
+.viewer-transport {height:38px;padding:0 10px;background:#20252b;gap:4px}
+.viewer-left,.viewer-right {min-width:0}.play-controls .play-main {width:34px;height:27px}
+.library-controls {padding:7px}.library-actions .button {height:27px;min-height:0}
+.search-row {margin-top:6px}.library-options {padding:4px 7px}.library-footer {padding:4px 7px;min-height:22px}
+.inspector-tabs {min-height:27px}.ins-tab {padding:5px}.inspector-content {padding:11px}
+.inspector-content h3 {font-size:14px;font-weight:600}
+.sequence-summary {display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:16px;font-size:12px}
+.sequence-summary dt {color:#aeb7bf}.sequence-summary dd {margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.inspector-group {border-top:1px solid #393f46;padding:6px 0}
+.inspector-group summary {cursor:pointer;color:#dce2e8;font-weight:600}.inspector-group>summary {text-transform:capitalize}
+#panelResize {height:5px}.workspace-grip {cursor:col-resize;touch-action:none}
+.workspace-grip:hover,.workspace-grip:focus-visible,#panelResize:focus-visible {background:#7bafce}
+.timeline-panel {height:clamp(135px,var(--timeline-height,32vh),calc(100% - 180px));margin:0 5px 4px}
+.timeline-toolbar {height:35px;min-height:35px;gap:12px}.timeline-tools {gap:4px;overflow:visible}
+.timeline-tools .tool,.timeline-tools .menu-trigger {height:26px;padding:3px 7px}
+#quickTrack,#monitorSettings {border-color:#414951}
+.timeline-bottom {min-height:19px;padding:2px 8px}.zoom-controls {min-width:0}
+#commandMenu {position:fixed;z-index:60;overflow:auto;overscroll-behavior:contain;width:max-content;min-width:215px;max-width:calc(100vw - 8px);padding:4px;background:#252a31;color:#e6ebef;border:1px solid #535d69;border-radius:5px;box-shadow:0 8px 25px #0008}
+#commandMenu button {display:flex;width:100%;height:auto;min-height:27px;max-width:none;align-items:center;justify-content:space-between;gap:10px;padding:4px 9px;font:12px "Segoe UI",sans-serif;letter-spacing:normal;color:inherit;border:0;border-radius:3px;background:transparent;text-align:left}
+#commandMenu button:focus,#commandMenu button:hover {outline:0;background:#394b5d}
+#commandMenu button[aria-disabled=true] {color:#acb4bc}#commandMenu small {font-size:10px;color:#b8c1cb}
+.menu-option {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 9px;font-size:12px}.menu-option select {max-width:170px}
+@media(max-width:950px){.topbar {gap:5px;padding:0 6px}.brand>div,#monitorReadout,.zoom-controls>span,.timeline-title {display:none}.workspace {--library-min:120px;--library-max:32vw;--right:clamp(140px,var(--inspector-width,19vw),28%)}
+ .viewer-right #jumpStart,.viewer-left .divider,.viewer-left #totalTime {display:none}.viewer-transport {padding:0 4px}.menu-trigger {padding-inline:5px}.timeline-toolbar {gap:3px}.top-buttons {gap:3px}}
+@media(max-width:670px){.brand,.zoom-controls input,#projectMenu,.play-controls>#stepBack,.play-controls>#stepForward {display:none}.menu-trigger {padding-inline:3px}.workspace {--left:min(23vw,var(--library-width,165px));--right:min(24vw,var(--inspector-width,170px))}.viewer-transport {flex-wrap:wrap;height:auto}.timeline-tools .tool {padding-inline:3px}.zoom-controls {gap:1px}}
+
+.panel .panel-heading>.heading-tag {display:none}
+.panel .panel-heading>#monitorReadout {font:11px "Segoe UI",sans-serif;letter-spacing:0}
+.preset-tools {display:none;align-items:center;gap:8px;padding:3px 9px;background:#22272d}
+body:is([data-workspace="Color"],[data-workspace="Export"]) .preset-tools {display:flex}
+body:not([data-workspace="Color"]) .preset-tools label,body:not([data-workspace="Export"]) #deliveryWorkspace {display:none}
+.preset-tools select {color:#dce3ea;background:#292f36;border:1px solid #4a525c;border-radius:3px;padding:2px}
+body[data-workspace="Audio"] .audio-row {min-height:82px}
+body[data-workspace="Audio"] .viewer-left {flex:1}
+
+.viewer-panel .panel-heading>#playbackEngine {margin-left:auto}
+.viewer-panel .panel-heading>.compact-select {height:24px;padding:1px 3px;min-width:0;max-width:24%;font-size:11px;background:#262d34}
+@media(max-width:850px){.viewer-panel .panel-heading>:is(#playbackEngine,#previewSource) {display:none}#monitorSettings {margin-left:auto}}

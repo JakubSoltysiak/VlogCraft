@@ -15,11 +15,11 @@ from pathlib import Path
 import webview
 from webview.dom import DOMEventHandler
 
-APP_DATA = Path(os.getenv('LOCALAPPDATA', Path.home())) / 'VlogCraft Studio'
+APP_DATA = Path(os.environ.get('VLOGCRAFT_PREFERENCES_DIR', Path(os.getenv('LOCALAPPDATA', Path.home())) / 'VlogCraft Studio'))
 BUNDLE = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
 
 
-def run(project):
+def run(project, *, explicit=True):
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('VlogCraft.Studio')
     project = project.resolve()
     cache = project.parent / (project.name + '.data')
@@ -70,44 +70,64 @@ def run(project):
         return files[0] if files else None
 
     server.EXPORT_PREFERENCES = APP_DATA / 'export-location.json'
+    server.EDITOR_PREFERENCES = APP_DATA / 'editor-preferences'
 
-    def project_action(action):
-        if action == 'media':
-            return {'paths': list(select_media())}
-        if action not in ('new', 'open', 'save-as'):
-            raise ValueError('Unknown project command')
-        choosing = action == 'open'
-        files = window.create_file_dialog(webview.FileDialog.OPEN if choosing else webview.FileDialog.SAVE,
-                                          directory=str(project.parent), save_filename='' if choosing else 'Untitled.vlogcraft',
-                                          file_types=('VlogCraft project (*.vlogcraft)', 'Studio 3 project (*.json)') if choosing
-                                          else ('VlogCraft project (*.vlogcraft)',))
-        if not files:
-            return {'cancelled': True}
-        destination = Path(files[0]).resolve()
-        if destination == project:
-            return {'current': True}
-        if not choosing:
-            if destination.suffix.lower() != '.vlogcraft':
-                destination = destination.with_suffix('.vlogcraft')
-            if destination.exists():
-                raise ValueError('Choose a new project name to keep both revisions.')
-            with server.LOCK:
-                document = deepcopy(server.STATE) if action == 'save-as' else server.default_state()
-            document['name'] = destination.stem
-            with destination.open('xb') as handle:
-                try:
-                    handle.write(json.dumps(server.timing.encode(document), ensure_ascii=False).encode('utf8'))
-                    handle.flush()
-                    os.fsync(handle.fileno())
-                except Exception:
-                    handle.close()
-                    destination.unlink(missing_ok=True)
-                    raise
+    from desktop_projects import DesktopProjects
+    from project_history import project_key
+
+    def select_project(action, previous):
+        opening = action == 'open'
+        files = window.create_file_dialog(webview.FileDialog.OPEN if opening else webview.FileDialog.SAVE,
+            directory=str(previous.parent if previous.parent.is_dir() else project.parent),
+            save_filename='' if opening else 'Untitled.vlogcraft',
+            file_types=('VlogCraft project (*.vlogcraft)', 'Studio 3 project (*.json)') if opening
+                       else ('VlogCraft project (*.vlogcraft)',))
+        return files[0] if files else None
+
+    def launch_project(destination):
+        # Each project has its own locked service, export queue and recovery journal.
+        # An existing window can be identified even if two projects have the same name.
+        from ctypes import wintypes
+        user = ctypes.windll.user32
+        name = 'VlogCraftStudio.' + project_key(destination)
+        handles = []
+        callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        def locate(hwnd, _):
+            if user.GetPropW(wintypes.HWND(hwnd), name):
+                handles.append(hwnd)
+                return False
+            return True
+        user.EnumWindows(callback(locate), 0)
+        if handles:
+            hwnd = wintypes.HWND(handles[0])
+            if user.IsIconic(hwnd):
+                user.ShowWindow(hwnd, 9)
+            user.SetForegroundWindow(hwnd)
+            return
         cmd = [sys.executable]
         if not getattr(sys, 'frozen', False):
             cmd.append(str(Path(__file__).resolve()))
         subprocess.Popen([*cmd, '--project', str(destination)], creationflags=subprocess.CREATE_NO_WINDOW)
-        return {'opened': str(destination)}
+
+    def project_document(action):
+        with server.LOCK:
+            state = deepcopy(server.STATE) if action=='save-as' else server.default_state()
+            return server.timing.encode(state)
+
+    projects = DesktopProjects(project, APP_DATA, select_project, launch_project,
+                               server.validate_document, project_document)
+    def remember_window():
+        from ctypes import wintypes
+        ctypes.windll.user32.SetPropW(wintypes.HWND(window.native.Handle.ToInt64()),
+                                     'VlogCraftStudio.' + project_key(project), wintypes.HANDLE(1))
+        if explicit:
+            projects.history.visit(project)
+    window.events.shown += remember_window
+
+    def project_action(data):
+        if data.get('action')=='media':
+            return {'paths':list(select_media())}
+        return projects.command(data)
 
     server.choose_files = select_media
     server.choose_save_path = choose_export
@@ -230,9 +250,10 @@ def run(project):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--project', type=Path, default=APP_DATA / 'Projects' / 'My film.vlogcraft')
+    parser.add_argument('--project', type=Path, default=None)
     try:
-        run(parser.parse_args().project)
+        selected = parser.parse_args().project
+        run(selected or APP_DATA / 'Projects' / 'My film.vlogcraft', explicit=selected is not None)
     except Exception as error:
         logging.exception('Studio startup')
         ctypes.windll.user32.MessageBoxW(0, str(error), 'VlogCraft Studio', 0x10)

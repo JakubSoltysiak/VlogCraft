@@ -8,6 +8,7 @@ MODULES=['app_version','server','export_scratch','render_engine','color_manageme
          'native_project_verification','native_source_seek','export_jobs','proxy_clock',
          'mixed_project_delivery','mixed_export','export_raster_options','main10_quality','original_timeline_audio',
          'preview_cache','preview_dependencies','source_frames','timing','timeline_transitions','project_store',
+         'editor_preferences','project_history','desktop_projects',
          'animation','sequences','video_effects','grading','audio_cache','audio_edit','waveform',
          'motion','review_packet','timeline_proposal','ai_bridge','encoders','native_plan','native_playback','performance_profile','desktop_recovery']
 def normalize(code):

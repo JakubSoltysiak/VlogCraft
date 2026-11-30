@@ -175,23 +175,37 @@ def test(executable, source, results, record_visual=False, second_source=None, o
                 page.locator('[data-step="1"]').click()
                 page.wait_for_function("i=>document.querySelector('.source-precision p').textContent.startsWith('Frame '+i+' /')",arg=int(original_index)+1)
                 page.locator('.close-source').click()
+                group=page.locator('details.inspector-group:not([open]):has(#gradeOpen) > summary')
+                if group.count(): group.click()
                 page.locator('#gradeOpen').click()
                 page.locator('#rgbCurve').click(position={'x':128,'y':52})
                 page.locator('#gradeApply').click()
                 page.wait_for_function("!!sel().clip.look.master && !!document.querySelector('.key-surface:not([hidden])')")
+                if page.locator('#monitorSettings').count() and not page.locator('#referenceButton').is_visible():
+                 page.click('#monitorSettings')
                 page.locator('#referenceButton').click()
+                if page.locator('#monitorSettings').count() and not page.locator('#scopeChoice').is_visible():
+                 page.click('#monitorSettings')
                 page.locator('#scopeChoice').select_option('waveform')
                 page.wait_for_function("document.querySelector('#referenceImage').naturalWidth>0 && !document.querySelector('#scopeCanvas').hidden")
                 assert page.evaluate("new Set(document.querySelector('#scopeCanvas').getContext('2d').getImageData(0,0,210,102).data).size>15")
                 page.screenshot(path=str(results/'graded-reference.png'))
+                if page.locator('#monitorSettings').count() and not page.locator('#scopeChoice').is_visible():
+                 page.click('#monitorSettings')
                 page.locator('#scopeChoice').select_option('')
+                if page.locator('#monitorSettings').count() and not page.locator('#referenceButton').is_visible():
+                 page.click('#monitorSettings')
                 page.locator('#referenceButton').click()
                 page.locator('#undoBtn').click()
                 page.evaluate("select(state.tracks.flatMap(t=>t.clips)[0].id)")
+                if page.locator('#menuEdit').count() and not page.locator('#editCommands').is_visible():
+                 page.click('#menuEdit')
                 page.locator('#editCommands').click()
                 page.locator('dialog [name=command]').select_option('extractAudio')
                 page.locator('dialog button.primary').click()
                 assert page.evaluate("state.tracks.flatMap(t=>t.clips).filter(c=>!!c.linkId).length===2")
+                if page.locator('#menuEdit').count() and not page.locator('#editCommands').is_visible():
+                 page.click('#menuEdit')
                 page.locator('#editCommands').click()
                 page.locator('dialog [name=command]').select_option('nest')
                 page.locator('dialog button.primary').click()
@@ -204,6 +218,8 @@ def test(executable, source, results, record_visual=False, second_source=None, o
                 page.locator('[data-track-settings]').first.click()
                 page.locator('.motion-dialog input[name="name"]').fill('Wildlife overlays')
                 page.locator('.motion-dialog button[type="button"]').click()
+                group=page.locator('details.inspector-group:not([open]):has(#motionOpen) > summary')
+                if group.count(): group.click()
                 page.locator('#motionOpen').click()
                 page.locator('#motionRun').click()
                 page.wait_for_function("!document.querySelector('#motionApply').hidden || (!document.querySelector('#motionRun').disabled && !document.querySelector('#motionInfo').textContent.startsWith('Reading'))")
@@ -214,6 +230,8 @@ def test(executable, source, results, record_visual=False, second_source=None, o
                 page.evaluate("select(state.tracks.flatMap(t=>t.clips)[0].id)")
                 proposal=page.evaluate("""()=>({schema:'vlogcraft.timeline/1',actions:[{type:'edit_clip',
                     trackId:sel().track.id,clipId:sel().clip.id,set:{grade:'warm'}}]})""")
+                if page.locator('#menuTools').count() and not page.locator('#aiBtn').is_visible():
+                 page.click('#menuTools')
                 page.locator('#aiBtn').click()
                 page.locator('#reviewCurrentFrame').check()
                 page.locator('#reviewPackBtn').click()

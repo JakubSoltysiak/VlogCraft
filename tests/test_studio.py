@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from copy import deepcopy
 from unittest import mock
 from pathlib import Path
 from http.server import ThreadingHTTPServer
@@ -61,6 +62,28 @@ class StudioTests(unittest.TestCase):
         c.request(method,path,body=body,headers=headers or {})
         r=c.getresponse();raw=r.read();c.close()
         return r.status,json.loads(raw.decode())
+    def test_editing_preferences_persist_without_a_project_change(self):
+        port=self.start()
+        self.addCleanup(self.http.server_close)
+        self.addCleanup(self.http.shutdown)
+        original=deepcopy(server.STATE)
+        path='/api/editor-preferences'
+        self.assertEqual(self.req(port,'GET',path),(200,{'autoAppendMedia':True,'libraryView':'grid','workspace':{}}))
+        self.assertEqual(self.req(port,'POST',path,{'autoAppendMedia':False}),
+                         (200,{'autoAppendMedia':False,'libraryView':'grid','workspace':{}}))
+        self.assertEqual(self.req(port,'POST',path,{'libraryView':'list'}),
+                         (200,{'autoAppendMedia':False,'libraryView':'list','workspace':{}}))
+        self.assertEqual(self.req(port,'POST',path,{'autoAppendMedia':'false'})[0],400)
+        self.assertEqual(server.STATE,original)
+        self.assertFalse(server.PROJECT.exists())
+        with ThreadingHTTPServer(('127.0.0.1',0),server.Handler) as reopened:
+            thread=threading.Thread(target=reopened.serve_forever,daemon=True)
+            thread.start()
+            try:
+                self.assertEqual(self.req(reopened.server_address[1],'GET',path),
+                                 (200,{'autoAppendMedia':False,'libraryView':'list','workspace':{}}))
+            finally:
+                reopened.shutdown()
     def test_multitrack_video_audio_and_text_export(self):
         source=self.media();a=server.add_asset(source,auto_add=False)
         state=server.default_state();state['assets']=[a]

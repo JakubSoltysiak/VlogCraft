@@ -86130,5 +86130,14 @@
   "sustained_late_camera_and_terminal_source": {
     "measurement_file": "docs/benchmarks/studio-3.6.0-late-camera.json",
     "draft_pr": 22
+  },
+  "media_editing_windows": {
+    "linked_pair_start_frame_before": 360,
+    "linked_pair_start_frame_after": 660,
+    "original_projects_unchanged": 2,
+    "exercised_media_unchanged": 5,
+    "switch_during_export_verified_frames": 240,
+    "archive_selection_ripple": "docs/VC_EDIT_001.md",
+    "scope": "source WebView2, offline, real project copies and generated switcher export"
   }
 }

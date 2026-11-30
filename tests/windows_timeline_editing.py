@@ -28,6 +28,8 @@ def main(executable,results):
           clip.end=8;clip.x=.1;clip.scale=1.2;track.clips=[clip];selectedId=clip.id;
           state.output.fps=60;redraw();save();await flushSave();
         }""")
+        if page.locator('#menuTimeline').count() and not page.locator('#snapGrid').is_visible():
+         page.click('#menuTimeline')
         page.select_option('#snapGrid','5')
         handle=page.locator('[data-handle=right]').first
         bounds=handle.bounding_box()

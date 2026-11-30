@@ -16,7 +16,7 @@ def session(executable,results,*,offline=False,project_path=None,entrypoint=None
         project=Path(project_path).resolve() if project_path else Path(folder)/'architecture-lab.vlogcraft'
         if project_path:assert project.is_relative_to(results.parent),'Persistent test project must remain inside the owned results tree'
         with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
-        env=dict(os.environ,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=f'--remote-debugging-port={port}')
+        env=dict(os.environ,VLOGCRAFT_PREFERENCES_DIR=os.environ.get('VLOGCRAFT_PREFERENCES_DIR',str(results/'preferences')),WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=f'--remote-debugging-port={port}')
         if offline:env['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']+=' --proxy-server=http://127.0.0.1:9 --proxy-bypass-list="127.0.0.1;localhost"'
         cmd=[str(executable.resolve())]
         if executable.stem.lower() in ('python','pythonw'):cmd.append(str(entrypoint or ROOT/'desktop.py'))
