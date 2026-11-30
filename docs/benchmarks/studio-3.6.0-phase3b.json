@@ -86084,7 +86084,8 @@
     "docs/benchmarks/studio-3.6.0-long-camera-serial.json": "820364fa6dc83451dbc8e13d0d5aaba06f8ba531ff9a37d0834b0363ab85e76f",
     "docs/benchmarks/studio-3.6.0-long-camera-layouts.json": "a6c9dfecdb505778f2035cd2912c2728c20b2783006aa9b24f560cc52e8106bb",
     "docs/benchmarks/studio-3.6.0-original-project-plan.json": "e39f723970084366c3adadbcde9a98af40a8252a306fbd9fa8ef01033cc6b5f6",
-    "docs/benchmarks/studio-3.6.0-late-camera.json": "553d4af8d89313883bd6101faafbb03cc23ef375e902e4de96486687fce74115"
+    "docs/benchmarks/studio-3.6.0-late-camera.json": "553d4af8d89313883bd6101faafbb03cc23ef375e902e4de96486687fce74115",
+    "docs/benchmarks/studio-3.6.0-opaque-camera-audit.json": "01d183fc5eb6f6cff0c0e51c76b2b402b5474f1455c1d7dfeacd76932ecafc0f"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",
@@ -86139,5 +86140,10 @@
     "switch_during_export_verified_frames": 240,
     "archive_selection_ripple": "docs/VC_EDIT_001.md",
     "scope": "source WebView2, offline, real project copies and generated switcher export"
+  },
+  "original_portrait_camera_audit": {
+    "measurement_file": "docs/benchmarks/studio-3.6.0-opaque-camera-audit.json",
+    "qualification": "Phase 3A matched bounded camera audit and cold original-range delivery",
+    "draft_pr": 22
   }
 }
