@@ -103,17 +103,7 @@ function sourceMonitor(a) {
     const chosen=sel()?.track;
     const t=chosen&&canPlace(a,chosen)?chosen:defaultTrack(a.kind==='audio'?'audio':'video');
     if(!t||t.locked)return toast('Unlock a compatible destination track',true);
-    const placement=$('sourcePlacement').value;
-    const clip=clipFromAsset(a,0,t.type);
-    if(!still)Object.assign(clip,marks);
-    const at=placement==='append'?Math.max(0,...t.clips.map(c=>frameIndex(endOf(c)))):frameIndex(playhead);
-    clip.position=atFrame(at);
-    applyDefaultMotion(clip);
-    if(commitEdit(placement==='append'?'insert':placement,{trackId:t.id,at,clip},[])){
-      const current=trackById(t.id), inserted=current?.clips.find(c=>c.id===clip.id);
-      if(inserted){applyDefaultBoundary(current,inserted);redraw();save();}
-      dlg.close();
-    }
+    if(placeAsset(a,t,$('sourcePlacement').value,frameIndex(playhead),still?null:marks))dlg.close();
   };
   if(a.kind==='video')preciseSource(dlg,a,media);
   dlg.showModal();

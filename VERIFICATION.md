@@ -1,5 +1,9 @@
 # VlogCraft Studio development qualification
 
+## 3.6.0 Media Library and linked insert
+
+The [VC-EDIT-001 evidence](docs/VC_EDIT_001.md#qualification) covers command and local HTTP tests, trusted browser drag, and visible source WebView2 sessions on disposable copies of both owner projects. The linked camera picture and audio moved by exactly 300 frames on a 60 fps timeline, the soundtrack held its position, and the saved edit survived a new host. The two original project files and five exercised media files retained their SHA-256 values.
+
 ## 25 November 2026 — two-slot playback and the saved vlog
 
 The Radeon 890M passed two-slot ownership, VFR/rewind and FP16 parity checks. The ordinary playback gate failed at 41.804 distinct FPS, 1,066 skips and a 1,427.330 ms active gap. The matched shared-device control reached 59.444 FPS with 11 skips and a 79.721 ms gap. Both reached frame 3,599 with exact audio and zero surviving owned processes. A withdrawn-copy guard then reached 43.133 FPS with 973 skips. The outgoing-rewind guard reached 43.860 FPS with 947 skips and a 660.611 ms gap. Source, transfer and endpoint checks passed and ordinary timing still failed. A separate 12-second trace captured all 21 exact incoming copies missing their deadlines across seven rewinds, with 34.709–121.210 ms from enqueue to observed fence completion and zero events dropped. The previous long reference export stopped during a Windows power transition after picture 3,489. No completed master exists. Its independently verified 3,600-picture section remains the reference. [Playback trial](docs/STUDIO_3_6_0_PHASE3B_PLAYBACK.md#two-outstanding-picture-copies-on-radeon-890m) · [Master status and encoder evidence](docs/phase3b-vlog-export.md#where-the-reference-minute-spent-its-time).
