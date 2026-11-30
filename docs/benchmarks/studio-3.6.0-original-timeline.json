@@ -1,0 +1,76 @@
+{
+  "profile": "UHD60 HEVC Main10 HDR10+ x265 Slow CRF 20",
+  "original_timeline_pictures": 78427,
+  "linked_originals": 24,
+  "original_audio": {
+    "passed": true,
+    "authored_intervals": 30,
+    "sample_rate": 48000,
+    "samples_per_channel": 62741600,
+    "aac_priming_samples": 1024,
+    "aac_pcm_endpoint_samples_per_channel": 62741600,
+    "render_seconds": 5.648732299974654,
+    "aac_encode_seconds": 23.690530300023966,
+    "aac_verify_seconds": 1.9610755000030622,
+    "wall_seconds": 76.40743999998085,
+    "unchanged_linked_originals_and_saved_copy": true,
+    "initial_audio_only_harness_failure": "The HEVC-only stream inspector rejected an audio-only m4a after PCM and AAC were generated. The follow-up used the AAC stream and packet inspector.",
+    "original_pcm_range_rechecks": [
+      {
+        "frames": [7189, 7501],
+        "exact_samples_per_channel": 249600,
+        "rebased_native_44100_hz_different_positions": 0,
+        "rebased_48000_hz_different_positions_before_mix": 14,
+        "rebased_48000_hz_different_positions_after_mix": 14,
+        "rebased_first_last_different_samples": [1, 15],
+        "rebased_peak_pcm_code_difference": 291
+      },
+      {
+        "frames": [7177, 7501],
+        "exact_samples_per_channel": 259200,
+        "rebased_native_44100_hz_different_positions": 0,
+        "rebased_48000_hz_different_positions_before_mix": 11,
+        "rebased_48000_hz_different_positions_after_mix": 11,
+        "rebased_first_last_different_samples": [1, 11],
+        "rebased_peak_pcm_code_difference": 41
+      }
+    ]
+  },
+  "long_camera_plan": {
+    "absolute_frames": [7201, 37883],
+    "pictures": 30682,
+    "source_video_time_base": "1/90000",
+    "source_codec": "HEVC SDR BT.709 4:2:0",
+    "source_rotation_degrees": -90,
+    "planned_max_pictures_per_segment": 600,
+    "planned_segments": 52,
+    "first_planned_frame_range": [7201, 7801],
+    "representative_middle_planned_frame_range": [22201, 22801],
+    "last_planned_frame_range": [37801, 37883]
+  },
+  "first_camera_delivery": {
+    "passed": true,
+    "prebuilt_comparison_master": false,
+    "absolute_frames": [7201, 7249],
+    "pictures": 48,
+    "segments": [[7201, 7217], [7217, 7233], [7233, 7249]],
+    "minimum_psnr_db_by_segment": [54.256169519659345, 54.91618608416218, 54.62683734584946],
+    "minimum_psnr_picture": 7216,
+    "source_first_last_pts_by_segment": [[0, 22276], [23775, 46266], [47765, 70255]],
+    "repeated_source_selections": 4,
+    "exact_source_selections": 48,
+    "exact_encoder_input_picture_hashes": 48,
+    "exact_isolated_vs_joined_decoded_pictures": 48,
+    "exact_isolated_vs_joined_video_packets": 48,
+    "verified_hdr10plus_records": 48,
+    "verified_audio_samples_per_channel": 38400,
+    "pinning_and_planning_seconds": 24.252604499983136,
+    "segment_encode_and_verification_seconds": 145.54209310002625,
+    "audio_prepare_encode_verify_seconds": 2.2243084999499843,
+    "assembly_seconds": 0.24374609999358654,
+    "metadata_author_and_verify_seconds": 2.1768744999426417,
+    "source_hash_recheck_seconds": 22.74461049999809,
+    "through_publication_seconds": 201.09357369999634,
+    "segment_peak_sampled_tree_bytes": 3457470464
+  }
+}
