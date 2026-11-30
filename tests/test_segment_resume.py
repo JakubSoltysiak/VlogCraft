@@ -13,7 +13,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from benchmarks.phase2b_project_export import export_project
-from benchmarks.phase3a_segment_resume import Span, process_spans, qualify, subdivide
+from benchmarks.phase3a_segment_resume import Span, camera_checkpoint_plan, process_spans, qualify, subdivide
 from test_hdr10plus_export import command
 from test_hdr_color import project, source
 import project_store
@@ -34,6 +34,23 @@ class SegmentResumeTests(unittest.TestCase):
         self.assertEqual([span.binding['frame_range'] for span in window[-2:]],
                          [[37801, 37883], [37883, 37901]])
         self.assertEqual(window[0].binding['audio_sample_range'], [22790*800, 22801*800])
+
+    def test_enlarging_a_checkpoint_window_keeps_absolute_slots_and_bindings(self):
+        state = {'output': {'fps': 60}, 'assets': [], 'tracks': []}
+        with (patch('hdr10plus_master.preflight',return_value=78427),
+              patch('render_engine.frame_spans',return_value=[(0,7201),(7201,37883),(37883,78427)]),
+              patch('mixed_export.camera_clip',return_value={'kind': 'video'})):
+            plan, initial = camera_checkpoint_plan(state,22201,22801,600)
+            extended_plan,extended = camera_checkpoint_plan(state,22201,24001,600)
+            complete_plan,complete = camera_checkpoint_plan(state,7201,37883,600)
+            with self.assertRaisesRegex(ValueError,'Align the requested checkpoint window'):
+                camera_checkpoint_plan(state,22201,22802,600)
+        self.assertEqual(plan,extended_plan)
+        self.assertEqual(plan,complete_plan)
+        self.assertEqual(len(complete),52)
+        self.assertEqual(plan.index(initial[0]),25)
+        self.assertEqual(initial[0].binding,extended[0].binding)
+        self.assertEqual(initial[0].binding,complete[25].binding)
 
     def test_span_binds_absolute_and_relative_audio_sample_ranges(self):
         span = Span(3, 7, 2, Fraction(60000, 1001))

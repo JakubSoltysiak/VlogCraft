@@ -17,6 +17,8 @@ import time
 from types import SimpleNamespace
 import wave
 
+import psutil
+
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -179,11 +181,34 @@ def select_spans(state, first, last, segment_frames=None):
     return spans
 
 
-def probe_frames(path, cancelled):
+def camera_checkpoint_plan(state, first, last, segment_frames):
+    """Identify a stable checkpoint cohort for one complete authored camera scene."""
+    from mixed_export import camera_clip
+
+    require(1<=segment_frames<=MAX_PICTURES,'Choose an admitted per-segment picture budget')
+    count = hdr10plus_master.preflight(state)
+    rate = timing.rate(state['output']['fps'])
+    require(0<=first<last<=count,'Select a valid original camera frame range')
+    require(not any(clip.get('transitionIn') or clip['kind'] not in ('video','image','audio')
+                    for track in state['tracks'] for clip in track['clips']),
+            'Incremental qualification requires a flat timeline with straight cuts')
+    scenes = render_engine.frame_spans(state, rate)
+    scene = next(((a,b) for a,b in scenes if a<=first<last<=b),None)
+    assets = {asset['id']:asset for asset in state['assets']}
+    require(scene and camera_clip(state,assets,*scene,rate,[]) is not None,
+            'The checkpoint scope must be one qualified original camera scene')
+    plan = subdivide([scene],*scene,segment_frames,rate)
+    requested = [span for span in plan if first<=span.first<span.last<=last]
+    require(requested and (requested[0].first,requested[-1].last)==(first,last),
+            'Align the requested checkpoint window to the complete camera plan')
+    return plan, requested
+
+
+def probe_frames(path, cancelled, timeout=300):
     output, errors = run_capture(["ffprobe", "-v", "error", "-err_detect", "explode", "-threads", "2",
                                  "-select_streams", "v:0", "-show_frames", "-show_entries",
                                  "frame=pts:frame_side_data", "-of", "json", path],
-                                timeout=300, cancelled=cancelled)
+                                timeout=timeout, cancelled=cancelled)
     require(not errors, f"Independent HEVC decoder reported errors in {path.name}")
     return json.loads(output)["frames"]
 
@@ -195,7 +220,7 @@ def verify_video(path, video, output, rate, count, cancelled):
             (output["width"], output["height"], f"1/{TIMESCALE}", 0, expected_duration, count, rate)
             and video.get("codec_tag_string") == "hvc1" and video.get("chroma_location") == "left",
             "Video color, chroma location, dimensions or container clock differs from the plan")
-    frames = probe_frames(path, cancelled)
+    frames = probe_frames(path, cancelled, max(300,count//6))
     require(len(frames) == count and all(int(frame["pts"]) * rate == index * TIMESCALE
                                         for index, frame in enumerate(frames)),
             "Decoded video clock differs from the plan")
@@ -247,10 +272,10 @@ def video_packets(path, video, rate, count, cancelled, *, independent=False):
     return [result[index] for index in range(count)]
 
 
-def decode_hashes(path, cancelled):
+def decode_hashes(path, cancelled, timeout=300):
     raw, _ = run_capture(["ffmpeg", "-v", "error", "-xerror", "-threads", "2", "-i", path,
                           "-map", "0:v:0", "-fps_mode", "passthrough", "-pix_fmt", "yuv420p10le",
-                          "-f", "framehash", "-hash", "sha256", "-"], timeout=300, cancelled=cancelled)
+                          "-f", "framehash", "-hash", "sha256", "-"], timeout=timeout, cancelled=cancelled)
     return [line.rsplit(b",", 1)[1].strip().decode("ascii") for line in raw.splitlines()
             if line and not line.startswith(b"#")]
 
@@ -301,7 +326,7 @@ def reusable(part, receipt, binding, pictures, cancelled):
 
 
 def build_segment(state, span, index, lane, spec_digest, reference, workers, cancelled, mixed=None, *,
-                  raw_gate=False, interrupt_before_receipt=None):
+                  raw_gate=False, interrupt_before_receipt=None, admit=lambda: None):
     part = lane / f"video-{index:03d}.mp4"
     receipt = part.with_suffix(".json")
     binding = {"spec_sha256": spec_digest, "workers": workers, 'raw_input_gate': raw_gate,
@@ -310,6 +335,7 @@ def build_segment(state, span, index, lane, spec_digest, reference, workers, can
     if existing:
         return part, existing, True
 
+    admit()
     started = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix=f"video-{index:03d}-", dir=lane, ignore_cleanup_errors=True) as directory:
         work = Path(directory)
@@ -496,7 +522,7 @@ def assemble(state, spans, results, lane, work, authoring, cancelled, report, pr
     else:
         report["decoded_audio_samples_including_padding"] = verify_audio(candidate, audio, samples, cancelled)
     report["audio_endpoint_samples"] = samples
-    pictures = decode_hashes(candidate, cancelled)
+    pictures = decode_hashes(candidate, cancelled, max(300,count//6))
     require(pictures == [digest for check in checks for digest in check["decoded_sha256"]],
             "Final decode differs from isolated segment pictures")
     report["isolated_and_joined_decode_match"] = len(pictures)
@@ -544,7 +570,7 @@ def published(lane, spec_digest, cancelled):
 def qualify(project, folder, first, last, reference=None, reference_sha256=None, *, continuous_reference=None,
             continuous_sha256=None, author_dll=None, workers=1, stop_after=None, cancelled=lambda: False,
             progress=print, mixed_worker=None, runtime=None, segment_frames=None, interrupt_before_receipt=None,
-            continuous_control=False, recovery=False):
+            continuous_control=False, recovery=False, accumulate_camera=False, checkpoints_only=False):
     import server
 
     require(workers in (1, 2), "Select one or two segment workers")
@@ -563,6 +589,10 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
                                        not stop_after and not interrupt_before_receipt and not recovery),
             'Select an independent single continuous encoder control without external masters or injected stops')
     require(not recovery or (raw_gate and workers==1), 'Recovery comparison requires a qualified serial subdivision plan')
+    require(not checkpoints_only or accumulate_camera, 'Checkpoint-only operation requires a fixed camera cohort')
+    require(not accumulate_camera or (raw_gate and workers==1 and not reference and not continuous_reference and
+                                      not continuous_control and not recovery),
+            'Incremental camera cohorts require one worker and the independent raw-input verification route')
     stop = Event()
 
     def stopping():
@@ -576,12 +606,18 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
     require(document.get("version") == 4 and sha256(project_bytes).hexdigest() == original["sha256"],
             "Use a pinned v4 saved project with exact source ticks")
     state = sequences.playback(server.validate_document(document))
-    spans = select_spans(state, first, last, segment_frames)
+    if accumulate_camera:
+        cohort, spans = camera_checkpoint_plan(state,first,last,segment_frames)
+        require(checkpoints_only or spans==cohort,
+                'Interior windows qualify checkpoints only. Request the complete camera plan to assemble delivery')
+    else:
+        spans = cohort = select_spans(state, first, last, segment_frames)
     if raw_gate:
         output = state['output']
         require((output['width'], output['height'], spans[0].rate, output['encoder'], output['preset'],
                  output['crf'], output.get('bitrate')) == (3840,2160,60,'libx265','slow',20,60),
                 'First export requires the qualified UHD60 x265 Slow CRF 20 and 60 Mb/s project setting')
+        require('maxCLL' in output['color'],'Supply complete static HDR declarations')
     if continuous_control:
         from mixed_export import camera_clip
         source_assets = {asset['id']:asset for asset in state['assets']}
@@ -650,7 +686,8 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
             'segment_frame_budget': segment_frames, 'raw_input_gate': raw_gate,
             "picture_provider": "indexed-camera-and-prepared-stills" if mixed else "managed",
             "output": state["output"], "frame_rate": str(spans[0].rate), "time_base": f"1/{TIMESCALE}",
-            "spans": [span.binding for span in spans], "tool_versions": tool_versions,
+            "spans": [span.binding for span in cohort], 'accumulate_camera': accumulate_camera,
+            "tool_versions": tool_versions,
             "x265_parameters": color_management.x265_metadata(state["output"]["color"]),
             "filter_threads_per_worker": min(4, os.cpu_count() or 1), "pillow_version": version("pillow"),
             "numpy_version": version("numpy"), "implementation": implementation, "quality_floor_db": MIN_PSNR}
@@ -682,7 +719,6 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
         if workers == 2:
             require(serial_receipt and (direct_control or serial_receipt.get("continuous_comparison", {}).get("passed")),
                     "Pass matched serial and uninterrupted qualification before enabling two workers")
-            import psutil
             peak = serial_receipt.get("sampled_peak_tree_bytes",0)
             require(peak>0 and psutil.virtual_memory().available >= 2*peak + 1024**3,
                     "Insufficient available memory for two measured serial working sets")
@@ -699,16 +735,20 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
         report = {"state": "running", "spec_sha256": spec_digest, "workers": workers, "frames": last-first,
                   'original_frame_range': [first,last], 'verification': 'canonical-main10' if raw_gate else 'matched-master',
                   'encoder_mode': 'continuous' if continuous_control else 'segments',
+                  'checkpoint_cohort': [cohort[0].first,cohort[-1].last] if accumulate_camera else None,
                   "pinning_seconds": time.perf_counter() - started}
         if raw_gate:
-            duration = Fraction(last-first,1)/spans[0].rate
-            minimum_disk = 1024**3 + int(duration*(state['output']['bitrate']*1_000_000//8*6+16*48000))
+            bytes_per_second = state['output']['bitrate']*1_000_000//8
+            duration = Fraction((max(span.pictures for span in spans) if checkpoints_only else last-first),1)/spans[0].rate
+            multiplier = 2 if checkpoints_only else 6
+            minimum_disk = 1024**3 + int(duration*(bytes_per_second*multiplier+16*48000))
             report['preflight_free_scratch_bytes'] = shutil.disk_usage(lane).free
             report['preflight_scratch_budget_bytes'] = minimum_disk
             require(report['preflight_free_scratch_bytes'] >= minimum_disk,
                     'Insufficient local scratch for segment candidates, original audio and verified assembly')
         if continuous_control:
             spans = [Span(first,last,first,spans[0].rate)]
+        cohort_index = {span.first:index for index,span in enumerate(cohort)}
         prior = read_record(lane/'run.json')
         if prior:
             write_record(lane/f'attempt-{time.time_ns()}.json', prior)
@@ -716,8 +756,21 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
 
         def process(span, index):
             check_cancelled(stopping)
-            value = build_segment(state, span, index, lane, spec_digest, reference, workers, stopping, mixed,
-                                  raw_gate=raw_gate, interrupt_before_receipt=interrupt_before_receipt)
+            slot = cohort_index[span.first] if accumulate_camera else index
+            fault_slot = slot+1 if interrupt_before_receipt==index+1 else None
+
+            def admit():
+                require(not accumulate_camera or checkpoints_only,
+                        f'Qualify missing or invalid checkpoint [{span.first}, {span.last}) before assembly')
+                if raw_gate:
+                    require(psutil.virtual_memory().available >= 4*1024**3,
+                            'System memory pressure stopped the next raw-verified camera segment')
+                    required = 1024**3 + int(Fraction(span.pictures,1)/span.rate * bytes_per_second*2)
+                    require(shutil.disk_usage(lane).free >= required,
+                            'Insufficient free scratch for the next raw-verified camera segment')
+
+            value = build_segment(state, span, slot, lane, spec_digest, reference, workers, stopping, mixed,
+                                  raw_gate=raw_gate, interrupt_before_receipt=fault_slot, admit=admit)
             progress(f"{span.first}:{span.last} {'reused' if value[2] else 'verified'}")
             return value
 
@@ -754,6 +807,11 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
                 info['encode_seconds']+info['verify_seconds'] for _,info,reused in results if reused)
             if stop_after and sum(not reused for _, _, reused in results) == stop_after:
                 report["state"] = "stopped"
+                return report
+            if checkpoints_only:
+                require(all(content_identity(path, stopping) == value for path,value in pins.items()),
+                        'A pinned input changed during checkpoint qualification')
+                report['state'] = 'checkpointed'
                 return report
             with (measure_tree(report,lane),
                   tempfile.TemporaryDirectory(prefix="assembly-", dir=lane, ignore_cleanup_errors=True) as directory):
@@ -830,6 +888,10 @@ if __name__ == "__main__":
     parser.add_argument('--recovery', action='store_true',
                         help='Use separate checkpoints and require byte equality with the cold serial master')
     parser.add_argument('--plan-only', action='store_true', help='Show the absolute ranges without encoding or creating files')
+    parser.add_argument('--accumulate-camera', action='store_true',
+                        help='Reuse grid-aligned verified checkpoints across windows of one original camera scene')
+    parser.add_argument('--checkpoints-only', action='store_true',
+                        help='Keep verified segments private without assembling or publishing a master')
     parser.add_argument("--stop-after", type=int, help="Pause after writing this many new serial checkpoints")
     args = parser.parse_args()
     if args.plan_only:
@@ -844,5 +906,6 @@ if __name__ == "__main__":
                      author_dll=args.author_dll, workers=args.workers, stop_after=args.stop_after,
                      segment_frames=args.segment_frames, interrupt_before_receipt=args.interrupt_before_receipt,
                      continuous_control=args.continuous_control, recovery=args.recovery,
+                     accumulate_camera=args.accumulate_camera, checkpoints_only=args.checkpoints_only,
                      progress=lambda message: print(message, flush=True),mixed_worker=args.mixed_worker,runtime=args.runtime)
     print(json.dumps(result))

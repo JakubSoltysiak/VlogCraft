@@ -33,4 +33,12 @@ python benchmarks/phase3a_segment_resume.py @trialArgs --recovery
 
 The local qualification requires sequential trial execution on AC. The continuous control uses one encoder context for the same original camera window. The two-worker run requires passed serial and continuous controls and admits workers against measured memory availability. Preflight accounts for scratch and a separate final authoring check uses actual file size. The abrupt-exit test leaves a private artifact without a receipt. A fresh process validates the session and verified artifact hashes, reuses only passed checkpoints and rebuilds the unreceipted section. A clean serial master provides the publication SHA-256 for recovery and parallel trials. Previous receipts and interrupted directories are retained.
 
-The full master remains pending. This staged qualification limits individual delivery trials to at most 3,600 pictures and leaves the historical interrupted job untouched. Further gates cover camera-dominant throughput, all remaining edit ranges, resource headroom and full-range restart before any new full master launch. [Sanitized measurements](benchmarks/studio-3.6.0-original-timeline.json)
+For incremental camera-only qualification, use one new checkpoint directory for all aligned windows of that authored scene. Checkpoint-only mode pins the entire plan once and admits new segments according to free RAM and scratch. The window may expand in either direction. Earlier verified grid slots retain their absolute identity and are reused by hash. Leaving out `--checkpoints-only` requests assembly of the complete authored interval. It requires every checkpoint to have passed in the same cohort.
+
+```powershell
+$cameraArgs = @($originalManagedV4, $newCheckpointFolder, '--segment-frames', 600, '--mixed-worker', $worker, '--runtime', $runtime, '--author-dll', $author, '--accumulate-camera')
+python benchmarks/phase3a_segment_resume.py @cameraArgs --frames 22201 22801 --checkpoints-only
+python benchmarks/phase3a_segment_resume.py @cameraArgs --frames 22201 24001 --checkpoints-only
+```
+
+The full master remains pending. Comparison deliveries and the editor have bounded admission. The local incremental camera cohort can qualify the full authored shot without a picture limit on the overall plan. Further gates cover camera-dominant throughput, all remaining edit ranges, resource headroom and full-range restart before any new full master launch. The historical interrupted job stays untouched. [Sanitized measurements](benchmarks/studio-3.6.0-original-timeline.json)
