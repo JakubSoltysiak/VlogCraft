@@ -5,12 +5,12 @@ A private, non-destructive, **local-first multitrack video editor** built for lo
 ## Getting started — Windows 11
 
 1. Extract the ZIP somewhere with enough free disk space (ideally not a small system drive).
-2. Run `INSTALL_WINDOWS_DEPS.cmd` once. This installs **Python 3.12 and FFmpeg** using Windows Package Manager (`winget`). These programs are free. If already installed, skip this step. Close and reopen terminals after installation.
-3. Double-click `START_WINDOWS.cmd`. A local URL opens automatically in your browser. Keep the command window open while editing; close it to stop the app.
+2. Run `INSTALL_WINDOWS_DEPS.cmd` in each freshly extracted folder. It selects 64-bit Python 3.11+ and creates `.venv-source` beside the launcher, installs runtime packages there, and checks FFmpeg and FFprobe. Setup uses winget for missing prerequisites. The qualified full FFmpeg build is 9.0.2.
+3. Run `START_WINDOWS.cmd`. It uses that same local environment and opens the local editor in your browser. Launch is offline. For offline setup, provide a complete wheel directory through `PIP_NO_INDEX=1` and `PIP_FIND_LINKS` with Python and FFmpeg already installed.
 4. Use **LINK FILES** to browse and attach big files directly without making extra copies, or **drag files from File Explorer onto the window** to copy them into your local project in **8 MiB chunks**. This includes clips larger than 4.5 GB (provided you have free disk space). Drag items from the Media Library onto any compatible video/audio timeline track.
 5. Edit, then click **EXPORT FILM**. Choose your MP4 filename using the native Windows Save dialog.
 
-No Python packages, browser extensions, subscriptions, online services or API keys are required for basic editing.
+Basic editing runs locally after setup.
 
 ## What is implemented
 

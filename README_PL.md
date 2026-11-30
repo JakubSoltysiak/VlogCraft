@@ -1,6 +1,6 @@
 # VlogCraft Studio 3 — prywatny edytor do vlogów
 
-**Windows 11:** rozpakuj ZIP i uruchom `START_WINDOWS.cmd`. Jeśli nie masz Pythona 3 i FFmpeg, najpierw uruchom `INSTALL_WINDOWS_DEPS.cmd` (używa bezpłatnego `winget`). Przeglądarka otworzy lokalny edytor — okno konsoli musi pozostać uruchomione.
+**Windows 11:** po rozpakowaniu ZIP uruchom `INSTALL_WINDOWS_DEPS.cmd`. Instalator wybiera 64-bitowy Python 3.11 lub nowszy, tworzy lokalne środowisko `.venv-source`, instaluje w nim pakiety i sprawdza FFmpeg oraz FFprobe (zweryfikowana wersja 9.0.2). Brakujące programy instaluje przez winget. Następnie uruchom `START_WINDOWS.cmd`. Edytor korzysta z tego samego środowiska i działa offline. Okno konsoli musi pozostać otwarte.
 
 ## Import nagrań większych niż 4,5 GB
 

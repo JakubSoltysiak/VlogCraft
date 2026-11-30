@@ -1,5 +1,8 @@
 # VlogCraft Studio for Windows
 
+For a Windows source ZIP, extract the whole archive and run `INSTALL_WINDOWS_DEPS.cmd` once, then `START_WINDOWS.cmd`. Setup installs runtime packages in the extracted folder. Subsequent starts work offline. See [English setup](README_EN.md) or [instrukcja po polsku](README_PL.md).
+
+
 > **[MASTER TO-DO LIST & PRODUCT ROADMAP](TODO.md)** — shared living backlog for the owner, Codex and ChatGPT. Check priorities and update it with each feature PR.
 
 The current 3.6.0 development branch tests native playback across frequent cuts. It reuses compatible decoders and prepares upcoming sources within a fixed texture budget. On the Radeon workstation, all three 125-second rapid-cut trials delivered every UHD60 sequence frame and audio sample. Three simultaneous UHD layers still stalled in one of three protected runs. [Phase 3B playback report](docs/STUDIO_3_6_0_PHASE3B_PLAYBACK.md) · [Draft PR #21](https://github.com/JakubSoltysiak/VlogCraft/pull/21).

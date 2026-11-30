@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 FILES=sorted({str(p.relative_to(ROOT)).replace('\\','/') for p in ROOT.glob('*.py')} |
  {str(p.relative_to(ROOT)).replace('\\','/') for p in (ROOT/'web').iterdir() if p.suffix in ('.js','.html','.css')} |
  {str(p.relative_to(ROOT)).replace('\\','/') for p in (ROOT/'native').iterdir() if p.suffix in ('.cpp','.h')} |
- {'packaging/requirements.txt','packaging/build_windows.py','web/branding/manifest.json'})
+ {'packaging/requirements.txt','packaging/requirements-runtime.txt','packaging/build_windows.py','web/branding/manifest.json'})
 
 PROTOCOL_FILES=(
  'benchmarks/consistency.py','benchmarks/native_playback.py','benchmarks/windows_session.py',
