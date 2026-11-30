@@ -3,13 +3,15 @@ from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import stat
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 import wave
 
 from benchmarks.phase3a_quality_context import (
-    capture_raster, direct_managed_arguments, encoder_arguments, verify_original_pcm, verify_original_clock,
+    capture_raster, direct_managed_arguments, encoder_arguments, retain_reaudit_inputs, run_trial,
+    verify_original_pcm, verify_original_clock,
 )
 from benchmarks.phase3a_segment_resume import Span
 
@@ -129,3 +131,46 @@ class QualityContextTests(unittest.TestCase):
             excerpt['original_sample_range'] = [2, 4]
             with self.assertRaisesRegex(ValueError, 'independent original PCM positions'):
                 verify_original_pcm(path, digest, excerpt, lambda: False)
+
+    def test_retaining_large_reaudit_inputs_is_opt_in_for_explicit_repairs(self):
+        with self.assertRaisesRegex(ValueError, 'requires an explicit repair'):
+            run_trial(None, None, None, None, None, retain_repair_inputs=True)
+
+    def test_existing_master_and_scratch_stay_intact_when_retaining_reaudit_inputs(self):
+        with TemporaryDirectory() as folder:
+            result = Path(folder)
+            work = result / 'scratch'
+            work.mkdir()
+            raw, video = work / 'raw.yuv', work / 'corrected.mp4'
+            master = result / 'existing.mp4'
+            originals = {raw: b'raster', video: b'corrected', master: b'previous verified master'}
+            for path, contents in originals.items():
+                path.write_bytes(contents)
+            master.chmod(stat.S_IREAD)
+            identities = {path: (path.stat().st_ino, path.stat().st_mtime_ns) for path in originals}
+            retain_reaudit_inputs(raw, video, work, result, lambda: False)
+            target = result / 're-audit-inputs'
+            self.assertTrue((target / 'managed-main10.yuv').samefile(raw))
+            self.assertTrue((target / 'repaired-video.mp4').samefile(video))
+            self.assertEqual({path: path.read_bytes() for path in originals}, originals)
+            self.assertEqual({path: (path.stat().st_ino, path.stat().st_mtime_ns) for path in originals}, identities)
+            with self.assertRaisesRegex(ValueError, 'already exists'):
+                retain_reaudit_inputs(raw, video, work, result, lambda: False)
+            with self.assertRaisesRegex(ValueError, 'trial-owned scratch inputs'):
+                retain_reaudit_inputs(raw, master, work, result, lambda: False)
+            self.assertTrue((target / 'repaired-video.mp4').samefile(video))
+            master.chmod(stat.S_IREAD | stat.S_IWRITE)
+
+    def test_cancelled_reaudit_inputs_never_publish_the_directory(self):
+        with TemporaryDirectory() as folder:
+            result = Path(folder)
+            work = result / 'scratch'
+            work.mkdir()
+            raw, video = work / 'raw.yuv', work / 'corrected.mp4'
+            raw.write_bytes(b'raster')
+            video.write_bytes(b'corrected')
+            with self.assertRaisesRegex(RuntimeError, 'cancelled'):
+                retain_reaudit_inputs(raw, video, work, result, lambda: True)
+            self.assertFalse((result / 're-audit-inputs').exists())
+            self.assertEqual(raw.read_bytes(), b'raster')
+            self.assertEqual(video.read_bytes(), b'corrected')

@@ -40,6 +40,28 @@ REPAIRS = ('roi-10', 'qpmax-24')
 MAX_TRIAL_PICTURES = 120
 
 
+def retained_binding(session_file, rejection, retained):
+    require(rejection.parent == retained.parent.parent == session_file.parent / 'serial',
+            'Each rejected candidate must come from its original checkpoint session')
+    session = read_record(session_file)
+    record = read_record(rejection)
+    binding, verification = record['binding'], record['verification']
+    raw_quality = verification['raw_input_quality']
+    start, end = binding['frame_range']
+    require(0 <= start < end <= start + MAX_TRIAL_PICTURES and session['frame_rate'] == '60' and
+            binding['raw_input_gate'] is True and not binding['exact_master'] and
+            binding['spec_sha256'] == sha256(canonical(session)).hexdigest() and
+            any(entry['frame_range'] == [start, end] for entry in session['spans']) and
+            not raw_quality['passed'] and verification['provider'] == 'indexed-camera' and
+            verification['verified_source_pictures'] == raw_quality['encoder_input_hashes_checked'] == end - start,
+            'Each slot requires a complete original indexed-camera rejection binding')
+    attestation = retained.with_name('raster-0.sha256')
+    hashes = read_raster_hashes(attestation, end - start)
+    chain = sha256(b''.join(map(bytes.fromhex, hashes))).hexdigest()
+    require(chain == raw_quality['encoder_input_hash_chain'], 'A retained encoder-input attestation changed')
+    return session, (start, end), verification, attestation, hashes, chain
+
+
 def direct_managed_arguments(state, span, clock, target, work):
     """Run the full managed composition and encoder in a matched closed context."""
     origin = span.first - clock['independent_prefix_frames']
@@ -89,14 +111,14 @@ def capture_raster(state, span, clock, expected, raw, work, cancelled):
     return whole.hexdigest()
 
 
-def inspect_pictures(path, raw, raw_sha, output, span, work, cancelled):
+def inspect_pictures(path, raw, raw_sha, output, span, work, cancelled, *, input_hashes=None):
     video, = hdr10plus_export.media(path)
     verify_video(path, video, output, span.rate, span.pictures, cancelled)
     packets = video_packets(path, video, span.rate, span.pictures, cancelled, independent=True)
     config = sha256(codec_configuration(video)).hexdigest()
     with raw.open('rb') as original, raw_stream(decode_command(path), work, cancelled) as decoded:
         errors, hashes = main10_errors(original, decoded, output['width'], output['height'], span.pictures,
-                                     raw_sha, cancelled=cancelled)
+                                     raw_sha, input_hashes=input_hashes, cancelled=cancelled)
     return {'codec_configuration_sha256': config, 'packet_sha256': packets,
             'decoded_sha256': [item.hex() for item in hashes],
             'quality': quality_report(errors, output['width'], output['height'], [(0, span.pictures)])}
@@ -147,32 +169,36 @@ def verify_original_pcm(path, expected_pcm_sha, expected_excerpt, cancelled):
             'The repaired excerpt does not contain the independent original PCM positions')
 
 
+def retain_reaudit_inputs(raw, repaired, work, folder, cancelled):
+    """Publish both checked transient inputs together after verification."""
+    require(raw.parent == repaired.parent == work, 'Only trial-owned scratch inputs can be retained')
+    staged = work / 're-audit-inputs'
+    target = folder / staged.name
+    require(not target.exists() and not target.is_symlink(), 'The re-audit input directory already exists')
+    staged.mkdir()
+    for source, name in ((raw, 'managed-main10.yuv'), (repaired, 'repaired-video.mp4')):
+        with source.open('r+b') as file:
+            os.fsync(file.fileno())
+        os.link(source, staged / name)
+    check_cancelled(cancelled)
+    os.rename(staged, target)
+
+
 def run_trial(project, session_file, rejection, retained, folder, *, repair=None, compare_direct=False,
-              author_dll=None, original_pcm=None, original_pcm_sha256=None, cancelled=lambda: False):
+              retain_repair_inputs=False, author_dll=None, original_pcm=None, original_pcm_sha256=None,
+              cancelled=lambda: False):
     """Check one original slot and verify an optional standalone repair."""
     require(repair is None or repair in REPAIRS, 'Unknown bounded picture repair')
     require(repair is None or (author_dll and original_pcm and original_pcm_sha256),
             'A repair requires the HDR10+ author and the independently qualified original PCM and its SHA-256')
+    require(not retain_repair_inputs or repair, 'Retaining re-audit inputs requires an explicit repair')
     project, session_file, rejection, retained = (path.resolve(strict=True)
                                                    for path in (project, session_file, rejection, retained))
-    raster = retained.with_name('raster-0.sha256')
-    require(rejection.parent == retained.parent.parent == session_file.parent / 'serial',
-            'Select the original session, rejected checkpoint receipt and its retained encoder candidate')
-    session = read_record(session_file)
-    rejected = read_record(rejection)
-    binding, verification = rejected['binding'], rejected['verification']
-    first, last = binding['frame_range']
-    span = Span(first, last, first, Fraction(session['frame_rate']))
-    require(0 <= first < last <= first + MAX_TRIAL_PICTURES and span.rate == 60 and
-            binding['raw_input_gate'] is True and not binding['exact_master'] and
-            binding['spec_sha256'] == sha256(canonical(session)).hexdigest() and
-            any(entry['frame_range'] == [first, last] for entry in session['spans']),
-            'Select a bounded original UHD60 checkpoint rejection and its exact session')
+    session, (first, last), verification, raster, raster_hashes, chain = retained_binding(
+        session_file, rejection, retained)
+    span = Span(first, last, first, Fraction(60))
     baseline = verification['raw_input_quality']
     clock = verification['source_clock']
-    require(not baseline['passed'] and verification['provider'] == 'indexed-camera' and
-            verification['verified_source_pictures'] == baseline['encoder_input_hashes_checked'] == span.pictures,
-            'A complete rejected indexed-camera Main10 binding is required')
     folder = folder.resolve()
     require(not any(path.is_relative_to(folder) for path in (project, session_file, rejection, retained)),
             'Use a new private trial folder outside the original and retained files')
@@ -205,9 +231,6 @@ def run_trial(project, session_file, rejection, retained, folder, *, repair=None
         if path in pins:
             asset['path'] = str(path)
     retained_pins = {path: content_identity(path, stop) for path in (session_file, rejection, retained, raster)}
-    raster_hashes = read_raster_hashes(raster, span.pictures)
-    chain = sha256(b''.join(map(bytes.fromhex, raster_hashes))).hexdigest()
-    require(chain == baseline['encoder_input_hash_chain'], 'Retained encoder input hashes differ from the rejection')
     original_clock = verify_original_clock(source, clock, span, stop)
     folder.mkdir(parents=True, exist_ok=False)
     report = {'state': 'running', 'absolute_range': [first, last], 'source_sha256': pins[source]['sha256'],
@@ -283,6 +306,9 @@ def run_trial(project, session_file, rejection, retained, folder, *, repair=None
                 with completed.open('r+b') as file:
                     os.fsync(file.fileno())
                 check_cancelled(stop)
+                if retain_repair_inputs:
+                    retain_reaudit_inputs(raw, part, work, folder, stop)
+                    delivery['retained_reaudit_inputs'] = True
                 os.link(completed, folder / 'standalone-verified.mp4')
             report['state'] = 'passed'
     except (OSError, ValueError, RuntimeError) as error:
@@ -300,6 +326,7 @@ if __name__ == '__main__':
         parser.add_argument(arg, type=Path)
     parser.add_argument('--repair', choices=REPAIRS)
     parser.add_argument('--compare-direct', action='store_true')
+    parser.add_argument('--retain-repair-inputs', action='store_true')
     parser.add_argument('--author-dll', type=Path)
     parser.add_argument('--original-pcm', type=Path)
     parser.add_argument('--original-pcm-sha256')
