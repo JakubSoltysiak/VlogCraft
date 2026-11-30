@@ -1,5 +1,9 @@
 # VlogCraft Studio development qualification
 
+## Unified experimental Windows editor
+
+The corrected MSI passed the offline workspace, project switching, 252-asset library, real-project linked edits, original/proxy monitor and native window geometry checks on Windows 11. All 33 protected project and source files retained identical hashes. A first export verified 48 Main10 pictures, 48 HDR10+ records and 38,400 audio sample positions per channel. [Installer identity, test conditions, failures and outstanding gates](docs/UNIFIED_WINDOWS.md).
+
 ## Original-timeline HDR10+ first delivery in the Windows editor
 
 The final local loopback-only Windows regression ran 297 Python tests in 116.039 seconds with zero skips, using the native project worker, shared FFmpeg runtime and Zig compiler. All 34 Node tests passed. The editor UX branch has its own 37-test Node suite and its physical project-editing acceptance.

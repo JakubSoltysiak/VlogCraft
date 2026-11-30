@@ -86085,7 +86085,8 @@
     "docs/benchmarks/studio-3.6.0-long-camera-layouts.json": "a6c9dfecdb505778f2035cd2912c2728c20b2783006aa9b24f560cc52e8106bb",
     "docs/benchmarks/studio-3.6.0-original-project-plan.json": "e39f723970084366c3adadbcde9a98af40a8252a306fbd9fa8ef01033cc6b5f6",
     "docs/benchmarks/studio-3.6.0-late-camera.json": "553d4af8d89313883bd6101faafbb03cc23ef375e902e4de96486687fce74115",
-    "docs/benchmarks/studio-3.6.0-opaque-camera-audit.json": "01d183fc5eb6f6cff0c0e51c76b2b402b5474f1455c1d7dfeacd76932ecafc0f"
+    "docs/benchmarks/studio-3.6.0-opaque-camera-audit.json": "01d183fc5eb6f6cff0c0e51c76b2b402b5474f1455c1d7dfeacd76932ecafc0f",
+    "docs/benchmarks/studio-3.6.0-unified-workspace.json": "ccfd471060777d8a06819abcd1ca8d7af7086283a8b92198e6559624842d73a5"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",
