@@ -10,6 +10,8 @@
 
 ## P0 real-world editing and HDR10+ — 21 November 2026
 
+- [x] **Variable-rate portrait proxy timing.** On the saved Malta edit, corrected proxies preserve all 370 source picture timestamps and remove 246 incorrect timeline selections. Both investigated clips presented pictures in the physical Windows editor. The very dark frame at 00:03:08 also occurs in the original. [Playback verification](VERIFICATION.md#malta-program-monitor-and-variable-rate-proxies-30-november-2026)
+
 [Draft PR #13](https://github.com/JakubSoltysiak/VlogCraft/pull/13) is stacked on #12. The earlier acceptance covers the owner’s first-project findings from issues #9 and #10. [3.5.6 qualification](docs/STUDIO_3_5_6_HDR10PLUS.md), [3.5.5 qualification](docs/STUDIO_3_5_5.md).
 
 - [x] **VC-EXPORT-001 — Windows export destination and mixed stills.** Installed native Save As, Unicode path, cancel before export, 324 decoded UHD60 AMF frames and matching audio endpoints. Explicit PNG/JPEG demux with a held decoded frame, EXIF orientation and alpha coverage. The destination and final publication protect original media.
