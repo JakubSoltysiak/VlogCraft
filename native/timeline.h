@@ -86,7 +86,7 @@ struct Producer {
  const int watchSourceId,watchDecoderId;
  SourceTrace::Context request;
  std::mutex guard;std::condition_variable changed;std::deque<Frame> queue;Frame current;
- std::vector<Frame> warm;size_t warmBudget=0;int64_t warmTarget=INT64_MIN;uint64_t warmHits=0;
+ std::vector<Frame> warm;size_t warmBudget=0;int64_t warmTarget=INT64_MIN;uint64_t warmHits=0;uint64_t warmRewindHits=0;
  std::thread worker;std::atomic<bool> stop{false};bool eof=false;std::string failure;
  int64_t epoch=0,workerEpoch=-1,seekTick=0,wantedPTS=0;size_t peak=0;double decodedSeconds=0;uint64_t decoded=0,seeks=0;
  uint64_t surfacePoolBytes=0;int poolFrames=0,codecThreads=0,threadType=0;
@@ -191,6 +191,8 @@ struct Producer {
  std::deque<Frame> cutTail;
  const Clip* cutOld=nullptr;
  const Clip* cutNext=nullptr;
+ const Clip* adoptedCut=nullptr;
+ int64_t adoptedGeneration=-1;
  int64_t cutGeneration=-1,tailFirstFrame=-1;
  int64_t tailWatchFirstFrame=-1;
  std::array<int64_t,maxRewindLead> tailWatchSuccessors{};
@@ -203,6 +205,7 @@ struct Producer {
  }
  void resetLocked(int64_t tick,AVRational sourceBase){
   setRefillLocked(false,3);lastTimedRefillFrame=lastTimedRefillGeneration=-1;
+  adoptedCut=nullptr;
   epoch++;requestedTick=tick;requestedBase=sourceBase;
   if(opened){
    seekTick=streamTick(tick,sourceBase);wantedPTS=seekTick+origin;
@@ -268,7 +271,8 @@ struct Producer {
   WatchStage stage("adopt_rewind");
   std::lock_guard<std::mutex> lock(guard);
   if(cutNext!=&requested||cutGeneration!=transportGeneration)return false;
-  clearCutLocked();adoptedRewinds++;watchQueueLocked();changed.notify_one();return true;
+  clearCutLocked();adoptedCut=&requested;adoptedGeneration=transportGeneration;
+  adoptedRewinds++;watchQueueLocked();changed.notify_one();return true;
  }
  // Returns zero if retaining this decoder could overlap differently sized
  // pools or a currently running format negotiation. Its active budget is unchanged.
@@ -369,7 +373,7 @@ struct Producer {
  // Returns the source picture whose half-open PTS interval contains the target.
  // Selection paths in the recorder are unavailable, live, warm and outgoing.
  Frame at(const Clip& clip,int64_t frame,int64_t transportGeneration,int64_t tick,bool& ready,bool coordinateRefill,
-          int64_t* observation=nullptr,const RefillWindow* window=nullptr){
+          int64_t* observation=nullptr,const RefillWindow* window=nullptr,bool warmAtRewind=false){
   WatchStage stage("select_picture");
   auto sourceBase=clip.timebase;
   auto entered=observation?stallWatch->now():0;
@@ -437,11 +441,23 @@ struct Producer {
   // installing a finite deadline so it can switch to the timed CV wait.
   if(!holdRefill||notifyDeadline)changed.notify_one();
   watchQueueLocked();
-  if(!ready&&warm.size()>1){
+  const bool preferWarm=ready&&warmAtRewind&&adoptedCut==&clip&&adoptedGeneration==transportGeneration&&
+                        frame==clip.position&&epoch==workerEpoch&&singlePool&&!queue.empty();
+  if((!ready||preferWarm)&&warm.size()>1){
    for(size_t i=1;i<warm.size();i++)if(warm[i-1]->best_effort_timestamp<=target&&target<warm[i]->best_effort_timestamp){
+    // The existing cache owns the exact decoded key picture. Prefer that surface
+    // only at the adopted cut and only when both PTS bounds agree with live decode.
+    if(preferWarm){
+     const auto& floor=warm[i-1];const auto& successor=warm[i];
+     if(floor==current||floor->best_effort_timestamp!=current->best_effort_timestamp||
+        successor->best_effort_timestamp!=queue.front()->best_effort_timestamp||
+        !(floor->flags&AV_FRAME_FLAG_KEY)||!(current->flags&AV_FRAME_FLAG_KEY)||
+        floor->format!=AV_PIX_FMT_D3D11||current->format!=AV_PIX_FMT_D3D11||
+        !floor->data[0]||floor->data[0]!=current->data[0])break;
+    }
     watchSelection(watch.lane,frame,transportGeneration,target,warm[i-1]->best_effort_timestamp,warm[i]->best_effort_timestamp,2);
     record(target,warm[i-1]->best_effort_timestamp,warm[i]->best_effort_timestamp,PictureReason::warm);
-    ready=true;warmHits++;return warm[i-1];
+    ready=true;warmHits++;if(preferWarm)warmRewindHits++;return warm[i-1];
    }
   }
   if(stallWatch&&watch.lane>=0){
