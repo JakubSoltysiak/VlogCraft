@@ -33,6 +33,7 @@ PICTURE_HANDOFF_KEY = "VLOGCRAFT_EXPERIMENTAL_PICTURE_HANDOFF"
 ORDINARY_TRACE_KEY = "VLOGCRAFT_ORDINARY_PICTURE_TRACE"
 ORDINARY_TRACE_BASE = "1f70613e11cbb41be4343bad4578618332c76931"
 ORDINARY_TRACE_PATCH = ROOT / "benchmarks/windows/ordinary-picture-trace.patch"
+WARM_REWIND_PATCH = ROOT / "benchmarks/windows/warm-rewind-picture.patch"
 CONTROLLED_ENV_KEYS = (CAPTURE_KEY, COMPLETION_KEY, "VLOGCRAFT_NATIVE_TRACE_FILE", "VLOGCRAFT_HANDOFF_TRACE_FILE", WORKER_OVERRIDE_KEY,
                        *DIAGNOSTIC_KEYS, PICTURE_HANDOFF_KEY, ORDINARY_TRACE_KEY)
 REFILL_IMAGE = "refill-image.private.json"
@@ -195,19 +196,32 @@ def build_refill_worker(results, *, source_root=ROOT, identity=None):
     })
 
 
-def build_ordinary_trace(results):
+@contextmanager
+def isolated_native_source(*patches):
+    # Pin the checkout representation used by the measured Windows patch.
     archive = subprocess.check_output([
-        "git", "archive", "--format=zip", ORDINARY_TRACE_BASE, "--", "native",
+        "git", "-c", "core.autocrlf=true", "archive", "--format=zip", ORDINARY_TRACE_BASE, "--", "native",
         "experiments/native_d3d11", "experiments/render_phase2", "tools/setup_architecture_lab.py",
     ], cwd=ROOT)
-    patch = ORDINARY_TRACE_PATCH.read_bytes()
     with tempfile.TemporaryDirectory(prefix="vc3b-ordinary-") as temp, ZipFile(BytesIO(archive)) as source:
         source_root = Path(temp)
         source.extractall(source_root)
-        subprocess.run(["git", "apply", "--no-index", "-"], input=patch, cwd=source_root, check=True)
-        build_refill_worker(results, source_root=source_root, identity={
-            "head_at_build": ORDINARY_TRACE_BASE, "patch_sha256": hashlib.sha256(patch).hexdigest(),
-        })
+        for patch in patches:
+            subprocess.run(["git", "apply", "--no-index", "-"], input=patch, cwd=source_root, check=True)
+        yield source_root
+
+
+def build_ordinary_trace(results, *, recorder=True, warm_rewind=False):
+    identity = {"head_at_build": ORDINARY_TRACE_BASE}
+    patches = []
+    for selected, path, key in ((recorder, ORDINARY_TRACE_PATCH, "patch_sha256"),
+                               (warm_rewind, WARM_REWIND_PATCH, "warm_rewind_patch_sha256")):
+        if selected:
+            patch = path.read_bytes()
+            identity[key] = hashlib.sha256(patch).hexdigest()
+            patches.append(patch)
+    with isolated_native_source(*patches) as source_root:
+        build_refill_worker(results, source_root=source_root, identity=identity)
 
 
 def prepare(results, msi, worker, media, baseline):
@@ -788,6 +802,7 @@ def main():
     trial.add_argument("--capture", action="store_true", help="Enable the recorder for a frozen trial")
     build = commands.add_parser("refill-build", help="Build and identify one worker using the pinned local SDK")
     build.add_argument("--ordinary-trace", action="store_true", help="Build the isolated ordinary picture trace worker")
+    build.add_argument("--warm-rewind", action="store_true", help="Build the isolated warm picture rewind candidate")
     commands.add_parser("decoder-attribution", help="Capture one source-first workload with bounded local GPU/API ETW")
     refill = commands.add_parser("refill-prepare", help="Prepare the pinned editor-size refill comparison")
     refill.add_argument("--latest-msi", type=Path, required=True)
@@ -815,7 +830,10 @@ def main():
         if args.command == "decoder-attribution":
             return decoder_attribution(results)
         if args.command == "refill-build":
-            (build_ordinary_trace if args.ordinary_trace else build_refill_worker)(results)
+            if args.ordinary_trace or args.warm_rewind:
+                build_ordinary_trace(results, recorder=args.ordinary_trace, warm_rewind=args.warm_rewind)
+            else:
+                build_refill_worker(results)
             return 0
         if args.command == "prepare":
             prepare(results, args.frozen_msi.resolve(), args.diagnostic_worker.resolve(), args.media.resolve(), args.baseline)
