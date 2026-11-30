@@ -48,11 +48,31 @@ test('native gzip history round-trips all eighty snapshots and Unicode',async()=
  c.history={encoding:'gzip-base64',data:'invalid!'};await assert.rejects(vm.runInContext('recoveryDecodeHistory(history)',c));
 });
 
+test('startup waits for the desktop bridge before acknowledging initial recovery',async()=>{
+ const window=new EventTarget(), events=[];
+ const c=vm.createContext({window,state:{desktop:true,name:'First edit',tracks:[],output:{}},
+  modified:0,playhead:0,zoom:70,selectedId:null,selectedAssetId:null,insTab:'clip',snap:true,useProxies:false,
+  undoStack:[],redoStack:[],$:()=>({value:''}),toast:()=>{},
+  request:async path=>{events.push(path);return {epoch:2,restore:null};}});
+ vm.runInContext(fs.readFileSync('web/recovery.js','utf8'),c);
+ const startup=vm.runInContext('recoveryInitialize()',c);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(events,['desktop/recovery']);
+ window.pywebview={api:{checkpoint:async payload=>{
+  const m=JSON.parse(payload);events.push('checkpoint');assert.equal(m.document.name,'First edit');
+  return {durable:true,epoch:m.epoch,sequence:m.sequence};
+ }}};
+ window.dispatchEvent(new Event('pywebviewready'));await startup;
+ assert.deepEqual(events,['desktop/recovery','checkpoint','desktop/recovery/ready']);
+ assert.equal(vm.runInContext('recoveryAckSequence',c),1);
+});
+
 
 test('recovery restores project inspector, snap and source controls consistently',async()=>{
  const tabs=['clip','project'].map(tab=>({dataset:{tab},classList:{toggle(name,value){this.active=value}}}));
  const nodes={programResolution:{value:'960',options:[{value:'960'}]},playbackEngine:{value:'live',options:[{value:'live'},{value:'rendered'}]},previewSource:{value:'auto',options:[{value:'auto'},{value:'original'}]},snapBtn:{classList:{toggle(name,value){this.active=value}},setAttribute(name,value){this[name]=value}}};
- const c=vm.createContext({state:{desktop:true},window:{},document:{querySelectorAll:()=>tabs},$:id=>nodes[id],
+ const c=vm.createContext({state:{desktop:true},modified:0,window:{pywebview:{api:{checkpoint:async payload=>{
+  const {epoch,sequence}=JSON.parse(payload);return {epoch,sequence,durable:true};}}}},document:{querySelectorAll:()=>tabs},$:id=>nodes[id],
   playhead:0,zoom:70,selectedId:null,selectedAssetId:null,insTab:'clip',snap:true,useProxies:true,undoStack:[],redoStack:[],
   clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),duration:()=>10,redraw:()=>{},nativeQualityOptions:()=>{},positionPlayhead:()=>{},syncPreview:()=>{},toast:()=>{},
   request:async path=>path==='desktop/recovery'?{epoch:4,restore:{insTab:'project',snap:false,useProxies:false,source:'original',engine:'rendered',resolution:'960',playhead:3,undo:[{tracks:[],name:'legacy'}],redo:[]}}:{ready:true}});
