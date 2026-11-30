@@ -6880,9 +6880,9 @@
       "cause": "The old binding checked the historical Phase 3A measurement against changed Phase 3B source. CI now verifies Phase 3A using its archived commit, then checks the new record."
     }
   ],
-  "source_fingerprint": "613b04e79314401e5481d6380bb4b3b149fc40b6fdfdb354c24884a88d35a966",
+  "source_fingerprint": "af81a2f3b90bc930108e9ca84c7731fa95df412f23df7ededffa0b3ae358f5b2",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "9d8570ba03a24dc38521615353ba93c61f2fca942b5f2f0d9a14c9bd1e0630e3",
+  "benchmark_protocol_fingerprint": "478c70aef833b98eb4ce5a43d17aa57caf47945401b1ccf1a6c514f3b73c4f7b",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -86084,7 +86084,8 @@
     "docs/benchmarks/studio-3.6.0-long-camera-serial.json": "820364fa6dc83451dbc8e13d0d5aaba06f8ba531ff9a37d0834b0363ab85e76f",
     "docs/benchmarks/studio-3.6.0-long-camera-layouts.json": "a6c9dfecdb505778f2035cd2912c2728c20b2783006aa9b24f560cc52e8106bb",
     "docs/benchmarks/studio-3.6.0-original-project-plan.json": "e39f723970084366c3adadbcde9a98af40a8252a306fbd9fa8ef01033cc6b5f6",
-    "docs/benchmarks/studio-3.6.0-late-camera.json": "553d4af8d89313883bd6101faafbb03cc23ef375e902e4de96486687fce74115"
+    "docs/benchmarks/studio-3.6.0-late-camera.json": "553d4af8d89313883bd6101faafbb03cc23ef375e902e4de96486687fce74115",
+    "docs/benchmarks/studio-3.6.0-opaque-camera-audit.json": "01d183fc5eb6f6cff0c0e51c76b2b402b5474f1455c1d7dfeacd76932ecafc0f"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",
@@ -86129,6 +86130,11 @@
   },
   "sustained_late_camera_and_terminal_source": {
     "measurement_file": "docs/benchmarks/studio-3.6.0-late-camera.json",
+    "draft_pr": 22
+  },
+  "original_portrait_camera_audit": {
+    "measurement_file": "docs/benchmarks/studio-3.6.0-opaque-camera-audit.json",
+    "qualification": "Phase 3A matched bounded camera audit and cold original-range delivery",
     "draft_pr": 22
   }
 }
