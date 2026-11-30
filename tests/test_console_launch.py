@@ -38,6 +38,7 @@ class ConsoleLaunchTests(unittest.TestCase):
     return process
    with mock.patch.object(server,'PROXIES',Path(folder)), \
         mock.patch.object(server,'proxy_path',return_value=proxy), \
+        mock.patch.object(server.proxy_clock,'verify'), \
         mock.patch.object(server,'CURRENT_PROCESS',{}), \
         mock.patch.object(server,'CANCEL',{'proxy':threading.Event()}), \
         mock.patch.object(server,'job_status') as status, \

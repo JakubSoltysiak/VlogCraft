@@ -63,6 +63,8 @@ PROTOCOL_FILES=(
  'benchmarks/phase3a_mixed_project.py','benchmarks/phase3a_mixed_reference.py','benchmarks/phase3a_raster_throughput.py',
  'benchmarks/phase3a_segment_resume.py','tests/test_mixed_export.py','tests/test_export_still_hold.py','tests/test_segment_resume.py',
  'benchmarks/phase3a_segment_provider.py','benchmarks/phase3a_mixed_range.py','tests/test_mixed_range.py',
+ 'benchmarks/phase3a_original_audio.py','tests/test_original_timeline_audio.py',
+ 'tests/windows_monitor_paths.py','tests/test_proxy_clock.py',
  'tests/test_mixed_continuous.py','tests/test_mixed_reference_quality.py','tests/test_mixed_project_delivery.py','tests/test_still_icc.py',
  'tests/test_native_source_seek.py','tests/test_export_jobs.py','tests/test_segment_assembly.py',
  'benchmarks/phase3a_encoder_probe.py','benchmarks/phase3a_first_project.py',

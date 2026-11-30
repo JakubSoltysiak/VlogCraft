@@ -8,7 +8,10 @@ const round = v => Math.round(v*1000)/1000;
 const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,Number(v)));
 const format = t => {t=Math.max(0,t||0);let s=Math.floor(t);return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;};
 const fileSize = b => b>=1024**3?(b/1024**3).toFixed(2)+' GB':b>=1024**2?(b/1024**2).toFixed(0)+' MB':(b/1024).toFixed(0)+' KB';
-const seekUrl = aid => `/media/${encodeURIComponent(aid)}?proxy=${useProxies?1:0}&v=${encodeURIComponent(assetById(aid)?.cacheId||aid)}`;
+const seekUrl = aid => {
+  const representation=useProxies?(readyProxies.has(aid)?'1':'pending'):'0';
+  return `/media/${encodeURIComponent(aid)}?proxy=${representation}&v=${encodeURIComponent(assetById(aid)?.cacheId||aid)}`;
+};
 const assetMap = () => Object.fromEntries((state?.assets||[]).map(a=>[a.id,a]));
 const lengthOf = c => (c.end-c.start)/(c.speed||1);
 const endOf = c => c.position+lengthOf(c);

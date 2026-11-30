@@ -36,6 +36,7 @@ import project_store
 import animation
 import timing
 import source_frames
+import proxy_clock
 import sequences
 import grading
 import encoders
@@ -854,8 +855,11 @@ def clear_removed_thumbnails(snapshot):
     return removed
 
 
+LEGACY_PROXY_REQUESTS = set()
+
+
 def proxy_path(asset):
-    return PROXIES/(cache_id(asset)+'.mp4')
+    return PROXIES/(cache_id(asset)+'.pts-v1.mp4')
 
 
 def needs_proxy(asset):
@@ -889,6 +893,7 @@ def run_proxy(asset):
         cmd=['ffmpeg','-hide_banner','-nostdin','-v','error','-y','-progress','pipe:1','-i',asset['path'],
              '-map','0:v:0','-map','0:a:0?','-vf','scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1',
              '-c:v','libx264','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-g','24',
+             '-fps_mode:v','passthrough','-enc_time_base:v','demux',
              '-c:a','aac','-b:a','160k','-movflags','+faststart',str(tmp)]
         with tempfile.TemporaryFile() as errors:
             flags=getattr(subprocess,'CREATE_NO_WINDOW',0) | getattr(subprocess,'BELOW_NORMAL_PRIORITY_CLASS',0)
@@ -905,6 +910,8 @@ def run_proxy(asset):
                 if CANCEL['proxy'].is_set():raise ValueError('Proxy cancelled')
                 if proc.wait():
                     errors.seek(0);raise ValueError(errors.read()[-1200:].decode(errors='replace'))
+        proxy_clock.verify(asset['path'],tmp,CANCEL['proxy'].is_set)
+        if CANCEL['proxy'].is_set():raise ValueError('Proxy cancelled')
         os.replace(tmp,dest)
         result=dict(status='done',percent=100,message='Proxy ready')
     except Exception as exc:
@@ -1120,8 +1127,16 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK:a=next((a for a in STATE['assets'] if a['id']==aid),None)
                 if not a:return self.json_response({'error':'Unknown asset'},404)
                 proxy=proxy_path(a)
-                if parse_qs(parsed.query).get('proxy',['0'])[0]=='1' and proxy.is_file():
-                    return self.file_response(proxy,'video/mp4')
+                representation=parse_qs(parsed.query).get('proxy',['0'])[0]
+                if representation in ('1','pending'):
+                    if representation=='1' and proxy.is_file():
+                        return self.file_response(proxy,'video/mp4')
+                    key=cache_id(a)
+                    if (PROXIES/(key+'.mp4')).is_file():
+                        with JOB_LOCK:
+                            rebuild=key not in LEGACY_PROXY_REQUESTS
+                            LEGACY_PROXY_REQUESTS.add(key)
+                        if rebuild:queue_proxy(a)
                 return self.file_response(a['path'])
             if path.startswith(('/thumb/','/wave/')):
                 aid=path.split('/')[2]

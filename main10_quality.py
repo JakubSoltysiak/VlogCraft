@@ -168,5 +168,3 @@ def compare_mixed_raw(flat, candidate, plan, work, cancelled):
                                           cancelled=cancelled,expect_decoded_end=last==len(plan.frames))
             errors.extend(scores)
     return quality_report(errors,plan.width,plan.height,plan.spans)
-
-
