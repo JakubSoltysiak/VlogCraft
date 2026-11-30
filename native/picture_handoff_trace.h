@@ -9,13 +9,15 @@ class PictureHandoffTrace {
     static constexpr size_t limit = 65536;
     struct Event {
         const char* name;
-        int64_t us, generation, sequence, pts, value;
+        int64_t us, qpc, generation, sequence, pts, value;
         uint64_t serial;
         uintptr_t identity, texture;
         intptr_t slice;
+        DWORD thread;
         int ring, lane, slot;
     };
-    const Clock::time_point start_ = Clock::now();
+    LARGE_INTEGER clockFrequency_{}, clockStart_{}, clockEnd_{};
+    FILETIME clockUtc_{};
     std::mutex mutex_;
     std::vector<Event> events_;
     std::ofstream output_;
@@ -28,6 +30,10 @@ class PictureHandoffTrace {
 
 public:
     explicit PictureHandoffTrace(const char* path) {
+        QueryPerformanceFrequency(&clockFrequency_);
+        QueryPerformanceCounter(&clockStart_);
+        GetSystemTimePreciseAsFileTime(&clockUtc_);
+        QueryPerformanceCounter(&clockEnd_);
         const auto file = std::filesystem::u8path(path);
         if (std::filesystem::exists(file)) throw std::runtime_error("Handoff trace already exists");
         output_.open(file);
@@ -36,12 +42,16 @@ public:
     }
     ~PictureHandoffTrace() {
         output_ << "# capacity=" << limit << ",stored=" << events_.size() << ",dropped=" << dropped_
-                << "\nindex,us,event,ring,lane,generation,sequence,slot,serial,picture,texture,slice,pts,value\n";
+                << ",pid=" << GetCurrentProcessId() << ",qpc_hz=" << clockFrequency_.QuadPart
+                << ",qpc_before=" << clockStart_.QuadPart << ",qpc_after=" << clockEnd_.QuadPart
+                << ",utc_100ns=" << (uint64_t(clockUtc_.dwHighDateTime) << 32 | clockUtc_.dwLowDateTime)
+                << "\nindex,us,event,ring,lane,generation,sequence,slot,serial,picture,texture,slice,pts,value,qpc,thread\n";
         for (size_t i = 0; i < events_.size(); ++i) {
             const auto& e = events_[i];
             output_ << i << ',' << e.us << ',' << e.name << ',' << e.ring << ',' << e.lane
                     << ',' << e.generation << ',' << e.sequence << ',' << e.slot << ',' << e.serial
-                    << ',' << e.identity << ',' << e.texture << ',' << e.slice << ',' << e.pts << ',' << e.value << '\n';
+                    << ',' << e.identity << ',' << e.texture << ',' << e.slice << ',' << e.pts << ',' << e.value
+                    << ',' << e.qpc << ',' << e.thread << '\n';
         }
     }
     // Only the compositor constructs rings.
@@ -54,10 +64,12 @@ public:
             ++dropped_;
             return;
         }
-        const auto us = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now()-start_).count();
+        LARGE_INTEGER clock{};
+        QueryPerformanceCounter(&clock);
+        const auto us = (clock.QuadPart-clockStart_.QuadPart)*1000000/clockFrequency_.QuadPart;
         const auto texture = frame && frame->format == AV_PIX_FMT_D3D11 ? key(frame->data[0]) : 0;
-        events_.push_back({event,us,generation,sequence,frame ? frame->best_effort_timestamp : AV_NOPTS_VALUE,
+        events_.push_back({event,us,clock.QuadPart,generation,sequence,frame ? frame->best_effort_timestamp : AV_NOPTS_VALUE,
                            value,serial,key(frame),texture,texture ? reinterpret_cast<intptr_t>(frame->data[1]) : -1,
-                           ring,lane,slot});
+                           GetCurrentThreadId(),ring,lane,slot});
     }
 };

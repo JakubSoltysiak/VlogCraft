@@ -102,9 +102,14 @@ public:
     // Destroy only after both endpoints have stopped. A live GPU operation
     // keeps its frame pinned even if normal teardown failed.
     ~PictureHandoff() {
-        if (idle()) return;
         try {
-            if (drain(std::chrono::seconds(5))) return;
+            if (idle() || drain(std::chrono::seconds(5))) {
+                if (trace_) {
+                    ProducerLock lock(producer_);
+                    for (int i = 0; i < slotCount; ++i) recordCopyTiming(i);
+                }
+                return;
+            }
         } catch (...) {}
         std::terminate();
     }
@@ -204,27 +209,45 @@ public:
                 acquired = slot.producerKey->AcquireSync(producerKey, 0);
                 if (acquired == S_OK) {
                     auto* context = producer_->device_context;
-                    context->Begin(slot.copyDisjoint.Get());
-                    context->End(slot.copyBegin.Get());
+                    recordCopyTiming(index);
+                    // A successfully signaled fence already covers the copy.
+                    // Timing queries on that path are for explicit capture only.
+                    const bool fenced = usingFence();
+                    slot.timingIssued = !fenced || trace_;
+                    if (slot.timingIssued) {
+                        context->Begin(slot.copyDisjoint.Get());
+                        context->End(slot.copyBegin.Get());
+                    }
+                    traceSubmission("copy_call_begin");
                     const auto began = Clock::now();
                     context->CopySubresourceRegion(slot.local.Get(), 0, 0, 0, 0, texture, slice, nullptr);
                     traceSubmission("copy_issued");
                     cpuMs = seconds(began) * 1000;
-                    context->End(slot.copyEnd.Get());
-                    context->End(slot.copyDisjoint.Get());
-                    context->End(slot.copyEvent.Get());
-                    if (usingFence()) {
+                    if (slot.timingIssued) {
+                        context->End(slot.copyEnd.Get());
+                        context->End(slot.copyDisjoint.Get());
+                    }
+                    if (fenced) {
                         const UINT64 point = ++nextPoint_;
+                        traceSubmission("signal_call_begin",point);
                         if (SUCCEEDED(signalContext_->Signal(copyFence_.Get(),point))) fencePoint = point;
                         else signalFailed_.store(true);
+                        traceSubmission("signal_call_return",fencePoint);
+                    }
+                    if (!fencePoint) {
+                        context->End(slot.copyEvent.Get());
+                    } else if (trace_) {
+                        slot.timing = {generation, serial, fencePoint};
                     }
                     // Transfer the key on the serialized producer context.
                     // The consumer cannot acquire this slot until CPU-side
                     // fence observation separately publishes Ready.
                     slot.keyReleaseResult = fencePoint ? slot.producerKey->ReleaseSync(consumerKey) : S_OK;
                     traceSubmission("producer_key_release",slot.keyReleaseResult);
+                    traceSubmission("flush_begin");
                     context->Flush();
                     submitted = Clock::now();
+                    traceSubmission("flush_return");
                 }
             }
         }
@@ -298,7 +321,7 @@ public:
                 auto* context = producer_->device_context;
                 ready = eventStatus(context, slot.copyEvent.Get());
                 if (ready == S_OK) {
-                    gpuValid = copyDuration(context, slot, gpuMs);
+                    gpuValid = slot.timingIssued && copyDuration(context, slot, gpuMs);
                     released = slot.producerKey->ReleaseSync(consumerKey);
                 }
             }
@@ -439,7 +462,12 @@ private:
         ~ProducerLock() { context->unlock(context->lock_ctx); }
     };
     struct Slot {
+        struct Timing {
+            uint64_t generation = 0, serial = 0, fencePoint = 0;
+        };
         HRESULT keyReleaseResult = S_OK;
+        bool timingIssued = false;
+        Timing timing;
         ComPtr<ID3D11Texture2D> local, opened;
         ComPtr<IDXGIKeyedMutex> producerKey, consumerKey;
         ComPtr<ID3D11ShaderResourceView> luma, chroma;
@@ -587,6 +615,21 @@ private:
         return true;
     }
 
+    // The producer reads on the next reuse, or at teardown after both
+    // endpoints stop. No renderer wait, additional flush or retained image.
+    void recordCopyTiming(int index) {
+        auto& slot = slots_[index];
+        const auto timing = slot.timing;
+        if (!timing.serial) return;
+        slot.timing = {};
+        const auto done = copyFence_->GetCompletedValue();
+        double ms = 0;
+        const bool valid = done != UINT64_MAX && done >= timing.fencePoint &&
+            copyDuration(producer_->device_context, slot, ms);
+        trace_->add(valid ? "copy_gpu_ns" : "copy_gpu_unavailable",traceRing_,traceLane_,
+                    timing.generation,-1,index,timing.serial,nullptr,valid ? int64_t(ms*1000000) : 0);
+    }
+
     // Caller holds the metadata mutex.
     bool current(uint64_t generation) const {
         return !state_.cancelled && !state_.failed && state_.generation == generation;
@@ -667,6 +710,8 @@ private:
         status.copyCompleted = complete;
         status.gpuCopyValid = gpuValid;
         status.gpuCopyMs = gpuMs;
+        if (trace_ && !status.fencePoint)
+            traceSlot(gpuValid ? "copy_gpu_ns" : "copy_gpu_unavailable",index,gpuValid ? int64_t(gpuMs*1000000) : 0);
         if (current(status.generation)) {
             status.published = Clock::now();
             status.state = State::Ready;
