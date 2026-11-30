@@ -79,8 +79,12 @@ def run(exe,results):
             page.click('#projectMenu')
             page.locator('#projectSwitcher').wait_for(state='visible')
         def choose(command, path, decision=None):
-            menu()
-            page.click('[data-command="'+command+'"]')
+            if page.locator('#menuFile').count() and command=='open':
+                page.click('#menuFile')
+                page.get_by_role('menuitem',name='Open project…',exact=True).click()
+            else:
+                menu()
+                page.click('[data-command="'+command+'"]')
             complete_dialog(native_dialog(native_pid.value),path)
             if decision:
                 page.click('#switchUnsaved button[value="'+decision+'"]')

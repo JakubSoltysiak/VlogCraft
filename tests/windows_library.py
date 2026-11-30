@@ -42,16 +42,18 @@ def main(executable,results,asset_count=33):
         page.select_option('#libraryView','list')
         assert page.locator('#assetList').evaluate("el=>el.classList.contains('list-view')&&el.scrollHeight>el.clientHeight")
         width=page.locator('.media-panel').evaluate('el=>el.clientWidth')
-        page.eval_on_selector('#libraryWidth',"el=>{el.value=330;el.dispatchEvent(new Event('input'));}")
-        if page.evaluate('matchMedia("(min-width:1100px)").matches'):
-            assert page.locator('.media-panel').evaluate('el=>el.clientWidth')!=width
-        page.locator(f'[data-asset="{camera}"]').click()
+        grip=page.locator('#libraryResize')
+        grip.focus()
+        page.keyboard.press('Home')
+        assert page.locator('.media-panel').evaluate('el=>el.clientWidth')!=width
+        page.keyboard.press('End')
+        page.locator(f'[data-asset="{camera}"] [data-select]').click()
         page.click('#libraryRemove')
-        assert 'used by 1 clip' in page.locator('#toast').text_content()
+        assert 'in use by 1 timeline clip' in page.locator('#toast').text_content()
         photo=page.locator(f'[data-asset="{removed}"]')
         photo.locator('img').evaluate("el=>{el.loading='eager';}")
         page.locator(f'[data-asset="{removed}"] img').evaluate("el=>el.decode()")
-        photo.click()
+        photo.locator('[data-select]').click()
         page.click('#libraryRemove')
         assert photo.count()==0
         page.evaluate('restoreHistory(undoStack,redoStack)')
@@ -69,7 +71,7 @@ def main(executable,results,asset_count=33):
         page.click('#closeStorage')
         page.check('#showRemovedMedia')
         assert photo.count()==1
-        photo.click()
+        photo.locator('[data-select]').click()
         page.click('#libraryRemove')
         page.uncheck('#showRemovedMedia')
         assert photo.count()==1
