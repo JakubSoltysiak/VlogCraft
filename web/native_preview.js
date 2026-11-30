@@ -196,7 +196,7 @@ async function nativePrepare(){
    if(nativeState.seeking&&nativeState.activeSeek!==serial)return;
    nativeState.polling=true;
    try{
-    const rect=nativeBoundsRect(),visible=!nativeState.seeking&&!document.querySelector('dialog[open],.modal-overlay:not([hidden]),#dropOverlay:not([hidden]),#transferOverlay:not([hidden])')&&(isPlaying||!($('referenceButton').classList.contains('active')||$('scopeChoice').value)),bounds=JSON.stringify([rect,visible]);
+    const rect=nativeBoundsRect(),visible=!nativeState.seeking&&!document.querySelector('dialog[open],[data-editor-popover]:not([hidden]),.modal-overlay:not([hidden]),#dropOverlay:not([hidden]),#transferOverlay:not([hidden])')&&(isPlaying||!($('referenceButton').classList.contains('active')||$('scopeChoice').value)),bounds=JSON.stringify([rect,visible]);
     if(bounds!==nativeState.bounds){nativeState.bounds=bounds;await request('native/bounds','POST',{rect,visible});}
     // The seek request already placed the exact paused clock anchor.
     // Read complete status without waking the clock loop to repeat that anchor.

@@ -68,11 +68,11 @@ class StudioTests(unittest.TestCase):
         self.addCleanup(self.http.shutdown)
         original=deepcopy(server.STATE)
         path='/api/editor-preferences'
-        self.assertEqual(self.req(port,'GET',path),(200,{'autoAppendMedia':True,'libraryView':'grid'}))
+        self.assertEqual(self.req(port,'GET',path),(200,{'autoAppendMedia':True,'libraryView':'grid','workspace':{}}))
         self.assertEqual(self.req(port,'POST',path,{'autoAppendMedia':False}),
-                         (200,{'autoAppendMedia':False,'libraryView':'grid'}))
+                         (200,{'autoAppendMedia':False,'libraryView':'grid','workspace':{}}))
         self.assertEqual(self.req(port,'POST',path,{'libraryView':'list'}),
-                         (200,{'autoAppendMedia':False,'libraryView':'list'}))
+                         (200,{'autoAppendMedia':False,'libraryView':'list','workspace':{}}))
         self.assertEqual(self.req(port,'POST',path,{'autoAppendMedia':'false'})[0],400)
         self.assertEqual(server.STATE,original)
         self.assertFalse(server.PROJECT.exists())
@@ -81,7 +81,7 @@ class StudioTests(unittest.TestCase):
             thread.start()
             try:
                 self.assertEqual(self.req(reopened.server_address[1],'GET',path),
-                                 (200,{'autoAppendMedia':False,'libraryView':'list'}))
+                                 (200,{'autoAppendMedia':False,'libraryView':'list','workspace':{}}))
             finally:
                 reopened.shutdown()
     def test_multitrack_video_audio_and_text_export(self):

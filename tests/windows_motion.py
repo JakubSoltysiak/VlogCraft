@@ -16,6 +16,8 @@ from test_export_workflow import ffmpeg
 
 
 def apply(page,scope,preset,duration='0.5'):
+    if page.locator('#menuClip').count() and not page.locator('#motionPresetsBtn').is_visible():
+     page.click('#menuClip')
     page.click('#motionPresetsBtn')
     page.select_option('#motionScope',scope)
     page.select_option('#motionPreset',preset)
@@ -64,6 +66,8 @@ def main(executable,results):
         apply(page,'default','zoom-in')
         page.locator('[data-add]').nth(2).click()
         assert page.evaluate("sel().clip.keys.scale.length") == 2
+        group=page.locator('details.inspector-group:not([open]):has(#animationPanel) > summary')
+        if group.count(): group.click()
         page.locator('#animationPanel summary').click()
         page.select_option('#curveProperty','scale')
         page.select_option('#curveKeyList','1')

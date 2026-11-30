@@ -72,8 +72,12 @@ def run(args):
                 page.locator('dialog[open] .close-source').click()
                 page.evaluate('f=>seek(atFrame(f))',frame)
                 if mode=='auto':
+                    if page.locator('#monitorSettings').count():
+                        page.click('#monitorSettings')
                     page.click('#referenceButton')
                     row['reference'] = observe(page,'#referenceImage')
+                    if page.locator('#monitorSettings').count():
+                        page.click('#monitorSettings')
                     page.click('#referenceButton')
                 page.select_option('#playbackEngine','rendered')
                 row['composited'] = observe(page,'#previewStage video.rendered-program')

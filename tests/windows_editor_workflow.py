@@ -64,6 +64,8 @@ def arrange(page, footage, soundtrack):
         assert page.evaluate("""() => commitEdit('trimRight', {
             frames: frameIndex(3)-frameIndex(lengthOf(sel().clip))
         })""")
+        if page.locator('#menuEdit').count():
+            page.locator('#menuEdit').click()
         page.locator('#editCommands').click()
         page.locator('dialog[open] [name=command]').select_option('extractAudio')
         page.locator('dialog[open] button.primary').click()
