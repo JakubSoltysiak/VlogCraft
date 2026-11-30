@@ -110,3 +110,154 @@ test('the release supersedes a paced transient destination',async()=>{
  await ctx.exercise();
  assert.deepEqual(seeks,[1,3]);
 });
+
+test('preparing an edit supersedes an unfinished seek and plays the exact new paused picture',async()=>{
+ const ctx=transportContext(),seeks=[],starts=[],statuses=[],playing=[],failures=[],timeouts=[];
+ let tick,finishOld;
+ const oldReply=new Promise(resolve=>finishOld=resolve);
+ const completion=(generation,frame)=>({completed_generation:generation,completed_sequence_frame:frame,completed_frames:1,waiting:false});
+ let picture=completion(6,120);
+ const controls={playbackEngine:{value:'native'},programResolution:{value:'960'},previewLayers:{},emptyPreview:{},
+  programPreviewStatus:{},referenceButton:{classList:{contains:()=>false}},scopeChoice:{value:''},playBtn:{}};
+ Object.assign(ctx,{
+  $:name=>controls[name],state:{tracks:[],output:{width:960},assets:[]},document:{querySelector:()=>null},
+  isPlaying:false,playhead:2,mixer:null,frameIndex:time=>Math.round(time*60),duration:()=>10,
+  flushSave:async()=>{},initializeMixer:async()=>{},svg:()=>'',animate(){},requestAnimationFrame(){},
+  setInterval:callback=>{tick=callback;return 1;},clearInterval(){},setTimeout:callback=>timeouts.push(callback),
+  recordPlay:message=>{if(message.type==='play'&&message.playing)playing.push(message.generation);},
+  recordFailure:message=>failures.push(message),
+  request:async(path,method,body)=>{
+   if(path==='native/start'){starts.push(body.microseconds);return {generation:8,width:960,height:540,endFrame:600};}
+   if(path==='native/seek'){seeks.push([body.frame,body.generation]);return body.frame===120?oldReply:{generation:body.generation+1};}
+   if(path==='native/status'){statuses.push(picture.completed_sequence_frame);return picture;}
+   if(path==='native/clock'||path==='native/bounds')return picture;
+   assert.fail(path);
+  }
+ });
+ vm.runInNewContext(`
+  nativeRect=nativeBoundsRect=()=>({x:0,y:0,width:960,height:540,dpr:1});
+  nativeFail=recordFailure;
+  nativeAudio=async frame=>{
+   nativeState.start=frame/60;
+   nativeState.ack={queued:12000};
+   nativeState.node={port:{postMessage:recordPlay,close(){}},disconnect(){}};
+  };
+  nativeState.prepared=true;nativeState.generation=5;nativeState.signature=nativeSignature();
+  globalThis.edit=()=>{
+   const old=nativeSeek(120,true),queued=nativeSeek(150,true);
+   state.tracks=[{id:'edited'}];playhead=3;
+   nativePreview(true);
+   return {old,queued,preparing:nativeState.busy};
+  };
+  globalThis.play=nativePlayPause;
+  globalThis.seek=nativeSeek;
+  globalThis.transport=()=>({generation:nativeState.generation,seeking:nativeState.seeking,clock:nativeClock()});
+ `,ctx);
+
+ const edit=ctx.edit();
+ await edit.preparing;
+ assert.deepEqual(starts,[3000000]);
+ await tick();
+ assert.deepEqual(statuses,[120], 'restart polling was blocked by the superseded seek');
+ assert.equal(ctx.transport().clock,3);
+
+ const resumed=ctx.play();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(playing,[], 'old generation must not allow playback');
+ picture=completion(8,179);
+ await tick();
+ for(const wake of timeouts.splice(0))wake();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(playing,[], 'wrong picture in the new generation must not allow playback');
+ picture=completion(8,180);
+ await tick();
+ for(const wake of timeouts.splice(0))wake();
+ await resumed;
+ assert.deepEqual(playing,[8]);
+ assert.equal(ctx.transport().seeking,false);
+
+ ctx.isPlaying=false;
+ const newest=ctx.seek(240);
+ finishOld({generation:6});
+ await Promise.all([edit.old,edit.queued,newest]);
+ assert.deepEqual(seeks,[[120,5],[240,8]]);
+ assert.equal(ctx.transport().generation,9);
+ assert.deepEqual(failures,[]);
+});
+
+test('a user seek during native start owns the next picture and PCM',async()=>{
+ const ctx=transportContext(),seeks=[],audio=[],played=[],failures=[],timeouts=[];
+ const controls={playbackEngine:{value:'native'},programResolution:{value:'960'},previewLayers:{},emptyPreview:{},
+  programPreviewStatus:{},referenceButton:{classList:{contains:()=>false}},scopeChoice:{value:''},playBtn:{}};
+ let finishStart,tick,picture;
+ Object.assign(ctx,{
+  $:name=>controls[name],state:{tracks:[],output:{width:960},assets:[]},document:{querySelector:()=>null},
+  isPlaying:false,playhead:2,mixer:null,frameIndex:time=>Math.round(time*60),duration:()=>10,
+  frameTime:time=>Math.round(time*60)/60,clamp:(time,lo,hi)=>Math.max(lo,Math.min(time,hi)),
+  positionPlayhead(){},recoveryCheckpoint(){},flushSave:async()=>{},initializeMixer:async()=>{},
+  svg:()=>'',animate(){},requestAnimationFrame(){},
+  setInterval:callback=>{tick=callback;return 1;},clearInterval(){},setTimeout:callback=>timeouts.push(callback),
+  recordAudio:(frame,generation)=>{
+   audio.push([frame,generation]);
+   return {port:{postMessage:message=>{if(message.type==='play'&&message.playing)played.push([frame,message.generation]);},close(){}},disconnect(){}};
+  },
+  recordFailure:message=>failures.push(message),
+  request:async(path,method,body)=>{
+   if(path==='native/start')return new Promise(resolve=>finishStart=resolve);
+   if(path==='native/seek'){seeks.push([body.frame,body.generation]);return {generation:body.generation+1};}
+   if(['native/status','native/clock','native/bounds','native/stop'].includes(path))return picture;
+   assert.fail(path);
+  }
+ });
+ const appSeek=fs.readFileSync('web/app.js','utf8').match(/^function seek\(t,\{scrubbing=false\}=\{\}\)\{[\s\S]*?^\}/m)[0];
+ vm.runInNewContext(appSeek+`
+  nativeRect=nativeBoundsRect=()=>({x:0,y:0,width:960,height:540,dpr:1});
+  nativeFail=recordFailure;
+  nativeAudio=async frame=>{
+   nativeReleaseAudio();nativeState.start=frame/60;
+   nativeState.ack={generation:nativeState.generation,queued:12000};
+   nativeState.node=recordAudio(frame,nativeState.generation);
+  };
+  nativeState.prepared=true;nativeState.generation=5;nativeState.signature=nativeSignature();
+  globalThis.syncPreview=nativePreview;
+  globalThis.edit=()=>{
+   state.tracks=[{id:'edited'}];nativePreview(true);return nativeState.busy;
+  };
+  globalThis.play=nativePlayPause;
+  globalThis.stop=nativeStop;
+  globalThis.seekDone=()=>nativeState.seekBusy;
+ `,ctx);
+
+ const turn=()=>new Promise(resolve=>setImmediate(resolve));
+ const preparing=ctx.edit();
+ await turn();
+ assert.equal(typeof finishStart,'function');
+ ctx.seek(3,{scrubbing:true});ctx.seek(4,{scrubbing:true});ctx.seek(4);
+ const resumed=ctx.play();
+ finishStart({generation:8,width:960,height:540,endFrame:600});
+ await preparing;await ctx.seekDone();
+ assert.deepEqual(seeks,[[240,8]],'only the final seek should reach the new worker');
+ assert.deepEqual(audio,[[240,9]],'PCM must start once at the final seek');
+
+ picture={completed_generation:8,completed_sequence_frame:120,completed_frames:1,waiting:false};
+ await tick();
+ for(const wake of timeouts.splice(0))wake();
+ await turn();
+ assert.deepEqual(played,[]);
+ picture={...picture,completed_generation:9,completed_sequence_frame:240};
+ await tick();
+ for(const wake of timeouts.splice(0))wake();
+ await resumed;
+ assert.deepEqual(played,[[240,9]]);
+
+ ctx.isPlaying=false;ctx.state.tracks=[];
+ const changingMode=vm.runInNewContext('nativePreview(true);nativeState.busy',ctx);
+ await turn();
+ ctx.seek(5);controls.playbackEngine.value='rendered';await ctx.stop();
+ finishStart({generation:12,width:960,height:540,endFrame:600});
+ await changingMode;
+ assert.deepEqual(seeks,[[240,8]]);
+ assert.deepEqual(audio,[[240,9]]);
+ assert.deepEqual(played,[[240,9]]);
+ assert.deepEqual(failures,[]);
+});
