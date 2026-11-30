@@ -86083,7 +86083,8 @@
     "docs/benchmarks/studio-3.6.0-original-timeline.json": "cd7678a6dd9824785867f513cadd43cade6b88f890d04bef3a82ea8aac28d204",
     "docs/benchmarks/studio-3.6.0-long-camera-serial.json": "820364fa6dc83451dbc8e13d0d5aaba06f8ba531ff9a37d0834b0363ab85e76f",
     "docs/benchmarks/studio-3.6.0-long-camera-layouts.json": "a6c9dfecdb505778f2035cd2912c2728c20b2783006aa9b24f560cc52e8106bb",
-    "docs/benchmarks/studio-3.6.0-original-project-plan.json": "e39f723970084366c3adadbcde9a98af40a8252a306fbd9fa8ef01033cc6b5f6"
+    "docs/benchmarks/studio-3.6.0-original-project-plan.json": "e39f723970084366c3adadbcde9a98af40a8252a306fbd9fa8ef01033cc6b5f6",
+    "docs/benchmarks/studio-3.6.0-late-camera.json": "553d4af8d89313883bd6101faafbb03cc23ef375e902e4de96486687fce74115"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",
@@ -86124,6 +86125,10 @@
   },
   "whole_project_planning_and_readiness": {
     "measurement_file": "docs/benchmarks/studio-3.6.0-original-project-plan.json",
+    "draft_pr": 22
+  },
+  "sustained_late_camera_and_terminal_source": {
+    "measurement_file": "docs/benchmarks/studio-3.6.0-late-camera.json",
     "draft_pr": 22
   }
 }
