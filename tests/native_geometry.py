@@ -42,6 +42,19 @@ def main(a):
    result['after_collapse']=alignment(page,proc)
    assert max(result['after_collapse']['absolute_error_pixels'])<=3
    result['native_surface_hidden_for_menu']=True
+   clock = """() => [nativeState.generation, nativeState.metrics.completed_sequence_frame,
+      frameIndex(playhead), isPlaying, $('playbackEngine').value, $('previewSource').value,
+      JSON.stringify(editingIds())]"""
+   paused = page.evaluate(clock)
+   assert paused[3] is False and paused[4] == 'native'
+   for preset in ('Color', 'Audio', 'Export', 'Edit'):
+    page.select_option('#workspacePreset', preset)
+    if preset == 'Export':
+     page.wait_for_selector('#exportModal:visible')
+     page.keyboard.press('Escape')
+    wait_surface(proc, True)
+    assert page.evaluate(clock) == paused, preset
+   result['native_generation_and_paused_picture_preserved_across_four_presets'] = True
   (a.results/'geometry.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
   assert all(max(r['absolute_error_pixels'])<=3 for r in (before,after)),result
   assert not errors

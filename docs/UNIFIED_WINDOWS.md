@@ -43,6 +43,8 @@ The first MSI from `17010f2f3be4625453d7ee84efeae88bc3c30452` exposed a real cli
 
 Two physical fallback exports of an unsupported contrast edit passed. The reference-required and first-export routes each matched all 12 managed pictures, 12 HDR10+ associations and decoded PCM. The supplemental File/Edit/Timeline/View menu session exercised native file dialogs, linked/copy import, undoable edits, audio settings and actual reference/scopes output. Across the nine packaged workflows, 14 isolated host sessions left zero owned processes and zero new visible terminal windows.
 
+Two additional packaged sessions verified Space to open the Clip menu, Enter to activate Trim and source timing, and Edit menu source insertion. With the native worker actually presenting a paused frame, switching through Color, Audio, Export and Edit preserved its generation, sequence picture, playhead, selection, transport and engine. Both sessions closed with zero owned survivors.
+
 The source-matched local loopback-only regression passed 304 Python tests in 121.561 s with zero skips. All 38 Node tests and 59 bundle checks passed. [Sanitized machine-readable results](benchmarks/studio-3.6.0-unified-workspace.json).
 
 The original workspace CI also observed a continuous-preview frame-17 mean RGB error of 7.941 with the acceptance ceiling at 7. The final local suite and five extra clean-process repetitions passed the same fixture and threshold. The cause of the earlier intermittent failure remains open. [Earlier failed run](https://github.com/JakubSoltysiak/VlogCraft/actions/runs/46453081706).

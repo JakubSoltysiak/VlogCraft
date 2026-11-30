@@ -86146,5 +86146,20 @@
     "measurement_file": "docs/benchmarks/studio-3.6.0-opaque-camera-audit.json",
     "qualification": "Phase 3A matched bounded camera audit and cold original-range delivery",
     "draft_pr": 22
+  },
+  "unified_workspace_keyboard_and_native_presets": {
+    "source_commit": "36b4f484cafbff3fe4cd04335a997e0dec5e429b",
+    "scope": "Two supplementary offline packaged sessions following the nine-workflow integration trial.",
+    "native_dpi": 168,
+    "native_generation_frame_and_transport_preserved": true,
+    "workspace_presets": [
+      "Color",
+      "Audio",
+      "Export",
+      "Edit"
+    ],
+    "space_menu_enter_trim_and_edit_source_insert": true,
+    "new_sessions": 2,
+    "owned_survivors": 0
   }
 }
