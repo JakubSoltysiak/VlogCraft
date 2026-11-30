@@ -8,6 +8,8 @@ FILES=sorted({str(p.relative_to(ROOT)).replace('\\','/') for p in ROOT.glob('*.p
  {'packaging/requirements.txt','packaging/requirements-runtime.txt','packaging/build_windows.py','web/branding/manifest.json'})
 
 PROTOCOL_FILES=(
+ 'benchmarks/convergence.py','tests/windows_visibility_owner.py','tests/windows_native_edit_resume.py',
+ 'tests/native_clock.test.js','tests/test_pcm_disconnect.py','tests/test_preview_cache_faults.py',
  'benchmarks/consistency.py','benchmarks/native_playback.py','benchmarks/windows_session.py',
  'benchmarks/window_geometry.py','benchmarks/window_visibility.py','benchmarks/runtime_trace.py',
  'benchmarks/performance_suite.py','benchmarks/performance_gate.py',

@@ -46,9 +46,21 @@ def main(a):
     elapsed=time.perf_counter()-started
     if a.mode=='editing' and elapsed>=(iteration+1)*10:
      iteration+=1;edit_started=time.perf_counter()
-     page.evaluate("""n=>{window.memoryEditingUnderruns+=nativeState.ack?.underruns||0;stopPlayback();seek((n*7)%110);const c=state.tracks.find(t=>t.type==='video').clips[n%20];selectedId=c.id;renderInspector();$('timelineScroller').scrollLeft=(n%8)*180;snapshot();c.opacity=c.opacity===.95?1:.95;redraw();save();return flushSave();}""",iteration)
+     before=page.evaluate("""async n=>{
+      const transport={native:nativeSelected(),playing:isPlaying,generation:nativeState.generation,
+       samples:nativeState.ack?.samples,pcmGeneration:nativeState.ack?.generation,
+       pictureGeneration:nativeState.metrics?.completed_generation,frame:nativeState.metrics?.completed_sequence_frame};
+      window.memoryEditingUnderruns+=nativeState.ack?.underruns||0;
+      stopPlayback();seek((n*7)%110);
+      const c=state.tracks.find(t=>t.type==='video').clips[n%20];
+      selectedId=c.id;renderInspector();$('timelineScroller').scrollLeft=(n%8)*180;
+      snapshot();c.opacity=c.opacity===.95?1:.95;redraw();save();await flushSave();
+      return transport;
+     }""",iteration)
      if iteration%6==0:page.select_option('#programResolution','1280' if iteration%12==6 else '960')
-     page.evaluate('nativePlayPause()');edit_batches.append({'iteration':iteration,'seconds':time.perf_counter()-started,'wall_ms':1000*(time.perf_counter()-edit_started)})
+     resumed=page.evaluate("async()=>{await nativePlayPause();return nativeSelected()&&isPlaying;}")
+     edit_batches.append({'iteration':iteration,'seconds':time.perf_counter()-started,'wall_ms':1000*(time.perf_counter()-edit_started),
+                          'transport_before_edit':before,'native_resumed':resumed})
     if elapsed>=next_sample:sample('active');next_sample+=30
    sample('end');observed_underruns=page.evaluate('(window.memoryEditingUnderruns||0)+(nativeState.ack?.underruns||0)');page.evaluate('stopPlayback()');page.wait_for_timeout(1000);sample('stopped')
    if a.natural_idle_seconds is None:
@@ -65,6 +77,10 @@ def main(a):
   if failure:raise failure
   assert not errors
   assert observed_underruns==0 and all((r['state'].get('underruns') or 0)==0 for r in rows),'Sampled audio underrun occurred'
+  for batch in edit_batches:
+   before=batch['transport_before_edit']
+   assert batch['native_resumed'] and before['native'] and before['playing'],f"Native playback inactive at edit {batch['iteration']}"
+   assert (before.get('samples') or 0)>0 and before.get('frame') is not None and before.get('pcmGeneration')==before.get('pictureGeneration')==before['generation'],f"Missing generation-matched PCM or picture at edit {batch['iteration']}"
   if a.window_mode!='uncontrolled':assert result['window_condition']['condition_held'],'Requested window condition changed; retain as unqualified'
   print(json.dumps({'complete':True,'mode':a.mode,'clock_wire':wire}),flush=True)
 if __name__=='__main__':
