@@ -25,7 +25,7 @@ def read_slots(path):
     return header, rows
 
 
-def dxg_events(lines):
+def provider_events(lines, providers):
     raw = re.compile(r"^#\s+\d+\s+#\s+(0x[0-9a-fA-F]+)\s+#")
     stamp = None
     for line in lines:
@@ -34,10 +34,15 @@ def dxg_events(lines):
             stamp = int(match[1], 16)
             continue
         qpc, stamp = stamp, None
-        if qpc is None or not line.startswith("Microsoft-Windows-DxgKrnl/"):
+        provider, _, _ = line.partition("/")
+        if qpc is None or provider not in providers:
             continue
         row = next(csv.reader([line], skipinitialspace=True))
-        event = row[0].removeprefix("Microsoft-Windows-DxgKrnl/")
+        yield qpc, provider, row[0].removeprefix(provider + "/"), row
+
+
+def dxg_events(lines):
+    for qpc, _, event, row in provider_events(lines, {"Microsoft-Windows-DxgKrnl"}):
         yield qpc, event, row
 
 

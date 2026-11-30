@@ -4,6 +4,7 @@ import argparse
 from contextlib import contextmanager
 import ctypes
 import hashlib
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from zipfile import ZipFile
 
 import psutil
 
@@ -28,8 +30,11 @@ LEGACY_POLL_KEY = "VLOGCRAFT_DIAGNOSTIC_LEGACY_POLL_ORDER"
 DIAGNOSTIC_KEYS = (REFILL_KEY, LEGACY_REFILL_KEY, LEGACY_POLL_KEY)
 WORKER_OVERRIDE_KEY = "VLOGCRAFT_NATIVE_BINARY"
 PICTURE_HANDOFF_KEY = "VLOGCRAFT_EXPERIMENTAL_PICTURE_HANDOFF"
+ORDINARY_TRACE_KEY = "VLOGCRAFT_ORDINARY_PICTURE_TRACE"
+ORDINARY_TRACE_BASE = "1f70613e11cbb41be4343bad4578618332c76931"
+ORDINARY_TRACE_PATCH = ROOT / "benchmarks/windows/ordinary-picture-trace.patch"
 CONTROLLED_ENV_KEYS = (CAPTURE_KEY, COMPLETION_KEY, "VLOGCRAFT_NATIVE_TRACE_FILE", "VLOGCRAFT_HANDOFF_TRACE_FILE", WORKER_OVERRIDE_KEY,
-                       *DIAGNOSTIC_KEYS, PICTURE_HANDOFF_KEY)
+                       *DIAGNOSTIC_KEYS, PICTURE_HANDOFF_KEY, ORDINARY_TRACE_KEY)
 REFILL_IMAGE = "refill-image.private.json"
 EDITOR_PREVIEW = [958, 539]
 PROTECTED_FIXTURE_SHA256 = [
@@ -141,18 +146,18 @@ def image_workspace():
     return Path(tempfile.mkdtemp(prefix="vc3b-", dir=Path(os.environ["LOCALAPPDATA"]) / "Temp"))
 
 
-def native_build_digest():
-    files = [ROOT / "tools/setup_architecture_lab.py"]
+def native_build_digest(source_root=ROOT):
+    files = [source_root / "tools/setup_architecture_lab.py"]
     for folder in ("native", "experiments/native_d3d11", "experiments/render_phase2"):
-        files.extend(path for path in (ROOT / folder).rglob("*") if path.suffix in (".cpp", ".h"))
+        files.extend(path for path in (source_root / folder).rglob("*") if path.suffix in (".cpp", ".h"))
     source = hashlib.sha256()
     for path in sorted(files):
-        source.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
+        source.update(path.relative_to(source_root).as_posix().encode() + b"\0")
         source.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
     return source.hexdigest()
 
 
-def build_refill_worker(results):
+def build_refill_worker(results, *, source_root=ROOT, identity=None):
     sys.path.insert(0, str(ROOT))
     from tools.setup_architecture_lab import SPECS
 
@@ -165,16 +170,17 @@ def build_refill_worker(results):
         raise ValueError("The native compiler and SDK must match the pinned lab toolchain")
     results.mkdir(parents=True)
     executable = results / "VlogCraftNative.exe"
-    source = native_build_digest()
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    source = native_build_digest(source_root)
+    if identity is None:
+        identity = {"head_at_build": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()}
     subprocess.run([
         sys.executable, "benchmarks/run_qa.py", "--results", str(results / "build-diagnostic-supervisor"),
         "--status", str(results / "build-diagnostic-status.json"), "--timeout", "1200", "--",
         str(zig), "c++", "-std=c++17", "-O2", "-target", "x86_64-windows-gnu",
-        str(ROOT / "native/player.cpp"), "-I" + str(sdk / "include"), "-L" + str(sdk / "lib"),
+        str(source_root / "native/player.cpp"), "-I" + str(sdk / "include"), "-L" + str(sdk / "lib"),
         "-lavformat", "-lavcodec", "-lavutil", "-lswscale", "-ld3d11", "-ldxgi", "-o", str(executable),
     ], check=True, cwd=ROOT)
-    if source != native_build_digest():
+    if source != native_build_digest(source_root):
         raise ValueError("Native inputs changed during compilation")
     with executable.open("rb") as stream:
         if stream.read(2) != b"MZ":
@@ -184,9 +190,24 @@ def build_refill_worker(results):
         if stream.read(6) != b"PE\0\0\x64\x86":
             raise ValueError("The diagnostic worker is not AMD64")
     save(results / "build-diagnostic.json", {
-        "head_at_build": head, "native_build_inputs_sha256": source, "toolchain_archive_sha256": archives,
+        **identity, "native_build_inputs_sha256": source, "toolchain_archive_sha256": archives,
         "worker": {"bytes": executable.stat().st_size, "sha256": digest(executable), "machine": "AMD64"},
     })
+
+
+def build_ordinary_trace(results):
+    archive = subprocess.check_output([
+        "git", "archive", "--format=zip", ORDINARY_TRACE_BASE, "--", "native",
+        "experiments/native_d3d11", "experiments/render_phase2", "tools/setup_architecture_lab.py",
+    ], cwd=ROOT)
+    patch = ORDINARY_TRACE_PATCH.read_bytes()
+    with tempfile.TemporaryDirectory(prefix="vc3b-ordinary-") as temp, ZipFile(BytesIO(archive)) as source:
+        source_root = Path(temp)
+        source.extractall(source_root)
+        subprocess.run(["git", "apply", "--no-index", "-"], input=patch, cwd=source_root, check=True)
+        build_refill_worker(results, source_root=source_root, identity={
+            "head_at_build": ORDINARY_TRACE_BASE, "patch_sha256": hashlib.sha256(patch).hexdigest(),
+        })
 
 
 def prepare(results, msi, worker, media, baseline):
@@ -765,7 +786,8 @@ def main():
     trial.add_argument("arm", choices=("frozen", "off", "on"))
     trial.add_argument("--slot", type=int, choices=range(1, MAX_ON + 1), default=1)
     trial.add_argument("--capture", action="store_true", help="Enable the recorder for a frozen trial")
-    commands.add_parser("refill-build", help="Build and identify one worker using the pinned local SDK")
+    build = commands.add_parser("refill-build", help="Build and identify one worker using the pinned local SDK")
+    build.add_argument("--ordinary-trace", action="store_true", help="Build the isolated ordinary picture trace worker")
     commands.add_parser("decoder-attribution", help="Capture one source-first workload with bounded local GPU/API ETW")
     refill = commands.add_parser("refill-prepare", help="Prepare the pinned editor-size refill comparison")
     refill.add_argument("--latest-msi", type=Path, required=True)
@@ -793,7 +815,7 @@ def main():
         if args.command == "decoder-attribution":
             return decoder_attribution(results)
         if args.command == "refill-build":
-            build_refill_worker(results)
+            (build_ordinary_trace if args.ordinary_trace else build_refill_worker)(results)
             return 0
         if args.command == "prepare":
             prepare(results, args.frozen_msi.resolve(), args.diagnostic_worker.resolve(), args.media.resolve(), args.baseline)
