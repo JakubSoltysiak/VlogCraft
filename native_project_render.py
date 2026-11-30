@@ -79,11 +79,22 @@ def parallel_camera_x265(command):
 
 
 def collect(path):
-    lines = path.read_text(encoding="utf8",errors="replace").splitlines()
-    receipts = [line for line in lines if line.startswith('{"wall_ms":')]
-    if len(receipts)!=1:
+    # Native stderr can contain long unrelated diagnostics. Only the single
+    # structured receipt needs to be resident for exact per-frame percentiles.
+    receipt = None
+    with path.open(encoding="utf8", errors="replace") as log:
+        line_start = True
+        while chunk := log.readline(64 * 1024):
+            if line_start and chunk.startswith('{"wall_ms":'):
+                if receipt is not None:
+                    raise NativeFailure("The worker returned multiple picture receipts")
+                receipt = chunk if chunk.endswith("\n") else chunk + log.readline()
+                line_start = True
+            else:
+                line_start = chunk.endswith("\n")
+    if receipt is None:
         raise NativeFailure("The worker returned no complete picture receipt")
-    result = json.loads(receipts[0])
+    result = json.loads(receipt)
     samples = result.pop("samples")
     result["frames"] = len(samples)
     for key in ("work_ms","gpu_ms","upload_ms","readback_ms","write_ms","dispatch_ms",
