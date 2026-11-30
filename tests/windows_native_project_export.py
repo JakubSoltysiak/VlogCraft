@@ -15,6 +15,7 @@ sys.path[:0] = [str(ROOT),str(ROOT/"benchmarks"),str(ROOT/"tests")]
 from native_project_render import compare_project
 from native_project_plan import compile_project
 import project_store
+import hdr10plus_export
 import sequences
 import server
 from windows_session import session
@@ -175,11 +176,30 @@ def qualify_fallback(executable,results):
         assert submitted.value.ok,submitted.value.json()
         job=wait_until_done(page)
         assert job["status"]=="done" and "Reference fallback" in job.get("fallback",""),job
+        first_target=results/"managed-first.mp4"
+        page.select_option("#nativeProjectPolicy","mixed-first")
+        page.fill("#exportPath",str(first_target))
+        with page.expect_response(lambda response:response.url.endswith("/api/export")) as first_request:
+            page.click("#startRender")
+        assert first_request.value.ok,first_request.value.json()
+        assert 'comparisonMaster' not in first_request.value.request.post_data_json
+        first_job=wait_until_done(page)
+        assert first_job['status']=='done' and first_job['deliveredBackend']=='reference',first_job
+        assert first_job['verificationPolicy']=='managed-reference' and first_job['gpuAdmissionReason']
         assert not errors,errors
-    assert decoded(reference,"0:v:0","framemd5")==decoded(target,"0:v:0","framemd5")
-    assert decoded(reference,"0:a:0","s16le")==decoded(target,"0:a:0","s16le")
+    from mixed_project_delivery import packet_timeline
+    video,_=hdr10plus_export.media(reference)
+    metadata=packet_timeline(reference,video,24,12,lambda:False)
+    pictures=decoded(reference,"0:v:0","framemd5")
+    audio=decoded(reference,"0:a:0","s16le")
+    for output in (target,first_target):
+        assert decoded(output,"0:v:0","framemd5")==pictures
+        assert decoded(output,"0:a:0","s16le")==audio
+        delivered_video,_=hdr10plus_export.media(output)
+        assert packet_timeline(output,delivered_video,24,12,lambda:False)==metadata
     assert all(digest(item)==expected for item,expected in identity.items())
     evidence={"reference_required_before_launch":True,"unsupported_managed_contrast_fallback":True,
+              "mixed_first_managed_fallback":True,"exact_hdr10plus_picture_associations":12,
               "exact_reference_pictures_and_pcm":True,"project_inputs_unchanged":True}
     (results/"qualification.json").write_text(json.dumps(evidence,indent=2)+"\n",encoding="utf8")
     print(json.dumps(evidence))
