@@ -17,8 +17,11 @@ from tools.performance_record import fingerprint
 
 PHASES = {
     "export": ["test_hdr10plus_master", "test_original_timeline_audio", "test_mixed_reference_quality", "test_segment_resume",
+               "test_original_project_plan",
+               "test_mixed_export.MixedExportTests.test_upright_audit_keeps_black_at_source_exhaustion",
                "test_mixed_export.MixedExportTests.test_parallel_audit_preserves_vfr_prefix_and_terminal_hold"],
-    "playback": ["test_proxy_clock", "test_native_source_seek", "test_preview_dependencies", "test_native_transport", "test_native_pcm_lock"],
+    "playback": ["test_proxy_clock", "test_native_source_seek", "test_preview_dependencies", "test_native_transport",
+                 "test_native_pcm_lock", "test_phase3b_copy_timing", "test_phase3b_broadcast_fences"],
     "recovery": ["test_export_jobs", "test_desktop_recovery", "test_preview_persistence",
                  "test_preview_cache_faults", "test_export_scratch", "test_pcm_disconnect"],
 }
@@ -43,6 +46,8 @@ def suite(results, worker=None):
                  "r=unittest.TextTestRunner(verbosity=2).run(s); "
                  "sys.exit(not (r.wasSuccessful() and r.testsRun and not r.skipped))")
     stages = [(name, [sys.executable, "-c", run_tests, *modules]) for name, modules in PHASES.items()]
+    if os.name == "nt":
+        stages.append(("limited-commit-recovery", [sys.executable, "tests/windows_export_pressure.py"]))
     stages.append(("transport-and-ui", ["node", "--test", "tests/native_clock.test.js",
         "tests/native_audio_worklet.test.js", "tests/timeline_commands.test.js", "tests/recovery.test.js"]))
     if os.environ.get("VLOGCRAFT_PROJECT_TEST_WORKER"):

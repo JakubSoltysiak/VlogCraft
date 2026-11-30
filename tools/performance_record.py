@@ -9,6 +9,7 @@ FILES=sorted({str(p.relative_to(ROOT)).replace('\\','/') for p in ROOT.glob('*.p
 
 PROTOCOL_FILES=(
  'benchmarks/convergence.py','tests/windows_visibility_owner.py','tests/windows_native_edit_resume.py',
+ 'tests/windows_recovery_startup.py','tests/recovery.test.js','tests/windows_export_pressure.py',
  'tests/native_clock.test.js','tests/test_pcm_disconnect.py','tests/test_preview_cache_faults.py',
  'benchmarks/consistency.py','benchmarks/native_playback.py','benchmarks/windows_session.py',
  'benchmarks/window_geometry.py','benchmarks/window_visibility.py','benchmarks/runtime_trace.py',
@@ -52,6 +53,7 @@ PROTOCOL_FILES=(
  'benchmarks/phase3b_editing_qualification.py','tests/native_stall_watch.cpp',
  'tests/test_native_stall_watch.py','tests/test_phase3b_stall_evidence.py','tests/test_phase3b_stall_campaign.py',
  'tests/test_phase3b_gpu_events.py','benchmarks/phase3b_copy_timing.py','tests/test_phase3b_copy_timing.py',
+ 'benchmarks/phase3b_broadcast_fences.py','benchmarks/phase3b_broadcast_capture.py','tests/test_phase3b_broadcast_fences.py',
  'benchmarks/windows/decoder-scheduler.wprp','benchmarks/windows/collect-decoder-scheduler.ps1',
  'benchmarks/windows/decoder-buffer-probe.cpp','benchmarks/windows/calibrate_decoder_buffer.py','tests/test_decoder_buffer_calibration.py',
  'benchmarks/windows/decoder-array-sharing.cpp',
@@ -66,7 +68,7 @@ PROTOCOL_FILES=(
  'benchmarks/phase3a_segment_resume.py','tests/test_mixed_export.py','tests/test_export_still_hold.py','tests/test_segment_resume.py',
  'benchmarks/phase3a_segment_provider.py','benchmarks/phase3a_mixed_range.py','tests/test_mixed_range.py',
  'benchmarks/phase3a_original_audio.py','tests/test_original_timeline_audio.py',
- 'benchmarks/phase3a_original_project.py','tests/test_original_project_plan.py',
+ 'benchmarks/phase3a_original_project.py','benchmarks/phase3a_mixed_join.py','tests/test_original_project_plan.py',
  'tests/windows_monitor_paths.py','tests/test_proxy_clock.py',
  'tests/test_mixed_continuous.py','tests/test_mixed_reference_quality.py','tests/test_mixed_project_delivery.py','tests/test_still_icc.py',
  'tests/test_native_source_seek.py','tests/test_export_jobs.py','tests/test_segment_assembly.py',
