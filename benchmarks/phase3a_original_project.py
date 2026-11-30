@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import time
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -26,9 +27,26 @@ import timing
 
 
 ROOT = Path(__file__).resolve().parents[1]
-# Complete implementation pin from the published 4d3f6ca late-camera cohort.
-# The read-only coordinator can revalidate its artifacts after the raster audit changes.
-LEGACY_IMPLEMENTATION_SHA256 = 'b6743655e76cfe36b303d7b8f80ec7cc91eb09643570b9ed611c19fea8f71950'
+# Complete implementation pins for the published 4d3f6ca late-camera cohort
+# and the 63340d3 convergence camera cohort.
+QUALIFIED_IMPLEMENTATION_SHA256 = frozenset({
+    'b6743655e76cfe36b303d7b8f80ec7cc91eb09643570b9ed611c19fea8f71950',
+    '9b476fc1d3292cd8e1dde0e2b37dc017a3a79ccf3fa229b90d5c1c3e74a6af98',
+})
+# Keep the complete manifest required by the segment qualifier, including the
+# renderer and independent auditor. The older cohort is admitted by exact digest.
+SCENE_IMPLEMENTATION_FILES = frozenset({
+    'benchmarks/phase3a_segment_resume.py', 'benchmarks/phase3a_segment_assembly.py',
+    'benchmarks/phase3a_camera_range.py', 'animation.py', 'color_management.py', 'hdr_render.py',
+    'hdr_layers.py', 'hdr10plus_authoring.py', 'hdr10plus_bitstream.py', 'hdr10plus_export.py',
+    'hdr10plus_fast.py', 'hdr10plus_master.py', 'native_project_plan.py', 'native_project_render.py',
+    'native_project_verification.py', 'render_engine.py', 'sequences.py', 'timeline_transitions.py',
+    'timing.py', 'video_effects.py', 'mixed_export.py', 'export_raster_options.py',
+    'native_source_seek.py', 'hdr10plus_index.py', 'audio_edit.py', 'grading.py',
+    'encoders.py', 'server.py', 'project_store.py', 'export_scratch.py',
+    'benchmarks/phase3a_segment_provider.py', 'benchmarks/phase3a_mixed_reference.py',
+    'original_timeline_audio.py', 'main10_quality.py',
+})
 
 
 def describe(state, segment_frames):
@@ -91,15 +109,24 @@ def earlier_media_pin(project, sources, plan, session):
     return {'content_pin_sources': len(sources), 'current_stat_identity_match': True}
 
 
-def check_scene(directory, plan, pins, scene, cancelled):
-    """Validate the exact future assembly inputs without constructing a full master."""
-    first,last = scene['frames']
+def scene_store(directory):
     lane = directory/'serial'
     lock = directory/'.lease'
     if not lane.is_dir() or not plain(directory) or not plain(lane):
+        return None, None
+    if not lock.is_file() or not plain(lock) or lock.stat().st_nlink!=1 or lock.stat().st_size==0:
+        return lane, None
+    return lane, lock
+
+
+def check_scene(directory, plan, pins, scene, cancelled):
+    """Validate the exact future assembly inputs without constructing a full master."""
+    first,last = scene['frames']
+    lane,lock = scene_store(directory)
+    if lane is None:
         return {'scene': scene['scene'], 'frames': [first,last], 'missing_or_invalid': [span['frame_range']
                                                                                      for span in scene['segments']]}
-    if not lock.is_file() or not plain(lock) or lock.stat().st_nlink!=1:
+    if lock is None:
         return {'scene': scene['scene'], 'frames': [first,last], 'error': 'Invalid or missing scene lease'}
     with lease(lock) as owned:
         if not owned:
@@ -107,8 +134,7 @@ def check_scene(directory, plan, pins, scene, cancelled):
         return check_checkpoints(lane,read_record(directory/'session.json'),plan,pins,scene,cancelled)
 
 
-def check_checkpoints(lane, session, plan, pins, scene, cancelled):
-    first,last = scene['frames']
+def scene_session_error(session, plan, pins, scene):
     camera = scene['route']=='indexed-camera'
     session_pins = session.get('pins',{})
     if (not session.get('raw_input_gate') or session.get('accumulate_camera') != camera or
@@ -117,23 +143,36 @@ def check_checkpoints(lane, session, plan, pins, scene, cancelled):
             session.get('segment_frame_budget') != scene['segment_frame_budget'] or
             session.get('spans') != scene['segments'] or
             not isinstance(session_pins,dict) or any(session_pins.get(k)!=v for k,v in pins.items())):
-        return {'scene': scene['scene'], 'frames': [first,last], 'error': 'Incompatible or stale scene session'}
+        return 'Incompatible or stale scene session'
     implementation = session.get('implementation',{})
-    if (not isinstance(implementation,dict) or 'benchmarks/phase3a_segment_resume.py' not in implementation or
-            'main10_quality.py' not in implementation):
-        return {'scene': scene['scene'], 'frames': [first,last], 'error': 'Missing scene implementation provenance'}
-    if sha256(canonical(implementation)).hexdigest()!=LEGACY_IMPLEMENTATION_SHA256:
+    if not isinstance(implementation,dict):
+        return 'Missing scene implementation provenance'
+    if sha256(canonical(implementation)).hexdigest() not in QUALIFIED_IMPLEMENTATION_SHA256:
+        if implementation.keys() != SCENE_IMPLEMENTATION_FILES:
+            return 'Incomplete scene implementation manifest'
         for name,digest in implementation.items():
             path = (ROOT/name).resolve()
             if (not path.is_relative_to(ROOT) or not path.is_file() or path.suffix!='.py' or
                     sha256(path.read_bytes()).hexdigest()!=digest):
-                return {'scene': scene['scene'], 'frames': [first,last], 'error': 'Incompatible or stale scene implementation'}
+                return 'Incompatible or stale scene implementation'
+    return None
+
+
+def checkpoint_binding(session_digest, expected):
+    return {'spec_sha256': session_digest, 'workers': 1, 'raw_input_gate': True,
+            'exact_master': False, **expected}
+
+
+def check_checkpoints(lane, session, plan, pins, scene, cancelled):
+    first,last = scene['frames']
+    if error := scene_session_error(session,plan,pins,scene):
+        return {'scene': scene['scene'], 'frames': [first,last], 'error': error}
     digest = sha256(canonical(session)).hexdigest()
     missing, verified, codecs = [], [], set()
     for index, expected in enumerate(scene['segments']):
         a,b = expected['frame_range']
         part = lane/f'video-{index:03d}.mp4'
-        binding = {'spec_sha256': digest, 'workers': 1, 'raw_input_gate': True, 'exact_master': False, **expected}
+        binding = checkpoint_binding(digest,expected)
         try:
             proof = reusable(part,part.with_suffix('.json'),binding,b-a,cancelled)
         except (AttributeError,TypeError,ValueError,OSError):
@@ -194,7 +233,7 @@ def mapped_stores(plan, folder, entries):
 
 
 def coordinate(project, folder, plan, sources, worker, runtime, author_dll, scene, frames, scene_stores=(),
-               cancelled=lambda: False):
+               cancelled=lambda: False, *, join=None):
     worker,runtime,author_dll = (path.resolve(strict=True) for path in (worker,runtime,author_dll))
     if not worker.is_file() or not runtime.is_dir() or not author_dll.is_file():
         raise ValueError('Supply the qualified worker, FFmpeg runtime directory and HDR author executable dependencies')
@@ -203,6 +242,8 @@ def coordinate(project, folder, plan, sources, worker, runtime, author_dll, scen
     if any(path.is_relative_to(folder) for path in paths):
         raise ValueError('Use a separate project qualification folder outside the pinned inputs')
     scene_stores = mapped_stores(plan,folder,scene_stores)
+    if join is not None and (scene is not None or frames is not None):
+        raise ValueError('Select either one scene to qualify or an existing checkpoint range to join')
     if scene in scene_stores:
         raise ValueError('The coordinator uses mapped existing scene stores read-only')
     folder.mkdir(parents=True,exist_ok=True)
@@ -214,7 +255,9 @@ def coordinate(project, folder, plan, sources, worker, runtime, author_dll, scen
     with lease(lock) as owned:
         if not owned:
             raise ValueError('The project qualification already has an active owner')
+        started = time.perf_counter()
         pins = {str(path):content_identity(path,cancelled) for path in sorted(paths)}
+        pinning_seconds = time.perf_counter()-started
         if pins[str(project)]['sha256'] != plan['project_sha256']:
             raise ValueError('The original project changed during planning')
         record = folder/'original-plan.json'
@@ -225,6 +268,10 @@ def coordinate(project, folder, plan, sources, worker, runtime, author_dll, scen
             write_record(record,expected)
         if read_record(record)!=expected:
             raise ValueError('The original project plan, media or runtime changed')
+        if join is not None:
+            from benchmarks.phase3a_mixed_join import publish_join
+            return publish_join(project,folder,plan,pins,author_dll,join,scene_stores,cancelled,
+                                progress=lambda message:print(message,flush=True),pinning_seconds=pinning_seconds)
         if scene is None:
             return readiness(folder,plan,pins,cancelled,scene_stores=scene_stores)
         if not 0<=scene<len(plan['scenes']):
@@ -254,6 +301,8 @@ if __name__=='__main__':
                         help='Inspect an existing scene cohort at its original storage location')
     parser.add_argument('--scene',type=int,help='Qualify this zero-based authored scene instead of checking assembly readiness')
     parser.add_argument('--frames',type=int,nargs=2,metavar=('FIRST','LAST'),help='Qualify an aligned window within the selected camera scene')
+    parser.add_argument('--join',type=int,nargs=2,metavar=('FIRST','LAST'),
+                        help='Publish a bounded camera and still range from verified scene checkpoints')
     parser.add_argument('--worker',type=Path)
     parser.add_argument('--runtime',type=Path)
     parser.add_argument('--author-dll',type=Path)
@@ -264,9 +313,9 @@ if __name__=='__main__':
         if not all((args.worker,args.runtime,args.author_dll)) or (args.frames and args.scene is None) or args.pinned_session:
             parser.error('Qualification requires the worker, runtime and HDR author paths, and windows require a scene')
         report = coordinate(project,args.work.resolve(),plan,sources,args.worker,args.runtime,args.author_dll,
-                            args.scene,args.frames,args.scene_store)
+                            args.scene,args.frames,args.scene_store,join=args.join)
     else:
-        if args.scene is not None or args.frames or args.scene_store:
+        if args.scene is not None or args.frames or args.join or args.scene_store:
             parser.error('A qualification work directory is required for a selected scene')
         report = plan
         if args.pinned_session:
