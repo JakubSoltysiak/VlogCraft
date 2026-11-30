@@ -359,7 +359,7 @@ def build_segment(state, span, index, lane, spec_digest, reference, workers, can
         if raw_gate:
             from benchmarks.phase3a_segment_provider import audit_original
             raw_quality, pictures = audit_original(state, span, pending, work, ENCODE_TIMEOUT, cancelled,
-                                                   clock=provider.get('source_clock'))
+                                                   clock=provider.get('source_clock'), parallel=workers==1)
             quality['raw_input_quality'] = raw_quality
             if not raw_quality['passed']:
                 write_record(lane/f'quality-rejected-{span.first}-{time.time_ns()}.json',

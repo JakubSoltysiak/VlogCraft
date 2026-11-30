@@ -1,4 +1,5 @@
 """Check original HDR picture dispatch without a workstation GPU."""
+from bisect import bisect_right
 from fractions import Fraction
 from hashlib import sha256
 import os
@@ -12,6 +13,8 @@ from unittest.mock import Mock, patch
 
 from PIL import Image
 
+from benchmarks.phase3a_segment_provider import audit_original
+from benchmarks.phase3a_segment_resume import Span
 import hdr10plus_master
 import hdr_render
 import mixed_continuous
@@ -173,6 +176,51 @@ class MixedExportTests(unittest.TestCase):
 
         self.assertEqual(len(frames[0]),128*72*3*18)
         self.assertEqual(frames[0],frames[1])
+
+    def test_parallel_audit_preserves_vfr_prefix_and_terminal_hold(self):
+        state = self.state(128,72)
+        camera = state["assets"][0]
+        camera["rotation"] = -90
+        clip = state["tracks"][0]["clips"][0]
+        clip["end"] = 2.2
+        state["tracks"][0]["clips"] = [clip]
+        subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=128x72:r=50:d=2",
+                        "-vf","setpts=N+floor(N/20)","-fps_mode","vfr",
+                        "-c:v","libx264","-threads:v","1","-pix_fmt","yuv420p",
+                        "-chroma_sample_location","left",camera["path"]],check=True,capture_output=True)
+        span = Span(10,130,10,Fraction(60))
+        command = canonical_command(state,span.first,span.last,span.rate,self.root,
+                                    origin=0,seek=Fraction(0),opaque_camera=True)
+        original = subprocess.run(command,check=True,capture_output=True).stdout
+        size = 128*72*3
+        self.assertEqual(len(original),size*span.pictures)
+        self.assertEqual(original[-size:],original[-2*size:-size])
+        self.assertNotEqual(original[size*59:size*60],original[size*60:size*61])
+        attestation = self.root/"raster-0.sha256"
+        stamps = [f"{index},{sha256(original[at:at+size]).hexdigest()}"
+                  for index,at in enumerate(range(0,len(original),size))]
+        attestation.write_text("\n".join(stamps),"ascii")
+        candidate = self.root/"candidate.mp4"
+        subprocess.run(["ffmpeg","-v","error","-f","rawvideo","-pix_fmt","yuv420p10le",
+                        "-video_size","128x72","-framerate","60","-i","pipe:0","-c:v","libx265",
+                        "-preset","ultrafast","-x265-params","pools=1:frame-threads=1:lossless=1",
+                        str(candidate)],input=original,check=True,capture_output=True)
+        source_ticks = [index+index//20 for index in range(100)]
+        selected = [source_ticks[bisect_right(source_ticks, frame*Fraction(5,6))-1] for frame in range(10,130)]
+        clock = dict(independent_prefix_frames=10, independent_seek="0", source_orientation="transpose=clock",
+                     source_dimensions=[72,128], source_pts=selected)
+        with patch("benchmarks.phase3a_segment_provider.psutil.virtual_memory",return_value=SimpleNamespace(available=8*1024**3)):
+            serial, serial_hashes = audit_original(state,span,candidate,self.root,30,lambda:False,clock=clock)
+            parallel, parallel_hashes = audit_original(state,span,candidate,self.root,30,lambda:False,clock=clock,parallel=True)
+            self.assertEqual(serial["canonical_audit_windows"],1)
+            self.assertEqual(parallel["canonical_audit_windows"],2)
+            self.assertEqual(parallel["encoder_input_hash_chain"],serial["encoder_input_hash_chain"])
+            self.assertEqual(parallel["per_frame_squared_error"],[0]*span.pictures)
+            self.assertEqual(parallel_hashes,serial_hashes)
+            stamps[-1] = "119,"+"0"*64
+            attestation.write_text("\n".join(stamps),"ascii")
+            with self.assertRaisesRegex(ValueError,"indexed encoder raster differs"):
+                audit_original(state,span,candidate,self.root,30,lambda:False,clock=clock,parallel=True)
 
     def test_shared_encoder_boundaries_preserve_camera_still_and_audio(self):
         state,plan,raw = self.recorded_fixture()
