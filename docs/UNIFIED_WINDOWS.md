@@ -14,7 +14,7 @@ The integration commits combine the editor and exporter in a separate developmen
 
 ## Local Windows image
 
-The interactive tests used the executable deployed from a clean experimental x64 MSI built at `36b4f484cafbff3fe4cd04335a997e0dec5e429b`. An administrative installation on Windows 11 Pro build 26300 preserved the workstation’s registered editor. The hosted Windows Server 2022 job separately exercises per-user registration, upgrade, uninstall, reinstall, shortcuts and bundle contents. Windows 10 and calibrated HDR display acceptance are open.
+The interactive tests used the executable deployed from a clean experimental x64 MSI built at `36b4f484cafbff3fe4cd04335a997e0dec5e429b`. An administrative installation on Windows 11 Pro build 26300 preserved the workstation’s registered editor. The hosted Windows Server 2022 job separately exercises registered installation, uninstall, reinstall, shortcut targets and bundle contents with a protected project sentinel. Its first installation runs on a clean runner. An upgrade from a previously registered older release, Windows 10, and calibrated HDR display acceptance remain open for this candidate.
 
 | Artifact in the local build | SHA-256 |
 |---|---|

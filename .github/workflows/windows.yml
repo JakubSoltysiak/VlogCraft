@@ -305,7 +305,9 @@ jobs:
           $report = [ordered]@{
             checkout = (git rev-parse HEAD)
             msi_sha256 = $lifecycle.msi_sha256
-            upgrade = $lifecycle.upgrade_preserved_projects_settings
+            install_preserved_projects_settings = $lifecycle.upgrade_preserved_projects_settings
+            previous_release_upgrade_exercised = $false
+            reinstall_preserved_projects_settings = $lifecycle.reinstall_preserved_projects_settings
             uninstall = $lifecycle.uninstall_preserved_projects_settings
             removed_shortcuts = $lifecycle.removed_executable_shortcuts
             verified_shortcut_count = @($lifecycle.shortcuts).Count
