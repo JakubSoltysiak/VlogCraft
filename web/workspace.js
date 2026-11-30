@@ -162,8 +162,10 @@ function setupWorkspace(saved) {
         const label=title('label',entry.label);label.className='menu-option';label.append(node);popup.append(label);
       }else{
         node.textContent=entry.label;node.setAttribute('role','menuitem');node.tabIndex=-1;
+        node.setAttribute('aria-label',entry.label);
         const reason=entry.why?.()||'';
         node.setAttribute('aria-disabled',String(!!reason));
+        if(reason)node.setAttribute('aria-description',reason);else node.removeAttribute('aria-description');
         node.title=reason||entry.label;
         if(reason){const hint=title('small',reason);node.append(hint);}
         if(!entry.id)node.onclick=entry.run;

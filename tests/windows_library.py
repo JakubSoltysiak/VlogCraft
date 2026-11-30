@@ -79,6 +79,9 @@ def main(executable,results,asset_count=33):
         a,b=results/'embedded.mp4',results/'separate.mp4'
         page.evaluate("path=>request('export','POST',{path})",str(a))
         assert wait_export(page)['status']=='done'
+        group = page.locator('details.inspector-group:not([open]):has(#separateCameraAudio) > summary')
+        if group.count():
+            group.click()
         page.click('#separateCameraAudio')
         assert page.evaluate("""()=>{
           const clips=state.tracks.flatMap(t=>t.clips),v=clips.find(c=>c.kind==='video'),a=clips.find(c=>c.kind==='audio');

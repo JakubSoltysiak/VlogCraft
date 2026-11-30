@@ -617,3 +617,7 @@ The encoder smoke matrix exported and decoded H.264, HEVC and AV1 on both CPU an
 3.4.9 checkpoint B: persistent QA infrastructure passes 15 focused tests; the pythonw GUI refreshes status and closes normally with zero owned survivors/new terminals. Legacy Windows output encoding and atomic-reader sharing failures were reproduced and corrected; failed tracker attempts remain recorded. Profile integration now gives descendants the same bounded three-second normal-shutdown grace as the supervisor; forced cleanup still fails. See [QA progress](docs/QA_PROGRESS.md).
 
 Historical 1ab1e62 diagnostic checkpoint (superseded by the current continuation above): diagnostic wall deadlines and natural idle separation tested; short controls show194/149MiB natural WebView reclamation,0underruns. Old1,061-frame burst predates recorded late occlusion. No production root cause/fix or full acceptance claimed. [Report](docs/STABILIZATION_3_4_10.md).
+
+## VC-EDIT-002 workspace
+
+Physical Windows source checks, screenshots, reset/reopen behavior and observed failures are in the [workspace qualification](docs/VC_EDIT_002.md#windows-verification).
