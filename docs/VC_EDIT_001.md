@@ -19,4 +19,22 @@
 
 The Windows runs used Edge WebView2 158.0.4370.45. Local screenshots and detailed receipts contain private media or paths. A browser inspection caught tile rows overlapping in a shallow high-DPI viewport. Explicit intrinsic row sizing corrected the overlap, and a repeat checked that the second row starts below the first. Two initial Windows automation attempts stopped before checking the insertion. The first selector also matched a hidden dialog's Save button. The second used a different DevTools session for drag interception and pointer dispatch. The passing repeat used the open dialog and one session for both operations.
 
-The existing HTTP relink and legacy timing tests cover their respective file operations. The edited Windows installer, broader accessibility testing and generalized cross-track ripple policy remain open for this scope.
+The existing HTTP relink and legacy timing tests cover their respective file operations. Broader accessibility testing and generalized cross-track ripple policy remain open.
+
+## Desktop project switcher
+
+Click the project name in the top bar. New, Open and Save As use the Windows file picker. The menu shows the current file path and locally remembered projects. A recent entry opens directly. Pins and recent entries persist across restarts. Locate updates a moved entry and keeps its pin. Removing an entry or clearing history leaves the project file on disk.
+
+Each open project keeps its own window, lock, recovery state and background jobs. Windows switches focus to an existing window for that file. A switch with pending edits offers Save, Discard and Cancel. Discard restores the last acknowledged project and edit history. Cancel keeps the edit in the current window. All three choices passed using native Windows file pickers. One test started a real export, opened a second project, and decoded all 240 pictures in the completed output from the original window.
+
+## Packaged Windows qualification
+
+The experimental x64 MSI contained the optional playback and project-export runtimes. SHA-256 was `E3B6DF851F172C400ACEE0CB96903FF229E574ACC54BA884CE7B852C605FD0A9` (286,310,757 bytes). An administrative Windows Installer deployment supplied the executable for all three tests below. The owner's existing installation stayed available. All bundle checks passed for packaged Python modules, web assets, icon, executable and optional runtime manifest.
+
+| Offline Windows exercise | Result |
+|---|---|
+| Recent-project switch and restart | Native New/Open/Save As, pin/unpin, Locate, search, keyboard navigation, focus restoration, Save/Discard/Cancel, clear confirmation, and a concurrent 240-picture export passed. |
+| Editing disposable copies of two real projects | Inserting a five-second photo at frame 360 moved the next linked picture and sound to frame 660 and kept the music fixed. Undo/redo and a new host restored the edit and user preference. The 78,427-picture project retained its clip counts. All exercised original hashes matched. |
+| Program Monitor | Source, paused and advancing Live, Composited and Reference presented frames at three positions in the saved edit. The 27 observations included original playback while waiting for a verified replacement proxy and playback through the replacement. |
+
+The first source-switcher fixture searched for a picker owned by the virtual-environment launcher PID. The corrected fixture identifies the actual editor window owner. An initial MSI export observation probed the file before publication; explicit job-status polling fixed the observer, and the output from the initial attempt also independently decoded to 240 pictures. The public drag driver initially passed a built-in method as a Playwright callback. Wrapping it in a standard callable allowed the physical repeat to complete. One CI run compared long Windows paths with their short temporary-directory aliases. Both fixtures now compare canonical paths.

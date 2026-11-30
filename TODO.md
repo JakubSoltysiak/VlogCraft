@@ -10,6 +10,8 @@
 
 ## P0 real-world editing and HDR10+ — 21 November 2026
 
+- [x] **VC-EDIT-001, library and switcher scope.** Focus-aware media removal, Escape, responsive tiles and List, persistent Auto-Append, linked ripple insert and desktop switching passed physical Windows workflow checks on disposable projects. General cross-track editing, configurable shortcuts and markers remain open. [Acceptance and installer identity](docs/VC_EDIT_001.md#packaged-windows-qualification) · [Independent editor draft](https://github.com/JakubSoltysiak/VlogCraft/pull/23)
+
 - [x] **Variable-rate portrait proxy timing.** On the saved Malta edit, corrected proxies preserve all 370 source picture timestamps and remove 246 incorrect timeline selections. Both investigated clips presented pictures in the physical Windows editor. The very dark frame at 00:03:08 also occurs in the original. [Playback verification](VERIFICATION.md#malta-program-monitor-and-variable-rate-proxies-30-november-2026)
 
 [Draft PR #13](https://github.com/JakubSoltysiak/VlogCraft/pull/13) is stacked on #12. The earlier acceptance covers the owner’s first-project findings from issues #9 and #10. [3.5.6 qualification](docs/STUDIO_3_5_6_HDR10PLUS.md), [3.5.5 qualification](docs/STUDIO_3_5_5.md).

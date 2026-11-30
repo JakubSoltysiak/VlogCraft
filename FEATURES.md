@@ -4,6 +4,7 @@ Tested means the specific check in VERIFICATION.md passed. Implemented means cod
 
 | 3.6.0 timeline quality-of-life | Status | Verified scope and remaining limits |
 |---|---|---|
+| Desktop project switching | Tested on Windows | Recent/pinned projects, native file pickers, missing-file location, unsaved decisions and protecting an active export passed in the offline MSI image. [Physical qualification](docs/VC_EDIT_001.md#packaged-windows-qualification). |
 | Media Library selection and responsive browsing | Tested subset | Focus-scoped Delete and Escape, in-use safeguards, undoable archive/restore, adaptive square tiles, compact List and keyboard/pointer resizing. Edge browser and source Windows WebView2 checks. |
 | Auto-Append Media and linked ripple insertion | Tested subset | Explicit Source Monitor placement, snapped library drops with matching preview, atomic linked video/audio movement or splits, fixed unrelated tracks, one-step Undo/Redo and user preference persistence. A source Windows session passed the saved-project workflow. [Editing and qualification](docs/VC_EDIT_001.md). |
 

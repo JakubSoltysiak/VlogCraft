@@ -97,7 +97,7 @@ def drag_photo(page, photo, results, screenshots):
     assert point['x'] < page.evaluate('innerWidth')
     private_cdp = page.context.new_cdp_session(page)
     drags = []
-    private_cdp.on('Input.dragIntercepted', drags.append)
+    private_cdp.on('Input.dragIntercepted', lambda event: drags.append(event))
     started = False
     try:
         private_cdp.send('Input.setInterceptDrags', {'enabled': True})
