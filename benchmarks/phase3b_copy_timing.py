@@ -25,10 +25,7 @@ def read_slots(path):
     return header, rows
 
 
-def packet_events(lines, pid):
-    signals = defaultdict(list)
-    starts = defaultdict(list)
-    stops = defaultdict(list)
+def dxg_events(lines):
     raw = re.compile(r"^#\s+\d+\s+#\s+(0x[0-9a-fA-F]+)\s+#")
     stamp = None
     for line in lines:
@@ -41,6 +38,14 @@ def packet_events(lines, pid):
             continue
         row = next(csv.reader([line], skipinitialspace=True))
         event = row[0].removeprefix("Microsoft-Windows-DxgKrnl/")
+        yield qpc, event, row
+
+
+def packet_events(lines, pid):
+    signals = defaultdict(list)
+    starts = defaultdict(list)
+    stops = defaultdict(list)
+    for qpc, event, row in dxg_events(lines):
         if event not in ("SignalSynchronizationObjectFromGpu/win:Info", "QueuePacket/win:Start", "QueuePacket/win:Stop"):
             continue
         fields = payload(row)
@@ -69,7 +74,7 @@ def packet_events(lines, pid):
     return signals, starts, stops
 
 
-def read_packets(etl, header, rows):
+def read_packets(etl, header, rows, parser=packet_events, *, include_rundown=False):
     stats = trace_stats(etl)
     loss = trace_loss(stats)
     if any(value != 0 for value in loss.values()) or not re.search(r"^Clock type\s*:\s*PerfCounter\s*$", stats, re.M):
@@ -80,10 +85,13 @@ def read_packets(etl, header, rows):
     end = offset + rows[-1]["us"] + 150000
     if not 0 <= begin < end <= (etl_clock(stats, "End") - origin) // 10:
         raise ValueError("ETL header does not cover the application capture")
-    command = ["xperf", "-i", etl, "-a", "dumper", "-range", str(begin), str(end), "-add_fieldnames", "-add_rawdata"]
+    command = ["xperf", "-i", etl, "-a", "dumper"]
+    if not include_rundown:
+        command.extend(["-range", str(begin), str(end)])
+    command.extend(["-add_fieldnames", "-add_rawdata"])
     with subprocess.Popen(command, stdout=subprocess.PIPE, text=True, encoding="utf-8",
                           errors="replace", stderr=subprocess.DEVNULL) as proc:
-        packets = packet_events(proc.stdout, header["pid"])
+        packets = parser(proc.stdout, header["pid"])
         if proc.wait():
             raise RuntimeError("xperf failed to decode the physical trace")
     return loss, packets
@@ -123,7 +131,7 @@ def picture_key(event):
     return tuple(event[key] for key in ("ring", "picture", "texture", "slice", "pts"))
 
 
-def summarize(header, rows, packets, cut_frames):
+def incoming_selections(header, rows, cut_frames):
     serials = defaultdict(dict)
     selections = defaultdict(list)
     primes = set()
@@ -151,8 +159,14 @@ def summarize(header, rows, packets, cut_frames):
                        if ("copy_pending" in serials[key] and serials[key]["reserve"]["qpc"] <= when + clock_hz // 60
                            and serials[key]["recycle"]["qpc"] >= when)]
             if len(matches) == 1:
-                boundary[matches[0]] = when
+                boundary[matches[0]] = selection
                 break
+    return serials, primes, draws, boundary
+
+
+def summarize(header, rows, packets, cut_frames):
+    clock_hz = header["qpc_hz"]
+    serials, primes, draws, boundary = incoming_selections(header, rows, cut_frames)
     observations = defaultdict(list)
     # A handoff ring creates one local fence. Once a same-thread API signal
     # proves its context and object, their distinct point also identifies
@@ -192,8 +206,8 @@ def summarize(header, rows, packets, cut_frames):
         if key in boundary:
             observations["incoming_rewind"].append({
                 **observation,
-                "submission_relative_to_exact_selection_ms": ms(pending - boundary[key]),
-                "observation_relative_to_exact_selection_ms": ms(ready["qpc"] - boundary[key]),
+                "submission_relative_to_exact_selection_ms": ms(pending - boundary[key]["qpc"]),
+                "observation_relative_to_exact_selection_ms": ms(ready["qpc"] - boundary[key]["qpc"]),
             })
     return {
         "events": len(rows), "dropped_events": header["dropped"], "clock_hz": clock_hz,
