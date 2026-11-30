@@ -1,0 +1,2873 @@
+{
+  "units": "Times relative to first matching source selection are milliseconds. Queue residence ends at the scheduler retirement event. Absolute copy hardware dispatch time is unobserved.",
+  "archive": {
+    "input_sha256": {
+      "etl": "400f488c651121f8771ac119a4cb49c2c2ed2fb2b7bbe6bbdc3ddbfb974b716f",
+      "slots": "99eda5819e0802cb69c5618b56dd62921844fbe854d626c182fac7cfde87be04",
+      "watchdog": "e2a0beb3e55b7186b76ed0a80ce1483d558514f94799cad519ec9daeebe0ac30"
+    },
+    "host_sha256": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+    "worker_sha256": "bb75c8330f3b607a1a615d0b250099e10073ff675abab284c236ef2796a9734a",
+    "instrumented": true,
+    "seconds": 12.086599999964237,
+    "distinct_fps": 44.09842304714122,
+    "skips": 185,
+    "max_active_gap_ms": 729.9,
+    "end_frame": 719,
+    "pcm": 576000,
+    "expected_pcm": 576000,
+    "underruns": 0,
+    "reached_end": true,
+    "surface_px": [
+      958,
+      539
+    ],
+    "dpi": 168,
+    "visible_condition_held": true,
+    "ac_power": true,
+    "peak_summed_working_set_MiB": 3204.3,
+    "average_cpu_machine_percent": 6.73,
+    "owned_at_cleanup": 0,
+    "survivors": 0,
+    "matched_decoder_requests": 9,
+    "signal_packets": 72,
+    "distribution": {
+      "latest_signal_packet_residence_ms": {
+        "count": 21,
+        "min": 31.9082,
+        "median": 69.7178,
+        "max": 121.4125
+      },
+      "latest_signal_retirement_to_ready_ms": {
+        "count": 21,
+        "min": 0.045,
+        "median": 0.8368,
+        "max": 1.4963
+      },
+      "prior_work_still_outstanding_on_last_queue": {
+        "count": 21,
+        "min": 3,
+        "median": 6,
+        "max": 7
+      },
+      "gpu_copy_ms": {
+        "count": 21,
+        "min": 0.9234,
+        "median": 1.0546,
+        "max": 1.3366
+      }
+    },
+    "evidence": {
+      "etl_loss": {
+        "Buffers": 0,
+        "Events": 0
+      },
+      "slot_events": 49229,
+      "prime_lanes": 21,
+      "selected_pictures": 21,
+      "pictures_with_scheduler_packets": 21,
+      "pictures": [
+        {
+          "generation": 2,
+          "sequence": 90,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 72,
+          "point": 71,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 101,
+          "gpu_copy_ms": 0.9394,
+          "ms_relative_to_selection": {
+            "reserve": -15.3388,
+            "copy_call_begin": -15.178,
+            "copy_issued": -15.1703,
+            "signal_call_begin": -15.1689,
+            "signal_call_return": -14.9661,
+            "copy_pending": -14.9265,
+            "copy_ready": 27.4807,
+            "recycle": 27.5615
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 482,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 480,
+                "enqueued_ms": -15.0154,
+                "retired_ms": -7.9767
+              },
+              "enqueued_ms": -14.9765,
+              "retired_ms": -7.9731
+            },
+            {
+              "submit_sequence": 401,
+              "observed_outstanding_prior_work": 4,
+              "last_retired_prior_work": {
+                "submit_sequence": 398,
+                "enqueued_ms": -15.7403,
+                "retired_ms": 26.2893
+              },
+              "enqueued_ms": -14.9758,
+              "retired_ms": 26.2992
+            },
+            {
+              "submit_sequence": 117,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.9745,
+              "retired_ms": -10.8844
+            },
+            {
+              "submit_sequence": 117,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.9734,
+              "retired_ms": -10.8886
+            },
+            {
+              "submit_sequence": 117,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.9725,
+              "retired_ms": -10.8679
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 90,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 71,
+          "point": 71,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 101,
+          "gpu_copy_ms": 0.95612,
+          "ms_relative_to_selection": {
+            "reserve": -15.5019,
+            "copy_call_begin": -15.3897,
+            "copy_issued": -15.3813,
+            "signal_call_begin": -15.3808,
+            "signal_call_return": -15.1209,
+            "copy_pending": -15.0864,
+            "copy_ready": 58.8228,
+            "recycle": 58.8866
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 479,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 477,
+                "enqueued_ms": -15.1849,
+                "retired_ms": -1.6555
+              },
+              "enqueued_ms": -15.1402,
+              "retired_ms": -1.6518
+            },
+            {
+              "submit_sequence": 405,
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 402,
+                "enqueued_ms": -15.5298,
+                "retired_ms": 58.3714
+              },
+              "enqueued_ms": -15.1392,
+              "retired_ms": 58.3776
+            },
+            {
+              "submit_sequence": 119,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -15.1372,
+              "retired_ms": -10.5279
+            },
+            {
+              "submit_sequence": 119,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -15.1342,
+              "retired_ms": -10.5304
+            },
+            {
+              "submit_sequence": 119,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -15.133,
+              "retired_ms": -10.5182
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 90,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 64,
+          "point": 63,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 101,
+          "gpu_copy_ms": 0.96604,
+          "ms_relative_to_selection": {
+            "reserve": -6.9681,
+            "copy_call_begin": -6.9123,
+            "copy_issued": -6.9078,
+            "signal_call_begin": -6.9075,
+            "signal_call_return": -6.7191,
+            "copy_pending": -6.6934,
+            "copy_ready": 30.3991,
+            "recycle": 30.5992
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 434,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 432,
+                "enqueued_ms": -6.757,
+                "retired_ms": 7.8375
+              },
+              "enqueued_ms": -6.7262,
+              "retired_ms": 7.84
+            },
+            {
+              "submit_sequence": 394,
+              "observed_outstanding_prior_work": 3,
+              "last_retired_prior_work": {
+                "submit_sequence": 392,
+                "enqueued_ms": -7.4678,
+                "retired_ms": 30.0688
+              },
+              "enqueued_ms": -6.7248,
+              "retired_ms": 30.0743
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 180,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 162,
+          "point": 161,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 194,
+          "gpu_copy_ms": 1.00364,
+          "ms_relative_to_selection": {
+            "reserve": -14.6442,
+            "copy_call_begin": -14.5242,
+            "copy_issued": -14.5131,
+            "signal_call_begin": -14.5124,
+            "signal_call_return": -13.69,
+            "copy_pending": -13.6633,
+            "copy_ready": 19.0489,
+            "recycle": 19.3105
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1098,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1096,
+                "enqueued_ms": -13.8727,
+                "retired_ms": -5.566
+              },
+              "enqueued_ms": -13.6972,
+              "retired_ms": -5.5626
+            },
+            {
+              "submit_sequence": 837,
+              "observed_outstanding_prior_work": 3,
+              "last_retired_prior_work": {
+                "submit_sequence": 834,
+                "enqueued_ms": -16.2391,
+                "retired_ms": 18.1941
+              },
+              "enqueued_ms": -13.6961,
+              "retired_ms": 18.2121
+            },
+            {
+              "submit_sequence": 327,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.6951,
+              "retired_ms": -9.2246
+            },
+            {
+              "submit_sequence": 327,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.6943,
+              "retired_ms": -9.2323
+            },
+            {
+              "submit_sequence": 327,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.6934,
+              "retired_ms": -9.1591
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 180,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 159,
+          "point": 159,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 194,
+          "gpu_copy_ms": 1.021919,
+          "ms_relative_to_selection": {
+            "reserve": -14.8144,
+            "copy_call_begin": -14.6903,
+            "copy_issued": -14.6867,
+            "signal_call_begin": -14.6861,
+            "signal_call_return": -13.9592,
+            "copy_pending": -13.9216,
+            "copy_ready": 39.549,
+            "recycle": 39.6201
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1081,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1079,
+                "enqueued_ms": -14.4383,
+                "retired_ms": 0.6765
+              },
+              "enqueued_ms": -13.9729,
+              "retired_ms": 0.6806
+            },
+            {
+              "submit_sequence": 837,
+              "observed_outstanding_prior_work": 4,
+              "last_retired_prior_work": {
+                "submit_sequence": 834,
+                "enqueued_ms": -15.9414,
+                "retired_ms": 38.6837
+              },
+              "enqueued_ms": -13.9717,
+              "retired_ms": 38.6948
+            },
+            {
+              "submit_sequence": 327,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.9701,
+              "retired_ms": -9.3831
+            },
+            {
+              "submit_sequence": 327,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.969,
+              "retired_ms": -9.4102
+            },
+            {
+              "submit_sequence": 327,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.9684,
+              "retired_ms": -9.366
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 180,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 152,
+          "point": 151,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 194,
+          "gpu_copy_ms": 1.077,
+          "ms_relative_to_selection": {
+            "reserve": -3.0215,
+            "copy_call_begin": -2.9651,
+            "copy_issued": -2.9622,
+            "signal_call_begin": -2.9619,
+            "signal_call_return": -2.7481,
+            "copy_pending": -2.7243,
+            "copy_ready": 72.8575,
+            "recycle": 72.9097
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1037,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1035,
+                "enqueued_ms": -2.7988,
+                "retired_ms": 11.0687
+              },
+              "enqueued_ms": -2.7533,
+              "retired_ms": 11.0727
+            },
+            {
+              "submit_sequence": 836,
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 834,
+                "enqueued_ms": -3.5273,
+                "retired_ms": 72.3118
+              },
+              "enqueued_ms": -2.7526,
+              "retired_ms": 72.3176
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 270,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 250,
+          "point": 249,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 288,
+          "gpu_copy_ms": 1.1628,
+          "ms_relative_to_selection": {
+            "reserve": -12.1666,
+            "copy_call_begin": -11.7903,
+            "copy_issued": -11.7829,
+            "signal_call_begin": -11.7824,
+            "signal_call_return": -11.5401,
+            "copy_pending": -11.5053,
+            "copy_ready": 35.2982,
+            "recycle": 35.9011
+          },
+          "decoder_request": {
+            "sequence": 273,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 283,
+            "decode_epoch": 3,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1702,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1700,
+                "enqueued_ms": -11.603,
+                "retired_ms": -2.484
+              },
+              "enqueued_ms": -11.5536,
+              "retired_ms": -2.4778
+            },
+            {
+              "submit_sequence": 1276,
+              "observed_outstanding_prior_work": 4,
+              "last_retired_prior_work": {
+                "submit_sequence": 1273,
+                "enqueued_ms": -12.0947,
+                "retired_ms": 35.2144
+              },
+              "enqueued_ms": -11.5521,
+              "retired_ms": 35.2532
+            },
+            {
+              "submit_sequence": 532,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.5511,
+              "retired_ms": -6.494
+            },
+            {
+              "submit_sequence": 532,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.5501,
+              "retired_ms": -6.4976
+            },
+            {
+              "submit_sequence": 532,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.5491,
+              "retired_ms": -6.4236
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 270,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 246,
+          "point": 246,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 288,
+          "gpu_copy_ms": 1.1714,
+          "ms_relative_to_selection": {
+            "reserve": -12.2201,
+            "copy_call_begin": -11.9775,
+            "copy_issued": -11.9688,
+            "signal_call_begin": -11.9678,
+            "signal_call_return": -11.72,
+            "copy_pending": -11.6695,
+            "copy_ready": 44.7983,
+            "recycle": 44.9619
+          },
+          "decoder_request": {
+            "sequence": 273,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 283,
+            "decode_epoch": 3,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1674,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1672,
+                "enqueued_ms": -11.7666,
+                "retired_ms": 4.0726
+              },
+              "enqueued_ms": -11.7269,
+              "retired_ms": 4.0771
+            },
+            {
+              "submit_sequence": 1269,
+              "observed_outstanding_prior_work": 4,
+              "last_retired_prior_work": {
+                "submit_sequence": 1266,
+                "enqueued_ms": -12.4966,
+                "retired_ms": 43.8642
+              },
+              "enqueued_ms": -11.7258,
+              "retired_ms": 43.8848
+            },
+            {
+              "submit_sequence": 528,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.7252,
+              "retired_ms": -6.5613
+            },
+            {
+              "submit_sequence": 527,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.7246,
+              "retired_ms": -6.6848
+            },
+            {
+              "submit_sequence": 528,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.724,
+              "retired_ms": -6.5496
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 270,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 237,
+          "point": 236,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 288,
+          "gpu_copy_ms": 1.19664,
+          "ms_relative_to_selection": {
+            "reserve": -2.4212,
+            "copy_call_begin": -2.3526,
+            "copy_issued": -2.3486,
+            "signal_call_begin": -2.3481,
+            "signal_call_return": -1.9861,
+            "copy_pending": -1.9526,
+            "copy_ready": 39.5923,
+            "recycle": 39.6791
+          },
+          "decoder_request": {
+            "sequence": 273,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 282,
+            "decode_epoch": 3,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1619,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1617,
+                "enqueued_ms": -2.054,
+                "retired_ms": 14.6614
+              },
+              "enqueued_ms": -1.9924,
+              "retired_ms": 14.666
+            },
+            {
+              "submit_sequence": 1255,
+              "observed_outstanding_prior_work": 3,
+              "last_retired_prior_work": {
+                "submit_sequence": 1253,
+                "enqueued_ms": -3.4965,
+                "retired_ms": 39.3521
+              },
+              "enqueued_ms": -1.9915,
+              "retired_ms": 39.3662
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 360,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 338,
+          "point": 337,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 394,
+          "gpu_copy_ms": 0.96952,
+          "ms_relative_to_selection": {
+            "reserve": -11.7035,
+            "copy_call_begin": -11.5609,
+            "copy_issued": -11.5557,
+            "signal_call_begin": -11.555,
+            "signal_call_return": -11.039,
+            "copy_pending": -10.9833,
+            "copy_ready": 54.3258,
+            "recycle": 54.6458
+          },
+          "decoder_request": {
+            "sequence": 363,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 376,
+            "decode_epoch": 4,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2299,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2297,
+                "enqueued_ms": -11.3188,
+                "retired_ms": -1.2208
+              },
+              "enqueued_ms": -11.0483,
+              "retired_ms": -1.2158
+            },
+            {
+              "submit_sequence": 1707,
+              "observed_outstanding_prior_work": 4,
+              "last_retired_prior_work": {
+                "submit_sequence": 1705,
+                "enqueued_ms": -11.7347,
+                "retired_ms": 53.1007
+              },
+              "enqueued_ms": -11.0463,
+              "retired_ms": 53.108
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 360,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 332,
+          "point": 332,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 394,
+          "gpu_copy_ms": 0.98096,
+          "ms_relative_to_selection": {
+            "reserve": -11.7658,
+            "copy_call_begin": -11.6736,
+            "copy_issued": -11.6693,
+            "signal_call_begin": -11.6688,
+            "signal_call_return": -11.1539,
+            "copy_pending": -11.0079,
+            "copy_ready": 63.7868,
+            "recycle": 63.8734
+          },
+          "decoder_request": {
+            "sequence": 363,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 376,
+            "decode_epoch": 4,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2258,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2256,
+                "enqueued_ms": -11.2987,
+                "retired_ms": 11.912
+              },
+              "enqueued_ms": -11.1679,
+              "retired_ms": 11.9159
+            },
+            {
+              "submit_sequence": 1696,
+              "observed_outstanding_prior_work": 4,
+              "last_retired_prior_work": {
+                "submit_sequence": 1694,
+                "enqueued_ms": -12.5406,
+                "retired_ms": 63.4499
+              },
+              "enqueued_ms": -11.1653,
+              "retired_ms": 63.47
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 360,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 323,
+          "point": 322,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 394,
+          "gpu_copy_ms": 1.2298,
+          "ms_relative_to_selection": {
+            "reserve": 1.8428,
+            "copy_call_begin": 1.9207,
+            "copy_issued": 1.9263,
+            "signal_call_begin": 1.9267,
+            "signal_call_return": 2.2115,
+            "copy_pending": 2.2351,
+            "copy_ready": 123.8617,
+            "recycle": 123.9867
+          },
+          "decoder_request": {
+            "sequence": 363,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 378,
+            "decode_epoch": 4,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2202,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2200,
+                "enqueued_ms": 2.1014,
+                "retired_ms": 26.3328
+              },
+              "enqueued_ms": 2.2029,
+              "retired_ms": 26.3357
+            },
+            {
+              "submit_sequence": 1689,
+              "observed_outstanding_prior_work": 7,
+              "last_retired_prior_work": {
+                "submit_sequence": 1687,
+                "enqueued_ms": -0.0349,
+                "retired_ms": 123.2289
+              },
+              "enqueued_ms": 2.2066,
+              "retired_ms": 123.2434
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 450,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 414,
+          "point": 413,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 462,
+          "gpu_copy_ms": 1.05708,
+          "ms_relative_to_selection": {
+            "reserve": -14.5911,
+            "copy_call_begin": -14.4309,
+            "copy_issued": -14.424,
+            "signal_call_begin": -14.4234,
+            "signal_call_return": -14.2231,
+            "copy_pending": -14.1854,
+            "copy_ready": 50.5759,
+            "recycle": 50.6407
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2816,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2814,
+                "enqueued_ms": -14.2652,
+                "retired_ms": -8.3985
+              },
+              "enqueued_ms": -14.2342,
+              "retired_ms": -8.3944
+            },
+            {
+              "submit_sequence": 2106,
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2103,
+                "enqueued_ms": -16.0419,
+                "retired_ms": 49.8455
+              },
+              "enqueued_ms": -14.2334,
+              "retired_ms": 49.8568
+            },
+            {
+              "submit_sequence": 894,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.231,
+              "retired_ms": -9.5083
+            },
+            {
+              "submit_sequence": 893,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.2297,
+              "retired_ms": -9.512
+            },
+            {
+              "submit_sequence": 893,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.2289,
+              "retired_ms": -9.4857
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 450,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 406,
+          "point": 406,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 462,
+          "gpu_copy_ms": 1.08344,
+          "ms_relative_to_selection": {
+            "reserve": -14.8183,
+            "copy_call_begin": -14.7237,
+            "copy_issued": -14.7179,
+            "signal_call_begin": -14.7175,
+            "signal_call_return": -14.4628,
+            "copy_pending": -14.4277,
+            "copy_ready": 58.0573,
+            "recycle": 58.1132
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2764,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2762,
+                "enqueued_ms": -14.5178,
+                "retired_ms": -5.1155
+              },
+              "enqueued_ms": -14.4752,
+              "retired_ms": -5.1107
+            },
+            {
+              "submit_sequence": 2092,
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2089,
+                "enqueued_ms": -16.267,
+                "retired_ms": 57.7078
+              },
+              "enqueued_ms": -14.4741,
+              "retired_ms": 57.7221
+            },
+            {
+              "submit_sequence": 883,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.4728,
+              "retired_ms": -9.7427
+            },
+            {
+              "submit_sequence": 879,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.4719,
+              "retired_ms": -9.7609
+            },
+            {
+              "submit_sequence": 883,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.4711,
+              "retired_ms": -9.7319
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 450,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 394,
+          "point": 393,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 462,
+          "gpu_copy_ms": 1.03536,
+          "ms_relative_to_selection": {
+            "reserve": -1.983,
+            "copy_call_begin": -1.9194,
+            "copy_issued": -1.9156,
+            "signal_call_begin": -1.9152,
+            "signal_call_return": -1.5624,
+            "copy_pending": -1.5197,
+            "copy_ready": 66.7093,
+            "recycle": 66.7716
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2691,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2689,
+                "enqueued_ms": -1.7106,
+                "retired_ms": 5.321
+              },
+              "enqueued_ms": -1.5757,
+              "retired_ms": 5.3252
+            },
+            {
+              "submit_sequence": 2073,
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2071,
+                "enqueued_ms": -4.9352,
+                "retired_ms": 65.7912
+              },
+              "enqueued_ms": -1.5742,
+              "retired_ms": 65.8044
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 540,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 503,
+          "point": 502,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 561,
+          "gpu_copy_ms": 1.09592,
+          "ms_relative_to_selection": {
+            "reserve": -12.1313,
+            "copy_call_begin": -12.0415,
+            "copy_issued": -12.0351,
+            "signal_call_begin": -12.0346,
+            "signal_call_return": -11.8374,
+            "copy_pending": -11.8106,
+            "copy_ready": 80.6816,
+            "recycle": 80.785
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3424,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3422,
+                "enqueued_ms": -11.8839,
+                "retired_ms": -2.4119
+              },
+              "enqueued_ms": -11.8451,
+              "retired_ms": -2.4064
+            },
+            {
+              "submit_sequence": 2537,
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2534,
+                "enqueued_ms": -12.5569,
+                "retired_ms": 79.3205
+              },
+              "enqueued_ms": -11.8442,
+              "retired_ms": 79.3301
+            },
+            {
+              "submit_sequence": 1087,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.8432,
+              "retired_ms": -7.6859
+            },
+            {
+              "submit_sequence": 1084,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.8425,
+              "retired_ms": -7.6894
+            },
+            {
+              "submit_sequence": 1084,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.8418,
+              "retired_ms": -7.6669
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 540,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 494,
+          "point": 494,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 561,
+          "gpu_copy_ms": 1.3366,
+          "ms_relative_to_selection": {
+            "reserve": -12.3871,
+            "copy_call_begin": -12.1686,
+            "copy_issued": -12.1555,
+            "signal_call_begin": -12.1549,
+            "signal_call_return": -11.9301,
+            "copy_pending": -11.9072,
+            "copy_ready": 90.9507,
+            "recycle": 91.0219
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3363,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3361,
+                "enqueued_ms": -11.9752,
+                "retired_ms": 10.4169
+              },
+              "enqueued_ms": -11.9351,
+              "retired_ms": 10.4203
+            },
+            {
+              "submit_sequence": 2523,
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2520,
+                "enqueued_ms": -12.5629,
+                "retired_ms": 89.7205
+              },
+              "enqueued_ms": -11.9342,
+              "retired_ms": 89.7256
+            },
+            {
+              "submit_sequence": 1076,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.9337,
+              "retired_ms": -7.9638
+            },
+            {
+              "submit_sequence": 1071,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.9331,
+              "retired_ms": -7.9789
+            },
+            {
+              "submit_sequence": 1074,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -11.9326,
+              "retired_ms": -7.9539
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 540,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 481,
+          "point": 480,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 561,
+          "gpu_copy_ms": 1.01764,
+          "ms_relative_to_selection": {
+            "reserve": -2.3211,
+            "copy_call_begin": -2.2126,
+            "copy_issued": -2.206,
+            "signal_call_begin": -2.2055,
+            "signal_call_return": -1.8253,
+            "copy_pending": -1.7856,
+            "copy_ready": 69.3807,
+            "recycle": 69.4434
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3283,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3281,
+                "enqueued_ms": -1.9366,
+                "retired_ms": 22.7051
+              },
+              "enqueued_ms": -1.8346,
+              "retired_ms": 22.7084
+            },
+            {
+              "submit_sequence": 2493,
+              "observed_outstanding_prior_work": 5,
+              "last_retired_prior_work": {
+                "submit_sequence": 2491,
+                "enqueued_ms": -3.7532,
+                "retired_ms": 67.8751
+              },
+              "enqueued_ms": -1.8334,
+              "retired_ms": 67.8844
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 630,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 586,
+          "point": 585,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 657,
+          "gpu_copy_ms": 0.92336,
+          "ms_relative_to_selection": {
+            "reserve": -14.6202,
+            "copy_call_begin": -14.2317,
+            "copy_issued": -14.2263,
+            "signal_call_begin": -14.2259,
+            "signal_call_return": -13.8941,
+            "copy_pending": -13.8099,
+            "copy_ready": 84.6016,
+            "recycle": 84.8202
+          },
+          "decoder_request": {
+            "sequence": 635,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 655,
+            "decode_epoch": 7,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3986,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3984,
+                "enqueued_ms": -14.0118,
+                "retired_ms": -2.9522
+              },
+              "enqueued_ms": -13.9031,
+              "retired_ms": -2.9496
+            },
+            {
+              "submit_sequence": 2941,
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2939,
+                "enqueued_ms": -16.0213,
+                "retired_ms": 83.9181
+              },
+              "enqueued_ms": -13.9002,
+              "retired_ms": 83.9276
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 630,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 575,
+          "point": 575,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 657,
+          "gpu_copy_ms": 1.0546,
+          "ms_relative_to_selection": {
+            "reserve": -14.5301,
+            "copy_call_begin": -14.3877,
+            "copy_issued": -14.3846,
+            "signal_call_begin": -14.3843,
+            "signal_call_return": -14.0962,
+            "copy_pending": -14.0764,
+            "copy_ready": 95.443,
+            "recycle": 95.5063
+          },
+          "decoder_request": {
+            "sequence": 635,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 656,
+            "decode_epoch": 7,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3911,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3909,
+                "enqueued_ms": -14.2045,
+                "retired_ms": 10.3555
+              },
+              "enqueued_ms": -14.1019,
+              "retired_ms": 10.3589
+            },
+            {
+              "submit_sequence": 2931,
+              "observed_outstanding_prior_work": 7,
+              "last_retired_prior_work": {
+                "submit_sequence": 2929,
+                "enqueued_ms": -15.8295,
+                "retired_ms": 94.4947
+              },
+              "enqueued_ms": -14.1012,
+              "retired_ms": 94.5005
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 630,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 563,
+          "point": 562,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 657,
+          "gpu_copy_ms": 1.13084,
+          "ms_relative_to_selection": {
+            "reserve": 0.1218,
+            "copy_call_begin": 0.1782,
+            "copy_issued": 0.1806,
+            "signal_call_begin": 0.181,
+            "signal_call_return": 0.491,
+            "copy_pending": 0.5046,
+            "copy_ready": 122.9954,
+            "recycle": 123.0545
+          },
+          "decoder_request": {
+            "sequence": 635,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 658,
+            "decode_epoch": 7,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3836,
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3834,
+                "enqueued_ms": 0.4611,
+                "retired_ms": 25.138
+              },
+              "enqueued_ms": 0.4867,
+              "retired_ms": 25.1404
+            },
+            {
+              "submit_sequence": 2908,
+              "observed_outstanding_prior_work": 7,
+              "last_retired_prior_work": {
+                "submit_sequence": 2905,
+                "enqueued_ms": -0.297,
+                "retired_ms": 121.8939
+              },
+              "enqueued_ms": 0.4873,
+              "retired_ms": 121.8998
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "focus": {
+    "input_sha256": {
+      "etl": "610c4977572284bb6962a5b3477f0505ffa7f165050d68327aee95eb50f23c18",
+      "slots": "20b3e150c6b0596152ef4b5a217423549f0f90bc4aee3066281189e74be0474f",
+      "watchdog": "6c900ac83427ab51f842ff89a4adb10e0d3d80f7a657e97e26cc79a7c636ec3c"
+    },
+    "host_sha256": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+    "worker_sha256": "bb75c8330f3b607a1a615d0b250099e10073ff675abab284c236ef2796a9734a",
+    "instrumented": true,
+    "seconds": 12.333699999999954,
+    "distinct_fps": 41.674436705935925,
+    "skips": 205,
+    "max_active_gap_ms": 564.38,
+    "end_frame": 719,
+    "pcm": 576000,
+    "expected_pcm": 576000,
+    "underruns": 0,
+    "reached_end": true,
+    "surface_px": [
+      958,
+      539
+    ],
+    "dpi": 168,
+    "visible_condition_held": true,
+    "ac_power": true,
+    "peak_summed_working_set_MiB": 3374.2,
+    "average_cpu_machine_percent": 6.26,
+    "owned_at_cleanup": 0,
+    "survivors": 0,
+    "matched_decoder_requests": 12,
+    "signal_packets": 66,
+    "distribution": {
+      "latest_signal_packet_residence_ms": {
+        "count": 21,
+        "min": 37.5931,
+        "median": 97.939,
+        "max": 127.8718
+      },
+      "latest_signal_retirement_to_ready_ms": {
+        "count": 21,
+        "min": 0.0154,
+        "median": 0.8552,
+        "max": 1.4053
+      },
+      "prior_work_still_outstanding_on_last_queue": {
+        "count": 21,
+        "min": 3,
+        "median": 6,
+        "max": 8
+      },
+      "gpu_copy_ms": {
+        "count": 21,
+        "min": 0.7878,
+        "median": 0.9332,
+        "max": 1.2968
+      }
+    },
+    "evidence": {
+      "etl_loss": {
+        "Buffers": 0,
+        "Events": 0
+      },
+      "slot_events": 49226,
+      "prime_lanes": 21,
+      "selected_pictures": 21,
+      "pictures_with_scheduler_packets": 21,
+      "pictures": [
+        {
+          "generation": 2,
+          "sequence": 90,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 83,
+          "point": 83,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 104,
+          "gpu_copy_ms": 0.78776,
+          "ms_relative_to_selection": {
+            "reserve": -13.7243,
+            "copy_call_begin": -13.6473,
+            "copy_issued": -13.6425,
+            "signal_call_begin": -13.6421,
+            "signal_call_return": -13.468,
+            "copy_pending": -13.4461,
+            "copy_ready": 60.256,
+            "recycle": 60.3187
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 534,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 532,
+                "enqueued_ms": -13.5082,
+                "retired_ms": 0.1558
+              },
+              "enqueued_ms": -13.4767,
+              "retired_ms": 0.1609
+            },
+            {
+              "submit_sequence": 406,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 403,
+                "enqueued_ms": -15.0467,
+                "retired_ms": 59.7959
+              },
+              "enqueued_ms": -13.4762,
+              "retired_ms": 59.8018
+            },
+            {
+              "submit_sequence": 60,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.4754,
+              "retired_ms": -9.6611
+            },
+            {
+              "submit_sequence": 59,
+              "node": 3,
+              "engine_type": "0x00000000",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.4746,
+              "retired_ms": -9.6635
+            },
+            {
+              "submit_sequence": 59,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.4723,
+              "retired_ms": -9.6448
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 90,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 80,
+          "point": 80,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 104,
+          "gpu_copy_ms": 0.86876,
+          "ms_relative_to_selection": {
+            "reserve": -14.0873,
+            "copy_call_begin": -13.9922,
+            "copy_issued": -13.9856,
+            "signal_call_begin": -13.9851,
+            "signal_call_return": -13.8038,
+            "copy_pending": -13.7807,
+            "copy_ready": 51.1116,
+            "recycle": 51.2721
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 515,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 513,
+                "enqueued_ms": -13.8453,
+                "retired_ms": -7.622
+              },
+              "enqueued_ms": -13.8109,
+              "retired_ms": -7.6195
+            },
+            {
+              "submit_sequence": 396,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 393,
+                "enqueued_ms": -15.1484,
+                "retired_ms": 50.1658
+              },
+              "enqueued_ms": -13.8102,
+              "retired_ms": 50.1745
+            },
+            {
+              "submit_sequence": 63,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.8094,
+              "retired_ms": -10.0246
+            },
+            {
+              "submit_sequence": 63,
+              "node": 3,
+              "engine_type": "0x00000000",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.8086,
+              "retired_ms": -10.0484
+            },
+            {
+              "submit_sequence": 63,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.8082,
+              "retired_ms": -10.0167
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 90,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 74,
+          "point": 74,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 104,
+          "gpu_copy_ms": 0.86024,
+          "ms_relative_to_selection": {
+            "reserve": -7.4723,
+            "copy_call_begin": -7.3953,
+            "copy_issued": -7.3895,
+            "signal_call_begin": -7.3889,
+            "signal_call_return": -6.8763,
+            "copy_pending": -6.8474,
+            "copy_ready": 31.5672,
+            "recycle": 31.6355
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 484,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 482,
+                "enqueued_ms": -6.962,
+                "retired_ms": 8.4503
+              },
+              "enqueued_ms": -6.8824,
+              "retired_ms": 8.4529
+            },
+            {
+              "submit_sequence": 388,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 3,
+              "last_retired_prior_work": {
+                "submit_sequence": 386,
+                "enqueued_ms": -7.8397,
+                "retired_ms": 30.7067
+              },
+              "enqueued_ms": -6.8816,
+              "retired_ms": 30.7115
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 180,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 171,
+          "point": 171,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 204,
+          "gpu_copy_ms": 0.9398,
+          "ms_relative_to_selection": {
+            "reserve": -12.1566,
+            "copy_call_begin": -12.1048,
+            "copy_issued": -12.1003,
+            "signal_call_begin": -12.0998,
+            "signal_call_return": -11.92,
+            "copy_pending": -11.899,
+            "copy_ready": 43.7947,
+            "recycle": 43.8547
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1122,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1120,
+                "enqueued_ms": -11.9526,
+                "retired_ms": 8.5512
+              },
+              "enqueued_ms": -11.9265,
+              "retired_ms": 8.5541
+            },
+            {
+              "submit_sequence": 818,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 3,
+              "last_retired_prior_work": {
+                "submit_sequence": 816,
+                "enqueued_ms": -12.4975,
+                "retired_ms": 43.4068
+              },
+              "enqueued_ms": -11.9255,
+              "retired_ms": 43.4127
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 180,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 168,
+          "point": 168,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 204,
+          "gpu_copy_ms": 0.8244,
+          "ms_relative_to_selection": {
+            "reserve": -12.5171,
+            "copy_call_begin": -12.4312,
+            "copy_issued": -12.4243,
+            "signal_call_begin": -12.4238,
+            "signal_call_return": -12.2862,
+            "copy_pending": -12.2693,
+            "copy_ready": 37.1517,
+            "recycle": 37.2337
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1103,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1101,
+                "enqueued_ms": -12.3159,
+                "retired_ms": -1.1624
+              },
+              "enqueued_ms": -12.2914,
+              "retired_ms": -1.1598
+            },
+            {
+              "submit_sequence": 808,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 3,
+              "last_retired_prior_work": {
+                "submit_sequence": 806,
+                "enqueued_ms": -12.9916,
+                "retired_ms": 37.1318
+              },
+              "enqueued_ms": -12.2906,
+              "retired_ms": 37.1363
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 180,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 162,
+          "point": 162,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 204,
+          "gpu_copy_ms": 1.01616,
+          "ms_relative_to_selection": {
+            "reserve": 1.9836,
+            "copy_call_begin": 2.0968,
+            "copy_issued": 2.1026,
+            "signal_call_begin": 2.103,
+            "signal_call_return": 2.2714,
+            "copy_pending": 2.2918,
+            "copy_ready": 130.4417,
+            "recycle": 130.5252
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1078,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1076,
+                "enqueued_ms": 2.2398,
+                "retired_ms": 33.8333
+              },
+              "enqueued_ms": 2.2677,
+              "retired_ms": 33.8358
+            },
+            {
+              "submit_sequence": 823,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 8,
+              "last_retired_prior_work": {
+                "submit_sequence": 821,
+                "enqueued_ms": -0.0675,
+                "retired_ms": 129.7721
+              },
+              "enqueued_ms": 2.2685,
+              "retired_ms": 129.779
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 270,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 252,
+          "point": 252,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 291,
+          "gpu_copy_ms": 0.9562,
+          "ms_relative_to_selection": {
+            "reserve": -14.4351,
+            "copy_call_begin": -14.3634,
+            "copy_issued": -14.3579,
+            "signal_call_begin": -14.3576,
+            "signal_call_return": -14.0161,
+            "copy_pending": -13.9933,
+            "copy_ready": 77.8632,
+            "recycle": 77.9412
+          },
+          "decoder_request": {
+            "sequence": 273,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 283,
+            "decode_epoch": 3,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1670,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1668,
+                "enqueued_ms": -14.0978,
+                "retired_ms": -0.1245
+              },
+              "enqueued_ms": -14.0249,
+              "retired_ms": -0.1215
+            },
+            {
+              "submit_sequence": 1235,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 1232,
+                "enqueued_ms": -15.8247,
+                "retired_ms": 76.4767
+              },
+              "enqueued_ms": -14.024,
+              "retired_ms": 76.4828
+            },
+            {
+              "submit_sequence": 397,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.0233,
+              "retired_ms": -10.1036
+            },
+            {
+              "submit_sequence": 396,
+              "node": 3,
+              "engine_type": "0x00000000",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.0227,
+              "retired_ms": -10.1264
+            },
+            {
+              "submit_sequence": 397,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.0219,
+              "retired_ms": -10.0827
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 270,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 249,
+          "point": 249,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 291,
+          "gpu_copy_ms": 0.97452,
+          "ms_relative_to_selection": {
+            "reserve": -14.6374,
+            "copy_call_begin": -14.5557,
+            "copy_issued": -14.551,
+            "signal_call_begin": -14.5506,
+            "signal_call_return": -14.386,
+            "copy_pending": -14.3611,
+            "copy_ready": 67.7013,
+            "recycle": 68.0831
+          },
+          "decoder_request": {
+            "sequence": 273,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 283,
+            "decode_epoch": 3,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1656,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1654,
+                "enqueued_ms": -14.4294,
+                "retired_ms": -6.9298
+              },
+              "enqueued_ms": -14.3932,
+              "retired_ms": -6.9262
+            },
+            {
+              "submit_sequence": 1219,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 1216,
+                "enqueued_ms": -15.7275,
+                "retired_ms": 66.2846
+              },
+              "enqueued_ms": -14.3926,
+              "retired_ms": 66.296
+            },
+            {
+              "submit_sequence": 408,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.3916,
+              "retired_ms": -10.3171
+            },
+            {
+              "submit_sequence": 407,
+              "node": 3,
+              "engine_type": "0x00000000",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.3904,
+              "retired_ms": -10.3321
+            },
+            {
+              "submit_sequence": 407,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -14.3898,
+              "retired_ms": -10.3084
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 270,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 240,
+          "point": 240,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 291,
+          "gpu_copy_ms": 0.99736,
+          "ms_relative_to_selection": {
+            "reserve": -5.8605,
+            "copy_call_begin": -5.7456,
+            "copy_issued": -5.7395,
+            "signal_call_begin": -5.739,
+            "signal_call_return": -4.8145,
+            "copy_pending": -4.7715,
+            "copy_ready": 87.6802,
+            "recycle": 87.743
+          },
+          "decoder_request": {
+            "sequence": 273,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 284,
+            "decode_epoch": 3,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 1613,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 1611,
+                "enqueued_ms": -5.4636,
+                "retired_ms": 13.5826
+              },
+              "enqueued_ms": -4.8246,
+              "retired_ms": 13.5855
+            },
+            {
+              "submit_sequence": 1228,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 1226,
+                "enqueued_ms": -6.4094,
+                "retired_ms": 86.9089
+              },
+              "enqueued_ms": -4.8232,
+              "retired_ms": 86.9164
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 360,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 334,
+          "point": 334,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 393,
+          "gpu_copy_ms": 0.93324,
+          "ms_relative_to_selection": {
+            "reserve": -12.9306,
+            "copy_call_begin": -12.8782,
+            "copy_issued": -12.8754,
+            "signal_call_begin": -12.8752,
+            "signal_call_return": -12.5778,
+            "copy_pending": -12.5635,
+            "copy_ready": 91.4052,
+            "recycle": 91.4999
+          },
+          "decoder_request": {
+            "sequence": 363,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 376,
+            "decode_epoch": 4,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2215,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2213,
+                "enqueued_ms": -12.6683,
+                "retired_ms": 7.0031
+              },
+              "enqueued_ms": -12.5823,
+              "retired_ms": 7.0062
+            },
+            {
+              "submit_sequence": 1631,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 1629,
+                "enqueued_ms": -15.1025,
+                "retired_ms": 90.352
+              },
+              "enqueued_ms": -12.5818,
+              "retired_ms": 90.3574
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 360,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 332,
+          "point": 332,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 393,
+          "gpu_copy_ms": 1.116,
+          "ms_relative_to_selection": {
+            "reserve": -13.1186,
+            "copy_call_begin": -13.0512,
+            "copy_issued": -13.0465,
+            "signal_call_begin": -13.0459,
+            "signal_call_return": -12.8107,
+            "copy_pending": -12.7792,
+            "copy_ready": 85.2119,
+            "recycle": 85.4324
+          },
+          "decoder_request": {
+            "sequence": 363,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 376,
+            "decode_epoch": 4,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2209,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2207,
+                "enqueued_ms": -12.8646,
+                "retired_ms": -1.2412
+              },
+              "enqueued_ms": -12.816,
+              "retired_ms": -1.2385
+            },
+            {
+              "submit_sequence": 1612,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 1610,
+                "enqueued_ms": -15.0109,
+                "retired_ms": 83.9877
+              },
+              "enqueued_ms": -12.8153,
+              "retired_ms": 83.9943
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 360,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 322,
+          "point": 322,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 393,
+          "gpu_copy_ms": 1.24904,
+          "ms_relative_to_selection": {
+            "reserve": 1.8218,
+            "copy_call_begin": 1.8706,
+            "copy_issued": 1.8717,
+            "signal_call_begin": 1.8721,
+            "signal_call_return": 1.997,
+            "copy_pending": 2.0115,
+            "copy_ready": 128.8698,
+            "recycle": 128.9554
+          },
+          "decoder_request": {
+            "sequence": 363,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 379,
+            "decode_epoch": 4,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2156,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2154,
+                "enqueued_ms": 1.9715,
+                "retired_ms": 32.4398
+              },
+              "enqueued_ms": 1.9928,
+              "retired_ms": 32.4427
+            },
+            {
+              "submit_sequence": 1631,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 8,
+              "last_retired_prior_work": {
+                "submit_sequence": 1629,
+                "enqueued_ms": -0.5474,
+                "retired_ms": 127.6058
+              },
+              "enqueued_ms": 1.9934,
+              "retired_ms": 127.6165
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 450,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 409,
+          "point": 409,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 468,
+          "gpu_copy_ms": 0.85212,
+          "ms_relative_to_selection": {
+            "reserve": -13.3806,
+            "copy_call_begin": -13.2769,
+            "copy_issued": -13.2682,
+            "signal_call_begin": -13.2678,
+            "signal_call_return": -12.9654,
+            "copy_pending": -12.9453,
+            "copy_ready": 92.9781,
+            "recycle": 93.1443
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2709,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2707,
+                "enqueued_ms": -13.0117,
+                "retired_ms": 10.124
+              },
+              "enqueued_ms": -12.972,
+              "retired_ms": 10.1265
+            },
+            {
+              "submit_sequence": 1993,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 1990,
+                "enqueued_ms": -14.6239,
+                "retired_ms": 91.9198
+              },
+              "enqueued_ms": -12.9715,
+              "retired_ms": 91.925
+            },
+            {
+              "submit_sequence": 631,
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -12.9708,
+              "retired_ms": -9.4572
+            },
+            {
+              "submit_sequence": 628,
+              "node": 3,
+              "engine_type": "0x00000000",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -12.9699,
+              "retired_ms": -9.4593
+            },
+            {
+              "submit_sequence": 630,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -12.9693,
+              "retired_ms": -9.4477
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 450,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 408,
+          "point": 408,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 468,
+          "gpu_copy_ms": 0.83188,
+          "ms_relative_to_selection": {
+            "reserve": -13.5451,
+            "copy_call_begin": -13.4454,
+            "copy_issued": -13.4413,
+            "signal_call_begin": -13.4406,
+            "signal_call_return": -13.2185,
+            "copy_pending": -13.1903,
+            "copy_ready": 83.1717,
+            "recycle": 83.2536
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2707,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2705,
+                "enqueued_ms": -13.2659,
+                "retired_ms": 0.6662
+              },
+              "enqueued_ms": -13.2296,
+              "retired_ms": 0.6686
+            },
+            {
+              "submit_sequence": 1972,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 1969,
+                "enqueued_ms": -14.744,
+                "retired_ms": 82.0084
+              },
+              "enqueued_ms": -13.229,
+              "retired_ms": 82.0198
+            },
+            {
+              "submit_sequence": 649,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.2278,
+              "retired_ms": -9.5127
+            },
+            {
+              "submit_sequence": 647,
+              "node": 3,
+              "engine_type": "0x00000000",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.2265,
+              "retired_ms": -9.5148
+            },
+            {
+              "submit_sequence": 649,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": -13.2256,
+              "retired_ms": -9.5033
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 450,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 394,
+          "point": 394,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 468,
+          "gpu_copy_ms": 0.81716,
+          "ms_relative_to_selection": {
+            "reserve": -4.8945,
+            "copy_call_begin": -4.8089,
+            "copy_issued": -4.8037,
+            "signal_call_begin": -4.8033,
+            "signal_call_return": -4.6504,
+            "copy_pending": -4.63,
+            "copy_ready": 101.6628,
+            "recycle": 101.741
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 2633,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 2631,
+                "enqueued_ms": -4.6795,
+                "retired_ms": 23.5879
+              },
+              "enqueued_ms": -4.6563,
+              "retired_ms": 23.5903
+            },
+            {
+              "submit_sequence": 1998,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 1996,
+                "enqueued_ms": -5.9741,
+                "retired_ms": 100.9526
+              },
+              "enqueued_ms": -4.6554,
+              "retired_ms": 100.9588
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 540,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 493,
+          "point": 493,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 563,
+          "gpu_copy_ms": 0.80064,
+          "ms_relative_to_selection": {
+            "reserve": -13.9466,
+            "copy_call_begin": -13.8906,
+            "copy_issued": -13.8861,
+            "signal_call_begin": -13.8858,
+            "signal_call_return": -13.7271,
+            "copy_pending": -13.7078,
+            "copy_ready": 91.585,
+            "recycle": 91.6283
+          },
+          "decoder_request": {
+            "sequence": 545,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 562,
+            "decode_epoch": 6,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3271,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3269,
+                "enqueued_ms": -13.758,
+                "retired_ms": 7.2922
+              },
+              "enqueued_ms": -13.7315,
+              "retired_ms": 7.2952
+            },
+            {
+              "submit_sequence": 2396,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2394,
+                "enqueued_ms": -14.3183,
+                "retired_ms": 90.9357
+              },
+              "enqueued_ms": -13.7308,
+              "retired_ms": 90.9417
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 540,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 493,
+          "point": 493,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 563,
+          "gpu_copy_ms": 0.93456,
+          "ms_relative_to_selection": {
+            "reserve": -14.2598,
+            "copy_call_begin": -14.2067,
+            "copy_issued": -14.2045,
+            "signal_call_begin": -14.2041,
+            "signal_call_return": -14.074,
+            "copy_pending": -14.0602,
+            "copy_ready": 84.7367,
+            "recycle": 84.9139
+          },
+          "decoder_request": {
+            "sequence": 545,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 562,
+            "decode_epoch": 6,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3274,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3272,
+                "enqueued_ms": -14.102,
+                "retired_ms": -0.9835
+              },
+              "enqueued_ms": -14.0779,
+              "retired_ms": -0.9808
+            },
+            {
+              "submit_sequence": 2373,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2371,
+                "enqueued_ms": -14.3879,
+                "retired_ms": 84.4304
+              },
+              "enqueued_ms": -14.0775,
+              "retired_ms": 84.4412
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 540,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 478,
+          "point": 478,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 563,
+          "gpu_copy_ms": 0.80764,
+          "ms_relative_to_selection": {
+            "reserve": 1.7352,
+            "copy_call_begin": 1.777,
+            "copy_issued": 1.7783,
+            "signal_call_begin": 1.7786,
+            "signal_call_return": 2.1921,
+            "copy_pending": 2.2107,
+            "copy_ready": 129.5089,
+            "recycle": 129.596
+          },
+          "decoder_request": {
+            "sequence": 545,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 565,
+            "decode_epoch": 6,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3196,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3194,
+                "enqueued_ms": 1.8477,
+                "retired_ms": 32.225
+              },
+              "enqueued_ms": 2.1868,
+              "retired_ms": 32.2278
+            },
+            {
+              "submit_sequence": 2411,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 8,
+              "last_retired_prior_work": {
+                "submit_sequence": 2408,
+                "enqueued_ms": -0.0377,
+                "retired_ms": 128.64
+              },
+              "enqueued_ms": 2.1873,
+              "retired_ms": 128.6477
+            },
+            {
+              "submit_sequence": 816,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": 2.1879,
+              "retired_ms": 2.4746
+            },
+            {
+              "submit_sequence": 808,
+              "node": 3,
+              "engine_type": "0x00000000",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": 2.1885,
+              "retired_ms": 2.4722
+            },
+            {
+              "submit_sequence": 809,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": 2.1889,
+              "retired_ms": 2.4846
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 630,
+          "lane": 0,
+          "source_pts": 0,
+          "ring": 1,
+          "serial": 573,
+          "point": 573,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 659,
+          "gpu_copy_ms": 0.95192,
+          "ms_relative_to_selection": {
+            "reserve": -11.696,
+            "copy_call_begin": -11.6473,
+            "copy_issued": -11.6434,
+            "signal_call_begin": -11.6431,
+            "signal_call_return": -11.4328,
+            "copy_pending": -11.4013,
+            "copy_ready": 93.419,
+            "recycle": 93.4665
+          },
+          "decoder_request": {
+            "sequence": 635,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 655,
+            "decode_epoch": 7,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3810,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3808,
+                "enqueued_ms": -11.48,
+                "retired_ms": 8.7812
+              },
+              "enqueued_ms": -11.4367,
+              "retired_ms": 8.7846
+            },
+            {
+              "submit_sequence": 2796,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2794,
+                "enqueued_ms": -13.6067,
+                "retired_ms": 92.5577
+              },
+              "enqueued_ms": -11.4362,
+              "retired_ms": 92.5638
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 630,
+          "lane": 1,
+          "source_pts": 0,
+          "ring": 2,
+          "serial": 574,
+          "point": 574,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 659,
+          "gpu_copy_ms": 0.8786,
+          "ms_relative_to_selection": {
+            "reserve": -11.989,
+            "copy_call_begin": -11.9342,
+            "copy_issued": -11.9318,
+            "signal_call_begin": -11.9312,
+            "signal_call_return": -11.8057,
+            "copy_pending": -11.792,
+            "copy_ready": 86.6597,
+            "recycle": 86.8365
+          },
+          "decoder_request": {
+            "sequence": 635,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 656,
+            "decode_epoch": 7,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3816,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3814,
+                "enqueued_ms": -11.8325,
+                "retired_ms": -0.5458
+              },
+              "enqueued_ms": -11.8104,
+              "retired_ms": -0.5431
+            },
+            {
+              "submit_sequence": 2755,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 6,
+              "last_retired_prior_work": {
+                "submit_sequence": 2753,
+                "enqueued_ms": -13.7247,
+                "retired_ms": 86.1247
+              },
+              "enqueued_ms": -11.8097,
+              "retired_ms": 86.1293
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "sequence": 630,
+          "lane": 2,
+          "source_pts": 0,
+          "ring": 3,
+          "serial": 557,
+          "point": 557,
+          "draw_at_cut": false,
+          "acquired": false,
+          "first_later_draw_sequence": 659,
+          "gpu_copy_ms": 1.2968,
+          "ms_relative_to_selection": {
+            "reserve": 1.6933,
+            "copy_call_begin": 1.7351,
+            "copy_issued": 1.736,
+            "signal_call_begin": 1.7362,
+            "signal_call_return": 1.878,
+            "copy_pending": 1.8992,
+            "copy_ready": 130.0811,
+            "recycle": 130.1596
+          },
+          "decoder_request": {
+            "sequence": 635,
+            "stream_tick": 0,
+            "floor_pts": 0,
+            "successor_pts": 256,
+            "stream_timebase_num": 1,
+            "stream_timebase_den": 15360,
+            "decoded_pictures": 660,
+            "decode_epoch": 7,
+            "reason": "live"
+          },
+          "api_context_count": 5,
+          "signal_packets": [
+            {
+              "submit_sequence": 3730,
+              "node": 0,
+              "engine_type": "0x00000001",
+              "observed_outstanding_prior_work": 2,
+              "last_retired_prior_work": {
+                "submit_sequence": 3728,
+                "enqueued_ms": 1.8448,
+                "retired_ms": 33.2504
+              },
+              "enqueued_ms": 1.8703,
+              "retired_ms": 33.2531
+            },
+            {
+              "submit_sequence": 2812,
+              "node": 7,
+              "engine_type": "0x00000000",
+              "engine_name": "Video Codec Engine",
+              "observed_outstanding_prior_work": 8,
+              "last_retired_prior_work": {
+                "submit_sequence": 2809,
+                "enqueued_ms": -0.3093,
+                "retired_ms": 129.7378
+              },
+              "enqueued_ms": 1.8708,
+              "retired_ms": 129.7426
+            },
+            {
+              "submit_sequence": 971,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": 1.8725,
+              "retired_ms": 2.0588
+            },
+            {
+              "submit_sequence": 963,
+              "node": 3,
+              "engine_type": "0x00000000",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": 1.8733,
+              "retired_ms": 2.039
+            },
+            {
+              "submit_sequence": 963,
+              "node": 1,
+              "engine_type": "0x00000006",
+              "observed_outstanding_prior_work": 0,
+              "enqueued_ms": 1.8737,
+              "retired_ms": 2.0663
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rejected_attempts": [
+    {
+      "attempt": 1,
+      "collector": "xperf start",
+      "result": "Invalid provider flags (0x3ec); no playback or ETL."
+    },
+    {
+      "attempt": 2,
+      "collector": "logman and resource rundown",
+      "result": "Recovery acknowledgement timed out before playback, host exited normally, no surviving owned children."
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "series": "Phase 3 convergence",
+  "volume": 2,
+  "continues": {
+    "commit": "63340d3bac2f359833201c65241f763cad0ac03d",
+    "path": "docs/benchmarks/convergence/ledger.json",
+    "git_blob": "2fdfdf7c2378a1bc954d9eb314cc6ddd40306783",
+    "git_blob_contents_sha256": "effab12d4eec221a062de3061c17c0507a9050d508c754be8d525a11edbf957f"
+  },
+  "base": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+  "integrated_source": "c21b220764a0d696372f176b1e81c806fb27be08",
+  "phase_states": {
+    "3A": "partial",
+    "3B": "partial",
+    "3C": "partial"
+  },
+  "units": "Half-open original sequence ranges; samples per channel at 48000 Hz; timings in seconds unless marked ms.",
+  "hardware": "Serial physical Windows 11 build 26300, Radeon 890M. Instrumented playback visible at 958x539 and 168 DPI on AC.",
+  "protected": {
+    "protected_projects_and_linked_files": 33,
+    "all_sha256_match": true,
+    "msi_sha256": "94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d",
+    "native_worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "project_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "packaged_editor_sha256": "bd896b0b8831ec3d5f4e15be70619f514f9208b514198e442fd5b5f47aa82bd6"
+  },
+  "cycles": [
+    {
+      "cycle": "B4",
+      "phases": "3B/3C",
+      "work": "Replay archived 12-second capture, retaining acquisition failures",
+      "outcome": "21/21 selected pictures matched their multi-context signal packets; 72 packets, 9 exact retained decoder requests. No cut acquired on time.",
+      "evidence": [
+        "broadcast-fences.json"
+      ],
+      "commit": "dc968a5474fdc1e09cca9e617467ae34e18d4ecd"
+    },
+    {
+      "cycle": "A5",
+      "phases": "3A/3C",
+      "work": "Prepare original cross-scene input from frame 57694",
+      "outcome": "End-of-stream rejection before checkpoint. Repeated original 120-picture slot failed the compression floor on 65 pictures despite correct source timing and raster identity.",
+      "evidence": [
+        "mixed-join.json"
+      ]
+    },
+    {
+      "cycle": "C6",
+      "phases": "3C/3A",
+      "work": "Interrupt publication after ownership staging was flushed",
+      "outcome": "Original cleaner reclaimed zero; corrected cleaner reclaimed one only after references/leases cleared. Incomplete ownership evidence and foreign files remain protected.",
+      "evidence": [
+        "scratch-pre-registration.json",
+        "continuation-matrices.json"
+      ],
+      "commit": "b07d1b18cbc7deacd4562ee2353260f1f2f47d31"
+    },
+    {
+      "cycle": "A6",
+      "phases": "3A/3B",
+      "work": "Remove redundant upright raster blend math with source clock and framesync intact",
+      "outcome": "206.321 to 123.394 s independent verification of identical retained 120 pictures and errors. The adjacent 7-picture camera tail also failed the compression floor on 6 pictures. Both rejected slots remain unpublished.",
+      "evidence": [
+        "mixed-join.json",
+        "continuation-matrices.json"
+      ],
+      "commit": "ff06726add72e2b4fdf6009faefea37264ed9552"
+    },
+    {
+      "cycle": "B5",
+      "phases": "3B/3C",
+      "work": "Capture provider and node rundown for the missing scheduler dependency",
+      "outcome": "Invalid collector flags, then a clean frozen-host startup timeout before playback. Fresh retry correlated 21/21 pictures, 66 packets, 12 retained decoder requests. Exact last packet in every case was on node 7. Captures had zero lost events or buffers.",
+      "evidence": [
+        "broadcast-fences.json"
+      ],
+      "commit": "dc968a5474fdc1e09cca9e617467ae34e18d4ecd"
+    },
+    {
+      "cycle": "C7",
+      "phases": "3C/3B",
+      "work": "Exercise WebView bridge arriving after the project",
+      "outcome": "Red ordering fixture corrected. Real source window persisted sequence 1 in epoch 0, released the browser, and left zero owned survivors.",
+      "evidence": [
+        "continuation-matrices.json"
+      ],
+      "commit": "4df51a13e1ffbc5b7096859ac23b10473f7bd163"
+    },
+    {
+      "cycle": "A7",
+      "phases": "3A/3C",
+      "work": "Qualify photo and camera checkpoint inputs on a distinct original interval",
+      "outcome": "Three separately qualified slots on [6901,7217). Rejected partial/stale implementation manifests before checkpoint reuse.",
+      "evidence": [
+        "mixed-join.json",
+        "continuation-matrices.json"
+      ],
+      "commit": "246750b7749cbc7c1f9fa6f614fc79ca4a0f155a"
+    },
+    {
+      "cycle": "C8",
+      "phases": "3C/3A",
+      "work": "Induce a private commit failure while the owned worker is publishing its catalog",
+      "outcome": "80 MiB cap; 128 MiB commit denied; worker terminated at the controlled boundary. First harness assertion observed the exited job member too early. Remeasured after natural drain: one reclaim, exact existing file, clean retry and zero surviving members.",
+      "evidence": [
+        "continuation-matrices.json"
+      ],
+      "commit": "b07d1b18cbc7deacd4562ee2353260f1f2f47d31"
+    },
+    {
+      "cycle": "B6",
+      "phases": "3B/3A/3C",
+      "work": "Measure graphics-context completion beside the authoritative fence",
+      "outcome": "Scoped event observed on the same polling pass in all 21 cases. Median lead 0.0004 ms. Diagnostic only; shared-device worker retained. Integrated eight-stage matrix then passed.",
+      "evidence": [
+        "graphics-completion-probe.json",
+        "continuation-matrices.json"
+      ]
+    },
+    {
+      "cycle": "A8",
+      "phases": "3A/3B/3C",
+      "work": "Cancel and restart the cross-scene original project join",
+      "outcome": "Cancellation while HDR authoring active protected 12 files. Restart revalidated three checkpoints and published 316 verified pictures, 316 metadata records, 252800 original samples/channel. Independent camera re-audit, decoded media and idempotent restart passed.",
+      "evidence": [
+        "mixed-join.json",
+        "continuation-matrices.json"
+      ],
+      "commit": "246750b7749cbc7c1f9fa6f614fc79ca4a0f155a"
+    },
+    {
+      "cycle": "T1",
+      "phases": "3A/3B/3C",
+      "work": "Repeat the integrated cross-phase fixture matrix and offline workstation verification",
+      "outcome": "See complete exact source, worker, per-stage exit, ownership and suite receipts.",
+      "evidence": [
+        "continuation-matrices.json"
+      ],
+      "commit": "c21b220764a0d696372f176b1e81c806fb27be08"
+    },
+    {
+      "cycle": "C9",
+      "phases": "3C/3B/3A",
+      "commit": "c21b220764a0d696372f176b1e81c806fb27be08",
+      "work": "Terminate only the disposable WebView renderer and then browser while a generated native edit has unsaved history.",
+      "outcome": "Restored all 80 history entries, exact project tracks and output, native paused picture and geometry, and working undo/redo on both faults. No forced process cleanup or survivors.",
+      "evidence": [
+        "continuation-matrices.json"
+      ]
+    }
+  ],
+  "gates": {
+    "3A": [
+      "Qualify rejected camera slots at unchanged exact source, CRF20 Slow and per-picture 50 dB floor",
+      "Managed/effects and terminal joins, full checkpoint coverage, complete independent picture/audio/HDR and interruption validation before separate whole-project admission"
+    ],
+    "3B": [
+      "Correlate late acquisition on ordinary shared-device workload",
+      "Candidate exact NV12/P010 content and ownership, both recorder-off comparison orders",
+      "Packaged short trials, protected qualification, 600-second playback, editing smoke and 30-minute editing"
+    ],
+    "3C": [
+      "System/GPU resource-pressure recovery and sustained release",
+      "Physical calibration/multiple adapters, network storage; device disruption has separate safety conditions",
+      "Multi-workstation sustained editing and recovery at project length"
+    ]
+  }
+}

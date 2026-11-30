@@ -1,5 +1,22 @@
 # Phase 3B qualification handoff
 
+## Exact picture and scheduler evidence on PR #27
+
+The archive now identifies 72 fence packets for 21 selected incoming pictures. A fresh capture identifies 66 packets for 21 pictures. The latest retirement for every incoming picture in the new capture belongs to node 7. The adapter reports that node as “Video Codec Engine” with engine type OTHER. Three to eight earlier work packets on that queue were still outstanding when the fence was submitted. At sequence frame 630, lane 2, the selected source floor was PTS 0 with successor 256 at 1/15360. Queue sequence 2812 retired 127.8718 ms after enqueue. The worker observed readiness another 0.3385 ms later. The GPU copy timestamp span was 1.2968 ms. The compositor skipped that cut frame. [Per-picture measurements](benchmarks/convergence/broadcast-fences.json)
+
+The join uses the worker PID and thread, exact point and synchronization object, and the QPC interval inside the successful signal call. A broadcast signal can emit multiple queue entries. Each retirement must match its own kernel context, submission sequence and packet identity. Hardware-scheduled entries obtain the engine through the parent hardware queue, context, adapter and node metadata. Some broadcast contexts emit no queue entry. The evidence identifies the ordering dependency in the experimental multi-device transport. Absolute GPU dispatch time and causation in the default shared-device player remain open.
+
+Windows allows a driver to report an adapter-specific node as OTHER. The recorded friendly name and numeric engine type are both retained. [Microsoft engine-type definitions](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmdt/ne-d3dkmdt-dxgk_engine_type)
+
+Run the following on an AC-powered Windows workstation with the protected generated composition, the frozen handoff diagnostic host, a new private results directory and Windows Performance Toolkit. The observer retains local ETLs. Publish sanitized reports only.
+
+```powershell
+python benchmarks/phase3b_broadcast_capture.py $preparedImage $results
+python benchmarks/phase3b_broadcast_fences.py "$results/slots.private.csv" "$results/gpu.private.etl" "$results/fences.json" --watchdog "$results/stall.private.jsonl"
+```
+
+The provider mask enables scheduler, resource and profiler events. The collector requests rundown before and after the editor process. The parser requires a performance-counter clock, complete slot indices, trace coverage and zero reported loss. Both traces used the experimental transport and active observation. The unchanged recorder-off ordinary gate and its reversed comparison still precede packaging and endurance. [Convergence qualification](PHASE_3_CONVERGENCE.md)
+
 ## Incoming handoff at synchronized source rewinds
 
 Use the retained ordinary cohort `two-slot-rewind-admission1` and worker source `d541564` as the latest measured candidate. Its first ordinary comparison failed. The retained follow-up diagnostic distinguishes source readiness from copied-picture readiness across the three longest incidents. The 12-second slot trace at `ddfc832` captured all 21 incoming copies missing their deadlines after enqueue. The next instrumented comparison should link those serials to the corresponding GPU queue packet and read the existing GPU timestamps after the fence completes. A warm/live PTS match alone is insufficient. Run the existing scheduler/fence/VFR/rewind/parity checks on any correction and start a fresh ordinary cohort using the commands below.
@@ -293,3 +310,9 @@ Run this in its own Sol session. The frozen implementation and the follow-up use
 The launcher uses the frozen `b817372` administrative image and the existing mixed preview fixture. It runs the short-path control before the 140-character benchmark output path that recreates the 226-to-268 boundary. It verifies the three original hashes and modification times before and after media access. Inspect the private supervisor logs and retain the exact error code and both lengths in sanitized evidence.
 
 Keep a targeted regression that creates a genuine short render, exercises publication at and around the failing Windows boundary, verifies the ready status, decoded picture count and cache re-open, then checks cancellation and temporary cleanup. Recheck the packaged process and the same short-path control. Preserve atomic replacement, cache integrity checks and normal eviction. The long playback, long editing, physical GPU recovery, calibrated HDR display and full 60-second mixed HDR10+ delivery remain separate qualification work.
+
+### Graphics-context completion result
+
+On the exact frozen diagnostic source `0bce25d716ca6fc7710a0bc72e6f3d2ac648cd42`, a per-slot `Flush1(D3D11_CONTEXT_TYPE_3D, event)` observed completion while the existing fence remained authoritative. All 21 selected first pictures produced a graphics observation in the same polling pass as the fence, with a median lead of 0.0004 ms. Node 7 again carried the last-retiring matched scheduler packet on all 21. The probe offers no measured basis to advance it to the ordinary qualification gate. The [sanitized receipt](benchmarks/convergence/graphics-completion-probe.json) embeds the exact UTF-8 unified patch, source digest, binary identity, packet identities and picture timings. The patch can be reconstructed by writing `source_patch_utf8.encode('utf-8')` as bytes and comparing SHA-256 with `build.patch_sha256`.
+
+Next, correlate incoming source readiness and the late presentation on the ordinary shared-device control. Use marker-free trials for timing acceptance. If a distinct handoff authority is investigated, establish pixel and ownership parity on both NV12 and P010 and exercise stop, seek and stale-slot retirement before issuing an ordinary pair. The two diagnostics measure packet residence through scheduler retirement. They leave the hardware copy-dispatch timestamp unresolved.

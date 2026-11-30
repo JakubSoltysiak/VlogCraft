@@ -1,6 +1,6 @@
 # Phase 3 convergence on Windows
 
-The daily editing baseline is the local MSI from draft #26. This campaign starts from `e6f4197f7146f990c7ce30ff7e51a3232dc85433`. The final editor code is at `33641af` with observer corrections at `f425d5d`. The branch under review is `codex/studio-3.6.0-convergence`. The installed daily editor and the protected installer were kept separate from disposable source hosts, worker images and copied projects. [Baseline and installer](DEVELOPMENT_3_6_BASELINE.md) · [Roadmap](../TODO.md#milestone-roadmap).
+The daily editing baseline is the local MSI from draft #26. This campaign starts from `e6f4197f7146f990c7ce30ff7e51a3232dc85433`. The first integrated editor was `33641af` with observer corrections at `f425d5d`. The continuation starts at published checkpoint `63340d3` on `codex/studio-3.6.0-convergence`. [Continuation measurements](#continuation-from-63340d3) · [Baseline and installer](DEVELOPMENT_3_6_BASELINE.md) · [Roadmap](../TODO.md#milestone-roadmap).
 
 ## Controls and admission
 
@@ -115,11 +115,64 @@ This separate comparison exercises both complete source hosts with the same froz
 | ordinary-1-reference | 1562 × 878 | 58.995 | 41 | 516.999 ms | 3599 / 2,880,000 | 0 | 0 | Fail |
 | ordinary-1-edit-fix | 1562 × 878 | 59.291 | 10 | 79.245 ms | 3599 / 2,880,000 | 0 | 0 | Fail |
 
-### Requalification order
+### Requalification order recorded at 63340d3
 
-1. For a late incoming picture, correlate one decoder floor/successor request, device context, fence value, submission and scheduler packet through compositor acquisition. Confirm an exact queue interval before changing the decoder schedule. The replay still has 21 unresolved packet pairs.
+1. The original replay left 21 incoming pictures without a packet identity. The continuation below resolves their signal packets and records whether the compositor acquired the pictures at the cut.
 2. For a new native playback candidate, pass source-time and pixel parity, then the original recorder-off ordinary matched pair and reversal at 958 × 539. A locally packaged candidate, protected short trials, 600-second playback, editing smoke and 30-minute editing follow in that order. The editor correctness probe and hosted installer exercise separate gates.
 3. In the exact export cohort, run read-only original-project readiness first. For an adjacent camera interval use the original segment grid, independently revalidate the existing side, and verify exact original PCM, picture associations, seam hashes and final mux. Include terminal/cross-scene/managed-effects joins before seeking approval for a whole-project run.
 4. Retain the protected #26 package for editing. Exercise an interrupted pre-registration export in a disposable process and verify reopening before a real resource-pressure qualification. Physical adapter removal, measured multi-device recovery and physical HDR display calibration remain open.
 
 See the [complete roadmap](../TODO.md#milestone-roadmap), the [cycle ledger](benchmarks/convergence/ledger.json), the [integration receipt](benchmarks/convergence/integration.json) and the [convergence pull request](https://github.com/JakubSoltysiak/VlogCraft/pulls?q=is%3Apr+head%3Acodex%2Fstudio-3.6.0-convergence).
+
+## Continuation from 63340d3
+
+### Playback dependency and startup
+
+| Twelve-second instrumented run | Exact incoming pictures / signal packets | Longest fence packet per picture, min / median / max | GPU copy span, min / median / max | FPS / skips / max active gap | Peak summed working set |
+|---|---:|---|---|---|---:|
+| Archived frozen diagnostic | 21 / 72 | 31.908 / 69.718 / 121.413 ms | 0.923 / 1.055 / 1.337 ms | 44.098 / 185 / 729.900 ms | 3,204.3 MiB |
+| Fresh frozen diagnostic with node rundown | 21 / 66 | 37.593 / 97.939 / 127.872 ms | 0.788 / 0.933 / 1.297 ms | 41.674 / 205 / 564.380 ms | 3,374.2 MiB |
+
+Both runs reached frame 719 and delivered exactly 576,000 stereo PCM frames with zero underruns and zero surviving owned processes. The exact copy, source selection, API signal, observed kernel packets and CPU readiness can now be followed by picture. The archive had no usable node rundown. The new trace shows why a one-context join missed the event. The API broadcast to five contexts and the scheduler emitted two or five signal packets per selected picture. All 21 selected pictures missed acquisition at the cut. In the new run the 3D queue's median packet residence was 18.410 ms. The video-codec node's median was 97.939 ms. CPU observation followed its retirement by a median 0.855 ms. Nine archived and twelve new pictures also have a retained matching decoder floor/successor request. [Complete picture records](benchmarks/convergence/broadcast-fences.json) · [Executable replay and interpretation](STUDIO_3_6_0_PHASE3B_HANDOFF.md).
+
+The collector's first launch failed on invalid provider flags. The second started and stopped normally, but the frozen editor timed out waiting for its initial recovery checkpoint. It exited cleanly before playback. The successful retry used the pinned host and worker, a fresh results directory and the original visibility and audio checks. The Node fixture reproduced a startup ordering that could acknowledge the view before the checkpoint API became available. At `4df51a1` the source editor waits for the WebView bridge. Its Windows fixture verified agreement between the browser acknowledgement, backend epoch and the sequence on disk. It reached sequence 1, served the corrected JavaScript, released WebView and left zero owned processes. The exact cause of the one frozen-host timeout was not independently established. [Windows fixture](../tests/windows_recovery_startup.py)
+
+### Storage ownership under interruption
+
+A disposable worker exited with code 73 after flushing the catalog staging file and immediately before publishing it. The original cleaner reclaimed zero directories. The corrected cleaner reclaimed one on restart and removed its catalog files. The existing master retained its SHA-256 and a normal retry succeeded. Cleanup requires the recorded directory identity, a matching single-link owner marker, the lease, and absence of protected references or foreign content. Legacy completed records remain readable. Crashes before a verifiable ownership record exists still leave scratch for manual review. [NTFS interruption, replacement, disk-full and retry fixtures](benchmarks/convergence/scratch-pre-registration.json)
+
+The Windows allocation fixture imposed an 80 MiB private-commit limit on one disposable worker. A request to commit 128 MiB returned Win32 error 1455. At that point the fixture terminated its worker with code 73. The first observer asserted before Windows had drained the exited member from its job. A repeat observed one member at exit and zero after 31 ms of natural drain. In both the repeat and the integrated matrix, cleanup protected a referenced path, reclaimed one abandoned scratch directory after the reference was released, preserved the existing master and allowed another export. System-wide memory exhaustion, codec OOM and physical adapter loss remain separate open tests.
+
+### Graphics completion probe
+
+The frozen diagnostic was rebuilt with one change. It issued a graphics-context completion event after the producer copy and polled the event alongside the existing fence. The original fence still determined when a picture could change owners. For each of the 21 incoming pictures, the probe and fence became visible to the polling thread in the same pass. The measured lead was 0.0002–0.0006 ms. These observations bound the advantage available to this polling implementation. They do not establish the hardware signal instant between polls or the safety of transferring an NV12/P010 surface earlier. [Source patch, build identity and exact picture records](benchmarks/convergence/graphics-completion-probe.json) · [Microsoft Flush1 semantics](https://learn.microsoft.com/en-us/windows/win32/api/d3d11_3/nf-d3d11_3-id3d11devicecontext3-flush1).
+
+The instrumented probe ran at 46.221 distinct FPS with 141 skips, a 505.782 ms maximum gap and 3,244.7 MiB peak summed working set. It reached frame 719 with 576,000 PCM frames, zero underruns and zero surviving owned processes. All 21 selected pictures matched their scheduler packets. All 21 last-retiring packets belonged to the video-codec node. Qualification still requires a measurable correction on the ordinary shared-device workload and both 60-second comparison orders. The thresholds remain 59.5 distinct FPS or higher, fewer than 30 skips, maximum active gap of 100 ms, end frame 3,599, 2,880,000 PCM frames, zero underruns and zero survivors.
+
+### Original camera, photograph and audio checkpoints
+
+The first candidate for a cross-scene join encountered a native end-of-stream failure before a checkpoint could be published. On a subsequent audit of the first 120-picture slot, every source clock and encoder-input hash matched, but 65 compressed pictures fell below 50 dB. The minimum was 48.546 dB at original frame 57,712. Six of seven pictures in the separately measured tail also failed, with a minimum of 49.097 dB at 57,820. Both failures block these original-project ranges at x265 Slow CRF 20.
+
+The audit for a full-opacity upright camera clip now copies the source planes directly through the qualified blend graph. The original black-frame behavior on source exhaustion and the separate rotated-source terminal hold have regression fixtures. On the same rejected 120-picture file, the independent audit fell from 206.321 to 123.394 seconds (40.2%). All 120 encoder-input and decoded picture hashes, integer squared errors and quality verdicts agreed. Whole-delivery acceleration remains unmeasured for this change.
+
+The bounded coordinator joined a different interval, original frames [6901, 7217), across a photograph-to-camera cut and a change in original audio. It validates the complete session manifest and source/tool identities, checkpoint bytes, encoder options, raw-input quality, picture timing and matching codec configuration before staging. A real cancellation during HDR10+ analysis preserved all three checkpoints. Restart revalidated the stored pictures and reused 221.429 s of measured checkpoint encode and verification work. The bounded publication took 64.682 s externally, including pinning. This timing starts with available verified checkpoints.
+
+| Published range | UHD60 Main10 pictures | HDR10+ records | Original 48 kHz samples per channel | Minimum individual PSNR |
+|---|---:|---:|---:|---:|
+| [6901, 7217) | 316 | 316 | 252,800 | 52.457 dB |
+
+The 16 moving camera pictures passed a second audit on the integrated upright path at a minimum 54.256 dB. The final master for this interval has SHA-256 `57abde87553cad491a9660b55be7da4aa69fecf781ec5ee90d40cc17f59cba36`. The two failed camera ranges, managed effects, whole-project checkpoint coverage, recovery at project length and the final full mux remain open. [Measurement and provenance](benchmarks/convergence/mixed-join.json) · [Coordinator usage](phase3a-original-timeline.md).
+
+### Combined qualification
+
+The completed master reopened in 17.534 s with the same bytes and file identity. A separate 18.590 s verification reconstructed all 316 decoded hashes and metadata associations, the original source selections and the canonical PCM, including 800 silent boundary samples. Restart publication peaked at 1.206 GiB sampled process-tree working set and 62.69 MiB scratch.
+
+| Windows cycle | Export / playback / recovery Python fixtures | UI and transport JS tests | Additional checks | External wall |
+|---|---|---:|---|---:|
+| Scheduler observer and recovery startup | 22 / 31 / 38 | 28 | WARP loss/fallback, native rewind and source timebase | 39.717 s |
+| Integrated scratch, camera audit and join | 23 / 31 / 44 | 28 | Same checks plus the process-limited allocation fault | 39.140 s |
+| Committed implementation at `c21b220` | 23 / 31 / 44 | 28 | Same eight stages, zero survivors | 39.739 s |
+
+The final offline workstation suite passed 335 Python tests in 117.363 s with zero skips, and the complete frontend suite passed 41 tests. On the same source, terminating the disposable WebView renderer and then browser recovered all 80 undo entries, the unsaved draft, exact tracks and output settings, the paused native picture and working undo/redo. Both recovered with zero pixels of window alignment error. The measured fault-through-verification intervals were 10.133 s and 11.016 s respectively. The host exited naturally with zero remaining processes. The protected MSI, two projects and 31 linked originals retained their SHA-256 values.
+
+The hardware measurements were serial. The two late camera slots, frozen-host launch timeout, unsuccessful collector start, early Windows job assertion and the graphics completion experiment are retained. The complete reference consists of the [immutable first ledger](benchmarks/convergence/ledger.json), the [continuation ledger](benchmarks/convergence/ledger-002.json) and the [per-stage receipts](benchmarks/convergence/continuation-matrices.json). [Full product roadmap](../TODO.md#milestone-roadmap) · [Draft #27](https://github.com/JakubSoltysiak/VlogCraft/pull/27).

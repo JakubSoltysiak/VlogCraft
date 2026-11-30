@@ -6880,9 +6880,9 @@
       "cause": "The old binding checked the historical Phase 3A measurement against changed Phase 3B source. CI now verifies Phase 3A using its archived commit, then checks the new record."
     }
   ],
-  "source_fingerprint": "c2a8a56318973e418deb666ae8be0b28f65f0bd0927414160209c531e4cebf77",
+  "source_fingerprint": "6d6fcec60c7068e135140cd8bc8bec59cafa9b75e81b350e38b1ed8e5e13f07f",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "65684d5a751757efc177289c7c8364cadace6842ee911f6bd85fb87a5bdbbf10",
+  "benchmark_protocol_fingerprint": "4c6643d6415d0e9d12e111be621f0a55dcdb85e6d3b3cea7be2668a3bec4b259",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -86098,7 +86098,13 @@
     "docs/benchmarks/convergence/matrices.json": "2b9125955839466061d5a0fdecf430209f95409bfa4a759942369fa206a1526b",
     "docs/benchmarks/convergence/pipe-audit.json": "54ebd330618c77d3abaf034e6b4be725aec9099e73dd9c5dcf812145babc94de",
     "docs/benchmarks/convergence/playback.json": "48b50ae2ec12ca5cc0aa72d1368a4141c1588fa75c437e2725dcdfb31722ffa5",
-    "docs/benchmarks/convergence/rewind-retry.patch.txt": "d3f595631606d0fc251555bce7bdc5162317aa51a0c84df2abb49d593d179070"
+    "docs/benchmarks/convergence/rewind-retry.patch.txt": "d3f595631606d0fc251555bce7bdc5162317aa51a0c84df2abb49d593d179070",
+    "docs/benchmarks/convergence/broadcast-fences.json": "690065c2c75ab17523db3954f9c329cdafb5aca2a2af34d0341d6cdbf231a756",
+    "docs/benchmarks/convergence/graphics-completion-probe.json": "88d26a38323f8d0bd849e80aae181dac41d44987627d6cfdc0ca25f0745bcf63",
+    "docs/benchmarks/convergence/mixed-join.json": "4bf4df23fd99bc1acbbf83a2bf1574907caf5cec719ae1e9e22075e3a9ea465b",
+    "docs/benchmarks/convergence/scratch-pre-registration.json": "4f9b394ac87cafbc2459e19ba0f6926ddbae1c28950206529387ef484e54afa1",
+    "docs/benchmarks/convergence/continuation-matrices.json": "8ca3141ab9b58afc1ea8a8866b8a9aa604596c89896327464275e5939eca029a",
+    "docs/benchmarks/convergence/ledger-002.json": "bab4093832dfa88fe19b97ed3935b2a124419e5292b9d9b7deac89ea07e01631"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",
