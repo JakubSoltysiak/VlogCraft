@@ -20,6 +20,8 @@ In an experimental Windows editor with the optional native export runtime, choos
 
 ## Reproduce with a pinned v4 copy
 
+The editor rejects publication if an original or the comparison master changes during candidate verification. A stable unsupported configuration can use the managed renderer. Its receipt identifies the actual managed verification policy, the requested policy and the reason the GPU candidate was rejected. The first-export publication check also requires the exact number of HDR10+ picture associations, the original audio endpoint and the 50 dB picture floor. Targeted regressions cover a changed original, a changed comparison master and incomplete frame or sample associations.
+
 ```powershell
 python benchmarks/phase3a_original_audio.py $originalManagedV4 $audioTrial --check 7189 7501 --check 7177 7501
 python benchmarks/phase3a_segment_resume.py $originalManagedV4 --frames 7201 37883 --segment-frames 600 --plan-only

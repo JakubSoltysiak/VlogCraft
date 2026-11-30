@@ -583,6 +583,7 @@ function paintExportJob(j){
   if(j.status==='rendering' && j.activityAge!=null)details.push(
    j.activityAge>=15?'No FFmpeg progress reported for '+Math.floor(j.activityAge)+'s':'Last progress '+j.activityAge.toFixed(1)+'s ago');
   if(j.fallback)details.push(j.fallback);
+  if(j.deliveredBackend==='reference' && j.gpuAdmissionReason)details.push(j.gpuAdmissionReason);
   $('renderDetails').textContent=details.join(' · ');
   $('openExportFolder').hidden=j.status!=='done' || !document.documentElement.classList.contains('native-ready');
 }

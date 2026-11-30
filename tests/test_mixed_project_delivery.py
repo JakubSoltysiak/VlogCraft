@@ -152,10 +152,17 @@ class MixedExportPrivateDeliveryTests(unittest.TestCase):
         self.native.side_effect = check
         rejected = self.run_mixed(first=True)
         self.assertEqual(rejected['deliveredBackend'],'reference')
+        self.assertEqual(rejected['verificationPolicy'],'managed-reference')
+        self.assertEqual(rejected['requestedVerificationPolicy'],'mixed-verified-first')
         self.assertIn('raw-input',rejected['gpuAdmissionReason'])
         self.publish.assert_not_called()
         quality.update(passed=True,minimum_psnr_db=54.3)
         comparison['passed'] = True
+        for key in ('hdr10plus_picture_associations','audio_endpoint_samples'):
+            comparison[key]-=1
+            self.assertEqual(self.run_mixed(first=True)['deliveredBackend'],'reference')
+            self.publish.assert_not_called()
+            comparison[key]+=1
         accepted = self.run_mixed(first=True)
         self.assertEqual(accepted['verificationPolicy'],'mixed-verified-first')
         self.assertEqual(accepted['minimumRawPsnrDb'],54.3)
@@ -200,6 +207,28 @@ class MixedExportPrivateDeliveryTests(unittest.TestCase):
         self.fallback.assert_not_called()
         self.assertEqual(self.destination.read_bytes(), b"original destination")
         self.assertFalse(list(self.scratch.iterdir()))
+
+    def test_changed_original_or_comparison_never_publishes_a_replacement(self):
+        source=self.root/'camera.mp4'
+        source.write_bytes(b'initial')
+        def snapshot(*args,**kwargs):
+            return {source:source.stat().st_size}
+        def changed(*args,**kwargs):
+            source.write_bytes(b'replaced file')
+            raise NativeFailure('Candidate could not be verified')
+        self.native.side_effect=changed
+        with patch.object(mixed,'source_snapshot',side_effect=snapshot), self.assertRaises(mixed.InputChanged):
+            self.run_mixed(first=True)
+        def changed_reference(*args,**kwargs):
+            self.reference.write_bytes(b'replaced reference')
+            return self.verification
+        self.native.side_effect=self.render_candidate
+        self.verify.side_effect=changed_reference
+        with self.assertRaises(mixed.InputChanged):
+            self.run_mixed()
+        self.fallback.assert_not_called()
+        self.publish.assert_not_called()
+        self.assertEqual(self.destination.read_bytes(),b'original destination')
 
 
 class MixedMasterGateTests(unittest.TestCase):

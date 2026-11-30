@@ -1,4 +1,4 @@
-"""Opt-in editor delivery of a mixed HDR10+ project against a matched master."""
+"""Opt-in mixed HDR10+ delivery with a matched master or independent raw-picture checks."""
 from fractions import Fraction
 from hashlib import sha256
 import os
@@ -20,6 +20,10 @@ import timing
 
 VERIFICATION_POLICY = "mixed-exact-master"
 FIRST_EXPORT_POLICY = 'mixed-verified-first'
+
+
+class InputChanged(NativeFailure):
+    """A replacement export must be started from a new source snapshot."""
 
 
 def check_cancelled(cancelled):
@@ -44,12 +48,12 @@ def master_identity(path, cancelled):
         # Windows stat and fstat can report different ctime values for the
         # same file. Use the handle to check identity and the path for times.
         if signature(os.fstat(source.fileno()))[:3] != original[:3]:
-            raise NativeFailure("The selected comparison master changed")
+            raise InputChanged("An input file changed while its identity was being checked")
         while block := source.read(1024*1024):
             check_cancelled(cancelled)
             digest.update(block)
     if signature(path.stat()) != original:
-        raise NativeFailure("The selected comparison master changed")
+        raise InputChanged("An input file changed while its identity was being checked")
     return original, digest.hexdigest()
 
 
@@ -115,6 +119,8 @@ def export_mixed_editor(state, destination, reference, runtime, scratch, *, publ
     policy = VERIFICATION_POLICY if reference else FIRST_EXPORT_POLICY
     receipt = {'verificationPolicy': policy}
     publishing = False
+    sources = None
+    reference_pin = None
 
     try:
         check_cancelled(cancelled)
@@ -155,32 +161,41 @@ def export_mixed_editor(state, destination, reference, runtime, scratch, *, publ
                 progress(99, "Comparing every picture, HDR10+ payload and audio sample")
                 receipt.update(verify_master(reference, candidate, state, count, work, cancelled))
                 if master_identity(reference, cancelled) != reference_pin:
-                    raise NativeFailure("The selected comparison master changed")
+                    raise InputChanged("The selected comparison master changed")
                 protect_comparison_master(destination, reference)
             else:
                 comparison = native['comparison']
                 quality = comparison['raw_input_quality']
+                meets_picture_floor = float(quality['minimum_psnr_db']) >= 50
                 if (not comparison['passed'] or not quality['passed'] or quality['frames']!=count or
-                        comparison['unsampled_pictures'] or not comparison['exact_decoded_pcm']):
+                        comparison['unsampled_pictures'] or not comparison['exact_decoded_pcm'] or
+                        comparison['hdr10plus_picture_associations']!=count or
+                        comparison['audio_endpoint_samples']!=timing.sample_at(count,60) or
+                        not meets_picture_floor):
                     raise NativeFailure('First export failed its full raw-input or original audio verification')
                 if any(master_identity(path,cancelled)!=pin for path,pin in source_hashes.items()):
-                    raise NativeFailure('An original source changed during first export')
+                    raise InputChanged('An original source changed during first export')
                 receipt.update(verifiedFrames=count,verifiedHdr10PlusFrames=comparison['hdr10plus_picture_associations'],
                                verifiedAudioSamples=comparison['audio_endpoint_samples'],x265PoolWorkers=2,
                                minimumRawPsnrDb=quality['minimum_psnr_db'])
             if source_snapshot(flat, include_hidden_audio=True) != sources:
-                raise NativeFailure("An original media file changed during the export")
+                raise InputChanged("An original media file changed during the export")
             check_cancelled(cancelled)
             publishing = True
             publish(candidate, destination)
             receipt["deliveredBackend"] = native["delivered_backend"]
+    except InputChanged:
+        raise
     except (OSError, ValueError, KeyError, RuntimeError, AssertionError, MemoryError, subprocess.SubprocessError) as error:
         if publishing or cancelled():
             raise
         if reference:
             protect_comparison_master(destination, reference)
+            if reference_pin is not None and master_identity(reference,cancelled)!=reference_pin:
+                raise InputChanged("The selected comparison master changed") from error
+        if sources is not None and source_snapshot(flat,include_hidden_audio=True)!=sources:
+            raise InputChanged("An original media file changed during the export") from error
         fallback()
-        receipt = {'verificationPolicy': policy, 'deliveredBackend': 'reference'}
-        if not reference:
-            receipt['gpuAdmissionReason'] = str(error)
+        receipt = {'verificationPolicy': 'managed-reference', 'requestedVerificationPolicy': policy,
+                   'deliveredBackend': 'reference', 'gpuAdmissionReason': str(error)}
     return receipt
