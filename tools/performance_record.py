@@ -49,7 +49,7 @@ PROTOCOL_FILES=(
  'benchmarks/phase3b_stall_campaign.py','benchmarks/phase3b_stall_evidence.py','benchmarks/phase3b_gpu_events.py',
  'benchmarks/phase3b_editing_qualification.py','tests/native_stall_watch.cpp',
  'tests/test_native_stall_watch.py','tests/test_phase3b_stall_evidence.py','tests/test_phase3b_stall_campaign.py',
- 'tests/test_phase3b_gpu_events.py',
+ 'tests/test_phase3b_gpu_events.py','benchmarks/phase3b_copy_timing.py','tests/test_phase3b_copy_timing.py',
  'benchmarks/windows/decoder-scheduler.wprp','benchmarks/windows/collect-decoder-scheduler.ps1',
  'benchmarks/windows/decoder-buffer-probe.cpp','benchmarks/windows/calibrate_decoder_buffer.py','tests/test_decoder_buffer_calibration.py',
  'benchmarks/windows/decoder-array-sharing.cpp',

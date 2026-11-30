@@ -6880,9 +6880,9 @@
       "cause": "The old binding checked the historical Phase 3A measurement against changed Phase 3B source. CI now verifies Phase 3A using its archived commit, then checks the new record."
     }
   ],
-  "source_fingerprint": "ad05c66b88ab4876b6bfaba9f01a72d21132dd0018f1be42a443297d86a0f5af",
+  "source_fingerprint": "4e62d18fe3559985090be4e52e5bb37979ed55d728de7993b1225e0a1be56951",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "3bc3c09aee73ec1bac28dd1f1fec2c5e7b40690ab6001ce3d70e3303f233442b",
+  "benchmark_protocol_fingerprint": "1fe71bda5d8a8e8de6a0e59157d5a6f359595b38dcbc910e17d7057100dd9cee",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -85102,7 +85102,11 @@
     "scope": "Raw slot serials and frame or texture identity keys stay in ignored local evidence. Recorder-on results are diagnostic; use the existing recorder-off ordinary pair for any timing qualification."
   },
   "fenced_copy_command_reduction": {
-    "workstation": {"windows": "Windows 11 Pro 10.0.26300", "adapter": "AMD Radeon 890M", "driver": "32.0.32029.2010"},
+    "workstation": {
+      "windows": "Windows 11 Pro 10.0.26300",
+      "adapter": "AMD Radeon 890M",
+      "driver": "32.0.32029.2010"
+    },
     "candidate_commit": "97faf8fcf443d1a153339d86e00e1ff18d68f7d4",
     "candidate_native_inputs_sha256": "f14b2a869b272c340443c2858ab5e16152ee2e17be8a7f8f5c6af31fcc5dfab4",
     "candidate_worker_sha256": "bb75c8330f3b607a1a615d0b250099e10073ff675abab284c236ef2796a9734a",
@@ -85123,12 +85127,23 @@
     "ordinary": {
       "pair_review_sha256": "ce4e3896f0db3be98a6628aaa506d5fd9b2b7abdd1bf4ccbf42c1d28ed1ae0b0",
       "protocol": "Original offsets, three UHD60 video and audio layers, recorder-off R then F, visible foreground unobscured preview on AC",
-      "physical_preview": [958, 539],
+      "physical_preview": [
+        958,
+        539
+      ],
       "desktop_refresh_hz": 120,
       "comparison_controls_passed": true,
       "timing_gate_passed": false,
-      "frozen_shared": {"distinct_fps": 59.278114679776735, "skips": 36, "max_active_gap_ms": 372.032},
-      "candidate_fenced": {"distinct_fps": 43.78750356781427, "skips": 945, "max_active_gap_ms": 648.758},
+      "frozen_shared": {
+        "distinct_fps": 59.278114679776735,
+        "skips": 36,
+        "max_active_gap_ms": 372.032
+      },
+      "candidate_fenced": {
+        "distinct_fps": 43.78750356781427,
+        "skips": 945,
+        "max_active_gap_ms": 648.758
+      },
       "both_final_frame": 3599,
       "both_pcm_sample_frames": 2880000,
       "both_underruns": 0,
@@ -85154,10 +85169,26 @@
       "submitted_copies": 1955,
       "missed_rewind_boundaries": 7,
       "exact_incoming_copies": 21,
-      "incoming_gpu_timestamp_interval_ms": {"min": 0.92336, "median": 1.0546, "max": 1.3366},
-      "incoming_submission_to_cpu_observation_ms": {"min": 32.7122, "median": 71.1663, "max": 122.4908},
-      "incoming_submission_relative_to_exact_selection_ms": {"min": -15.0864, "median": -11.6695, "max": 2.2351},
-      "incoming_observation_relative_to_exact_selection_ms": {"min": 19.0489, "median": 58.8228, "max": 123.8617},
+      "incoming_gpu_timestamp_interval_ms": {
+        "min": 0.92336,
+        "median": 1.0546,
+        "max": 1.3366
+      },
+      "incoming_submission_to_cpu_observation_ms": {
+        "min": 32.7122,
+        "median": 71.1663,
+        "max": 122.4908
+      },
+      "incoming_submission_relative_to_exact_selection_ms": {
+        "min": -15.0864,
+        "median": -11.6695,
+        "max": 2.2351
+      },
+      "incoming_observation_relative_to_exact_selection_ms": {
+        "min": 19.0489,
+        "median": 58.8228,
+        "max": 123.8617
+      },
       "unique_ring_fence_bindings": 3,
       "complete_signal_packet_matches_startup": 5,
       "complete_signal_packet_matches_incoming": 0
