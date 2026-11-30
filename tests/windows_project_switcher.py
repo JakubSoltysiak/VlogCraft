@@ -111,7 +111,8 @@ def run(exe,results):
             menu()
             page.get_by_role('button',name='Open Other',exact=True).click()
             wait_for(lambda:window(target))
-            page.wait_for_function("async()=> (await request('jobs')).export.status==='done'",timeout=150000)
+            wait_for(lambda:page.evaluate("request('jobs').then(j=>j.export.status)")=='done')
+            assert dest.is_file(), 'Export reported completion before publication'
             frames=int(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-count_frames',
                 '-show_entries','stream=nb_read_frames','-of','csv=p=0',str(dest)]).strip())
             assert frames==240,frames
