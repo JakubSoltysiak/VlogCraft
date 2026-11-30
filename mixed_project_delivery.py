@@ -19,6 +19,7 @@ import timing
 
 
 VERIFICATION_POLICY = "mixed-exact-master"
+FIRST_EXPORT_POLICY = 'mixed-verified-first'
 
 
 def check_cancelled(cancelled):
@@ -110,13 +111,15 @@ def verify_master(reference, candidate, state, count, work, cancelled):
 def export_mixed_editor(state, destination, reference, runtime, scratch, *, publish, fallback, progress, cancelled):
     """Keep the candidate private until both existing and all-picture checks pass."""
     destination = Path(destination)
-    reference = Path(reference).resolve()
-    receipt = {"verificationPolicy": VERIFICATION_POLICY}
+    reference = Path(reference).resolve() if reference is not None else None
+    policy = VERIFICATION_POLICY if reference else FIRST_EXPORT_POLICY
+    receipt = {'verificationPolicy': policy}
     publishing = False
 
     try:
         check_cancelled(cancelled)
-        protect_comparison_master(destination, reference)
+        if reference:
+            protect_comparison_master(destination, reference)
         output = state["output"]
         profile = (output["width"], output["height"], timing.rate(output["fps"]), output.get("encoder"),
                    output.get("preset"), output.get("crf"), output.get("bitrate"))
@@ -125,15 +128,17 @@ def export_mixed_editor(state, destination, reference, runtime, scratch, *, publ
         count = hdr10plus_master.preflight(state)
         if not 2 <= count <= MAX_FRAMES:
             raise NativeFailure(f"Mixed GPU rendering is limited to {MAX_FRAMES} pictures")
-        video, audio = hdr10plus_export.media(reference)
-        if ((video.get("width"), video.get("height"), video.get("time_base"), video.get("duration_ts"),
-             video.get("nb_frames"), Fraction(video["avg_frame_rate"])) !=
-                (3840, 2160, "1/120000", 2000*count, str(count), 60) or
-                (audio.get("time_base"), audio.get("duration_ts")) != ("1/48000", timing.sample_at(count, 60))):
-            raise NativeFailure("The comparison master does not match the mixed project's dimensions or clocks")
-        reference_pin = master_identity(reference, cancelled)
+        if reference:
+            video, audio = hdr10plus_export.media(reference)
+            if ((video.get("width"), video.get("height"), video.get("time_base"), video.get("duration_ts"),
+                 video.get("nb_frames"), Fraction(video["avg_frame_rate"])) !=
+                    (3840, 2160, "1/120000", 2000*count, str(count), 60) or
+                    (audio.get("time_base"), audio.get("duration_ts")) != ("1/48000", timing.sample_at(count, 60))):
+                raise NativeFailure("The comparison master does not match the mixed project's dimensions or clocks")
+            reference_pin = master_identity(reference, cancelled)
         flat = sequences.playback(state)
         sources = source_snapshot(flat, include_hidden_audio=True)
+        source_hashes = {path: master_identity(path,cancelled) for path in sources} if not reference else {}
         authoring = author_options(runtime/"hdr-statistics.dll")
         with tempfile.TemporaryDirectory(prefix="mixed-editor-", dir=scratch, ignore_cleanup_errors=True) as directory:
             work = Path(directory)
@@ -141,25 +146,41 @@ def export_mixed_editor(state, destination, reference, runtime, scratch, *, publ
             native = export_native(state, candidate, None, runtime/"VlogCraftProject.exe", runtime,
                                    authoring=authoring, first_time=True, camera_range=True, qualification=True,
                                    camera_raster=True, mixed=True, fast_raster=True, parallel_x265=False,
+                                   **({'full_picture_quality': True} if not reference else {}),
                                    timeout=max(600, 5*count), cancelled=cancelled, progress=progress,
                                    diagnostics=work/"diagnostics", scratch=work, publish=os.replace)
             if native.get("delivered_backend") != "mixed-d3d11-zimg-managed":
                 raise NativeFailure("The mixed GPU renderer did not produce a verified candidate")
-            progress(99, "Comparing every picture, HDR10+ payload and audio sample")
-            receipt.update(verify_master(reference, candidate, state, count, work, cancelled))
-            if master_identity(reference, cancelled) != reference_pin:
-                raise NativeFailure("The selected comparison master changed")
+            if reference:
+                progress(99, "Comparing every picture, HDR10+ payload and audio sample")
+                receipt.update(verify_master(reference, candidate, state, count, work, cancelled))
+                if master_identity(reference, cancelled) != reference_pin:
+                    raise NativeFailure("The selected comparison master changed")
+                protect_comparison_master(destination, reference)
+            else:
+                comparison = native['comparison']
+                quality = comparison['raw_input_quality']
+                if (not comparison['passed'] or not quality['passed'] or quality['frames']!=count or
+                        comparison['unsampled_pictures'] or not comparison['exact_decoded_pcm']):
+                    raise NativeFailure('First export failed its full raw-input or original audio verification')
+                if any(master_identity(path,cancelled)!=pin for path,pin in source_hashes.items()):
+                    raise NativeFailure('An original source changed during first export')
+                receipt.update(verifiedFrames=count,verifiedHdr10PlusFrames=comparison['hdr10plus_picture_associations'],
+                               verifiedAudioSamples=comparison['audio_endpoint_samples'],x265PoolWorkers=2,
+                               minimumRawPsnrDb=quality['minimum_psnr_db'])
             if source_snapshot(flat, include_hidden_audio=True) != sources:
                 raise NativeFailure("An original media file changed during the export")
-            protect_comparison_master(destination, reference)
             check_cancelled(cancelled)
             publishing = True
             publish(candidate, destination)
             receipt["deliveredBackend"] = native["delivered_backend"]
-    except (OSError, ValueError, KeyError, RuntimeError, AssertionError, MemoryError, subprocess.SubprocessError):
+    except (OSError, ValueError, KeyError, RuntimeError, AssertionError, MemoryError, subprocess.SubprocessError) as error:
         if publishing or cancelled():
             raise
-        protect_comparison_master(destination, reference)
+        if reference:
+            protect_comparison_master(destination, reference)
         fallback()
-        receipt = {"verificationPolicy": VERIFICATION_POLICY, "deliveredBackend": "reference"}
+        receipt = {'verificationPolicy': policy, 'deliveredBackend': 'reference'}
+        if not reference:
+            receipt['gpuAdmissionReason'] = str(error)
     return receipt

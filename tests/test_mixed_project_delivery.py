@@ -54,6 +54,24 @@ class MixedExportEndpointTests(unittest.TestCase):
                     thread.assert_not_called()
                     self.assertIsNone(options)
 
+    def test_mixed_first_export_dispatches_without_a_comparison_master(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            reference = root/'matched.mp4'
+            reference.write_bytes(b'matched master')
+            request = {'path': str(root/'destination.mp4'), 'delivery': 'hdr10plus-master',
+                       'experimentalMixedFirstExport': True}
+            response, thread, options = self.submit(root, request)
+            self.assertTrue(response.call_args.args[0]['started'])
+            self.assertTrue(options['experimental_mixed_first_export'])
+            self.assertEqual(thread.call_args.kwargs['kwargs'], {'mixed': True})
+            self.assertEqual(thread.call_args.kwargs['args'][-2:], (None,False))
+            for changes,available in (({},False),({'comparisonMaster': str(reference)},True),
+                                      ({'experimentalFirstExport': True},True)):
+                response,thread,options = self.submit(root,{**request,**changes},available=available)
+                self.assertEqual(response.call_args.args[-1],400)
+                thread.assert_not_called()
+
     def submit(self, root, request, *, available=True):
         state = server.default_state()
         state["tracks"][0]["clips"].append(server.default_title(0))
@@ -117,10 +135,32 @@ class MixedExportPrivateDeliveryTests(unittest.TestCase):
         self.assertEqual(self.destination.read_bytes(), b"original destination")
         return self.verification
 
-    def run_mixed(self):
-        return mixed.export_mixed_editor(self.state, self.destination, self.reference, self.root, self.scratch,
+    def run_mixed(self, first=False):
+        return mixed.export_mixed_editor(self.state, self.destination, None if first else self.reference,
+                                         self.root, self.scratch,
                                          publish=self.publish, fallback=self.fallback, progress=Mock(),
                                          cancelled=self.cancelled.is_set)
+
+    def test_first_export_accepts_only_a_complete_raw_input_verification(self):
+        quality = {'passed': False, 'frames': 48, 'minimum_psnr_db': 49.9}
+        comparison = {'passed': False, 'raw_input_quality': quality, 'unsampled_pictures': 0,
+                      'exact_decoded_pcm': True, 'hdr10plus_picture_associations': 48, 'audio_endpoint_samples': 38400}
+
+        def check(*args,**kwargs):
+            return {**self.render_candidate(*args,**kwargs),'comparison': comparison}
+
+        self.native.side_effect = check
+        rejected = self.run_mixed(first=True)
+        self.assertEqual(rejected['deliveredBackend'],'reference')
+        self.assertIn('raw-input',rejected['gpuAdmissionReason'])
+        self.publish.assert_not_called()
+        quality.update(passed=True,minimum_psnr_db=54.3)
+        comparison['passed'] = True
+        accepted = self.run_mixed(first=True)
+        self.assertEqual(accepted['verificationPolicy'],'mixed-verified-first')
+        self.assertEqual(accepted['minimumRawPsnrDb'],54.3)
+        self.assertTrue(self.native.call_args.kwargs['full_picture_quality'])
+        self.verify.assert_not_called()
 
     def test_exact_verification_publishes_using_qualified_options(self):
         receipt = self.run_mixed()

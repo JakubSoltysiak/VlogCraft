@@ -53,6 +53,7 @@ class Program:
     spans: list
     sources: list = field(default_factory=list)
     frames: list = field(default_factory=list)
+    source_contexts: dict = field(default_factory=dict)
 
 
 def value_at(clip, name, source_time, default):
@@ -116,11 +117,15 @@ def compile_project(state,work,*,camera_raster=False,camera_spans=None):
     if width%4 or height%2 or not width or not height or width>7680 or height>4320:
         raise Ineligible("The project dimensions are outside packed Main10 support")
     spans = render_engine.frame_spans(state,fps)
+    contexts = {span:span[0] for span in spans}
     if camera_spans is not None:
         selected = set(camera_spans)
-        if not camera_raster or selected.difference(spans):
-            raise Ineligible("Indexed camera spans must retain their original render boundaries")
-        spans = [span for span in spans if span in selected]
+        contexts = {span:start for span in selected for start,end in spans
+                    if start <= span[0] < span[1] <= end}
+        spans = sorted(contexts)
+        if (not camera_raster or selected != contexts.keys() or
+                any(left[1] > right[0] for left,right in zip(spans,spans[1:]))):
+            raise Ineligible("Indexed camera ranges must stay inside their original render spans")
     if not spans or sum(end-start for start,end in spans)>7200 or spans[0][0]<0:
         raise Ineligible("The native timeline is outside its current instruction budget")
     program = Program(width,height,fps,contract["sdrWhiteNits"]/100,[])
@@ -128,7 +133,7 @@ def compile_project(state,work,*,camera_raster=False,camera_spans=None):
     pairs = timeline_transitions.plan(state)[0]
     slots = {}
 
-    def layer(clip,frame,span_start,operation):
+    def layer(clip,frame,span_start,context,output_first,operation):
         asset,size,orientation,interpretation = admitted_layer(assets,clip,width,height)
         kind = clip["kind"]
         path = (hdr_layers.title_image(clip,width,height,work) if kind=="title" else Path(asset["path"]))
@@ -146,7 +151,7 @@ def compile_project(state,work,*,camera_raster=False,camera_spans=None):
         elapsed = (frame-timing.frame_at(clip["position"],fps))/fps
         clock = timing.rational(clip["start"])+elapsed
         if kind=="video":
-            first = max(span_start,timing.frame_at(clip["position"],fps))
+            first = max(context,timing.frame_at(clip["position"],fps))
             seek = timing.rational(clip["start"])+(first-timing.frame_at(clip["position"],fps))/fps
             # The managed decoder requests this microsecond-rounded preroll at
             # each rendering span. Keep the selection in the original clock.
@@ -156,6 +161,8 @@ def compile_project(state,work,*,camera_raster=False,camera_spans=None):
                 managed_seek = float(clip["start"])+max(0,float(first/fps)-float(clip["position"]))
                 seek = Fraction(render_engine.media_seek_microseconds(managed_seek),1_000_000)
             program.sources[slot].requests[len(program.frames)] = seek+(frame-first)/fps
+            if frame==span_start and first<span_start:
+                program.source_contexts[(slot,output_first)] = (seek,span_start-first)
         values = {name:value_at(clip,name,clock,default) for name,default in MOTION.items()}
         opacity = values["opacity"]
         if clip.get("fadeIn"):
@@ -180,19 +187,22 @@ def compile_project(state,work,*,camera_raster=False,camera_spans=None):
         if len(matching)>1:
             raise Ineligible("Overlapping picture transitions need the managed renderer")
         pair = matching[0] if matching else None
+        context = contexts[(start,end)]
+        if context != start and (pair or len(video)!=1 or video[0][1]["kind"]!="video"):
+            raise Ineligible("Internal indexed ranges require one straight-cut camera")
         for frame in range(start,end):
             rows = []
             weight = -1.
             for track in reversed(state["tracks"]):
                 if pair and track is pair.track:
                     left,right = pair.virtual(fps)
-                    rows.append(layer(left,frame,start,1))
-                    rows.append(layer(right,frame,start,TRANSITIONS[pair.kind]))
+                    rows.append(layer(left,frame,start,context,output_first,1))
+                    rows.append(layer(right,frame,start,context,output_first,TRANSITIONS[pair.kind]))
                     weight = float(Fraction(frame-pair.start,pair.end-pair.start-1))
                     if pair.ease=="smooth":
                         weight = weight*weight*(3-2*weight)
                 else:
-                    rows.extend(layer(clip,frame,start,0) for owner,clip in video if owner is track)
+                    rows.extend(layer(clip,frame,start,context,output_first,0) for owner,clip in video if owner is track)
             if len(rows)>LAYER_BUDGET:
                 raise Ineligible("Project exceeds the experimental simultaneous layer budget")
             program.frames.append((weight,rows))

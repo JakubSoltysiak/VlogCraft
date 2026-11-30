@@ -74,7 +74,7 @@
     <p id="exportMasterRequirements" class="dialog-note" hidden>Uses the HEVC CPU encoder and analyzes every final PQ picture. Enter your known mastering-display values in Advanced color settings. Supports managed video, sRGB and Display P3 PNG/JPEG, titles, motion, exposure, linear contrast, saturation and basic masks. SDR LUTs, chroma key and incompatible color profiles stop export.</p>
     <div id="nativeProjectExport" hidden>
       <label><input type="checkbox" id="useNativeProjectExport"> Experimental GPU rendering</label>
-      <div class="export-settings" id="nativeProjectPolicyRow" hidden><label>VERIFICATION<select id="nativeProjectPolicy"><option value="master">Compare with an existing master</option><option value="first">First export · limited scope</option><option value="mixed">Mixed cameras and stills · exact master</option></select></label></div>
+      <div class="export-settings" id="nativeProjectPolicyRow" hidden><label>VERIFICATION<select id="nativeProjectPolicy"><option value="master">Compare with an existing master</option><option value="first">First export · limited scope</option><option value="mixed-first">Mixed cameras and stills · verify first export</option><option value="mixed">Mixed cameras and stills · exact master</option></select></label></div>
       <p class="dialog-note" id="nativeProjectFirstNote" hidden>Radeon 890M only. Up to two straight-cut clips and 120 UHD60 frames, using Ultrafast and CRF 15. Studio checks all clocks and audio, and compares selected pictures. Other projects use FFmpeg.</p>
       <p class="dialog-note" id="nativeProjectMixedNote" hidden></p>
       <div id="nativeProjectComparison" hidden>

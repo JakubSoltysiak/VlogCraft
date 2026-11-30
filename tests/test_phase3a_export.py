@@ -52,6 +52,15 @@ class ExportPolicyTests(unittest.TestCase):
             with self.assertRaisesRegex(plan.Ineligible,"different presentation timestamp"):
                 verification.verify_source_clocks(self.program,clock,lambda:False)
 
+    def test_deep_source_seek_preserves_only_an_integral_source_tick_shift(self):
+        args = Fraction(0), 30001, Fraction(60)
+        offset = verification.original_seek_window(*args,Fraction(1,90000),Fraction(0),46_023_626)
+        self.assertEqual(offset,(Fraction(500_016_667,1_000_000),0))
+        self.assertEqual(verification.original_seek_window(*args,Fraction(1,12800),Fraction(0),9_000_000),
+                         (Fraction(0),30001))
+        self.assertEqual(verification.original_seek_window(*args,Fraction(1,90000),Fraction(0),45_000_000),
+                         (Fraction(0),30001))
+
     def test_camera_profile_requires_explicit_opt_in_and_preserves_the_saved_settings(self):
         self.state["output"].update(preset="slow",crf=20,bitrate=60)
         self.assertEqual(verification.eligible(self.state,self.program,camera_range=True)[1],CONTRACT)

@@ -59,11 +59,14 @@ def layer_contract(assets,c,w,h):
  if min(aw,ah)<=0 or not square:raise ValueError('Managed HDR requires known square source pixels; an explicit pixel-aspect override is available')
  return a,(aw,ah),hdr_layers.VIDEO_ORIENTATION[angle],color.interpretation(a,c)
 
-def command(state,start,end,target,jobdir,quality='final'):
+def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,camera_seek=None):
  import render_engine as engine
  state=sequences.playback(state);o=state['output'];contract=color.validate_output(o['color'])
  w,h=int(o['width']),int(o['height']);fps=timing.rate(o['fps']);first,last=timing.frame_at(start,fps),timing.frame_at(end,fps)
  video,_=engine.active_clips(state,start,end);assets={a['id']:a for a in state['assets']}
+ if camera_context is not None and (not 0<=camera_context<=first or len(video)!=1 or
+                                     video[0][1]['kind']!='video'):
+  raise ValueError('An original picture context requires one camera')
  # Parallelize independent rows. Decode and zimg's resampling/dither
  # remain serial to preserve picture selection and the original raster.
  filter_threads=min(4,os.cpu_count() or 1)
@@ -78,7 +81,10 @@ def command(state,start,end,target,jobdir,quality='final'):
   n=input_count
   a,source,orientation,(p,t,m,r,profile)=layer_contract(assets,c,w,h)
   at=max(start,float(timing.frame_at(c['position'],fps)/fps));until=min(end,float(timing.frame_at(engine.clip_finish(c),fps)/fps));delay=at-start
-  seek=float(c['start'])+max(0,at-float(c['position']))*float(c.get('speed',1))
+  seek_at=at if camera_context is None else max(float(camera_context/fps),float(timing.frame_at(c['position'],fps)/fps))
+  seek=float(c['start'])+max(0,seek_at-float(c['position']))*float(c.get('speed',1))
+  if camera_seek is not None:
+   seek=float(camera_seek)
   still=c.get('kind') in ('image','title')
   path=hdr_layers.title_image(c,w,h,jobdir) if a is None else a['path']
   cmd.append('-noautorotate');engine._media_input(cmd,path,'image' if still else 'video',seek,c.get('speed',1),end-start,fps,'video')
@@ -94,6 +100,8 @@ def command(state,start,end,target,jobdir,quality='final'):
   if c.get('fadeOut',0):alpha+=f'*min(1,max(0,({engine._num(engine.clip_length(c)-off)}-T)/{engine._num(c["fadeOut"])}))'
   gain=2**color.number(c.get('hdrExposure',0),-8,8)*(contract['sdrWhiteNits']/100 if profile in ('rec709','srgb','display-p3') else 1)
   cadence=f'setpts=PTS/{engine._num(c.get("speed",1))},fps={fps}:start_time=0:round=up,'
+  if camera_context is not None and (skip:=local_first-timing.frame_at(seek_at,fps))>0:
+   cadence+=f'trim=start_frame={skip}:end_frame={skip+count},setpts=PTS-STARTPTS,'
   convert=hdr_layers.luma_linear(p,t,m,r)
   oriented=(orientation+',' if orientation else '')+'setsar=1'
   if spatial:

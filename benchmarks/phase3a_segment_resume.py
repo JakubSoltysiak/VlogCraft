@@ -23,7 +23,7 @@ if not __package__:
 from benchmarks.phase3a_camera_range import hdr10plus_picture_records
 from benchmarks.phase3a_segment_assembly import tile_durations
 from export_scratch import lease, plain
-from hdr10plus_bitstream import codec_configuration, length_size, packet_records
+from hdr10plus_bitstream import codec_configuration, length_size, packet_records, probe_streams
 from hdr10plus_fast import author_options
 from native_project_plan import run_capture
 from native_project_render import compare_project
@@ -32,6 +32,7 @@ import color_management
 import hdr10plus_export
 import hdr10plus_master
 import hdr_render
+from original_timeline_audio import encode_aac, render_pcm, verify_aac
 import project_store
 import render_engine
 import sequences
@@ -42,7 +43,7 @@ TIMESCALE = 120000
 MAX_PICTURES = CAMERA_RANGE_FRAMES
 MAX_SPANS = 16
 MIN_PSNR = 50
-VERSION = 1
+VERSION = 2
 ENCODE_TIMEOUT = 40 * 60
 
 
@@ -128,7 +129,34 @@ class Span:
                                           for frame in frame_range]}
 
 
-def select_spans(state, first, last):
+def subdivide(original, first, last, size, rate):
+    """Keep edit boundaries and subdivide each authored span on its own fixed grid."""
+    require(0 <= first < last and size > 0,'Choose a positive subdivision budget and valid original range')
+    spans = []
+    for start, end in original:
+        local_first, local_last = max(start, first), min(end, last)
+        if local_first >= local_last:
+            continue
+        grid = start + ((local_first-start)//size+1)*size
+        points = [local_first, *range(grid, local_last, size), local_last]
+        spans.extend(Span(a, b, first, rate) for a, b in zip(points, points[1:]))
+    tile_durations([span.relative for span in spans], last-first, rate)
+    return spans
+
+
+def describe_plan(project, first, last, segment_frames):
+    import server
+
+    document = json.loads(project.read_bytes())
+    require(document.get('version')==4, 'Use a pinned v4 saved project with exact source ticks')
+    state = sequences.playback(server.validate_document(document))
+    rate = timing.rate(state['output']['fps'])
+    spans = subdivide(render_engine.frame_spans(state,rate),first,last,segment_frames,rate)
+    return {'fps': str(rate), 'frame_range': [first,last], 'segment_frame_budget': segment_frames,
+            'segments': [span.binding for span in spans]}
+
+
+def select_spans(state, first, last, segment_frames=None):
     rate = timing.rate(state["output"]["fps"])
     count = hdr10plus_master.preflight(state)
     require(0 <= first < last <= count and last-first <= MAX_PICTURES,
@@ -138,6 +166,11 @@ def select_spans(state, first, last):
             "Segment trials require a flat timeline with camera, still and audio clips and straight cuts")
     require("maxCLL" in state["output"]["color"], "Supply complete static HDR declarations")
     original = render_engine.frame_spans(state, rate)
+    if segment_frames is not None:
+        require(1 <= segment_frames <= MAX_PICTURES, 'Choose a positive segment frame budget')
+        spans = subdivide(original, first, last, segment_frames, rate)
+        require(1 <= len(spans) <= MAX_SPANS, f'Select a range of up to {MAX_SPANS} subdivisions')
+        return spans
     require(any(start == first for start, _ in original), "Start at an original render-span boundary")
     spans = [Span(start, min(end, last), first, rate)
              for start, end in original if first <= start < last]
@@ -205,6 +238,7 @@ def video_packets(path, video, rate, count, cancelled, *, independent=False):
                 require(frame == 0 and closed_idr(source, packet, length_size(video)),
                         "Segment does not start with a closed HEVC IDR")
             require(frame not in result and dts <= int(packet[b"pts"]) and
+                    int(packet[b'duration']) == ticks and
                     (previous_dts is None or dts - previous_dts == ticks),
                     "Packet decoding or presentation clock is discontinuous")
             result[frame] = packet[b"data_hash"].decode("ascii")
@@ -243,8 +277,19 @@ def reusable(part, receipt, binding, pictures, cancelled):
     if (saved.get("binding") != binding or not isinstance(result, dict) or
             result.get("state") != "passed" or result.get("picture_count") != pictures or
             result.get("closed_idr") is not True or result.get("exact_video_pts") is not True or
-            result.get("static_hdr_matches") is not True or result.get("min_psnr_db") != "inf" or
-            result.get("exact_decoded_pictures") != pictures or not part.is_file() or not plain(part)):
+            result.get("static_hdr_matches") is not True or not part.is_file() or not plain(part)):
+        return None
+    if binding.get('raw_input_gate'):
+        quality = result.get('raw_input_quality', {})
+        if (quality.get('passed') is not True or quality.get('frames') != pictures or
+                quality.get('pictures_below_floor') != 0 or
+                len(quality.get('per_frame_squared_error', ())) != pictures or
+                (result.get('provider') == 'indexed-camera' and
+                 (result.get('verified_source_pictures') != pictures or
+                  quality.get('encoder_input_hashes_checked') != pictures))):
+            return None
+    if binding.get('exact_master') and (result.get('min_psnr_db') != 'inf' or
+                                       result.get('exact_decoded_pictures') != pictures):
         return None
     if not all(key in result for key in ("encode_seconds", "verify_seconds", "codec_configuration_sha256")):
         return None
@@ -255,10 +300,12 @@ def reusable(part, receipt, binding, pictures, cancelled):
     return result if saved.get("artifact") == content_identity(part, cancelled)["sha256"] else None
 
 
-def build_segment(state, span, index, lane, spec_digest, reference, workers, cancelled, mixed=None):
+def build_segment(state, span, index, lane, spec_digest, reference, workers, cancelled, mixed=None, *,
+                  raw_gate=False, interrupt_before_receipt=None):
     part = lane / f"video-{index:03d}.mp4"
     receipt = part.with_suffix(".json")
-    binding = {"spec_sha256": spec_digest, "workers": workers, **span.binding}
+    binding = {"spec_sha256": spec_digest, "workers": workers, 'raw_input_gate': raw_gate,
+               'exact_master': reference is not None, **span.binding}
     existing = reusable(part, receipt, binding, span.pictures, cancelled)
     if existing:
         return part, existing, True
@@ -274,7 +321,7 @@ def build_segment(state, span, index, lane, spec_digest, reference, workers, can
             # This preserves the complete byte-for-byte codec configuration gate.
             params = command.index("-x265-params") + 1
             command[params] += ":log-level=0"
-            logs, provider = encode(state,span,command,work,*mixed,ENCODE_TIMEOUT,cancelled)
+            logs, provider = encode(state,span,command,work,*mixed,ENCODE_TIMEOUT,cancelled,qualified_only=raw_gate)
         else:
             _, logs = run_capture(command, timeout=ENCODE_TIMEOUT, cancelled=cancelled, cwd=work)
             provider = {"provider":"managed"}
@@ -282,10 +329,22 @@ def build_segment(state, span, index, lane, spec_digest, reference, workers, can
         video, = hdr10plus_export.media(pending)
         verify_video(pending, video, state["output"], span.rate, span.pictures, cancelled)
         packets = video_packets(pending, video, span.rate, span.pictures, cancelled, independent=True)
-        quality = score_span(reference, pending, span, work, cancelled)
-        require(quality["exact_decoded_pictures"] == span.pictures,
-                f"Segment {span.first}:{span.last} differs from the matched authored-span encode")
-        pictures = decode_hashes(pending, cancelled)
+        quality = {}
+        if raw_gate:
+            from benchmarks.phase3a_segment_provider import audit_original
+            raw_quality, pictures = audit_original(state, span, pending, work, ENCODE_TIMEOUT, cancelled,
+                                                   clock=provider.get('source_clock'))
+            quality['raw_input_quality'] = raw_quality
+            if not raw_quality['passed']:
+                write_record(lane/f'quality-rejected-{span.first}-{time.time_ns()}.json',
+                             {'binding': binding, 'verification': {**quality, **provider}})
+                raise ValueError(f"Segment {span.first}:{span.last} fails the {MIN_PSNR} dB raw-input floor")
+        else:
+            pictures = decode_hashes(pending, cancelled)
+        if reference:
+            quality.update(score_span(reference, pending, span, work, cancelled))
+            require(quality["exact_decoded_pictures"] == span.pictures,
+                    f"Segment {span.first}:{span.last} differs from the matched authored-span encode")
         require(len(pictures) == span.pictures, "Independent segment decode was incomplete")
         result = {"state": "passed", "picture_count": span.pictures, "closed_idr": True,
                   "exact_video_pts": True, "static_hdr_matches": True,
@@ -298,6 +357,8 @@ def build_segment(state, span, index, lane, spec_digest, reference, workers, can
         with pending.open("r+b") as artifact:
             os.fsync(artifact.fileno())
         os.replace(pending, part)
+        if interrupt_before_receipt == index + 1:
+            os._exit(47)
         write_record(receipt, {"binding": binding, "artifact": digest, "verification": result,
                                "encoder_options": [str(value) for value in command[command.index("-c:v"):-1]],
                                "encoder_log": logs.decode("utf8", errors="replace")[-8000:],
@@ -305,7 +366,7 @@ def build_segment(state, span, index, lane, spec_digest, reference, workers, can
         return part, result, False
 
 
-def process_spans(spans, workers, segment, stop_after, cancelled, stop):
+def process_spans(spans, workers, segment, stop_after, cancelled, stop, *, before_worker=lambda: None):
     if workers == 1:
         results = []
         for index, span in enumerate(spans):
@@ -323,12 +384,13 @@ def process_spans(spans, workers, segment, stop_after, cancelled, stop):
         def admit():
             item = next(remaining, None)
             if item is not None:
+                before_worker()
                 index, span = item
                 active[pool.submit(segment, span, index)] = index
 
-        for _ in range(workers):
-            admit()
         try:
+            for _ in range(workers):
+                admit()
             while active:
                 check_cancelled(cancelled)
                 completed, _ = wait(active, timeout=.2, return_when=FIRST_COMPLETED)
@@ -361,7 +423,7 @@ def verify_audio(path, audio, samples, cancelled):
     return len(pcm)//4
 
 
-def assemble(state, spans, results, lane, work, authoring, cancelled, report, progress):
+def assemble(state, spans, results, lane, work, authoring, cancelled, report, progress, *, original_audio=False):
     rate = spans[0].rate
     count = spans[-1].last - spans[0].first
     samples = spans[-1].binding["delivery_sample_range"][-1]
@@ -375,17 +437,29 @@ def assemble(state, spans, results, lane, work, authoring, cancelled, report, pr
         return run_capture(command, timeout=ENCODE_TIMEOUT, cancelled=cancelled, cwd=cwd)
 
     began = time.perf_counter()
-    audio_parts = []
-    for index, span in enumerate(spans):
-        audio = work / f"audio-{index:03d}.wav"
-        runner(render_engine.segment_command(state, *span.seconds, audio, work, "final", "audio"), work)
-        first_sample, last_sample = span.binding["audio_sample_range"]
-        with wave.open(str(audio)) as source:
-            require((source.getframerate(), source.getnchannels(), source.getsampwidth(), source.getnframes()) ==
-                    (48000, 2, 2, last_sample - first_sample), "Managed PCM interval differs from the audio plan")
-        audio_parts.append(audio)
-    audio_list = work / "audio.txt"
-    playlist(audio_list, audio_parts, durations)
+    if original_audio:
+        pcm = work/'original.wav'
+        report['original_audio'] = render_pcm(state, spans[0].first, spans[-1].last, pcm, work, runner, cancelled)
+        independent_aac = work/'original.m4a'
+        encode_aac(pcm, independent_aac, runner, work)
+        stream, = probe_streams(independent_aac)['streams']
+        expected_audio = verify_aac(independent_aac, stream, samples, work/'original-decoded.wav', runner, cancelled)
+        audio_input = ['-i', independent_aac]
+        audio_codec = ['-c:a', 'copy']
+    else:
+        audio_parts = []
+        for index, span in enumerate(spans):
+            audio = work / f"audio-{index:03d}.wav"
+            runner(render_engine.segment_command(state, *span.seconds, audio, work, "final", "audio"), work)
+            first_sample, last_sample = span.binding["audio_sample_range"]
+            with wave.open(str(audio)) as source:
+                require((source.getframerate(), source.getnchannels(), source.getsampwidth(), source.getnframes()) ==
+                        (48000, 2, 2, last_sample - first_sample), "Managed PCM interval differs from the audio plan")
+            audio_parts.append(audio)
+        audio_list = work / "audio.txt"
+        playlist(audio_list, audio_parts, durations)
+        audio_input = ['-f', 'concat', '-safe', '1', '-i', audio_list]
+        audio_codec = ['-c:a', 'aac', '-b:a', '192k']
     report["audio_graph_seconds"] = time.perf_counter() - began
 
     began = time.perf_counter()
@@ -394,8 +468,8 @@ def assemble(state, spans, results, lane, work, authoring, cancelled, report, pr
     clock = hdr_render.final_clock(video_list, rate, count, cancelled)
     static = work / "static.mp4"
     runner(["ffmpeg", "-v", "error", "-nostdin", "-n", "-f", "concat", "-safe", "1", "-auto_convert", "0",
-            "-i", video_list, "-f", "concat", "-safe", "1", "-i", audio_list, "-map", "0:v:0", "-map", "1:a:0",
-            "-c:v", "copy", *clock, "-c:a", "aac", "-b:a", "192k", "-tag:v", "hvc1",
+            "-i", video_list, *audio_input, "-map", "0:v:0", "-map", "1:a:0",
+            "-c:v", "copy", *clock, *audio_codec, "-tag:v", "hvc1",
             "-video_track_timescale", str(TIMESCALE), "-movie_timescale", str(TIMESCALE),
             "-movflags", "+faststart", static], work)
     report["join_and_audio_encode_seconds"] = time.perf_counter() - began
@@ -413,7 +487,14 @@ def assemble(state, spans, results, lane, work, authoring, cancelled, report, pr
     verify_video(candidate, video, state["output"], rate, count, cancelled)
     require(sha256(codec_configuration(video)).hexdigest() == checks[0]["codec_configuration_sha256"],
             "Final HDR10+ master has different HEVC codec configuration")
-    report["decoded_audio_samples_including_padding"] = verify_audio(candidate, audio, samples, cancelled)
+    if original_audio:
+        delivered_audio = verify_aac(candidate, audio, samples, work/'delivery-decoded.wav', runner, cancelled)
+        require(delivered_audio == expected_audio, 'Mux or metadata authoring changed the original AAC or decoded PCM')
+        report['original_aac'] = delivered_audio
+        report['verified_hdr10plus_records'] = len(hdr10plus_picture_records(candidate,
+                                               SimpleNamespace(fps=rate, frames=range(count))))
+    else:
+        report["decoded_audio_samples_including_padding"] = verify_audio(candidate, audio, samples, cancelled)
     report["audio_endpoint_samples"] = samples
     pictures = decode_hashes(candidate, cancelled)
     require(pictures == [digest for check in checks for digest in check["decoded_sha256"]],
@@ -437,6 +518,19 @@ def compare_master(reference, candidate, program, work, cancelled):
     return result
 
 
+def compare_layouts(reference, candidate, program, work, cancelled):
+    """Report lossy layout differences after each side passed its own raw quality gate."""
+    result = compare_master(reference, candidate, program, work, cancelled)
+    structurally_equal = ('exact_video_pts','static_hdr_matches','video_declaration_matches','exact_decoded_pcm')
+    result['passes_independent_50_db_comparison'] = result['passed']
+    result['passed'] = (all(result[key] for key in structurally_equal) and
+                        len(result['per_frame_psnr_db']) == len(program.frames) and
+                        result['hdr10plus_picture_associations'] == len(program.frames) and
+                        (result['exact_decoded_pictures'] != len(program.frames) or
+                         result['hdr10plus_records_matching_reference'] == len(program.frames)))
+    return result
+
+
 def published(lane, spec_digest, cancelled):
     if not lane.is_dir() or not plain(lane):
         return None
@@ -447,16 +541,28 @@ def published(lane, spec_digest, cancelled):
     return None
 
 
-def qualify(project, folder, first, last, reference, reference_sha256, *, continuous_reference=None,
+def qualify(project, folder, first, last, reference=None, reference_sha256=None, *, continuous_reference=None,
             continuous_sha256=None, author_dll=None, workers=1, stop_after=None, cancelled=lambda: False,
-            progress=print, mixed_worker=None, runtime=None):
+            progress=print, mixed_worker=None, runtime=None, segment_frames=None, interrupt_before_receipt=None,
+            continuous_control=False, recovery=False):
     import server
 
     require(workers in (1, 2), "Select one or two segment workers")
     require(bool(mixed_worker)==bool(runtime), "Select both the mixed camera worker and its runtime")
+    require(bool(reference)==bool(reference_sha256), 'Pin the matched master SHA-256 when providing it')
+    raw_gate = segment_frames is not None or reference is None
+    require(not raw_gate or (segment_frames is not None and mixed_worker is not None),
+            'First export and subdivisions require a segment budget and the qualified mixed runtime')
     require(stop_after is None or (workers == 1 and stop_after > 0), "A stop point requires serial workers")
+    require(interrupt_before_receipt is None or (workers == 1 and not stop_after and interrupt_before_receipt > 0),
+            'An abrupt fault point requires one uninterrupted serial owner')
     require(bool(continuous_reference) == bool(continuous_sha256), "Pin the continuous comparison master SHA-256")
-    require(workers == 1 or continuous_reference, "Two workers require an independently encoded continuous master")
+    require(workers == 1 or raw_gate or continuous_reference,
+            "Two workers require an independently encoded continuous master")
+    require(not continuous_control or (raw_gate and workers==1 and not reference and not continuous_reference and
+                                       not stop_after and not interrupt_before_receipt and not recovery),
+            'Select an independent single continuous encoder control without external masters or injected stops')
+    require(not recovery or (raw_gate and workers==1), 'Recovery comparison requires a qualified serial subdivision plan')
     stop = Event()
 
     def stopping():
@@ -470,8 +576,21 @@ def qualify(project, folder, first, last, reference, reference_sha256, *, contin
     require(document.get("version") == 4 and sha256(project_bytes).hexdigest() == original["sha256"],
             "Use a pinned v4 saved project with exact source ticks")
     state = sequences.playback(server.validate_document(document))
-    spans = select_spans(state, first, last)
+    spans = select_spans(state, first, last, segment_frames)
+    if raw_gate:
+        output = state['output']
+        require((output['width'], output['height'], spans[0].rate, output['encoder'], output['preset'],
+                 output['crf'], output.get('bitrate')) == (3840,2160,60,'libx265','slow',20,60),
+                'First export requires the qualified UHD60 x265 Slow CRF 20 and 60 Mb/s project setting')
+    if continuous_control:
+        from mixed_export import camera_clip
+        source_assets = {asset['id']:asset for asset in state['assets']}
+        require(any(a<=first<last<=b for a,b in render_engine.frame_spans(state,spans[0].rate)) and
+                camera_clip(state,source_assets,first,last,spans[0].rate,[]) is not None,
+                'The continuous control must be inside a single qualified original camera scene')
     require(stop_after is None or stop_after <= len(spans), "The stop point exceeds the number of spans")
+    require(interrupt_before_receipt is None or interrupt_before_receipt <= len(spans),
+            'The abrupt fault point exceeds the number of spans')
     assets = {clip["assetId"] for track in state["tracks"] for clip in track["clips"] if clip.get("assetId")}
     dependencies = set()
     for asset in state["assets"]:
@@ -481,12 +600,14 @@ def qualify(project, folder, first, last, reference, reference_sha256, *, contin
             # junction or symbolic link is retargeted while a worker runs.
             asset["path"] = str(path)
             dependencies.add(path)
-    reference, archived = pin(reference, reference_sha256, stopping)
-    pins = {project: original, reference: archived}
+    pins = {project: original}
+    if reference:
+        reference, archived = pin(reference, reference_sha256, stopping)
+        pins[reference] = archived
     continuous = None
     if continuous_reference:
         continuous, identity = pin(continuous_reference, continuous_sha256, stopping)
-        require(continuous != reference and not continuous.samefile(reference),
+        require(not reference or (continuous != reference and not continuous.samefile(reference)),
                 "Use an independently produced uninterrupted comparison encode")
         receipt_path = continuous.parent / "control.json"
         control = read_record(receipt_path)
@@ -522,9 +643,11 @@ def qualify(project, folder, first, last, reference, reference_sha256, *, contin
                        "timing.py", "video_effects.py", "mixed_export.py", "export_raster_options.py",
                        "native_source_seek.py", "hdr10plus_index.py", "audio_edit.py", "grading.py",
                        "encoders.py", "server.py", "project_store.py", "export_scratch.py",
-                       "benchmarks/phase3a_segment_provider.py")}
+                       "benchmarks/phase3a_segment_provider.py", "benchmarks/phase3a_mixed_reference.py",
+                       "original_timeline_audio.py", "main10_quality.py")}
     spec = {"version": VERSION, "project": str(project), "pins": {str(path): value for path, value in pins.items()},
-            "reference": str(reference), "continuous_reference": str(continuous) if continuous else None,
+            "reference": str(reference) if reference else None, "continuous_reference": str(continuous) if continuous else None,
+            'segment_frame_budget': segment_frames, 'raw_input_gate': raw_gate,
             "picture_provider": "indexed-camera-and-prepared-stills" if mixed else "managed",
             "output": state["output"], "frame_rate": str(spans[0].rate), "time_base": f"1/{TIMESCALE}",
             "spans": [span.binding for span in spans], "tool_versions": tool_versions,
@@ -550,69 +673,124 @@ def qualify(project, folder, first, last, reference, reference_sha256, *, contin
             write_record(settings, spec)
         require(read_record(settings) == spec, "The trial's pinned identities or configuration changed")
         serial = folder / "serial"
+        serial_receipt = published(serial, spec_digest, stopping) if workers == 2 or recovery else None
+        control_lane = folder / 'continuous'
+        direct_control = published(control_lane, spec_digest, stopping) if raw_gate else None
+        if recovery:
+            require(serial_receipt, 'Pass the cold serial export before starting the independent recovery comparison')
+        before_worker = None
         if workers == 2:
-            receipt = published(serial, spec_digest, stopping)
-            require(receipt and receipt.get("continuous_comparison", {}).get("passed"),
-                    "The matching serial trial must pass the uninterrupted comparison before enabling two workers")
+            require(serial_receipt and (direct_control or serial_receipt.get("continuous_comparison", {}).get("passed")),
+                    "Pass matched serial and uninterrupted qualification before enabling two workers")
             import psutil
-            peak = receipt.get("sampled_peak_tree_bytes",0)
-            require(peak>0 and psutil.virtual_memory().available >= 2*peak,
+            peak = serial_receipt.get("sampled_peak_tree_bytes",0)
+            require(peak>0 and psutil.virtual_memory().available >= 2*peak + 1024**3,
                     "Insufficient available memory for two measured serial working sets")
-        lane = serial if workers == 1 else folder / "two-workers"
+            def before_worker():
+                require(psutil.virtual_memory().available >= peak + 1024**3,
+                        'System memory pressure stopped admission of the next segment worker')
+        lane = (control_lane if continuous_control else folder/'recovery' if recovery else
+                serial if workers == 1 else folder/'two-workers')
         lane.mkdir(exist_ok=True)
         require(plain(lane) and lane.is_dir(), "Use a local checkpoint directory")
         if receipt := published(lane, spec_digest, stopping):
             return receipt
         require(not (lane / "verified.mp4").exists(), "The existing qualified artifact failed its receipt")
         report = {"state": "running", "spec_sha256": spec_digest, "workers": workers, "frames": last-first,
+                  'original_frame_range': [first,last], 'verification': 'canonical-main10' if raw_gate else 'matched-master',
+                  'encoder_mode': 'continuous' if continuous_control else 'segments',
                   "pinning_seconds": time.perf_counter() - started}
+        if raw_gate:
+            duration = Fraction(last-first,1)/spans[0].rate
+            minimum_disk = 1024**3 + int(duration*(state['output']['bitrate']*1_000_000//8*6+16*48000))
+            report['preflight_free_scratch_bytes'] = shutil.disk_usage(lane).free
+            report['preflight_scratch_budget_bytes'] = minimum_disk
+            require(report['preflight_free_scratch_bytes'] >= minimum_disk,
+                    'Insufficient local scratch for segment candidates, original audio and verified assembly')
+        if continuous_control:
+            spans = [Span(first,last,first,spans[0].rate)]
+        prior = read_record(lane/'run.json')
+        if prior:
+            write_record(lane/f'attempt-{time.time_ns()}.json', prior)
         write_record(lane / "run.json", report)
 
         def process(span, index):
             check_cancelled(stopping)
-            value = build_segment(state, span, index, lane, spec_digest, reference, workers, stopping, mixed)
+            value = build_segment(state, span, index, lane, spec_digest, reference, workers, stopping, mixed,
+                                  raw_gate=raw_gate, interrupt_before_receipt=interrupt_before_receipt)
             progress(f"{span.first}:{span.last} {'reused' if value[2] else 'verified'}")
             return value
 
         try:
-            video, audio = hdr10plus_export.media(reference)
-            verify_video(reference, video, state["output"], program.fps, last-first, stopping)
-            verify_audio(reference, audio, spans[-1].binding["delivery_sample_range"][-1], stopping)
+            if reference:
+                video, audio = hdr10plus_export.media(reference)
+                verify_video(reference, video, state["output"], program.fps, last-first, stopping)
+                verify_audio(reference, audio, spans[-1].binding["delivery_sample_range"][-1], stopping)
             began = time.perf_counter()
             from benchmarks.phase3a_segment_provider import measure_tree
-            with measure_tree(report):
-                results = process_spans(spans, workers, process, stop_after, stopping, stop)
+            with measure_tree(report, lane):
+                results = process_spans(spans, workers, process, stop_after, stopping, stop,
+                                        **({'before_worker': before_worker} if before_worker else {}))
             report["segment_seconds"] = time.perf_counter() - began
             report["segments"] = [{"frames": span.binding["frame_range"], "reused": reused, **{
                 key: info[key] for key in ("encode_seconds", "verify_seconds", "min_psnr_db",
                                            "exact_decoded_pictures","provider","verified_source_pictures",
-                                           "peak_gpu_local_bytes") if key in info}}
+                                           "peak_gpu_local_bytes", "peak_gpu_shared_bytes",
+                                           "planning_seconds", "encoder_feed_and_wait_seconds",
+                                           "encoder_cpu_seconds", "source_clock_check_seconds") if key in info}}
                 for span, (_, info, reused) in zip(spans, results)]
+            if raw_gate:
+                for entry, (_, check, _) in zip(report['segments'],results,strict=True):
+                    quality = check['raw_input_quality']
+                    entry.update(minimum_raw_psnr_db=quality['minimum_psnr_db'],
+                                 minimum_raw_psnr_frame=quality['minimum_absolute_frame'],
+                                 encoder_input_hashes_checked=quality['encoder_input_hashes_checked'])
+                    if check.get('source_clock'):
+                        clock = check['source_clock']
+                        entry.update(source_first_pts=clock['source_pts'][0], source_last_pts=clock['source_pts'][-1],
+                                     repeats=clock['repeated_selections'], source_clock=clock['source_time_base'],
+                                     resident_sources=check['native']['resident_sources'])
+            report['saved_checkpoint_encode_and_verify_seconds'] = sum(
+                info['encode_seconds']+info['verify_seconds'] for _,info,reused in results if reused)
             if stop_after and sum(not reused for _, _, reused in results) == stop_after:
                 report["state"] = "stopped"
                 return report
-            with tempfile.TemporaryDirectory(prefix="assembly-", dir=lane, ignore_cleanup_errors=True) as directory:
+            with (measure_tree(report,lane),
+                  tempfile.TemporaryDirectory(prefix="assembly-", dir=lane, ignore_cleanup_errors=True) as directory):
                 work = Path(directory)
                 authoring = author_options(author_dll) if author_dll else {}
-                candidate = assemble(state, spans, results, lane, work, authoring, stopping, report, progress)
+                candidate = assemble(state, spans, results, lane, work, authoring, stopping, report, progress,
+                                     original_audio=raw_gate)
                 began = time.perf_counter()
-                report["authored_span_comparison"] = compare_master(reference, candidate, program, work, stopping)
-                report["authored_span_comparison_seconds"] = time.perf_counter() - began
-                require(report["authored_span_comparison"]["passed"] and
-                        report["authored_span_comparison"]["exact_decoded_pictures"] == last-first,
-                        "Final output differs from the authored-span oracle")
+                if reference:
+                    report["authored_span_comparison"] = compare_master(reference, candidate, program, work, stopping)
+                    report["authored_span_comparison_seconds"] = time.perf_counter() - began
+                    require(report["authored_span_comparison"]["passed"] and
+                            report["authored_span_comparison"]["exact_decoded_pictures"] == last-first,
+                            "Final output differs from the authored-span oracle")
                 if continuous:
                     began = time.perf_counter()
                     report["continuous_comparison"] = compare_master(continuous, candidate, program, work, stopping)
                     report["continuous_comparison_seconds"] = time.perf_counter() - began
                     require(report["continuous_comparison"]["passed"],
                             "Final output fails the uninterrupted encoder comparison")
+                if direct_control and not continuous_control:
+                    began = time.perf_counter()
+                    report['direct_layout_comparison'] = compare_layouts(control_lane/'verified.mp4',candidate,program,
+                                                                         work,stopping)
+                    report['direct_layout_comparison_seconds'] = time.perf_counter()-began
+                    require(report['direct_layout_comparison']['passed'],
+                            'The independently verified layouts differ in exact audio, color or clocks')
                 began = time.perf_counter()
                 require(all(content_identity(path, stopping) == value for path, value in pins.items()),
                         "A pinned project, source, comparison master or tool changed during qualification")
                 report["source_recheck_seconds"] = time.perf_counter() - began
                 check_cancelled(stopping)
                 report["output_sha256"] = content_identity(candidate, stopping)["sha256"]
+                if recovery or (raw_gate and workers == 2):
+                    require(report['output_sha256'] == serial_receipt['output_sha256'],
+                            'Published recovery or parallel candidate differs from the clean serial master')
+                    report['exact_clean_serial_sha256'] = True
                 with candidate.open("r+b") as artifact:
                     os.fsync(artifact.fileno())
                 report["state"] = "passed"
@@ -634,20 +812,37 @@ def qualify(project, folder, first, last, reference, reference_sha256, *, contin
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    parser.add_argument("work", type=Path)
+    parser.add_argument("work", type=Path, nargs='?')
     parser.add_argument("--frames", type=int, nargs=2, metavar=("FIRST", "LAST"), required=True)
-    parser.add_argument("--reference", type=Path, required=True)
-    parser.add_argument("--reference-sha256", required=True)
+    parser.add_argument("--reference", type=Path)
+    parser.add_argument("--reference-sha256")
     parser.add_argument("--continuous-reference", type=Path)
     parser.add_argument("--continuous-sha256")
     parser.add_argument("--author-dll", type=Path)
     parser.add_argument("--mixed-worker", type=Path)
     parser.add_argument("--runtime", type=Path)
     parser.add_argument("--workers", type=int, choices=(1, 2), default=1)
+    parser.add_argument('--segment-frames', type=int, help='Use fixed subdivisions anchored at each original render boundary')
+    parser.add_argument('--interrupt-before-receipt', type=int, metavar='SEGMENT',
+                        help='Inject a process exit after publishing this one-based segment artifact but before its receipt')
+    parser.add_argument('--continuous-control', action='store_true',
+                        help='Qualify the same camera range on one uninterrupted encoder')
+    parser.add_argument('--recovery', action='store_true',
+                        help='Use separate checkpoints and require byte equality with the cold serial master')
+    parser.add_argument('--plan-only', action='store_true', help='Show the absolute ranges without encoding or creating files')
     parser.add_argument("--stop-after", type=int, help="Pause after writing this many new serial checkpoints")
     args = parser.parse_args()
+    if args.plan_only:
+        if args.segment_frames is None:
+            parser.error('--plan-only requires --segment-frames')
+        print(json.dumps(describe_plan(args.project,*args.frames,args.segment_frames)))
+        raise SystemExit(0)
+    if args.work is None:
+        parser.error('the trial directory is required for encoding')
     result = qualify(args.project, args.work, *args.frames, args.reference, args.reference_sha256,
                      continuous_reference=args.continuous_reference, continuous_sha256=args.continuous_sha256,
                      author_dll=args.author_dll, workers=args.workers, stop_after=args.stop_after,
+                     segment_frames=args.segment_frames, interrupt_before_receipt=args.interrupt_before_receipt,
+                     continuous_control=args.continuous_control, recovery=args.recovery,
                      progress=lambda message: print(message, flush=True),mixed_worker=args.mixed_worker,runtime=args.runtime)
     print(json.dumps(result))

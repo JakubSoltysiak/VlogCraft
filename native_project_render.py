@@ -368,7 +368,7 @@ def export_native(state,destination,reference,executable,runtime,*,authoring=Non
                   cancelled=lambda:False,progress=lambda *_:None,mode="gpu32",fault=None,diagnostics=None,
                   fallback=None,record=None,scratch=None,publish=os.link,repair=True,first_time=False,
                   camera_range=False,parallel_x265=False,keyframe_seek=True,qualification=False,camera_raster=False,
-                  mixed=False,fast_raster=False):
+                  mixed=False,fast_raster=False,full_picture_quality=False):
     destination = destination.resolve()
     if publish is os.link and destination.exists():
         raise FileExistsError("Choose a new output path")
@@ -383,6 +383,8 @@ def export_native(state,destination,reference,executable,runtime,*,authoring=Non
         raise ValueError("Exact camera raster requires indexed qualification and the reference encoder pool")
     if mixed and not camera_raster:
         raise ValueError("Mixed qualification requires the indexed exact camera raster")
+    if full_picture_quality and not (mixed and first_time):
+        raise ValueError('All-picture raw-input qualification requires the mixed first-export policy')
     if fast_raster and not camera_raster:
         raise ValueError("Fast raster requires the explicitly qualified camera raster path")
     if first_time != (reference is None) or (camera_range and not first_time):
@@ -422,6 +424,12 @@ def export_native(state,destination,reference,executable,runtime,*,authoring=Non
                 contract=color_management.validate_output(flat["output"]["color"])
             count = hdr10plus_master.preflight(state)
             program = compile_mixed(state,work) if mixed else compile_project(state,work,camera_raster=camera_raster)
+            if full_picture_quality:
+                from export_raster_options import constant_still
+
+                if any(route!='camera' and not constant_still(flat,*span,program.fps)
+                       for span,route in zip(program.spans,program.routes,strict=True)):
+                    raise NativeFailure('This effect or picture source requires the managed reference renderer')
             camera_program = program.camera if mixed else program
             if count!=len(program.frames):
                 raise NativeFailure("The planned frame count differs from the HDR10+ contract")
@@ -475,7 +483,8 @@ def export_native(state,destination,reference,executable,runtime,*,authoring=Non
                 result["through_master_seconds"] = time.perf_counter()-started
                 verify_started = time.perf_counter()
                 if first_time:
-                    progress(99,"Checking first-export source clocks, audio, HDR and sampled pictures")
+                    progress(99,'Verifying all pictures, original audio and HDR' if full_picture_quality else
+                             'Checking first-export source clocks, audio, HDR and sampled pictures')
                     from functools import partial
                     mixed_options=({"selection_program":camera_program,"sample_pictures":partial(
                         compare_mixed_samples,sample_static_stills=fast_raster)}
@@ -483,7 +492,8 @@ def export_native(state,destination,reference,executable,runtime,*,authoring=Non
                     verification_cancelled=(lambda:cancelled() or time.monotonic()>=native.deadline) if mixed else cancelled
                     result["comparison"]=verify_delivery(flat,contract,master,program,clocks,result["native"],
                                                          work,native.run,verification_cancelled,
-                                                         camera_raster=camera_raster,**mixed_options)
+                                                         camera_raster=camera_raster,full_picture_quality=full_picture_quality,
+                                                         **mixed_options)
                 else:
                     progress(99,"Comparing decoded picture, audio and HDR declarations")
                     result["comparison"]=compare_project(reference,master,program,work,cancelled)

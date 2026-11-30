@@ -3,7 +3,6 @@ import argparse
 from fractions import Fraction
 from hashlib import file_digest, sha256
 import json
-import math
 import os
 from pathlib import Path
 import shutil
@@ -11,7 +10,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import numpy as np
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -22,94 +20,12 @@ import hdr10plus_export
 import hdr10plus_master
 from hdr10plus_fast import author_options
 import hdr_render
+from main10_quality import main10_errors, quality_report
 from native_project_render import CREATE_FLAGS, parallel_camera_x265, raw_input, stop, PQ_TAGS
 from native_project_verification import source_snapshot
 import render_engine
 import server
 import timing
-
-
-PEAK_CODE = 1023
-PSNR_FLOOR_DB = 50
-CHUNK_SAMPLES = 1024*1024
-
-
-def read_picture(stream, buffer, frame, label):
-    position = 0
-    while position < len(buffer):
-        length = stream.readinto(buffer[position:])
-        if not length:
-            raise ValueError(f"The {label} ended before a complete picture {frame}")
-        position += length
-
-
-def main10_errors(raw, decoded, width, height, count, expected_sha256):
-    """Measure integer Y/U/V squared error and hash decoded pictures in order."""
-    if min(width,height,count) < 1 or width%2 or height%2:
-        raise ValueError("Main10 4:2:0 audit requires positive even picture dimensions")
-    frame_bytes = width*height*3
-    reference = memoryview(bytearray(frame_bytes))
-    candidate = memoryview(bytearray(frame_bytes))
-    original_values = np.frombuffer(reference,dtype="<u2")
-    decoded_values = np.frombuffer(candidate,dtype="<u2")
-    delta_buffer = np.empty(min(len(original_values),CHUNK_SAMPLES),dtype=np.int32)
-    raw_digest = sha256()
-    errors, hashes = [], []
-    for frame in range(count):
-        read_picture(raw,reference,frame,"prepared Main10 input")
-        read_picture(decoded,candidate,frame,"decoded master")
-        raw_digest.update(reference)
-        hashes.append(sha256(candidate).digest())
-        if max(original_values.max(),decoded_values.max()) > PEAK_CODE:
-            raise ValueError("The Main10 audit received a sample outside the ten-bit code range")
-        squared = 0
-        for offset in range(0,len(original_values),len(delta_buffer)):
-            stop_at = offset+len(delta_buffer)
-            original_chunk = original_values[offset:stop_at]
-            delta = delta_buffer[:len(original_chunk)]
-            np.subtract(original_chunk,decoded_values[offset:stop_at],out=delta,dtype=np.int32)
-            np.square(delta,out=delta)
-            squared += int(np.sum(delta,dtype=np.uint64))
-        errors.append(squared)
-    if raw.read(1) or decoded.read(1):
-        raise ValueError("The Main10 audit received extra bytes after the final picture")
-    if raw_digest.hexdigest() != expected_sha256:
-        raise ValueError("The prepared Main10 input changed before or during the audit")
-    return errors, hashes
-
-
-def quality_report(errors, width, height, spans):
-    """Report overall PSNR from total sample error and enforce the floor without rounding."""
-    count = len(errors)
-    samples = width*height*3//2
-    peak_sum = samples*PEAK_CODE**2
-    total_error = sum(errors)
-
-    def psnr(signal, error):
-        return 10*math.log10(signal/error) if error else "inf"
-
-    scores = [psnr(peak_sum,error) for error in errors]
-    below = [frame for frame,error in enumerate(errors) if error*10**(PSNR_FLOOR_DB//10) > peak_sum]
-    minimum = max(range(count),key=errors.__getitem__)
-    seams = [{"boundary_frame":first,"previous_frame":first-1,
-              "previous_psnr_db":scores[first-1],"first_psnr_db":scores[first]}
-             for first,_ in spans[1:]]
-    return {
-        "passed":not below,
-        "quality_floor_db":PSNR_FLOOR_DB,
-        "sample_peak":PEAK_CODE,
-        "samples_per_picture":samples,
-        "frames":count,
-        "exact_raw_pictures":errors.count(0),
-        "minimum_psnr_db":scores[minimum],
-        "minimum_psnr_frame":minimum,
-        "overall_psnr_db":psnr(count*peak_sum,total_error),
-        "per_frame_psnr_db":scores,
-        "per_frame_squared_error":errors,
-        "pictures_below_floor":len(below),
-        "frames_below_floor":below,
-        "seams":seams,
-    }
 
 
 def checked_master_clock(master, width, height, rate, count):

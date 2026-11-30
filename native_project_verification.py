@@ -91,6 +91,18 @@ def source_ids(src,seek,rate,count,base,origin,cancelled=lambda:False,*,terminal
     return [selected[index] for index in range(count)]
 
 
+def original_seek_window(anchor, skip, rate, base, origin, last_pts):
+    """Seek directly when whole output frames preserve the FFmpeg source-tick phase."""
+    if skip:
+        elapsed = Fraction(skip, 1)/rate
+        ticks = elapsed/base
+        local = Fraction(render_engine.media_seek_microseconds(float(anchor+elapsed)), 1_000_000)
+        if (ticks.denominator == 1 and local+origin < last_pts*base and
+                timing.nearest((local+origin)/base) == timing.nearest((anchor+origin)/base)+ticks):
+            return local, 0
+    return anchor, skip
+
+
 def verify_source_clocks(program,clocks,cancelled,*,camera_raster=False):
     checked=0
     for slot,(base,origin,stamps,selected) in clocks.items():
@@ -104,7 +116,9 @@ def verify_source_clocks(program,clocks,cancelled,*,camera_raster=False):
             opts={}
             if camera_raster and src.requests[last-1]+origin>=stamps[-1]*base:
                 opts["terminal_pts"]=stamps[-1]
-            expected=source_ids(src,src.requests[first],program.fps,last-first,base,origin,cancelled,**opts)
+            seek,skip=program.source_contexts.get((slot,first),(src.requests[first],0))
+            seek,skip=original_seek_window(seek,skip,program.fps,base,origin,stamps[-1])
+            expected=source_ids(src,seek,program.fps,skip+last-first,base,origin,cancelled,**opts)[skip:]
             if any(stamps[selected[index]]!=pts for index,pts in zip(indices,expected,strict=True)):
                 raise Ineligible("The independent decoder selected a different presentation timestamp")
             checked+=len(expected)
@@ -230,7 +244,7 @@ def compare_samples(flat,candidate,program,work,cancelled,clocks=None):
 
 
 def verify_delivery(flat,contract,candidate,program,clocks,receipt,work,runner,cancelled,*,
-                    camera_raster=False,selection_program=None,sample_pictures=None):
+                    camera_raster=False,selection_program=None,sample_pictures=None,full_picture_quality=False):
     if receipt.get("adapter")!="AMD Radeon(TM) 890M Graphics":
         raise Ineligible("First-export delivery is qualified only on the Radeon 890M adapter")
     clip_clocks=verify_source_clocks(selection_program or program,clocks,cancelled,camera_raster=camera_raster)
@@ -249,6 +263,27 @@ def verify_delivery(flat,contract,candidate,program,clocks,receipt,work,runner,c
         raise Ineligible("The first-export delivery declarations or clocks did not match the project")
     if any(sum(row.get("side_data_type")==SIDE_DATA for row in frame.get("side_data_list",()))!=1 for frame in frames):
         raise Ineligible("The first-export HDR10+ metadata count did not match the picture clock")
+    if full_picture_quality:
+        from hdr10plus_bitstream import probe_streams
+        from main10_quality import compare_mixed_raw
+        from mixed_project_delivery import packet_timeline
+        from original_timeline_audio import encode_aac, render_pcm, verify_aac
+
+        timeline = packet_timeline(candidate,video,program.fps,count,cancelled)
+        if video.get('chroma_location') != 'left' or not verify_static(frames[:1],contract):
+            raise Ineligible('First-export chroma or initial static HDR metadata is incomplete')
+        pcm = work/'original.wav'
+        render_pcm(flat,0,count,pcm,work,runner,cancelled)
+        comparison = work/'original.m4a'
+        encode_aac(pcm,comparison,runner,work)
+        stream, = probe_streams(comparison)['streams']
+        expected = verify_aac(comparison,stream,end,work/'original-decoded.wav',runner,cancelled)
+        audio_exact = verify_aac(candidate,audio,end,work/'delivery-decoded.wav',runner,cancelled) == expected
+        quality = compare_mixed_raw(flat,candidate,program,work,cancelled)
+        return dict(passed=audio_exact and quality['passed'],verified_source_pictures=clip_clocks,
+                    exact_video_pts=True,exact_decoded_pcm=audio_exact,audio_endpoint_samples=end,
+                    static_hdr_matches=True,hdr10plus_picture_associations=len(timeline),
+                    raw_input_quality=quality,unsampled_pictures=0)
     audio_exact=verify_audio(flat,candidate,program,work,runner,cancelled)
     sampled=(sample_pictures(flat,candidate,program,work,cancelled,clocks) if sample_pictures else
              compare_samples(flat,candidate,program,work,cancelled,clocks if camera_raster else None))

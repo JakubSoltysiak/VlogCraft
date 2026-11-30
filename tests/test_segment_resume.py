@@ -13,7 +13,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from benchmarks.phase2b_project_export import export_project
-from benchmarks.phase3a_segment_resume import Span, process_spans, qualify
+from benchmarks.phase3a_segment_resume import Span, process_spans, qualify, subdivide
 from test_hdr10plus_export import command
 from test_hdr_color import project, source
 import project_store
@@ -22,6 +22,19 @@ import timing
 
 
 class SegmentResumeTests(unittest.TestCase):
+    def test_subdivisions_keep_original_grid_and_edit_boundaries(self):
+        full = [(0, 7201), (7201, 37883), (37883, 41769)]
+        spans = subdivide(full, 7201, 37883, 600, Fraction(60))
+        self.assertEqual(len(spans), 52)
+        self.assertEqual([spans[i].binding['frame_range'] for i in (0, 25, 51)],
+                         [[7201, 7801], [22201, 22801], [37801, 37883]])
+        window = subdivide(full, 22790, 37901, 600, Fraction(60))
+        self.assertEqual([span.binding['frame_range'] for span in window[:2]],
+                         [[22790, 22801], [22801, 23401]])
+        self.assertEqual([span.binding['frame_range'] for span in window[-2:]],
+                         [[37801, 37883], [37883, 37901]])
+        self.assertEqual(window[0].binding['audio_sample_range'], [22790*800, 22801*800])
+
     def test_span_binds_absolute_and_relative_audio_sample_ranges(self):
         span = Span(3, 7, 2, Fraction(60000, 1001))
         self.assertEqual(span.binding, {"frame_range": [3, 7], "reference_frame_range": [1, 5],

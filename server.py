@@ -718,7 +718,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
                                         CANCEL['export'].is_set,own_analysis)
                 if CANCEL['export'].is_set():raise RuntimeError('Export cancelled')
                 part=authored
-            if mixed:
+            if mixed and comparison is not None:
                 from mixed_project_delivery import protect_comparison_master
                 protect_comparison_master(target,comparison)
             publish_export(part,target,snapshot['assets'],overwrite)
@@ -761,7 +761,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
             job_status('export',deliveredBackend=receipt['delivered_backend'],
                        verificationPolicy=receipt['verification_policy'])
         try:
-            if comparison is None and not first_time:
+            if comparison is None and not first_time and not mixed:
                 deliver()
             else:
                 deliver_native()
@@ -1438,16 +1438,23 @@ class Handler(BaseHTTPRequestHandler):
                 comparison=None
                 first_time=data.get('experimentalFirstExport') is True
                 mixed=data.get('experimentalMixedExport') is True
+                mixed_first=data.get('experimentalMixedFirstExport') is True
                 if 'experimentalFirstExport' in data and (
                     not first_time or delivery!='hdr10plus-master' or NATIVE_PROJECT_RUNTIME is None or
-                    'comparisonMaster' in data
+                    'comparisonMaster' in data or 'experimentalMixedFirstExport' in data
                 ):
                     raise ValueError('Experimental first export requires an edited HDR10+ master and its own verification mode')
                 if 'experimentalMixedExport' in data and (
                     not mixed or delivery!='hdr10plus-master' or NATIVE_PROJECT_RUNTIME is None or
-                    'comparisonMaster' not in data or 'experimentalFirstExport' in data
+                    'comparisonMaster' not in data or 'experimentalFirstExport' in data or
+                    'experimentalMixedFirstExport' in data
                 ):
                     raise ValueError('Mixed GPU export requires an edited HDR10+ delivery and its matching comparison master')
+                if 'experimentalMixedFirstExport' in data and (
+                    not mixed_first or delivery!='hdr10plus-master' or NATIVE_PROJECT_RUNTIME is None or
+                    'comparisonMaster' in data or 'experimentalMixedExport' in data or 'experimentalFirstExport' in data
+                ):
+                    raise ValueError('Mixed first export requires an edited HDR10+ master and the optional GPU runtime')
                 if 'comparisonMaster' in data:
                     if delivery!='hdr10plus-master' or NATIVE_PROJECT_RUNTIME is None:
                         raise ValueError('Experimental GPU project export is unavailable for this delivery')
@@ -1470,6 +1477,7 @@ class Handler(BaseHTTPRequestHandler):
                         'review':review, 'overwrite':overwrite, 'experimental_first_export':first_time,
                         'comparison_master':str(comparison) if comparison is not None else None,
                         **({'experimental_mixed_export':True} if mixed else {}),
+                        **({'experimental_mixed_first_export':True} if mixed_first else {}),
                     },status)
                     started = time.monotonic()
                     JOBS['export'] = dict(status,_started=started,_last_receipt=started,_receipt=receipt)
@@ -1477,10 +1485,10 @@ class Handler(BaseHTTPRequestHandler):
                         target,args=run_hdr10plus_copy,(snap,str(dest),overwrite)
                     else:
                         target,args=run_export,(snap,str(dest),review,overwrite,delivery,authored_frames)
-                    native=first_time or comparison is not None
+                    native=first_time or mixed_first or comparison is not None
                     if native:
                         args=(*args,comparison,first_time)
-                    thread=threading.Thread(target=target,args=args,kwargs={'mixed':True} if mixed else {},daemon=True)
+                    thread=threading.Thread(target=target,args=args,kwargs={'mixed':True} if mixed or mixed_first else {},daemon=True)
                     NATIVE_EXPORT_THREAD=thread if native else None
                     try:
                         thread.start()
