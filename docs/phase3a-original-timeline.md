@@ -1,0 +1,36 @@
+# Original-timeline HDR10+ delivery qualification
+
+The original saved edit has 78,427 pictures at UHD60 and 62,741,600 stereo PCM sample positions at 48 kHz. Its longest uninterrupted camera interval occupies `[7201, 37883)`. It uses a rotated SDR HEVC original with camera audio and variable presentation cadence. The existing measured 336-, 600-, 936- and 3,600-picture results cover other ranges or the start of this interval. [Prior mixed and camera qualifications](phase3a-mixed-project.md)
+
+## Original audio and the two rejected excerpts
+
+Both historical rebase attempts began inside 44.1 kHz WAV music. Originally the music is already playing when the authored scene starts at frame 6901 and seeks to 55 seconds of the source. At the rebased starts, the native 44.1 kHz PCM matched the exact corresponding original source samples. A separate comparison before mixing isolated the differences to the restarted 48 kHz resampler. The 59.8-second source start changed 14 sample positions within positions 1–15, with a maximum signed-PCM magnitude difference of 291 codes. The 59.6-second source start changed 11 sample positions within 1–11, with a maximum difference of 41 codes. The complete mixed PCM had the same differences in both cases. The previous rebased excerpts remain rejected.
+
+The new audio path executes the original managed graph at each authored edit boundary and slices only after decoder, resampler, effects, gain, fades and mix. Video subdivisions never enter the audio plan. It writes one stereo PCM stream and encodes AAC once. A full audio-only run rendered all 30 authored intervals to exactly 62,741,600 samples per channel in 5.649 s. AAC encoding took 23.691 s. Full verification took 76.407 s including source hashes before and after, independent range rechecks, AAC packet clocks and independent decoding. The AAC edit list skipped exactly 1,024 encoder-priming samples, and decoded PCM reached sample 62,741,600. Fresh original-context renders of `[7189, 7501)` and `[7177, 7501)` matched their respective 249,600 and 259,200 sample positions per channel byte for byte against the full timeline. All 24 linked originals and the pinned project matched their initial hashes.
+
+## Segment plan and first export
+
+Segment boundaries are half-open absolute output-frame coordinates. Each authored picture interval anchors its own fixed subdivision grid. Changing the worker count or resuming the same plan leaves the frame and sample coordinates intact. A 600-picture plan for `[7201, 37883)` contains 51 full subdivisions and one 82-picture final subdivision. Smaller qualification windows may begin or end inside that grid.
+
+An independent source decoder checks every indexed selection, retaining the source PTS, DTS, time base and orientation. A deep seek can advance directly when rounding the new seek to FFmpeg's input clock translates the original cadence by an integer number of source ticks. Other cases retain the original cadence and decode the prefix. A bounded stream compares the actual camera encoder raster hash against an independently generated managed Main10 input. It independently decodes all pictures and rejects any picture below 50 dB PSNR over the complete Y, U and V planes. The candidate must retain the HEVC profile, color, static HDR declarations, codec configuration, keyframe and packet clocks. Final metadata is authored on the joined decode and checked for conformance and picture association. The independently encoded original AAC stream and final delivery must match in packet timing, payload and decoded PCM.
+
+The first real camera delivery used `[7201, 7249)` with three 16-picture spans and no pre-rendered master. All 48 source selections passed, including four repeated selections. The isolated segment decodes and assembled master matched exactly. The lowest decoded-to-canonical PSNR was 54.256 dB at frame 7216. The final output carried all 48 conforming HDR10+ records and exactly 38,400 PCM sample positions per channel. It published after 201.094 s, with 3.22 GiB sampled process-tree working set during the segment stage. This verifies compression quality against the raw input. Exact-master mode remains available where a matched master exists.
+
+In an experimental Windows editor with the optional native export runtime, choose **Edited HDR10+ Master**, enable **Experimental GPU project export**, then choose **Mixed cameras and stills · verify first export**. The policy applies the full-picture gate to eligible UHD60 Slow CRF 20 material. Other output settings, unsupported effects and failed native verification use the established managed export with the admission reason in the job receipt. The first-export editor route uses original edit boundaries. The restartable subdivision routes use the local qualification command below.
+
+## Reproduce with a pinned v4 copy
+
+```powershell
+python benchmarks/phase3a_original_audio.py $originalManagedV4 $audioTrial --check 7189 7501 --check 7177 7501
+python benchmarks/phase3a_segment_resume.py $originalManagedV4 --frames 7201 37883 --segment-frames 600 --plan-only
+$trialArgs = @($originalManagedV4, $newTrial, '--frames', 22201, 22321, '--segment-frames', 40, '--mixed-worker', $worker, '--runtime', $runtime, '--author-dll', $author)
+python benchmarks/phase3a_segment_resume.py @trialArgs --continuous-control
+python benchmarks/phase3a_segment_resume.py @trialArgs
+python benchmarks/phase3a_segment_resume.py @trialArgs --workers 2
+python benchmarks/phase3a_segment_resume.py @trialArgs --recovery --interrupt-before-receipt 3
+python benchmarks/phase3a_segment_resume.py @trialArgs --recovery
+```
+
+The local qualification requires sequential trial execution on AC. The continuous control uses one encoder context for the same original camera window. The two-worker run requires passed serial and continuous controls and admits workers against measured memory availability. Preflight accounts for scratch and a separate final authoring check uses actual file size. The abrupt-exit test leaves a private artifact without a receipt. A fresh process validates the session and verified artifact hashes, reuses only passed checkpoints and rebuilds the unreceipted section. A clean serial master provides the publication SHA-256 for recovery and parallel trials. Previous receipts and interrupted directories are retained.
+
+The full master remains pending. This staged qualification limits individual delivery trials to at most 3,600 pictures and leaves the historical interrupted job untouched. Further gates cover camera-dominant throughput, all remaining edit ranges, resource headroom and full-range restart before any new full master launch. [Sanitized measurements](benchmarks/studio-3.6.0-original-timeline.json)

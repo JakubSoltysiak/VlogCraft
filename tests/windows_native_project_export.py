@@ -35,7 +35,8 @@ def wait_until_done(page,timeout=180):
     raise TimeoutError("Installed GPU export did not reach a terminal state")
 
 
-def qualify(executable,project,reference,results,*,mixed=False):
+def qualify(executable,project,reference,results,*,mixed=False,mixed_first=False):
+    mixed = mixed or mixed_first
     results=results.resolve()
     results.mkdir(parents=True,exist_ok=False)
     local=results/"qualification.vlogcraft"
@@ -69,23 +70,31 @@ def qualify(executable,project,reference,results,*,mixed=False):
         assert not page.locator("#useNativeProjectExport").is_checked()
         page.check("#useNativeProjectExport")
         if mixed:
-            page.select_option("#nativeProjectPolicy","mixed")
+            page.select_option("#nativeProjectPolicy","mixed-first" if mixed_first else "mixed")
             assert page.locator("#nativeProjectMixedNote").is_visible()
-        page.evaluate("value=>$('comparisonMaster').value=value",str(reference))
+        if mixed_first:
+            assert not page.locator("#nativeProjectComparison").is_visible()
+        else:
+            page.evaluate("value=>$('comparisonMaster').value=value",str(reference))
         page.fill("#exportPath",str(delivered))
         with page.expect_response(lambda p:p.url.endswith("/api/export")) as submitted:
             page.click("#startRender")
         assert submitted.value.ok, submitted.value.json()
         if mixed:
             request = submitted.value.request.post_data_json
-            assert request.get("experimentalMixedExport") is True
-            assert request.get("comparisonMaster") == str(reference) and "experimentalFirstExport" not in request
+            if mixed_first:
+                assert request.get("experimentalMixedFirstExport") is True and "comparisonMaster" not in request
+            else:
+                assert request.get("experimentalMixedExport") is True
+                assert request.get("comparisonMaster") == str(reference) and "experimentalFirstExport" not in request
         job = wait_until_done(page,timeout=max(180,5*len(program.frames)) if mixed else 180)
         assert job["status"]=="done" and not job.get("fallback"),job
         if mixed:
-            assert job["verificationPolicy"]=="mixed-exact-master",job
+            assert job["verificationPolicy"]==("mixed-verified-first" if mixed_first else "mixed-exact-master"),job
             assert job["deliveredBackend"]=="mixed-d3d11-zimg-managed",job
             assert job["verifiedFrames"]==len(program.frames) and job["x265PoolWorkers"]==2,job
+            if mixed_first:
+                assert float(job['minimumRawPsnrDb']) >= 50,job
         assert delivered.is_file()
         page.wait_for_function("!$('startRender').disabled")
         page.fill("#exportPath",str(cancelled))
@@ -121,7 +130,9 @@ def qualify(executable,project,reference,results,*,mixed=False):
             "active_native_worker_cancelled_without_publication":True,"originals_and_project_unchanged":True,
             "owned_survivors":0,"comparison":values}
     if mixed:
-        report["mixed_exact_master_editor"]=True
+        report["mixed_verified_first_editor" if mixed_first else "mixed_exact_master_editor"]=True
+        if mixed_first:
+            report['minimum_raw_psnr_db'] = job['minimumRawPsnrDb']
     (results/"qualification.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf8")
     print(json.dumps(report))
 
@@ -183,8 +194,10 @@ if __name__=="__main__":
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--fallback-only",action="store_true")
     mode.add_argument("--mixed",action="store_true")
+    mode.add_argument("--mixed-first",action="store_true")
     args=parser.parse_args()
     if args.fallback_only:
         qualify_fallback(args.executable,args.results)
     else:
-        qualify(args.executable,args.project.resolve(),args.reference.resolve(),args.results,mixed=args.mixed)
+        qualify(args.executable,args.project.resolve(),args.reference.resolve(),args.results,
+                mixed=args.mixed,mixed_first=args.mixed_first)

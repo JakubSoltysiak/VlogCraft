@@ -6882,7 +6882,7 @@
   ],
   "source_fingerprint": "3fbc23289301cf659906f7e37ab43f3ec7ab444f6bcd3e70eda061ced4278ac0",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "aa0c87406a17404694a109a35d145f574c7d990eae1f280d390ab9a2613fb47c",
+  "benchmark_protocol_fingerprint": "53cf01e40dcaa4438f57d20ea6fd71aba607c85dfb38fc7d2dc83380a8f983ff",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -86079,7 +86079,8 @@
   "measurement_files": {
     "docs/benchmarks/studio-3.6.0-camera-raster.json": "c0ec5e0ebe5f7231bdb620c6bf16f8edde56b2c88b3d982e3c21c022aa0ec693",
     "docs/benchmarks/studio-3.6.0-mixed-export.json": "21e400a2a68041f84ce0d777ad1f3e32c457c7cab0c1549b5a96753f4243de84",
-    "docs/benchmarks/studio-3.6.0-mixed-qualification.json": "435fc0e85fa056c2c43f31a863d2ca89cd5549183bcd77d9467ef02b40cabba9"
+    "docs/benchmarks/studio-3.6.0-mixed-qualification.json": "435fc0e85fa056c2c43f31a863d2ca89cd5549183bcd77d9467ef02b40cabba9",
+    "docs/benchmarks/studio-3.6.0-original-timeline.json": "cd7678a6dd9824785867f513cadd43cade6b88f890d04bef3a82ea8aac28d204"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",
@@ -86105,5 +86106,9 @@
     "receipt": "docs/benchmarks/malta-preview-clock.json",
     "receipt_sha256": "4b852df927063dec3a4f2de2f0411b792d032c31f20ca2f25c831849e31e3a48",
     "test_code": "97564c2a99a45bb2a982fca737c2ff57c89da1a84a0390053eff0982ebb680a3"
+  },
+  "original_timeline_audio_and_camera": {
+    "measurement_file": "docs/benchmarks/studio-3.6.0-original-timeline.json",
+    "draft_pr": 22
   }
 }

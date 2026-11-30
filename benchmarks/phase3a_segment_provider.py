@@ -7,7 +7,7 @@ from time import monotonic, perf_counter
 
 import psutil
 
-from export_raster_options import prepare_still_command
+from export_raster_options import constant_still, prepare_still_command
 from hdr10plus_bitstream import packet_records
 from main10_quality import canonical_command, decode_command, main10_errors, quality_report, raw_stream, read_raster_hashes
 from mixed_export import camera_clip
@@ -81,10 +81,11 @@ def encode(state, span, command, work, worker, runtime, timeout, cancelled, *, q
     bounds = (span.first,span.last)
     if camera_clip(state,assets,*bounds,span.rate,[]) is None:
         prepared = prepare_still_command(command,state,*span.seconds,work)
-        if qualified_only and prepared==command:
+        if qualified_only and not constant_still(state,*bounds,span.rate):
             raise plan.Ineligible('This span requires the established managed reference renderer')
         _, logs = plan.run_capture(prepared,cwd=work,timeout=timeout,cancelled=cancelled)
-        return logs, {"provider":"prepared-still" if prepared!=command else "managed"}
+        provider = 'prepared-still' if prepared!=command else 'managed-still' if qualified_only else 'managed'
+        return logs, {'provider': provider}
     started = perf_counter()
     program = plan.compile_project(state,work,camera_raster=True,camera_spans=[bounds])
     plan.write_plan(work/"plan.bin",program)
