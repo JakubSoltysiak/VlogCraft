@@ -67,6 +67,7 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
  if camera_context is not None and (not 0<=camera_context<=first or len(video)!=1 or
                                      video[0][1]['kind']!='video'):
   raise ValueError('An original picture context requires one camera')
+ copy_opaque_camera=False
  if opaque_camera:
   from mixed_export import camera_clip
   pictures,_=timeline_transitions.plan(state)
@@ -75,6 +76,7 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
       timing.frame_at(clip['position'],fps)>first or timing.frame_at(engine.clip_finish(clip),fps)<last):
    raise ValueError('The canonical camera raster requires one opaque neutral camera covering the complete range')
   _,source,orientation,_=layer_contract(assets,clip,w,h)
+  copy_opaque_camera=not orientation and source[0]*h==source[1]*w
   opaque_camera=bool(orientation and source[0]*h!=source[1]*w)
  # Parallelize independent rows. Decode and zimg's resampling/dither
  # remain serial to preserve picture selection and the original raster.
@@ -153,7 +155,11 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    filters.append(f'[{n}:v]{cadence}{convert},format=gbrpf32le,'
     f'{oriented},zscale=threads=1:agamma=0:w={w}:h={h}:filter=bilinear,format=gbrpf32le,'
     f'trim=end_frame={count},setpts=PTS+{engine._num(delay)}/TB[lay{n}]')
-   filters.append(f"[{back}][lay{n}]blend=all_expr='A*(1-({alpha}))+B*{gain:.12g}*({alpha})':eof_action=pass:repeatlast=0:enable='gte(t,{engine._num(delay)})*lt(t,{engine._num(until-start)})'[base{n}]")
+   # A neutral upright camera covers the whole canvas. Let blend copy the
+   # camera plane while preserving its existing cadence and black EOF behavior.
+   mix=("all_mode=normal:all_opacity=0" if copy_opaque_camera else
+        f"all_expr='A*(1-({alpha}))+B*{gain:.12g}*({alpha})'")
+   filters.append(f"[{back}][lay{n}]blend={mix}:eof_action=pass:repeatlast=0:enable='gte(t,{engine._num(delay)})*lt(t,{engine._num(until-start)})'[base{n}]")
   return f'base{n}'
  pictures=timeline_transitions.plan(state)[0] if timeline_transitions.present(state) else []
  pairs={}

@@ -120,13 +120,15 @@ def audit_original(state, span, candidate, work, timeout, cancelled, *, clock=No
         origin = span.first-clock['independent_prefix_frames']
         seek = Fraction(clock['independent_seek'])
         input_hashes = read_raster_hashes(work/'raster-0.sha256',span.pictures)
-    opaque_camera = bool(clock and clock['source_orientation']
-                         and clock['source_dimensions'][0]*height != clock['source_dimensions'][1]*width)
+    letterboxed_camera = bool(clock and clock['source_orientation']
+                              and clock['source_dimensions'][0]*height != clock['source_dimensions'][1]*width)
+    upright_camera = bool(clock and not clock['source_orientation'])
+    opaque_camera = letterboxed_camera or upright_camera
     split = span.pictures//2
     # The second window must start on a real selected picture, since an
     # exhausted source can only be held if its last picture was decoded.
     # The serial UHD audit used about 1.5 GiB and we keep spare memory for two.
-    two_windows = (parallel and opaque_camera and span.pictures >= 120
+    two_windows = (parallel and letterboxed_camera and span.pictures >= 120
                    and clock['independent_prefix_frames'] <= split
                    and clock['source_pts'][split] != clock['source_pts'][split-1]
                    and psutil.virtual_memory().available >= 4*1024**3)
@@ -169,7 +171,8 @@ def audit_original(state, span, candidate, work, timeout, cancelled, *, clock=No
         errors, hashes = compare(0,span.pictures)
     quality = quality_report(errors,width,height,[(0,span.pictures)])
     quality['raster_and_decode_audit_seconds'] = perf_counter()-started
-    quality['canonical_raster'] = 'opaque-camera' if opaque_camera else 'full-graph'
+    quality['canonical_raster'] = ('opaque-upright-camera' if upright_camera else
+                                   'opaque-camera' if letterboxed_camera else 'full-graph')
     quality['canonical_audit_windows'] = 2 if two_windows else 1
     quality['minimum_absolute_frame'] = span.first+quality['minimum_psnr_frame']
     quality['encoder_input_hashes_checked'] = len(input_hashes or ())

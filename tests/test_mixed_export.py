@@ -177,6 +177,26 @@ class MixedExportTests(unittest.TestCase):
         self.assertEqual(len(frames[0]),128*72*3*18)
         self.assertEqual(frames[0],frames[1])
 
+    def test_upright_audit_keeps_black_at_source_exhaustion(self):
+        state, _, _ = self.recorded_fixture()
+        clip = state["tracks"][0]["clips"][0]
+        clip["end"] = 1.2
+        state["tracks"][0]["clips"] = [clip]
+        size = 128*72*3
+        rasters = []
+        for opaque in (False,True):
+            command = canonical_command(state,54,72,Fraction(60),self.root,
+                                        origin=0,seek=Fraction(0),opaque_camera=opaque)
+            graph = Path(command[command.index("-/filter_complex")+1]).read_text("utf8")
+            self.assertEqual("blend=all_mode=normal:all_opacity=0" in graph,opaque)
+            rasters.append(subprocess.run(command,check=True,capture_output=True).stdout)
+
+        self.assertEqual(len(rasters[0]),18*size)
+        self.assertEqual(rasters[0],rasters[1])
+        black = b"\x40\x00"*(128*72)+b"\x00\x02"*(128*72//2)
+        self.assertEqual(rasters[1][-size:],black)
+        self.assertNotEqual(rasters[1][:size],black)
+
     def test_parallel_audit_preserves_vfr_prefix_and_terminal_hold(self):
         state = self.state(128,72)
         camera = state["assets"][0]
