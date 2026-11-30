@@ -1,5 +1,7 @@
 # Professional editing capability matrix
 
+The [3.6 baseline inclusion matrix](docs/DEVELOPMENT_3_6_BASELINE.md#feature-inclusion-matrix) maps the integrated capabilities to implementation, tests and use restrictions.
+
 Tested means the specific check in VERIFICATION.md passed. Implemented means code is available with further acceptance coverage needed. Partial identifies implemented behavior with material gaps. Missing identifies an unavailable capability. A test result qualifies its fixture and environment.
 
 | 3.6.0 timeline quality-of-life | Status | Verified scope and remaining limits |

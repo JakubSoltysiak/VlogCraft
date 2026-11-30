@@ -4,7 +4,7 @@
 **Project:** [JakubSoltysiak/VlogCraft](https://github.com/JakubSoltysiak/VlogCraft)  
 **Last consolidated:** 2026-11-30\
 **Source of requirements:** discussions about VlogCraft Studio, the Kenya travel vlog, Samsung Galaxy footage, the 3.0–3.4 development history, and GitHub PR #1.  
-**Current development state:** 3.3 verified baseline on main. **3.6.0 Phase 3B** is in [draft PR #21](https://github.com/JakubSoltysiak/VlogCraft/pull/21), stacked on the [Phase 3A export checkpoint](https://github.com/JakubSoltysiak/VlogCraft/pull/20). Export acceleration continues on [draft PR #22](https://github.com/JakubSoltysiak/VlogCraft/pull/22), stacked on #21. Phase 3B targets playback, scrubbing and resource ownership. Production playback, physical recovery and the complete HDR10+ project remain open.
+**Current development state:** `codex/studio-3.6.0-unified` on [draft #26](https://github.com/JakubSoltysiak/VlogCraft/pull/26) is the canonical 3.6 development baseline. Main retains the verified 3.3 foundation. The complete HDR10+ project, three-layer playback timing, and full reliability qualification remain open. [Inclusion and installer](docs/DEVELOPMENT_3_6_BASELINE.md) · [History and sync policy](docs/DEVELOPMENT_3_6_AUDIT.md).
 
 > **Mission:** A free, private, offline-first, genuinely capable Windows filmmaking editor. Give one person Premiere-like creative freedom and professional picture/audio quality without cloud processing, subscriptions, arbitrary source-size limits, or unnecessary complexity. Prioritize editing actual travel/wildlife footage over collecting features. It should be delightful for a casual annual vlog yet powerful when needed.
 
@@ -63,7 +63,7 @@
 
 The completed rows identify development checkpoints. Release readiness is assessed separately.
 
-The review branches separate playback (#21), export (#22), the original editor changes (#23), source setup (#24), workspace redesign (#25) and the unified experimental installer (#26). See the [component pins and physical Windows acceptance](docs/UNIFIED_WINDOWS.md).
+Use the canonical branch for new work. Playback fence research remains separately reviewable in #21. The canonical branch contains the full export, editor, setup and workspace histories from #22–25. [Qualification](docs/DEVELOPMENT_3_6_BASELINE.md) · [Eventual merge sequence](docs/DEVELOPMENT_3_6_AUDIT.md).
 
 | Milestone | Completed functionality | Remaining work and blockers | Verification and next step |
 |---|---|---|---|

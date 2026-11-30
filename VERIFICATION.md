@@ -1,5 +1,10 @@
 # VlogCraft Studio development qualification
 
+## Canonical 3.6 development baseline
+
+[Replacement MSI identity, regression and physical acceptance](docs/DEVELOPMENT_3_6_BASELINE.md) · [Branch audit and promotion gates](docs/DEVELOPMENT_3_6_AUDIT.md). The records below describe earlier package revisions.
+
+
 ## Unified experimental Windows editor
 
 The corrected MSI passed the offline workspace, project switching, 252-asset library, real-project linked edits, original/proxy monitor and native window geometry checks on Windows 11. All 33 protected project and source files retained identical hashes. A first export verified 48 Main10 pictures, 48 HDR10+ records and 38,400 audio sample positions per channel. [Installer identity, test conditions, failures and outstanding gates](docs/UNIFIED_WINDOWS.md).

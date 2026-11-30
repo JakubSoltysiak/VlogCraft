@@ -1,5 +1,10 @@
 # Experimental integrated Windows editor
 
+## Current development baseline
+
+[Replacement MSI identity, regression and physical acceptance](DEVELOPMENT_3_6_BASELINE.md) · [Branch audit and promotion gates](DEVELOPMENT_3_6_AUDIT.md). The records below describe earlier package revisions.
+
+
 | Component | Source used for this package |
 |---|---|
 | Native playback, proxy timing and shared-device default | `11c102f861879c19ae414f183ab66cf2155a0d1e` from #21 |

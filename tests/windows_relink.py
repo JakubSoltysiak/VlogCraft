@@ -27,9 +27,9 @@ def verify(executable, results):
         page.locator(".asset-card [data-add]").click()
         page.evaluate("flushSave()")
         asset_id = page.evaluate("state.assets[0].id")
-        # Saving adds normalized timing and effect defaults to new clips.
-        # Compare complete persisted tracks across the missing-media and relink opens.
-        tracks = json.loads(project.read_bytes())["tracks"]
+        # The editable API uses seconds; v4 on disk also records integer frame and source ticks.
+        tracks = page.evaluate("request('state').then(saved => saved.tracks)")
+        persisted_tracks = json.loads(project.read_bytes())["tracks"]
         assert any(c.get("assetId") == asset_id for t in tracks for c in t["clips"])
         assert not errors, errors
 
@@ -38,18 +38,24 @@ def verify(executable, results):
     first.rename(moved)
     with session(executable, results / "relink", offline=True, project_path=project) as (page, host, _, errors):
         assert page.evaluate("state.assets[0].missing")
-        assert page.evaluate("state.tracks") == tracks
+        current = page.evaluate("state.tracks")
+        assert current == tracks, (current, tracks)
+        assert json.loads(project.read_bytes())["tracks"] == persisted_tracks
         page.get_by_role("button", name="Relink " + first.name, exact=True).click()
         complete_dialog(native_dialog(host.pid), moved)
         page.wait_for_function("path => !state.assets[0].missing && state.assets[0].path === path", arg=str(moved))
         assert page.evaluate("state.assets[0].id") == asset_id
-        assert page.evaluate("state.tracks") == tracks
+        current = page.evaluate("state.tracks")
+        assert current == tracks, (current, tracks)
+        assert json.loads(project.read_bytes())["tracks"] == persisted_tracks
         assert not errors, errors
 
     with session(executable, results / "reopen", offline=True, project_path=project) as (page, _, __, errors):
         asset = page.evaluate("state.assets[0]")
         assert asset["id"] == asset_id and Path(asset["path"]) == moved and not asset["missing"]
-        assert page.evaluate("state.tracks") == tracks
+        current = page.evaluate("state.tracks")
+        assert current == tracks, (current, tracks)
+        assert json.loads(project.read_bytes())["tracks"] == persisted_tracks
         assert not errors, errors
     assert hashlib.sha256(moved.read_bytes()).digest() == digest
     evidence = {"native_link_and_relink": True, "asset_id_preserved": True,

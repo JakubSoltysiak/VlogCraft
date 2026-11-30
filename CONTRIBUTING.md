@@ -16,6 +16,8 @@ Start the Windows application with python desktop.py --project <absolute-project
 
 For MSI packaging, install WiX 3.14.1 and run python packaging/build_windows.py --wix <directory-containing-candle-and-light>. The build expects FFmpeg's LICENSE in the parent of its bin directory. Generated build, dist, release, projects and media are ignored.
 
+For new 3.6 development, fetch `origin` and branch from `origin/codex/studio-3.6.0-unified`. Target that integration branch in feature PRs. Existing component drafts preserve their original review history. Record the admitted revision and run the affected qualification before incorporating new work. [Branch history and eventual promotion](docs/DEVELOPMENT_3_6_AUDIT.md#safe-integration-and-synchronization).
+
 Create feature branches and pull requests for substantial work. Keep studio-3.3-verified intact. Preserve project compatibility, original media, linked editing, undo/recovery and explicit AI approval. Run regression after engine changes and record measured results. Include remaining gaps in FEATURES.md.
 
 Windows Actions runs history checks, dependency compatibility, syntax checks, regression, application packaging and MSI lifecycle validation. It uses generated short media. Hosted CI does not qualify physical desktop dragging, real GPU drivers, high-DPI behavior or sustained native playback.

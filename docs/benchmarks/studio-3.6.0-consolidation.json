@@ -1,0 +1,178 @@
+{
+  "source": "d8ccded729a69de7cea6b11b8f4b6dccc70b7dec",
+  "platform": "Windows 11 Pro 26300, in-person MSI administrative deployment, normal user desktop, loopback-only test sessions",
+  "local_artifact": {
+    "local_msi_sha256": "94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d",
+    "bytes": 286413399,
+    "exe_sha256": "bd896b0b8831ec3d5f4e15be70619f514f9208b514198e442fd5b5f47aa82bd6",
+    "msi": {
+      "ProductName": "VlogCraft Studio",
+      "ProductVersion": "3.6.0",
+      "ProductCode": "{988DD6C9-0AF3-420F-8DA2-7998F46E456A}",
+      "UpgradeCode": "{09FA364C-4D7B-4B43-A1CF-7D82A0B62F02}"
+    },
+    "native_worker_sha256": {
+      "VlogCraftNative.exe": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "VlogCraftProject.exe": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+      "VlogCraftProbe.exe": "edc2dc6a005aca59bc2b21b1163cd4097ba65c391252fbbc3df7f3ffeee65b61",
+      "VlogCraftStorageProbe.exe": "4c3a1e44d750829bd1265175769776b86006636a789060910260c437ac2880a2",
+      "hdr-statistics.dll": "c2fbe31113d6bcd5707df038761b191099c423631ca59be810aac03a0abef13a"
+    },
+    "previous_qualified_msi_preserved": true
+  },
+  "protected_originals": {
+    "checked": 33,
+    "unchanged": true
+  },
+  "package_checks": 59,
+  "offline_python": {
+    "tests": 305,
+    "seconds": 116.257,
+    "skips": 0
+  },
+  "node_tests": 38,
+  "initial_packaged_trials": {
+    "relink": {
+      "exit": 1,
+      "wall_seconds": 19.328
+    },
+    "sdr": {
+      "exit": 0,
+      "wall_seconds": 38.407
+    },
+    "workspace": {
+      "exit": 0,
+      "wall_seconds": 22.468
+    },
+    "switcher": {
+      "exit": 0,
+      "wall_seconds": 32.188
+    },
+    "library": {
+      "exit": 0,
+      "wall_seconds": 36.219
+    },
+    "edits": {
+      "exit": 0,
+      "wall_seconds": 22.953
+    },
+    "monitor": {
+      "exit": 0,
+      "wall_seconds": 46.14
+    },
+    "geometry": {
+      "exit": 0,
+      "wall_seconds": 8.735
+    },
+    "commands": {
+      "exit": 0,
+      "wall_seconds": 11.968
+    },
+    "hdr": {
+      "exit": 0,
+      "wall_seconds": 195.297
+    }
+  },
+  "initial_relink_failure": "The first test compared a newly created in-memory clip to its saved representation, which adds explicit timing and default parameters. The second test compared serialized v4 tracks (including authoritative integer ticks) to the editable API (seconds). Both attempts are retained. The final test independently compares complete saved tracks on disk and complete normalized API tracks before relink, afterwards and on reopen.",
+  "second_relink_attempt": {
+    "exit": 1,
+    "stage": "before relink, comparing serialized v4 with editable tracks"
+  },
+  "repeat_relink": {
+    "native_link_and_relink": true,
+    "asset_id_preserved": true,
+    "timeline_equal_after_reopen": true,
+    "generated_original_unchanged": true
+  },
+  "sdr": {
+    "output": "3840x2160/60",
+    "actual_encoder": "hevc_amf",
+    "requested_encoder": "hevc_amf",
+    "frames": 324,
+    "audio_duration": 5.4,
+    "video_duration": 5.4,
+    "pixel_format": "yuv420p",
+    "codec": "hevc",
+    "seconds": 24.8,
+    "unicode_save": true,
+    "cancel_no_job": true,
+    "source_hashes_match": true
+  },
+  "hdr10plus_first_export": {
+    "offline_msi_image_gpu_export": true,
+    "default_reference": true,
+    "native_opt_in": true,
+    "active_native_worker_cancelled_without_publication": true,
+    "originals_and_project_unchanged": true,
+    "owned_survivors": 0,
+    "comparison": {
+      "verifiedFrames": 48,
+      "verifiedHdr10PlusFrames": 48,
+      "verifiedAudioSamples": 38400,
+      "x265PoolWorkers": 2
+    },
+    "mixed_verified_first_editor": true,
+    "minimum_raw_psnr_db": 51.82967812642323
+  },
+  "managed_fallback": {
+    "reference_required_before_launch": true,
+    "unsupported_managed_contrast_fallback": true,
+    "mixed_first_managed_fallback": true,
+    "exact_hdr10plus_picture_associations": 12,
+    "exact_reference_pictures_and_pcm": true,
+    "project_inputs_unchanged": true
+  },
+  "native_geometry": {
+    "physical_dpi": 168,
+    "max_edge_error_pixels": 0,
+    "native_generation_preserved_in_all_workspaces": true
+  },
+  "webview_recovery": [
+    {
+      "injected": "renderer",
+      "recovered": true,
+      "seconds": 2.0231922999955714,
+      "draft": true,
+      "undo_redo": true,
+      "paused": true,
+      "epoch": 1
+    },
+    {
+      "injected": "renderer",
+      "recovered": true,
+      "seconds": 1.8999772000242956,
+      "draft": true,
+      "undo_redo": true,
+      "paused": true,
+      "epoch": 2
+    },
+    {
+      "injected": "browser",
+      "recovered": true,
+      "seconds": 2.5016325999749824,
+      "draft": true,
+      "undo_redo": true,
+      "paused": true,
+      "epoch": 3
+    },
+    {
+      "observer_detach_no_recovery": true,
+      "navigation_blocked": true,
+      "stale_save_rejected": true,
+      "budget_and_manual_retry": true
+    }
+  ],
+  "source_zip": {
+    "clean_zip": true,
+    "local_python": true,
+    "psutil": "7.2.2",
+    "offline_launch": true,
+    "windows_build": 26300
+  },
+  "desktop_sessions_including_initial_failure": 23,
+  "remaining_owned_processes": 0,
+  "unrelated_processes_targeted": 0,
+  "new_visible_terminal_windows_after": 0,
+  "cleanup_job_members": [],
+  "scope": "Bounded correctness and resource closure. No full-length HDR10+ deliverable or three-layer performance campaign."
+}
