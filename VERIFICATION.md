@@ -2,6 +2,8 @@
 
 ## Phase 3 convergence
 
+A clean Git for Windows extraction exposed a source-identity mismatch when reopening the verified 316-picture master. Pinning the join coordinator's checkout line endings restored exact receipt reuse in 18.000 s. All 12 protected files retained their bytes, file IDs and modification times. The eight-stage integrated matrix was repeated with the checkout regression fixture. [Matched Windows checkout results](docs/benchmarks/convergence/ledger-003.json).
+
 The continuation of draft #27 passed the full local offline Windows suite (335 Python tests in 117.363 s, zero skips) and all 41 JavaScript tests. The final cross-phase matrix passed all eight stages, including actual native rewind and source-timebase checks, WARP device-loss fallback and a process-limited allocation failure. Each stage left zero owned processes. Two original projects and their 31 linked files matched the retained SHA-256 manifest. The local daily-editing MSI still matches the #26 artifact. [Continuation matrix and exact binaries](docs/benchmarks/convergence/continuation-matrices.json) · [Chronological ledger](docs/benchmarks/convergence/ledger-002.json).
 
 On the original mixed project, cancellation and restart produced 316 independently verified UHD60 Main10 pictures, 316 HDR10+ records and 252,800 original sample positions per channel. Separate late-camera slots failed the unchanged 50 dB floor. The instrumented playback captures attributed the late experimental fence to the video-codec queue. A graphics-scoped completion event gave no useful lead. The three-layer ordinary timing, full master and sustained reliability gates remain open. [Physical measurements, failures and next gates](docs/PHASE_3_CONVERGENCE.md#continuation-from-63340d3).

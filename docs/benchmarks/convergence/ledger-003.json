@@ -1,0 +1,173 @@
+{
+  "series": "Phase 3 convergence",
+  "volume": 3,
+  "continues": {
+    "commit": "37158e474aae44601953a050a880ec835c629c7d",
+    "path": "docs/benchmarks/convergence/ledger-002.json",
+    "git_blob_contents_sha256": "8fa674f64d0edc99869ffbb4759e29ffd6118fa0c9809a8657f8b84df00bd4bd"
+  },
+  "cycle": "A9",
+  "phases": [
+    "3A",
+    "3B",
+    "3C"
+  ],
+  "hypothesis": "A clean Git for Windows checkout can revalidate an existing verified mixed master.",
+  "method": "Extract all tracked source files with git -c core.autocrlf=true checkout-index into a fresh private directory and run the original-project coordinator with the three prior scene stores. Compare master, receipt, project and checkpoint identities, timestamps and bytes before and after each run.",
+  "control": {
+    "source_head": "37158e474aae44601953a050a880ec835c629c7d",
+    "windows_git_autocrlf": true,
+    "coordinator_checkout_sha256": "fbc06e9266c9cb226e54a05e0e735a0f8fd28f6b84af6ff98ac186965edf8427",
+    "process_exit": 1,
+    "elapsed_seconds": 17.421,
+    "reused_existing_master": false,
+    "original_immutable_files_and_master": 12,
+    "all_bytes_file_ids_and_mtimes_equal": true,
+    "master_sha256": "57abde87553cad491a9660b55be7da4aa69fecf781ec5ee90d40cc17f59cba36",
+    "forced_members": 0,
+    "survivors": 0
+  },
+  "candidate": {
+    "source_head": "37158e474aae44601953a050a880ec835c629c7d",
+    "windows_git_autocrlf": true,
+    "coordinator_checkout_sha256": "12a41fc7828bae62807d48adfd889f2163ad662df975a6c6e0d1b6fb3e589149",
+    "process_exit": 0,
+    "elapsed_seconds": 18.0,
+    "reused_existing_master": true,
+    "original_immutable_files_and_master": 12,
+    "all_bytes_file_ids_and_mtimes_equal": true,
+    "master_sha256": "57abde87553cad491a9660b55be7da4aa69fecf781ec5ee90d40cc17f59cba36",
+    "forced_members": 0,
+    "survivors": 0
+  },
+  "change": "Pin exact coordinator bytes with Git text eol=lf. Production Python, JavaScript and native sources are identical to the predecessor. No encoder or admission change.",
+  "checkout_attributes_git_blob": "bc78e228b13eb1a62211540b12e57c56d5bebfa3",
+  "matrix": {
+    "commit": "37158e474aae44601953a050a880ec835c629c7d",
+    "source_diff_sha256": "bbc017d38c93821b92f0e778a4a58f863a663350ea302bf73fcaeb43d8aadc9f",
+    "application_fingerprint": "6d6fcec60c7068e135140cd8bc8bec59cafa9b75e81b350e38b1ed8e5e13f07f",
+    "python": "3.11.9",
+    "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "harness_sha256": "ca6f1f324ddcec68d917a37fd0668e2396ed24aa365c858b15186448b260fd44",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 18.299,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 24,
+        "log_sha256": "778d3e31ac20ef1100391e1957eb8514021f87776e82be5e31e0faeb4c235a87"
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.085,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 31,
+        "log_sha256": "82a8b157e8412865137c5577d3deee5b54da19fe185be8775138069b6cd1a193"
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 3.52,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 16.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 44,
+        "log_sha256": "708e86da685c1557b0c339dea506cded41749a802a44465be9698ed4f5fadd44"
+      },
+      {
+        "name": "limited-commit-recovery",
+        "exit": 0,
+        "seconds": 0.477,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "log_sha256": "fcc7ae1d5f898091595bae3d2c68b51be7e38a7fab7b14fde30db6c967289899",
+        "pressure": {
+          "allocation_denied": true,
+          "win32_error": 1455,
+          "private_bytes_before_request": 12427264,
+          "process_limit_bytes": 83886080,
+          "requested_commit_bytes": 134217728,
+          "child_exit": 73,
+          "old_master_sha256": "8eef3c2d1ad49e2048641ab3c7381811d93a87459d1072a0a50d3a55c25a70ed",
+          "reclaimed": 1,
+          "retry_clean": true,
+          "survivors": 0,
+          "job_members_at_child_exit": 1,
+          "natural_drain_ms": 31.0
+        }
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.435,
+        "roles_at_command_exit": [],
+        "drain_ms": 0.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "log_sha256": "64d47eb0f6fbb9aad0fc5ded238cb8c8fdd06ac6d9d05b01f0efaa10bb76df71"
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 9.203,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "tests": 1,
+        "log_sha256": "376bbd5f886b41b20ec93e7df1aac382891a5ff4398bcd477c9378747496c66b"
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.494,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "log_sha256": "fec3ae4d1f0d4c7a0809d2898c19ccdfd22abd2690717c58001588d66ef8e1b6"
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.911,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0,
+        "log_sha256": "5182c50a508faa21cb25eefd4e7ad17916a18c8e8ad036c614edbcf49434838d"
+      }
+    ],
+    "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4"
+  },
+  "matrix_external_wall": {
+    "exit": 0,
+    "seconds": 39.755
+  },
+  "disposition": "Accept. Clean checkout revalidated the same master. The complete development gates remain open."
+}

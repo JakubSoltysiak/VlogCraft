@@ -63,6 +63,8 @@
 
 The completed rows identify development checkpoints. Release readiness is assessed separately.
 
+The original mixed delivery now reopens from a clean Git for Windows checkout with its exact existing receipt. Its portability fixture runs with the original-plan export tests. [Checkout regression and correction](docs/benchmarks/convergence/ledger-003.json).
+
 The latest [cross-phase continuation](docs/PHASE_3_CONVERGENCE.md#continuation-from-63340d3) qualifies the bounded 316-picture original photograph/camera delivery and its restart. Two measured camera ranges still fail the per-picture floor. The ordinary playback pair, full-project assembly and sustained reliability gates retain their previous order. The [first ledger volume](docs/benchmarks/convergence/ledger.json) and its [continuation](docs/benchmarks/convergence/ledger-002.json) preserve the successful and rejected trials.
 
 Use the canonical branch for new work. Playback fence research remains separately reviewable in #21. The canonical branch contains the full export, editor, setup and workspace histories from #22–25. [Qualification](docs/DEVELOPMENT_3_6_BASELINE.md) · [Eventual merge sequence](docs/DEVELOPMENT_3_6_AUDIT.md).

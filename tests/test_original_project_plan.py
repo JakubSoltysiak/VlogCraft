@@ -12,6 +12,11 @@ from export_scratch import lease
 
 
 class OriginalProjectPlanTests(unittest.TestCase):
+    def test_receipt_bound_join_source_has_canonical_checkout_bytes(self):
+        source = (ROOT / 'benchmarks/phase3a_mixed_join.py').read_bytes()
+        self.assertEqual(source, source.replace(b'\r\n', b'\n'),
+                         'Windows checkout changed the source identity used by existing join receipts')
+
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
