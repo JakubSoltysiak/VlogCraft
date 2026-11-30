@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -9,6 +10,56 @@ import export_scratch
 
 
 class ExportScratchTests(unittest.TestCase):
+    def test_denied_catalog_publication_removes_unregistered_scratch_and_allows_retry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            work, output = root / 'work', root / 'delivery'
+            output.mkdir()
+            destination = output / 'final.mp4'
+            destination.write_bytes(b'validated previous master')
+            replace = os.replace
+
+            def deny_entry(source, target):
+                target = Path(target)
+                if target.parent.name == 'export-ownership' and target.suffix == '.json':
+                    raise PermissionError('injected export scratch catalog publication denial')
+                return replace(source, target)
+
+            with patch('os.replace', side_effect=deny_entry):
+                with self.assertRaisesRegex(PermissionError, 'injected export scratch catalog publication denial'):
+                    with export_scratch.create(work, destination):
+                        self.fail('Export started without a catalog entry')
+            self.assertEqual(list(output.iterdir()), [destination])
+            self.assertEqual(list(export_scratch.catalog(work).iterdir()), [])
+            self.assertEqual(export_scratch.clear(work, []), 0)
+            with export_scratch.create(work, destination) as scratch:
+                self.assertEqual(export_scratch.clear(work, []), 0)
+                (scratch / 'delivery.partial.mp4').write_bytes(b'retry scratch')
+            self.assertFalse(scratch.exists())
+            self.assertEqual(list(export_scratch.catalog(work).iterdir()), [])
+            self.assertEqual(destination.read_bytes(), b'validated previous master')
+
+    def test_unregistered_cleanup_preserves_foreign_file_added_during_catalog_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            foreign = []
+
+            def deny_entry(source, target):
+                scratch = root / ('.vlogcraft_' + Path(target).stem)
+                path = scratch / 'linked-original.mp4'
+                path.write_bytes(b'foreign source')
+                foreign.append(path)
+                raise PermissionError('injected catalog failure after foreign file appeared')
+
+            with patch('os.replace', side_effect=deny_entry):
+                with self.assertRaisesRegex(PermissionError, 'injected catalog failure'):
+                    with export_scratch.create(root, root / 'final.mp4'):
+                        self.fail('Export started without a catalog entry')
+            self.assertEqual(len(foreign), 1)
+            self.assertEqual(foreign[0].read_bytes(), b'foreign source')
+            self.assertEqual(list(foreign[0].parent.iterdir()), foreign)
+            self.assertEqual(list(export_scratch.catalog(root).iterdir()), [])
+
     def test_export_cleanup_excludes_active_job_and_foreign_file(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

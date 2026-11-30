@@ -80,6 +80,32 @@ def read_entry(entry):
     return path
 
 
+def _discard_unregistered(scratch, directory, marker, owner):
+    if not plain(scratch) or not os.path.samestat(scratch.stat(), directory):
+        return
+    if owner is not None and plain(marker):
+        info=marker.stat()
+        if info.st_nlink==1 and os.path.samestat(info,owner):
+            marker.unlink()
+    # An unregistered directory never belongs to the recursive cleaner.
+    # Removing it only when empty preserves any files added by another actor.
+    scratch.rmdir()
+
+
+def _write_entry(entry, record):
+    staging=None
+    try:
+        # Keep the temporary name short for existing deep Windows workspaces.
+        with tempfile.NamedTemporaryFile(dir=entry.parent,delete=False) as pending:
+            staging=Path(pending.name)
+            pending.write(json.dumps(record).encode())
+            pending.flush()
+            os.fsync(pending.fileno())
+        staging.replace(entry)
+    finally:
+        if staging is not None:staging.unlink(missing_ok=True)
+
+
 @contextmanager
 def create(work, destination):
     root=catalog(work)
@@ -88,22 +114,29 @@ def create(work, destination):
     scratch=parent/('.vlogcraft_'+token)
     entry=root/(token+'.json')
     lock=root/(token+'.lock')
-    scratch.mkdir()
+    marker=scratch/'.vlogcraft-owner'
     try:
         with lease(lock) as owned:
             if not owned:raise RuntimeError('Could not lease export scratch')
-            (scratch/'.vlogcraft-owner').write_text(token,encoding='ascii')
+            scratch.mkdir()
             info=scratch.stat()
-            with tempfile.NamedTemporaryFile(dir=root,delete=False) as pending:
-                pending.write(json.dumps({'parent':str(parent),'identity':[info.st_dev,info.st_ino]}).encode())
-            Path(pending.name).replace(entry)
+            owner=None
+            registered=False
             try:
+                with marker.open('x',encoding='ascii') as handle:
+                    owner=os.fstat(handle.fileno())
+                    handle.write(token)
+                record={'parent':str(parent),'identity':[info.st_dev,info.st_ino]}
+                _write_entry(entry,record)
+                registered=True
                 yield scratch
             finally:
                 # Use the same recorded identity for normal shutdown, including
                 # cancellation. Files inserted or linked into scratch are retained.
                 try:
-                    if read_entry(entry)==scratch and owned_files(scratch):
+                    if not registered:
+                        _discard_unregistered(scratch,info,marker,owner)
+                    elif read_entry(entry)==scratch and owned_files(scratch):
                         shutil.rmtree(scratch)
                 except OSError:
                     # A file held by a process can be reviewed from Storage later.
