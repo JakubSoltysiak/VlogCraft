@@ -28,7 +28,7 @@ import timing
 ROOT = Path(__file__).resolve().parents[1]
 # Complete implementation pin from the published 4d3f6ca late-camera cohort.
 # The read-only coordinator can revalidate its artifacts after the raster audit changes.
-LEGACY_IMPLEMENTATION_SHA256 = 'f25a3a78fd8354b5f25bfb85de7ec3ba86d9ab5ddd6608fd2defd0dbc6e9dbc6'
+LEGACY_IMPLEMENTATION_SHA256 = 'b6743655e76cfe36b303d7b8f80ec7cc91eb09643570b9ed611c19fea8f71950'
 
 
 def describe(state, segment_frames):
