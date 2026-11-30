@@ -196,12 +196,12 @@ def run(project, *, explicit=True):
                 busy = any(job['status'] == 'rendering' for job in server.JOBS.values())
             if busy and not window.create_confirmation_dialog('Background work', 'Stop active jobs and close this project?'):
                 return
-            allow_close.set();recovery.model.closing=True
+            allow_close.set();recovery.release_view()
             window.destroy()
         except Exception:
             logging.exception('Closing project')
             if window.create_confirmation_dialog('Close project', 'The editor could not confirm its save. Close anyway?'):
-                allow_close.set();recovery.model.closing=True
+                allow_close.set();recovery.release_view()
                 window.destroy()
         finally:
             closing.release()

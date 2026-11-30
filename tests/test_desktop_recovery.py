@@ -53,6 +53,25 @@ class RecoveryTests(unittest.TestCase):
         host=r.WindowsRecovery.__new__(r.WindowsRecovery)
         host.cache=self.root/'unavailable';host.started=__import__('time').perf_counter();host.log_guard=threading.Lock()
         with self.assertLogs(level='ERROR'):host.event('process_failed',exit_code=1)
+    def test_close_releases_control_on_ui_thread_before_waiting_for_its_browser(self):
+        for acknowledged in (True,False):
+            with self.subTest(acknowledged=acknowledged):
+                host=r.WindowsRecovery.__new__(r.WindowsRecovery)
+                host.model=SimpleNamespace(closing=False)
+                calls=[]
+                def invoke(fn):
+                    self.assertTrue(host.model.closing)
+                    calls.append('ui');fn()
+                def wait(seconds):
+                    self.assertEqual(calls,['ui','dispose']);self.assertEqual(seconds,3)
+                    return acknowledged
+                host.browser_released=SimpleNamespace(wait=wait)
+                host.control=SimpleNamespace(IsDisposed=False,Dispose=lambda:calls.append('dispose'))
+                host.window=SimpleNamespace(native=SimpleNamespace(Invoke=invoke))
+                host.event=lambda name,**fields:calls.append((name,fields))
+                with patch.dict('sys.modules',{'System':SimpleNamespace(Action=lambda fn:fn)}):
+                    host.release_view()
+                self.assertEqual(calls[-1],('webview_disposed_before_exit',{'browser_released':acknowledged}))
     def test_queued_ui_callback_is_ignored_after_close(self):
         host=r.WindowsRecovery.__new__(r.WindowsRecovery);host.model=SimpleNamespace(closing=False)
         queued=[];called=[]

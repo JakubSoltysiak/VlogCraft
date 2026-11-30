@@ -158,6 +158,7 @@ class WindowsRecovery:
         self.log_guard=threading.Lock();self.control=None;self.handlers=[];self.token=0;self.allowed_navigation=0
         self.timer=None;self.worker=None;self.attempts=[];self.overlay=None;self.last_failure_browser=False
         self.initial_ready=threading.Event()
+        self.browser_released=threading.Event()
         self.model=Recovery(server,cache,self.event);self.model.phase='loading'
 
     def event(self,name,**data):
@@ -185,6 +186,7 @@ class WindowsRecovery:
         control=self.window.native.webview
         if self.control is not None and self.control.Equals(control):return
         self.detach();self.control=control;self.token+=1;token=self.token;core=control.CoreWebView2
+        self.browser_released.clear()
         def bind(target,name,handler):
             getattr(target,name).__iadd__(handler);self.handlers.append((target,name,handler))
         def failed(sender,args):
@@ -195,6 +197,7 @@ class WindowsRecovery:
         def browser_exited(sender,args):
             if token!=self.token:return
             kind=str(args.BrowserProcessExitKind);self.event('browser_exited',kind=kind,closing=self.model.closing)
+            if self.model.closing:self.browser_released.set()
             if not self.model.closing and kind!='Normal':self.recover(True)
         def navigating(sender,args):
             if token!=self.token:return
@@ -271,6 +274,23 @@ class WindowsRecovery:
 
     def hide(self):
         if self.overlay:self.overlay[0].Visible=False
+
+    def release_view(self):
+        # Called from the close worker only after save and active-job approval.
+        # Keep the WinForms message pump running to receive BrowserProcessExited.
+        from System import Action
+        self.model.closing=True
+        control=self.control
+        if control is None:return
+        form=self.window.native
+        try:
+            def dispose():
+                if not control.IsDisposed:
+                    control.Dispose()
+            form.Invoke(Action(dispose))
+            self.event('webview_disposed_before_exit',browser_released=self.browser_released.wait(3))
+        except Exception as error:
+            self.event('webview_shutdown_failed',exception_type=type(error).__name__)
 
     def close(self):
         self.model.closing=True
