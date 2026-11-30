@@ -260,10 +260,15 @@ jobs:
       # No experimental dependency binaries are uploaded.
   package:
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 45
     needs: regression
+    env:
+      PREVIOUS_RELEASE_SOURCE: 9eb1160bf8569a277febafc27b01d411eb21c971
+      PREVIOUS_RELEASE_VERSION: '3.5.7'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.11"
@@ -289,13 +294,44 @@ jobs:
         run: python tools/setup_architecture_lab.py --component zig --component ffmpeg-shared --build-native --build-project-export
       - name: Build Windows installer
         run: python packaging/build_windows.py --experimental-native --experimental-project-export
-      - name: Validate MSI lifecycle and retained data
+      - name: Build the previous Studio release from its installed-qualification commit
+        shell: pwsh
+        run: |
+          $priorSource = Join-Path $env:RUNNER_TEMP 'vlogcraft-prior'
+          $archive = Join-Path $env:RUNNER_TEMP 'vlogcraft-prior.tar'
+          $priorTools = Join-Path $priorSource 'build/tools/architecture'
+          $wix = (Resolve-Path build/tools/wix).Path
+          New-Item -ItemType Directory -Path $priorSource | Out-Null
+          git archive --format=tar --output=$archive $env:PREVIOUS_RELEASE_SOURCE
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tar -xf $archive -C $priorSource
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force -Path $priorTools | Out-Null
+          Copy-Item -Path 'build/tools/architecture/zig-*.zip', 'build/tools/architecture/ffmpeg-*.7z' -Destination $priorTools
+          Push-Location $priorSource
+          try {
+            python -m venv build/prior-venv
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $priorPython = (Resolve-Path build/prior-venv/Scripts/python.exe).Path
+            & $priorPython -m pip install -r packaging/requirements.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $priorPython tools/setup_architecture_lab.py --component zig --component ffmpeg-shared --build-native
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $priorPython packaging/build_windows.py --wix $wix --experimental-native
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Pop-Location
+          }
+      - name: Validate clean MSI lifecycle, previous release upgrade and retained data
         env:
           PYTHONUTF8: "1"
         shell: pwsh
         run: |
-          $msi=Get-ChildItem release -Filter *.msi | Select-Object -First 1
-          python tests/windows_release.py $msi.FullName build/qa/lifecycle
+          $version = python -c "from app_version import VERSION; print(VERSION)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $msi = "release/VlogCraft-Studio-${version}-x64.msi"
+          $prior = Join-Path $env:RUNNER_TEMP "vlogcraft-prior/release/VlogCraft-Studio-${env:PREVIOUS_RELEASE_VERSION}-x64.msi"
+          python tests/windows_release.py $msi build/qa/lifecycle --previous-msi $prior --previous-version $env:PREVIOUS_RELEASE_VERSION --candidate-version $version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/verify_bundle.py dist/VlogCraftStudio build/qa/bundle.json --installed "$env:LOCALAPPDATA/Programs/VlogCraft Studio"
       - name: Record installer verification
@@ -305,12 +341,22 @@ jobs:
           $report = [ordered]@{
             checkout = (git rev-parse HEAD)
             msi_sha256 = $lifecycle.msi_sha256
-            install_preserved_projects_settings = $lifecycle.upgrade_preserved_projects_settings
-            previous_release_upgrade_exercised = $false
+            installed_product_code = $lifecycle.installed_product_code
+            installed_product_version = $lifecycle.installed_product_version
+            install_preserved_projects_settings = $lifecycle.install_preserved_projects_settings
             reinstall_preserved_projects_settings = $lifecycle.reinstall_preserved_projects_settings
             uninstall = $lifecycle.uninstall_preserved_projects_settings
             removed_shortcuts = $lifecycle.removed_executable_shortcuts
             verified_shortcut_count = @($lifecycle.shortcuts).Count
+            previous_release_source = $env:PREVIOUS_RELEASE_SOURCE
+            previous_release_version = $lifecycle.previous_release_version
+            previous_release_product_code = $lifecycle.previous_release_product_code
+            previous_release_msi_sha256 = $lifecycle.previous_release_msi_sha256
+            previous_release_upgrade_exercised = $lifecycle.previous_release_upgrade_exercised
+            previous_release_registration_removed = $lifecycle.previous_release_registration_removed
+            upgrade_preserved_projects_settings = $lifecycle.upgrade_preserved_projects_settings
+            upgrade_protected_file_count = $lifecycle.upgrade_protected_file_count
+            upgrade_verified_shortcut_count = $lifecycle.upgrade_verified_shortcut_count
           }
           $report | ConvertTo-Json | Set-Content -Encoding utf8 build/qa/installer-receipt.json
       - name: Upload sanitized Windows qualification receipts
