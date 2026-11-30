@@ -298,5 +298,26 @@ jobs:
           python tests/windows_release.py $msi.FullName build/qa/lifecycle
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/verify_bundle.py dist/VlogCraftStudio build/qa/bundle.json --installed "$env:LOCALAPPDATA/Programs/VlogCraft Studio"
+      - name: Record installer verification
+        shell: pwsh
+        run: |
+          $lifecycle = Get-Content -Raw build/qa/lifecycle/lifecycle.json | ConvertFrom-Json
+          $report = [ordered]@{
+            checkout = (git rev-parse HEAD)
+            msi_sha256 = $lifecycle.msi_sha256
+            upgrade = $lifecycle.upgrade_preserved_projects_settings
+            uninstall = $lifecycle.uninstall_preserved_projects_settings
+            removed_shortcuts = $lifecycle.removed_executable_shortcuts
+            verified_shortcut_count = @($lifecycle.shortcuts).Count
+          }
+          $report | ConvertTo-Json | Set-Content -Encoding utf8 build/qa/installer-receipt.json
+      - name: Upload sanitized Windows qualification receipts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-package-verification
+          if-no-files-found: error
+          path: |
+            build/qa/bundle.json
+            build/qa/installer-receipt.json
       # Bundled dependencies need corresponding-source review before binary distribution.
       # This job checks packaging and installation. It does not create a public release.
