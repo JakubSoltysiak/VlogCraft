@@ -74,6 +74,81 @@ def verify_workspace(page, results):
     page.locator('#helpBtn').click()
     page.wait_for_selector('#helpModal:visible')
     page.keyboard.press('Escape')
+    def command(menu, label):
+        page.click('#menu'+menu)
+        page.get_by_role('menuitem',name=label,exact=True).click()
+
+    command('Edit','Deselect all')
+    page.click('#menuEdit')
+    disabled=page.locator('#duplicateBtn')
+    assert disabled.get_attribute('aria-disabled')=='true' and 'Select a timeline clip' in disabled.inner_text()
+    page.keyboard.press('Escape')
+    clip = page.locator('.track-clip').first
+    clip.click()
+    command('Clip','Clip properties')
+    assert page.locator('details[open] [data-prop=duration]').is_visible()
+    command('Clip','Transform and effects')
+    assert page.locator('details[open] [data-prop=scale]').is_visible()
+    command('Clip','Color curves, wheels and LUT…')
+    page.wait_for_selector('dialog[open] #rgbCurve')
+    page.keyboard.press('Escape')
+    command('Clip','Source monitor…')
+    assert page.locator('#sourcePlacement').is_visible()
+    page.keyboard.press('Escape')
+    for label,expected in [('Insert from source…','insert'),('Overwrite from source…','overwrite')]:
+        command('Timeline',label)
+        assert page.locator('#sourcePlacement').input_value()==expected
+        page.keyboard.press('Escape')
+    prior=page.evaluate("JSON.stringify(state.tracks)")
+    command('Edit','Duplicate clips')
+    assert page.evaluate("JSON.stringify(state.tracks)")!=prior
+    command('Edit','Undo')
+    assert page.evaluate("JSON.stringify(state.tracks)")==prior
+    command('Edit','Redo')
+    command('Edit','Undo')
+    for label,key in [('Add video track','video'),('Add audio track','audio'),('Insert title','title')]:
+        command('Timeline',label)
+        assert page.evaluate("JSON.stringify(state.tracks)")!=prior
+        assert page.evaluate("k=>k==='title'?sel().clip.kind==='title':state.tracks.some(t=>t.type===k)",key)
+        page.click('#undoBtn')
+        assert page.evaluate("JSON.stringify(state.tracks)")==prior
+    command('Timeline','Go to start')
+    command('Timeline','Next frame')
+    assert page.evaluate('frameIndex(playhead)')==1
+    command('Timeline','Previous frame')
+    assert page.evaluate('frameIndex(playhead)')==0
+    command('Tools','Local performance diagnostics…')
+    page.wait_for_selector('#performanceModal:visible')
+    page.keyboard.press('Escape')
+    command('Tools','Project storage…')
+    page.wait_for_selector('dialog[open]')
+    page.keyboard.press('Escape')
+    for name in ('Motion presets…','Transitions…'):
+        clip.click()
+        command('Clip',name)
+        page.wait_for_selector('dialog[open]')
+        page.keyboard.press('Escape')
+    clip.click()
+    page.locator('.track-clip').nth(1).click(modifiers=['Control'])
+    assert page.evaluate('editingIds().length')==2 and page.locator('#selectionCommands').is_visible()
+    assert not page.locator('#inspectorContent [data-prop]').count()
+    command('Edit','Deselect all')
+    sample = page.context.new_cdp_session(page)
+    dpr = page.evaluate('devicePixelRatio')
+    scaling=[]
+    for factor in (1,1.25,1.5,2):
+        width,height=round(1366/factor),round(768/factor)
+        sample.send('Emulation.setDeviceMetricsOverride',dict(width=width,height=height,deviceScaleFactor=factor,mobile=False))
+        page.click('#menuView')
+        dimensions=page.locator('#commandMenu').bounding_box()
+        assert dimensions and dimensions['x']>=0 and dimensions['x']+dimensions['width']<=width+1
+        assert dimensions['y']>=0 and dimensions['y']+dimensions['height']<=height+1
+        assert page.evaluate("document.body.scrollWidth<=innerWidth && document.querySelector('.timeline-toolbar').scrollWidth<=document.querySelector('.timeline-toolbar').clientWidth+1"), (width,height)
+        scaling.append([factor,width,height])
+        page.keyboard.press('Escape')
+    sample.send('Emulation.clearDeviceMetricsOverride')
+    sample.detach()
+    (results/'display.json').write_text(json.dumps(dict(observed_dpr=dpr,webview_emulation=scaling)),encoding='utf8')
     for id_, key in [('panelResize','ArrowUp'),('inspectorResize','ArrowLeft'),('libraryResize','ArrowRight')]:
         page.locator('#'+id_).focus()
         page.keyboard.press(key)

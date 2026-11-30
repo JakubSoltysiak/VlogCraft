@@ -202,3 +202,7 @@ The owner authorized the independent P0 color slice while the stabilization gate
 | Long-form performance and memory | Open | Short export and edit runs do not close the historical playback, audio and active-memory issues. |
 
 [Report and retained attempts](docs/HDR10PLUS_EDITING.md).
+
+### Professional workspace (VC-EDIT-002)
+
+Implemented and physically exercised in the Windows source editor: application menus, adaptive panels, context-sensitive Inspector, persisted layout and four workspaces. Device-specific Windows display scaling and final distribution remain partial. [Screenshots and checks](docs/VC_EDIT_002.md)

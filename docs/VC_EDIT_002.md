@@ -21,3 +21,13 @@ The Color workspace gives picture controls and paused scopes more room. Audio en
 ## Windows verification
 
 `tests/windows_workspace.py` imports six generated color/alignment slates, captures 1366×768, 1920×1080 and 2560×1440 WebView viewports, checks project/transport identity across layouts, invokes menus and dialogs, and starts a fresh desktop host to verify saved dimensions. `--before --entrypoint` captures the same fixture with the previous source checkout. `tests/windows_editor_workflow.py` separately operates on disposable linked-project copies, verifies originals and tests actual snapped drag/linked audio ripple, undo, redo and reopen. Private project images and paths are excluded from Git.
+
+On Windows 11 Pro build 26300 the source desktop passed all seven menu checks, command disabled reasons, source placement and Inspector focus, curve and transition dialogs, duplicate/undo/redo, multiple selection, timeline navigation, panel resizing and restart persistence. Six generated slates produced an identical edit for each image pair. At 1366×768 the active 16:9 image grew from roughly 371×209 to 659×371 pixels. WebView emulation at 100%, 125%, 150% and 200% passed menu bounds and toolbar width; the OS display settings were left as configured. No owned processes survived. The linked-project smoke verified seven original file hashes.
+
+| Client viewport | Previous workspace | Redesigned workspace |
+|---|---|---|
+| 1366×768 | [Before](workspace/before-1366.png) | [After](workspace/after-1366.png) |
+| 1920×1080 | [Before](workspace/before-1920.png) | [After](workspace/after-1920.png) |
+| 2560×1440 | [Before](workspace/before-2560.png) | [After](workspace/after-2560.png) |
+
+The first development run exposed a missing static asset route. A later run found the native control’s old accessible label disagreed with the new menu label. Both were fixed. A page reload was refused by the desktop navigation guard; persistence is now verified by closing the editor cleanly and launching a new host. An earlier hosted offline run also reported a continuous-preview frame-17 mean RGB error of 7.941 against the unchanged threshold of 7. This result is retained independently of subsequent runs.
