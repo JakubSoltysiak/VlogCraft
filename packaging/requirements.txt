@@ -1,5 +1,2 @@
-pywebview==6.2.1
+-r requirements-runtime.txt
 pyinstaller==6.22.3
-pillow==13.0.0
-opencv-python-headless==5.0.0.93
-psutil==7.2.2
