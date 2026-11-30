@@ -1,5 +1,20 @@
 # VlogCraft Studio 3.6.0 Phase 3B playback and editing
 
+## Fenced copy command reduction and timing
+
+Worker `97faf8fcf443d1a153339d86e00e1ff18d68f7d4` omits unused timestamp and completion-event commands on recorder-off fenced copies. A successful producer fence still controls publication, the keyed texture is still transferred under FFmpeg’s immediate-context lock, and a completion query covers a missing or failed Signal. The shared device stays the preview default. The NV12/P010 scheduler and fence probes, exact VFR/seek and pending rewind, 12 byte-exact FP16 draws, and visible Windows handoff with 23 pixel checks, exact 115,200 PCM frames, zero underruns and cancellation during seek passed.
+
+| Ordinary recorder-off R→F, 60 seconds at 958 × 539 | Distinct FPS | Skips | Max active gap |
+|---|---:|---:|---:|
+| Frozen shared device | 59.278 | 36 | 372.032 ms |
+| Candidate independent device | 43.788 | 945 | 648.758 ms |
+
+Both arms used the original three UHD60 picture/audio layers and source offsets on Windows 11 Pro build 26300 with Radeon 890M driver 32.0.32029.2010. The preview was visible, unobscured and foreground at 120 Hz on AC. Both reached frame 3,599 with exactly 2,880,000 PCM frames, zero underruns and zero owned survivors. Both arms failed all three timing limits. The prior experimental candidate measured 43.860 FPS, 947 skips and a 660.611 ms gap in its own valid pair. The new single comparison establishes no repeatable improvement. Reversal, physical playback MSI trials, 600-second playback and editing qualification remain gated.
+
+One 12-second capture on the same worker joined 49,229 recorder events without a gap, including valid D3D11 GPU timestamps for all 1,955 submitted copies. The first incoming frame was undrawn at all seven primed rewind boundaries. All 21 incoming layers matched exact live picture identities. Their GPU timestamps bracketed **0.923–1.337 ms** (median 1.055 ms), while submission to CPU-observed fence completion took **32.712–122.491 ms** (median 71.166 ms). The matching picture was selected from 15.086 ms after enqueue to 2.235 ms before enqueue. Completion was observed 19.049–123.862 ms after selection. The cost between GPU timestamps is a small part of the measured latency. The diagnostic itself measured 44.098 FPS, 185 skips and a 729.900 ms maximum gap, with frame 719, 576,000 PCM frames, zero underruns and zero surviving owned processes.
+
+The paired DxgKrnl ETL reports zero lost buffers or events. Same-process, same-thread QPC and fence point linked the three ring fence objects to their graphics contexts at startup. Five startup signals matched a complete queue packet by context, fence object, fence point and packet identity. There were zero complete matches among the 21 late copies, so queue residency and fence reporting remain unassigned. The GPU brackets measure elapsed time on the GPU clock. The next architecture decision requires a separately verified ownership design for reducing or avoiding the copy dependency. [Sanitized ledger](benchmarks/studio-3.6.0-phase3b.json) · [Reproduction](STUDIO_3_6_0_PHASE3B_HANDOFF.md#fenced-copy-timing-follow-up).
+
 ## Exact incoming picture after a backward cut
 
 All three measured workers below preserve bounded resources, rational source selection and the shared-device default. Each valid recorder-off R→F trial used the original three-video/three-audio UHD60 workload. Every arm reached frame 3,599 with 2,880,000 PCM frames, zero underruns and zero surviving owned processes.

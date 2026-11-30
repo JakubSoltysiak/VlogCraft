@@ -1,5 +1,9 @@
 # VlogCraft Studio development qualification
 
+## 30 November 2026 — fenced copy timing
+
+On the Radeon 890M, the reduced-command candidate passed focused VFR, exact seek during a pending rewind, NV12/P010 ownership and pixel checks, and visible audio, cancellation and shutdown. The ordinary 60-second candidate reached 43.788 FPS, 945 skips and a 648.758 ms gap. The frozen shared-device arm reached 59.278 FPS, 36 skips and a 372.032 ms gap. Both reached frame 3,599 with 2,880,000 PCM frames, zero underruns and zero surviving owned processes. The first pair failed the timing gate. The 12-second diagnostic observed 21 late incoming copies across seven rewinds, with 0.923–1.337 ms between GPU timestamps. Fence reporting and queue residency for those copies remain unresolved. [Trial, source and benchmark identities](docs/STUDIO_3_6_0_PHASE3B_PLAYBACK.md#fenced-copy-command-reduction-and-timing).
+
 ## Malta Program Monitor and variable-rate proxies, 30 November 2026
 
 At sequence frame 11280 (00:03:08 at 60 fps), the saved project plays a rotated UHD H.264 source at 119/60 seconds. The other reported clip plays earlier in the timeline. Two unrelated inventory entries were offline. Both videos under investigation were available. Independent FFmpeg decoding of the portrait picture returned mean RGB intensity 6.32/255 and a 95th percentile of 13. The old proxy selected the same picture at that particular position.

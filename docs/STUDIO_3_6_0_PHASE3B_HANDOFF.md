@@ -1,8 +1,35 @@
 # Phase 3B qualification handoff
 
+## Fenced copy timing follow-up
+
+The published `fenced-copy-minimal1` cohort ends after the first ordinary pair. The candidate passed focused ownership, pixels, VFR, seek, rewind, audio and cancellation before the pair. Both arms missed the short timing thresholds. The only recorder-enabled trial measured approximately 1 ms between the incoming copy’s two GPU timestamps, with 32.712–122.491 ms from submission to CPU observation. Preserve the ETL and slot trace. The matched startup signal packets give no queue residency or fence completion time for the late copies. The shared-device default and downstream gate order remain in force. [Playback report](STUDIO_3_6_0_PHASE3B_PLAYBACK.md#fenced-copy-command-reduction-and-timing).
+
+The bounded lab trace below uses the same generated fixture and 958 × 539 active editor preview. Use a new results directory, an already prepared frozen-host clone containing the identity-checked worker, a visible foreground window on AC and no concurrent media or build activity. The named collector stops even if the application exits early.
+
+```powershell
+$trace = [IO.Path]::GetFullPath("$run/incoming-gpu.private.etl")
+if (Test-Path $trace) { throw 'Choose a fresh cohort' }
+$session = "VlogCraftPictureAttribution-$PID"
+& logman start $session -p Microsoft-Windows-DxgKrnl 0x0800C001 5 -bs 256 -nb 32 128 -o $trace -f bincirc -max 768 -ets
+if ($LASTEXITCODE) { throw 'Could not start the named graphics trace' }
+try {
+    $env:VLOGCRAFT_EXPERIMENTAL_PICTURE_HANDOFF = '1'
+    $env:VLOGCRAFT_HANDOFF_TRACE_FILE = [IO.Path]::GetFullPath("$run/slots.private.csv")
+    $env:VLOGCRAFT_STALL_CAPTURE = [IO.Path]::GetFullPath("$run/stall.private.jsonl")
+    & $py benchmarks/run_qa.py --results "$run/supervisor" --timeout 120 --status "$run/status.json" -- $py benchmarks/native_playback.py $image.diagnostic_executable $image.media "$run/playback" --seconds 12 --width 3840 --rate 60/1 --cut .5 --layers 3 --window-mode visible --trace --actual-display --native-miss-trace
+    if ($LASTEXITCODE) { throw 'Diagnostic incomplete; retain all receipts' }
+} finally {
+    & logman stop $session -ets
+    Remove-Item Env:/VLOGCRAFT_EXPERIMENTAL_PICTURE_HANDOFF,Env:/VLOGCRAFT_HANDOFF_TRACE_FILE,Env:/VLOGCRAFT_STALL_CAPTURE
+}
+& $py benchmarks/phase3b_copy_timing.py "$run/slots.private.csv" --etl $trace --output "$run/copy-timing.json"
+```
+
+Compare only complete packet matches. The reducer uses raw ETL performance-counter ticks to match signals and requires a unique ring fence fingerprint. Keep raw process, pointer and thread identities in ignored local evidence. The recorder is separate from the ordinary gate. The next architecture experiment needs direct evidence that the hardware and FFmpeg pool can support retained, synchronized cross-device sampling without whole-array ownership. The existing complete-copy and whole-array keyed-mutex probes do not establish that contract.
+
 ## Incoming handoff at synchronized source rewinds
 
-Use the retained ordinary cohort `two-slot-rewind-admission1` and worker source `d541564` as the latest measured candidate. Its first ordinary comparison failed. The retained follow-up diagnostic distinguishes source readiness from copied-picture readiness across the three longest incidents. The 12-second slot trace at `ddfc832` captured all 21 incoming copies missing their deadlines after enqueue. The next instrumented comparison should link those serials to the corresponding GPU queue packet and read the existing GPU timestamps after the fence completes. A warm/live PTS match alone is insufficient. Run the existing scheduler/fence/VFR/rewind/parity checks on any correction and start a fresh ordinary cohort using the commands below.
+The retained ordinary cohort `two-slot-rewind-admission1` used worker source `d541564`. Its first ordinary comparison failed. The retained follow-up diagnostic distinguishes source readiness from copied-picture readiness across the three longest incidents. The 12-second slot trace at `ddfc832` captured all 21 incoming copies missing their deadlines after enqueue. A warm/live PTS match alone is insufficient. Run the existing scheduler/fence/VFR/rewind/parity checks on a later correction and start a fresh ordinary cohort using the commands below.
 
 For the bounded slot trace, use the same verified host/worker clone and generated media as the focused checks. Set the private capture locations to fresh files and keep them local. Run from the qualification worktree in the same visible desktop session, on AC, with no competing media workload.
 
