@@ -30,6 +30,7 @@ from urllib.parse import parse_qs, urlparse
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from app_version import VERSION
 import export_scratch
+import editor_preferences
 import project_store
 import animation
 import timing
@@ -69,6 +70,7 @@ JOBS={'export':{'status':'idle','percent':0,'message':'','path':None,'error':Non
 DESKTOP_ACTION=None
 DESKTOP_RECOVERY=None
 EXPORT_PREFERENCES=WORK/'export-location.json'
+EDITOR_PREFERENCES=None
 PROXY_QUEUE=collections.deque()
 CURRENT_PROCESS={'export':None,'proxy':None}
 NATIVE_PROJECT_RUNTIME=None
@@ -1006,6 +1008,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response(client_state())
             if path=='/api/app-info':
                 return self.json_response({'version':VERSION})
+            if path=='/api/editor-preferences':
+                return self.json_response(editor_preferences.read(EDITOR_PREFERENCES or WORK/'editor-preferences'))
             if path=='/api/performance/status':return self.json_response(PERFORMANCE_DIAGNOSTICS.status() if PERFORMANCE_DIAGNOSTICS else {'status':'unavailable'})
             if path=='/api/native/capabilities':return self.json_response(NATIVE_PLAYBACK.capabilities() if NATIVE_PLAYBACK else {'available':False,'experimental':True})
             if path=='/api/desktop/recovery':return self.json_response(DESKTOP_RECOVERY.model.status() if DESKTOP_RECOVERY else {'epoch':0,'phase':'browser','restore':None})
@@ -1105,7 +1109,7 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/' or path=='/index.html':return self.file_response(WEB/'index.html','text/html; charset=utf-8')
             if path in ('/branding/vlogcraft-approved.ico',*(f'/branding/vlogcraft-{n}.png' for n in (16,24,32,48,64,128,256))):
                 return self.file_response(WEB/path.lstrip('/'))
-            if path in ('/app.js','/color.js','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
+            if path in ('/app.js','/color.js','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
                 return self.file_response(WEB/path.lstrip('/'))
             return self.json_response({'error':'Not found'},404)
         except (BrokenPipeError,ConnectionAbortedError,ConnectionResetError):return
@@ -1140,6 +1144,8 @@ class Handler(BaseHTTPRequestHandler):
         path=urlparse(self.path).path
         try:
             data=self.read_json()
+            if path=='/api/editor-preferences':
+                return self.json_response(editor_preferences.write(EDITOR_PREFERENCES or WORK/'editor-preferences',data))
             if path=='/api/color/validate':
                 import color_management
                 return self.json_response({'color':color_management.validate_output(data.get('color'))})
@@ -1310,7 +1316,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response({'ready':True})
             if path=='/api/desktop':
                 if DESKTOP_ACTION is None:raise ValueError('Open the desktop application')
-                return self.json_response(DESKTOP_ACTION(data.get('action')))
+                return self.json_response(DESKTOP_ACTION(data))
             if path=='/api/relink':
                 aid=data.get('assetId')
                 paths=choose_files()

@@ -6880,9 +6880,9 @@
       "cause": "The old binding checked the historical Phase 3A measurement against changed Phase 3B source. CI now verifies Phase 3A using its archived commit, then checks the new record."
     }
   ],
-  "source_fingerprint": "ad05c66b88ab4876b6bfaba9f01a72d21132dd0018f1be42a443297d86a0f5af",
+  "source_fingerprint": "7b57d07bc941c42d94c15b5b16cff217ba68da90c2eb9e7c889d97c9f4db8c46",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "3bc3c09aee73ec1bac28dd1f1fec2c5e7b40690ab6001ce3d70e3303f233442b",
+  "benchmark_protocol_fingerprint": "50145f3ad3ccdb6068d886950190c1a5a6085274c8f5e08fd654a06fe42c6142",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -85105,5 +85105,14 @@
     "receipt": "docs/benchmarks/malta-preview-clock.json",
     "receipt_sha256": "4b852df927063dec3a4f2de2f0411b792d032c31f20ca2f25c831849e31e3a48",
     "test_code": "97564c2a99a45bb2a982fca737c2ff57c89da1a84a0390053eff0982ebb680a3"
+  },
+  "media_editing_windows": {
+    "linked_pair_start_frame_before": 360,
+    "linked_pair_start_frame_after": 660,
+    "original_projects_unchanged": 2,
+    "exercised_media_unchanged": 5,
+    "switch_during_export_verified_frames": 240,
+    "archive_selection_ripple": "docs/VC_EDIT_001.md",
+    "scope": "source WebView2, offline, real project copies and generated switcher export"
   }
 }

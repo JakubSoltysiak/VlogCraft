@@ -10,6 +10,8 @@
 
 ## P0 real-world editing and HDR10+ — 21 November 2026
 
+- [x] **VC-EDIT-001, library and switcher scope.** Focus-aware media removal, Escape, responsive tiles and List, persistent Auto-Append, linked ripple insert and desktop switching passed physical Windows workflow checks on disposable projects. General cross-track editing, configurable shortcuts and markers remain open. [Acceptance and installer identity](docs/VC_EDIT_001.md#packaged-windows-qualification) · [Independent editor draft](https://github.com/JakubSoltysiak/VlogCraft/pull/23)
+
 - [x] **Variable-rate portrait proxy timing.** On the saved Malta edit, corrected proxies preserve all 370 source picture timestamps and remove 246 incorrect timeline selections. Both investigated clips presented pictures in the physical Windows editor. The very dark frame at 00:03:08 also occurs in the original. [Playback verification](VERIFICATION.md#malta-program-monitor-and-variable-rate-proxies-30-november-2026)
 
 [Draft PR #13](https://github.com/JakubSoltysiak/VlogCraft/pull/13) is stacked on #12. The earlier acceptance covers the owner’s first-project findings from issues #9 and #10. [3.5.6 qualification](docs/STUDIO_3_5_6_HDR10PLUS.md), [3.5.5 qualification](docs/STUDIO_3_5_5.md).
@@ -274,6 +276,8 @@ Owner-authorized P0 foundation update,16November2026: [scope/results](docs/HDR_C
 ## P2 — Remaining professional editing functions (not at the expense of 4K60)
 
 - [ ] **VC-EDIT-001 — Timeline quality-of-life.** Persistent cross-session undo history, markers, named sequences, configurable shortcuts, clip clipboard, full cross-track ripple rules, precision frame stepping, edit-point navigation, keyboard-driven trimming and timeline snapping.
+  - [x] Focus-scoped Media Library Delete and Escape, undoable archive/restore, adaptive square Grid and compact List, and a keyboard/pointer panel divider.
+  - [x] Persistent Auto-Append toggle, explicit Source Monitor placement, exact snapped library drops, atomic linked ripple insertion and original-project integrity on disposable Windows copies. [Scope and evidence](docs/VC_EDIT_001.md).
 - [ ] **VC-EDIT-002 — Professional nesting.** Reusable independent nested sequences/tabs, proper parent effects, nesting round trips and reliable linked source audio behavior.
 - [ ] **VC-EDIT-003 — Keyframes and effects.** Better graph editor, anchors, crop and arbitrary/Bezier masks, mask paths/tracking, blend modes, alpha matte, chroma spill removal, blur and motion blur, transform interpolation, sophisticated wipes/transitions and editable effect presets.
 - [ ] **VC-EDIT-004 — Advanced motion and stabilization.** Better optical flow, robust planar/perspective tracking, auto horizon/camera roll, occluded wildlife handling, rolling shutter correction and optional metadata-based gyro stabilization **only when compatible motion metadata exists**.

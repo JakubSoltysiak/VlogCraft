@@ -83,13 +83,7 @@ function setupStudio() {
   };
   $('stopProxy').onclick = () => request('job/cancel','POST',{job:'proxy'}).catch(e => toast(e.message,true));
   if (state.desktop) {
-    $('projectMenu').hidden = false;
-    $('projectMenu').onchange = async e => {
-      const action = e.target.value;
-      e.target.selectedIndex = 0;
-      try { await flushSave(); await request('desktop','POST',{action}); }
-      catch (error) { toast(error.message,true); }
-    };
+    setupProjectSwitcher();
     $('linkBtn').onclick = $('firstImport').onclick = async () => {
       try { const result = await request('desktop','POST',{action:'media'}); if(result.paths.length) await importNative(result.paths); }
       catch(error) { toast(error.message,true); }

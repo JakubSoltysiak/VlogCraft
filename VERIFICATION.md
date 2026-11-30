@@ -1,5 +1,11 @@
 # VlogCraft Studio development qualification
 
+## 3.6.0 Media Library and linked insert
+
+A separate offline Windows Installer administrative deployment passed the real-project editing workflow, the desktop project switcher and the 27 Program Monitor observations. All 240 pictures decoded from an export started before switching projects. Search, pins, missing-location recovery, Save/Discard/Cancel, restart and clear confirmation passed. [Installer identity, scope and initial observer failures](docs/VC_EDIT_001.md#packaged-windows-qualification)
+
+The [VC-EDIT-001 evidence](docs/VC_EDIT_001.md#qualification) covers command and local HTTP tests, trusted browser drag, and visible source WebView2 sessions on disposable copies of both owner projects. The linked camera picture and audio moved by exactly 300 frames on a 60 fps timeline, the soundtrack held its position, and the saved edit survived a new host. The two original project files and five exercised media files retained their SHA-256 values.
+
 ## Malta Program Monitor and variable-rate proxies, 30 November 2026
 
 At sequence frame 11280 (00:03:08 at 60 fps), the saved project plays a rotated UHD H.264 source at 119/60 seconds. The other reported clip plays earlier in the timeline. Two unrelated inventory entries were offline. Both videos under investigation were available. Independent FFmpeg decoding of the portrait picture returned mean RGB intensity 6.32/255 and a 95th percentile of 13. The old proxy selected the same picture at that particular position.
