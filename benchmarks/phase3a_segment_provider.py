@@ -119,17 +119,23 @@ def audit_original(state, span, candidate, work, timeout, cancelled, *, clock=No
         origin = span.first-clock['independent_prefix_frames']
         seek = Fraction(clock['independent_seek'])
         input_hashes = read_raster_hashes(work/'raster-0.sha256',span.pictures)
-    raw = canonical_command(state,span.first,span.last,span.rate,work,origin=origin,seek=seek)
+    opaque_camera = bool(clock and clock['source_orientation']
+                         and clock['source_dimensions'][0]*height != clock['source_dimensions'][1]*width)
+    raw = canonical_command(state,span.first,span.last,span.rate,work,origin=origin,seek=seek,
+                            opaque_camera=opaque_camera)
     deadline = monotonic()+timeout
 
     def stopping():
         return cancelled() or monotonic()>=deadline
 
+    started = perf_counter()
     with (raw_stream(raw,work,stopping) as original,
           raw_stream(decode_command(candidate),work,stopping) as decoded):
         errors, hashes = main10_errors(original,decoded,width,height,span.pictures,None,
                                        input_hashes=input_hashes,cancelled=stopping)
     quality = quality_report(errors,width,height,[(0,span.pictures)])
+    quality['raster_and_decode_audit_seconds'] = perf_counter()-started
+    quality['canonical_raster'] = 'opaque-camera' if opaque_camera else 'full-graph'
     quality['minimum_absolute_frame'] = span.first+quality['minimum_psnr_frame']
     quality['encoder_input_hashes_checked'] = len(input_hashes or ())
     if input_hashes:

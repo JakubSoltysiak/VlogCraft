@@ -16,6 +16,7 @@ import hdr10plus_master
 import hdr_render
 import mixed_continuous
 import mixed_export
+from main10_quality import canonical_command
 import native_project_plan
 from native_project_render import camera_raster_input, export_native
 from native_project_verification import verify_audio, verify_source_clocks
@@ -124,6 +125,54 @@ class MixedExportTests(unittest.TestCase):
         raw = subprocess.run(["ffmpeg","-v","error","-i",camera["path"],"-frames:v","1","-pix_fmt","nv12",
                               "-f","rawvideo","-"], check=True, capture_output=True).stdout
         return state,plan,raw
+
+    def test_neutral_camera_audit_matches_full_managed_raster(self):
+        state = self.state(128,72)
+        camera = state["assets"][0]
+        for transfer, encoder in (("bt709", "libx264"), ("smpte2084", "libx265")):
+            pq = transfer == "smpte2084"
+            primaries = "bt2020" if pq else "bt709"
+            matrix = "bt2020nc" if pq else "bt709"
+            pixel_format = "yuv420p10le" if pq else "yuv420p"
+            camera.update(codec="hevc" if pq else "h264", colorPrimaries=primaries,
+                          colorTransfer=transfer, colorSpace=matrix, pixelFormat=pixel_format)
+            encoder_options = ["-x265-params","pools=1:frame-threads=1"] if pq else []
+            subprocess.run(["ffmpeg","-v","error","-y","-f","lavfi","-i","testsrc2=s=128x72:r=60:d=1",
+                            "-vf","setpts=4*floor(N/3)+mod(N\\,3)","-fps_mode","vfr",
+                            "-c:v",encoder,"-preset","ultrafast","-threads:v","1",*encoder_options,
+                            "-pix_fmt",pixel_format,"-chroma_sample_location","left",
+                            "-color_primaries",primaries,"-color_trc",transfer,"-colorspace",matrix,
+                            "-color_range","tv",camera["path"]],check=True,capture_output=True)
+            for rotation in (0, -90):
+                for origin, seek in ((None, None), (0, Fraction(0))):
+                    with self.subTest(transfer=transfer,rotation=rotation,origin=origin):
+                        def raster(opaque):
+                            command = canonical_command(state,2,4,Fraction(60),self.root,
+                                                        origin=origin,seek=seek,opaque_camera=opaque)
+                            return subprocess.run(command,check=True,capture_output=True).stdout
+
+                        baseline = raster(False)
+                        self.assertEqual(len(baseline),128*72*3*2)
+                        self.assertEqual(raster(True),baseline)
+
+        state["tracks"][0]["clips"][0]["opacity"] = .75
+        with self.assertRaisesRegex(ValueError,"opaque neutral camera"):
+            canonical_command(state,0,2,Fraction(60),self.root,opaque_camera=True)
+
+    def test_portrait_camera_audit_keeps_the_final_picture_hold(self):
+        state, _, _ = self.recorded_fixture()
+        state["assets"][0]["rotation"] = -90
+        clip = state["tracks"][0]["clips"][0]
+        clip["end"] = 1.2
+        state["tracks"][0]["clips"] = [clip]
+        frames = []
+        for opaque in (False,True):
+            command = canonical_command(state,54,72,Fraction(60),self.root,
+                                        origin=0,seek=Fraction(0),opaque_camera=opaque)
+            frames.append(subprocess.run(command,check=True,capture_output=True).stdout)
+
+        self.assertEqual(len(frames[0]),128*72*3*18)
+        self.assertEqual(frames[0],frames[1])
 
     def test_shared_encoder_boundaries_preserve_camera_still_and_audio(self):
         state,plan,raw = self.recorded_fixture()

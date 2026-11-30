@@ -137,9 +137,9 @@ def decode_command(candidate):
             '-c:v','rawvideo','-pix_fmt','yuv420p10le','-threads:v','1','-f','rawvideo','pipe:1']
 
 
-def canonical_command(state, first, last, rate, work, *, origin=None, seek=None):
+def canonical_command(state, first, last, rate, work, *, origin=None, seek=None, opaque_camera=False):
     command = hdr_render.command(state,float(first/rate),float(last/rate),work/f'original-{first}.mov',work,
-                                 camera_context=origin,camera_seek=seek)
+                                 camera_context=origin,camera_seek=seek,opaque_camera=opaque_camera)
     return [command[0],'-xerror',*command[1:command.index('-c:v')],'-c:v','rawvideo',
             '-threads:v','1','-pix_fmt','yuv420p10le','-f','rawvideo','pipe:1']
 
@@ -153,7 +153,7 @@ def read_raster_hashes(path, pictures):
 
 
 def compare_mixed_raw(flat, candidate, plan, work, cancelled):
-    """Verify every decoded picture against the original, unoptimized picture graph."""
+    """Verify each delivery picture against an independent managed raster."""
     errors = []
     index = 0
     with raw_stream(decode_command(candidate),work,cancelled) as decoded:
@@ -163,7 +163,8 @@ def compare_mixed_raw(flat, candidate, plan, work, cancelled):
             if route == 'camera':
                 hashes = read_raster_hashes(work/f'raster-{index}.sha256',count)
                 index += 1
-            with raw_stream(canonical_command(flat,first,last,plan.fps,work),work,cancelled) as raw:
+            command = canonical_command(flat,first,last,plan.fps,work,opaque_camera=route=='camera')
+            with raw_stream(command,work,cancelled) as raw:
                 scores, _ = main10_errors(raw,decoded,plan.width,plan.height,count,None,input_hashes=hashes,
                                           cancelled=cancelled,expect_decoded_end=last==len(plan.frames))
             errors.extend(scores)
