@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -14,9 +15,30 @@ import render_engine
 import timing
 
 
+def _cache_path(path):
+    """Use extended Win32 paths for cache I/O regardless of host settings."""
+    path = os.path.abspath(path)
+    if os.name == 'nt' and not path.startswith('\\\\?\\'):
+        path = '\\\\?\\UNC\\' + path[2:] if path.startswith('\\\\') else '\\\\?\\' + path
+    return Path(path)
+
+
 class PreviewCache:
     def __init__(self,folder,*,max_files=12,max_bytes=512*1024**2):
-        self.folder=Path(folder)
+        self.folder=_cache_path(folder)
+        render_folder=Path(os.path.abspath(folder))
+        if os.name == 'nt':
+            name=str(render_folder)
+            if name.upper().startswith('\\\\?\\UNC\\'):
+                name='\\\\'+name[8:]
+            elif name.startswith('\\\\?\\'):
+                name=name[4:]
+            render_folder=Path(name)
+            # Child processes need a short working directory. Allow space for
+            # the randomly named staging folder and the renderer's artifacts.
+            if len(name.encode('utf-16-le', errors='surrogatepass'))//2 + 96 >= 260:
+                render_folder=None
+        self.render_folder=render_folder
         self.guard=threading.RLock()
         self.condition=threading.Condition(self.guard)
         self.jobs=OrderedDict()
@@ -45,6 +67,14 @@ class PreviewCache:
     def _owned(path):
         return len(path.stem)==64 and all(c in '0123456789abcdef' for c in path.stem)
 
+    @staticmethod
+    def _discard(path):
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            return False
+        return True
+
     def prepare(self,state,frame,width=1280,proxy_paths=None):
         rate=timing.rate(state['output']['fps'])
         total=timing.frame_at(render_engine.sequence_duration(state),rate)
@@ -56,7 +86,7 @@ class PreviewCache:
         with self.guard:
             if self.closed:raise ValueError('Preview service is closed')
             # Never evict a derivative that the user has explicitly linked as source.
-            self.protected={os.path.normcase(os.path.abspath(a['path'])) for a in state['assets']}
+            self.protected={_cache_path(a['path']) for a in state['assets']}
             for job in list(self.jobs.values()):
                 if job['status'] not in ('queued','rendering'):continue
                 if job['lastFrame']>total:
@@ -74,7 +104,10 @@ class PreviewCache:
                     self.jobs.move_to_end(key);self.counters['hits']+=1
                     return self.status(key)|{'cacheHit':True}
                 del self.jobs[key]
-            self.folder.mkdir(parents=True,exist_ok=True)
+            try:
+                self.folder.mkdir(parents=True,exist_ok=True)
+            except OSError as error:
+                raise ValueError(f'Cannot write preview cache: {error}') from error
             job={'id':key,'status':'queued','percent':0,'firstFrame':first,'lastFrame':last,
                  'start':float(first/rate),'end':float(last/rate),'fps':str(rate),
                  'cancel':threading.Event(),'process':None,'path':self.folder/(key+'.mp4'),
@@ -86,8 +119,9 @@ class PreviewCache:
             self.counters['misses']+=1
             pending=[j for j in self.jobs.values() if j['status'] in ('queued','rendering') and j is not job]
             if len(pending)>=2:self._cancel(pending[0])
+            job['_snapshot']=snapshot
             self._prune()
-            job['_snapshot']=snapshot;self.condition.notify()
+            self.condition.notify()
             return self.status(key)|{'cacheHit':False}
 
     def _restore(self,job):
@@ -124,24 +158,44 @@ class PreviewCache:
             if job['cancel'].is_set():return
             job['status']='rendering'
         try:
-            with tempfile.TemporaryDirectory(dir=self.folder,prefix='range-') as directory:
+            with tempfile.TemporaryDirectory(dir=self.render_folder,prefix='range-') as directory:
                 work=Path(directory);dest=work/'program.mp4'
                 render_engine.render_range(state,job['start'],job['end'],dest,work,'preview',
                                            lambda command,cwd:self._execute(job,command,cwd),
                                            lambda name:job.update(_stage=name))
-                if dest.stat().st_size>self.max_bytes:raise ValueError('Preview cache budget exceeded; choose a lower monitor resolution')
-                digest=self._digest(dest)
-                with self.guard:
-                    if job['cancel'].is_set():return
-                    os.replace(dest,job['path'])
-                    metadata={'format':preview_dependencies.FORMAT,'id':job['id'],
-                              'bytes':job['path'].stat().st_size,'sha256':digest}
-                    project_store.atomic_write(job['path'].with_suffix('.json'),json.dumps(metadata).encode())
-                    job.update(status='ready',percent=100,_fingerprint=self._stat(job['path']))
-                    self._prune()
+                size=dest.stat().st_size
+                if size>self.max_bytes:raise ValueError('Preview cache budget exceeded; choose a lower monitor resolution')
+                if self.render_folder is None:
+                    # The system temporary directory can be on another volume.
+                    # Copy to the cache volume before the final atomic rename.
+                    with tempfile.TemporaryDirectory(dir=self.folder,prefix='publish-') as staging:
+                        local=Path(staging)/dest.name
+                        shutil.copyfile(dest,local)
+                        self._publish(job,local,size)
+                else:
+                    self._publish(job,dest,size)
         except Exception as error:
             with self.guard:
                 if not job['cancel'].is_set():job.update(status='error',error=str(error))
+
+    def _publish(self,job,dest,size):
+        path=job['path'];manifest=path.with_suffix('.json')
+        metadata={'format':preview_dependencies.FORMAT,'id':job['id'],
+                  'bytes':size,'sha256':self._digest(dest)}
+        with self.guard:
+            if job['cancel'].is_set():return
+            if path in self.protected or manifest in self.protected:
+                raise ValueError('Preview cache destination is linked as a source')
+            # The movie is the last file published. A failed sidecar write
+            # cannot leave a new movie behind, and readers validate both files.
+            project_store.atomic_write(manifest,json.dumps(metadata).encode())
+            try:
+                os.replace(dest,path)
+            except OSError:
+                self._discard(manifest)
+                raise
+            job.update(status='ready',percent=100,_fingerprint=self._stat(path))
+            self._prune()
 
     def _execute(self,job,command,cwd):
         offset,weight={'video':(0,85),'audio':(85,10),'segment-mux':(95,4)}.get(job.get('_stage'),(0,85))
@@ -170,23 +224,30 @@ class PreviewCache:
                 with self.guard:job['process']=None
 
     def _prune(self):
-        files=[p for p in self.folder.glob('*.mp4') if self._owned(p) and os.path.normcase(os.path.abspath(p)) not in self.protected]
-        sizes={p:p.stat().st_size for p in files};total=sum(sizes.values())
+        try:entries=list(self.folder.iterdir())
+        except OSError:entries=[]
+        files={}
+        for path in entries:
+            if not path.match('*.mp4') or not self._owned(path) or path in self.protected:continue
+            try:files[path]=path.stat()
+            except OSError:continue
+        total=sum(info.st_size for info in files.values())
         order={j['path']:n for n,j in enumerate(self.jobs.values())}
         # Previous-session files precede the current in-memory LRU.
-        files.sort(key=lambda p:(p in order,order.get(p,0),p.stat().st_mtime_ns))
-        for path in files:
-            if len(sizes)<=self.max_files and total<=self.max_bytes:break
-            try:
-                path.unlink();path.with_suffix('.json').unlink(missing_ok=True)
-            except PermissionError:continue
-            total-=sizes.pop(path)
+        for path in sorted(files,key=lambda p:(p in order,order.get(p,0),files[p].st_mtime_ns)):
+            if len(files)<=self.max_files and total<=self.max_bytes:break
+            if not self._discard(path):continue
+            manifest=path.with_suffix('.json')
+            if manifest not in self.protected:self._discard(manifest)
+            total-=files.pop(path).st_size
             old=self.jobs.get(path.stem)
             if old and old['status'] not in ('queued','rendering'):self.jobs.pop(path.stem,None)
             self.counters['evicted']+=1
-        for path in self.folder.glob('*.json'):
-            if self._owned(path) and not path.with_suffix('.mp4').exists() and os.path.normcase(os.path.abspath(path)) not in self.protected:
-                path.unlink(missing_ok=True)
+        for path in entries:
+            if not path.match('*.json') or not self._owned(path) or path in self.protected:continue
+            try:orphan=not path.with_suffix('.mp4').exists()
+            except OSError:continue
+            if orphan:self._discard(path)
         for key,job in list(self.jobs.items()):
             if len(self.jobs)<=self.max_files+4:break
             if job['status'] not in ('queued','rendering','ready'):del self.jobs[key]
