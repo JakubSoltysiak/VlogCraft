@@ -21,7 +21,7 @@ PHASES = {
                "test_mixed_export.MixedExportTests.test_upright_audit_keeps_black_at_source_exhaustion",
                "test_mixed_export.MixedExportTests.test_parallel_audit_preserves_vfr_prefix_and_terminal_hold"],
     "playback": ["test_proxy_clock", "test_native_source_seek", "test_preview_dependencies", "test_native_transport",
-                 "test_native_pcm_lock", "test_phase3b_copy_timing", "test_phase3b_broadcast_fences"],
+                 "test_native_pcm_lock", "test_native_lifecycle", "test_phase3b_copy_timing", "test_phase3b_broadcast_fences"],
     "recovery": ["test_export_jobs", "test_desktop_recovery", "test_preview_persistence",
                  "test_preview_cache_faults", "test_export_scratch", "test_pcm_disconnect"],
 }

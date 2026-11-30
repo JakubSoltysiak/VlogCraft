@@ -11,7 +11,7 @@ PROTOCOL_FILES=(
  '.gitattributes',
  'benchmarks/convergence.py','tests/windows_visibility_owner.py','tests/windows_native_edit_resume.py',
  'tests/windows_recovery_startup.py','tests/recovery.test.js','tests/windows_export_pressure.py',
- 'tests/native_clock.test.js','tests/test_pcm_disconnect.py','tests/test_preview_cache_faults.py',
+ 'tests/native_clock.test.js','tests/test_pcm_disconnect.py','tests/test_native_lifecycle.py','tests/test_preview_cache_faults.py',
  'benchmarks/consistency.py','benchmarks/native_playback.py','benchmarks/windows_session.py',
  'benchmarks/window_geometry.py','benchmarks/window_visibility.py','benchmarks/runtime_trace.py',
  'benchmarks/performance_suite.py','benchmarks/performance_gate.py',

@@ -55,6 +55,7 @@ class Controller:
  def __init__(self,window,cache,bundle):
   self.window=window;self.cache=Path(cache)/'native-preview';self.cache.mkdir(exist_ok=True)
   self.bundle=Path(bundle);self.guard=threading.RLock();self.process=None;self.panel=None;self.latest={};self.generation=0;self.snapshot=None
+  self.stop_lock=threading.Lock()
   self.audio_processes=set();self.closed=False;self.reader_thread=None;self.clock_position=0
   completion_path=os.environ.get('VLOGCRAFT_COMPLETION_TRACE')
   self.completion_trace=CompletionTrace(completion_path) if completion_path else None
@@ -103,7 +104,7 @@ class Controller:
  def start(self,state,data):
   with self.guard:
    if self.closed:raise ValueError('Native service is closed')
-  self.stop()
+  preparation=self.stop()
   working=deepcopy(state);used={c.get('assetId') for c in sequences.clips(working['tracks'])}
   for a in working['assets']:
    if a['id'] in used and ('rotation' not in a or 'colorTransfer' not in a or (a.get('hasAudio') and not a.get('audioChannels'))):
@@ -113,15 +114,16 @@ class Controller:
   plan=native_plan.compile_plan(working,data.get('width',960))
   with self.guard:
    if self.closed:raise ValueError('Native service is closed')
+   if self.generation!=preparation:raise ValueError('Obsolete native preview preparation')
    exe,dll=self.runtime()
    if not exe.is_file():raise native_plan.Unsupported('Native runtime is not installed; the reference renderer remains available')
-   parent=self._panel(data['rect']);self.snapshot=working;self.generation+=1;generation=self.generation
+   parent=self._panel(data['rect'])
    target=self.cache/'sequence.plan';target.write_text(plan['text'],encoding='utf8')
-   log=(self.cache/'native-errors.log').open('w',encoding='utf8')
    env=dict(os.environ,PATH=str(dll)+os.pathsep+os.environ['PATH'])
    started_ns=time.perf_counter_ns() if self.completion_trace else None
-   process=subprocess.Popen([str(exe),'--plan',str(target),'--parent',str(parent)],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,text=True,encoding='utf8',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-   log.close();self.process=process;self.latest={'event':'starting'}
+   with (self.cache/'native-errors.log').open('w',encoding='utf8') as log:
+    process=subprocess.Popen([str(exe),'--plan',str(target),'--parent',str(parent)],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,text=True,encoding='utf8',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+   self.process=process;self.snapshot=working;self.generation+=1;generation=self.generation;self.latest={'event':'starting'}
    if self.completion_trace:self.completion_trace.start(process,plan,started_ns)
    self.reader_thread=threading.Thread(target=self._read,args=(process,),daemon=True);self.reader_thread.start()
   self.clock(data.get('microseconds',0),False,generation)
@@ -152,8 +154,13 @@ class Controller:
    try:process.wait(timeout=2)
    except subprocess.TimeoutExpired:process.kill();process.wait(timeout=2)
  def stop(self):
+  # A newer start must wait for the displaced worker's GPU and pipe ownership
+  # to drain. Clock delivery and plan compilation do not take this lock.
+  with self.stop_lock:return self._stop()
+ def _stop(self):
   with self.guard:
    process=self.process;self.process=None;self.snapshot=None;self.generation+=1;reader=self.reader_thread;self.reader_thread=None
+   generation=self.generation
    audio=list(self.audio_processes)
    if process and process.poll() is None:
     try:process.stdin.write('CLOSE\n');process.stdin.flush()
@@ -166,6 +173,7 @@ class Controller:
    if reader is not None and reader is not threading.current_thread():reader.join(timeout=2)
    for pipe in (process.stdin,process.stdout):
     if pipe:pipe.close()
+  return generation
  def close(self):
   with self.guard:self.closed=True
   self.stop()
