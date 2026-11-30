@@ -1,0 +1,269 @@
+{
+  "admission_scope": "Plan, source-pin and media-metadata checks before cross-scene qualification",
+  "pictures": 78427,
+  "samples_per_channel": 62741600,
+  "linked_sources": 24,
+  "media_identity_matches_prior_content_pin": true,
+  "authored_scenes": 30,
+  "scene_routes": [
+    {
+      "scene": 0,
+      "frames": [
+        0,
+        600
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 1,
+      "frames": [
+        600,
+        900
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 2,
+      "frames": [
+        900,
+        1200
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 3,
+      "frames": [
+        1200,
+        1500
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 4,
+      "frames": [
+        1500,
+        1800
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 5,
+      "frames": [
+        1800,
+        2100
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 6,
+      "frames": [
+        2100,
+        2400
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 7,
+      "frames": [
+        2400,
+        2700
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 8,
+      "frames": [
+        2700,
+        6301
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 9,
+      "frames": [
+        6301,
+        6601
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 10,
+      "frames": [
+        6601,
+        6901
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 11,
+      "frames": [
+        6901,
+        7200
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 12,
+      "frames": [
+        7200,
+        7201
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 13,
+      "frames": [
+        7201,
+        37883
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 14,
+      "frames": [
+        37883,
+        41769
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 15,
+      "frames": [
+        41769,
+        47923
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 16,
+      "frames": [
+        47923,
+        48487
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 17,
+      "frames": [
+        48487,
+        48572
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 18,
+      "frames": [
+        48572,
+        49322
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 19,
+      "frames": [
+        49322,
+        50134
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 20,
+      "frames": [
+        50134,
+        57821
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 21,
+      "frames": [
+        57821,
+        58121
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 22,
+      "frames": [
+        58121,
+        58421
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 23,
+      "frames": [
+        58421,
+        58721
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 24,
+      "frames": [
+        58721,
+        59021
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 25,
+      "frames": [
+        59021,
+        59321
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 26,
+      "frames": [
+        59321,
+        59620
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 27,
+      "frames": [
+        59620,
+        59621
+      ],
+      "route": "managed-static-still"
+    },
+    {
+      "scene": 28,
+      "frames": [
+        59621,
+        77827
+      ],
+      "route": "indexed-camera"
+    },
+    {
+      "scene": 29,
+      "frames": [
+        77827,
+        78427
+      ],
+      "route": "managed-static-still"
+    }
+  ],
+  "planning_grid_pictures": 600,
+  "planned_segments_at_600": 147,
+  "retained_cohort_grid_pictures": 120,
+  "planned_segments_at_120": 629,
+  "longest_original_scene": {
+    "scene": 13,
+    "frames": [
+      7201,
+      37883
+    ],
+    "segments_at_600": 52,
+    "segments_at_120": 256
+  },
+  "original_frame_and_audio_coverage_tiled": true,
+  "before_mapping_any_qualified_scene": {
+    "all_project_checkpoints_verified": false,
+    "ready_for_separate_assembly_qualification": false,
+    "nominal_scratch_headroom": true
+  }
+}
