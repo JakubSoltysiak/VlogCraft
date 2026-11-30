@@ -15,10 +15,13 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import hdr_render
+from mixed_export import camera_clip
 import native_project_plan as plan
 from native_project_render import camera_raster_input, raw_input, parallel_camera_x265, CREATE_FLAGS, PQ_TAGS
-from native_project_verification import source_snapshot
+from native_project_verification import source_snapshot, verify_source_clocks
+import sequences
 import server
+import timing
 
 
 def isolate(program, first, last):
@@ -36,7 +39,7 @@ def isolate(program, first, last):
     return replace(program, frames=frames, spans=[(0,len(frames))], sources=[source])
 
 
-def profile(project, folder, worker, runtime, first, last):
+def profile(project, folder, worker, runtime, first, last, *, absolute=False, pools=(2,8)):
     document = project.read_bytes()
     state = server.validate_document(json.loads(document))
     sources = source_snapshot(state)
@@ -54,14 +57,22 @@ def profile(project, folder, worker, runtime, first, last):
 
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         work = Path(temp)
-        prog = isolate(plan.compile_project(state,work,camera_raster=True),first,last)
+        if absolute:
+            flat = sequences.playback(state)
+            assets = {asset['id']:asset for asset in flat['assets']}
+            rate = timing.rate(flat['output']['fps'])
+            if camera_clip(flat,assets,first,last,rate,[]) is None:
+                raise ValueError('The absolute range requires one qualified original camera')
+            prog = plan.compile_project(flat,work,camera_raster=True,camera_spans=[(first,last)])
+        else:
+            prog = isolate(plan.compile_project(state,work,camera_raster=True),first,last)
         n = len(prog.frames)
         rate = prog.fps
         pixels = prog.width*prog.height
         if shutil.disk_usage(work).free < n*pixels*9 + 1024**3:
             raise ValueError("Insufficient scratch for the three diagnostic rasters")
         plan.write_plan(work/"plan.bin",prog)
-        plan.write_sources(work/"sources.bin",prog,first_time=True,camera_range=True,keyframe_seek=True,camera_raster=True)
+        clocks = plan.write_sources(work/"sources.bin",prog,first_time=True,camera_range=True,keyframe_seek=True,camera_raster=True)
         planes = work/"planes.bin"
         with planes.open("xb") as output:
             run("decode_download",[worker.resolve(strict=True),"gpu32-camera-raster",work/"plan.bin",
@@ -80,11 +91,20 @@ def profile(project, folder, worker, runtime, first, last):
                 rows[label]["sha256"] = hashlib.file_digest(stream,"sha256").hexdigest()
         if rows["control"]["sha256"] != rows["prepared"]["sha256"]:
             raise ValueError("Optimized raster changed Main10 encoder input")
+        if absolute:
+            rows['verified_selections'] = verify_source_clocks(prog,clocks,lambda:False,camera_raster=True)
+            digest = hashlib.sha256()
+            with (work/'control.yuv').open('rb') as source:
+                while picture := source.read(pixels*3):
+                    digest.update(hashlib.sha256(picture).digest())
+            rows['encoder_input_hash_chain'] = digest.hexdigest()
         base = hdr_render.command(state,float(first/rate),float(last/rate),work/"out.mov",work)
+        if absolute:
+            base[base.index('-x265-params')+1] += ':log-level=0'
         command = raw_input(prog.width,prog.height,str(rate))
         command[command.index("pipe:0")] = str(work/"control.yuv")
         command += ["-map","0:v:0","-vf","setsar=1,"+PQ_TAGS,*base[base.index("-an",base.index("-/filter_complex")):]]
-        for workers in (2,8):
+        for workers in pools:
             args = parallel_camera_x265(command) if workers==8 else command.copy()
             label = f"encoder_pool_{workers}"
             args[-1] = work/(label+".mov")
@@ -100,5 +120,7 @@ if __name__ == "__main__":
     for name in ("project","folder","worker","runtime"):
         parser.add_argument(name,type=Path)
     parser.add_argument("--frames",nargs=2,type=int,required=True)
+    parser.add_argument('--absolute',action='store_true',help='Use a window on the original saved camera timeline')
+    parser.add_argument('--pool',dest='pools',type=int,choices=(2,8),nargs='+',default=(2,8))
     args = parser.parse_args()
-    profile(args.project,args.folder,args.worker,args.runtime,*args.frames)
+    profile(args.project,args.folder,args.worker,args.runtime,*args.frames,absolute=args.absolute,pools=args.pools)

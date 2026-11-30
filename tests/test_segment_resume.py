@@ -13,7 +13,9 @@ from unittest.mock import patch
 from PIL import Image
 
 from benchmarks.phase2b_project_export import export_project
-from benchmarks.phase3a_segment_resume import Span, camera_checkpoint_plan, process_spans, qualify, subdivide
+from benchmarks.phase3a_segment_resume import (
+    Span, camera_checkpoint_plan, process_spans, published, qualify, subdivide, write_record,
+)
 from test_hdr10plus_export import command
 from test_hdr_color import project, source
 import project_store
@@ -51,6 +53,17 @@ class SegmentResumeTests(unittest.TestCase):
         self.assertEqual(plan.index(initial[0]),25)
         self.assertEqual(initial[0].binding,extended[0].binding)
         self.assertEqual(initial[0].binding,complete[25].binding)
+
+    def test_same_cohort_publication_handshake_requires_the_absolute_window(self):
+        with tempfile.TemporaryDirectory() as directory:
+            lane = Path(directory)
+            artifact = lane/'verified.mp4'
+            artifact.write_bytes(b'private proof')
+            receipt = {'state':'passed','spec_sha256':'camera-cohort',
+                       'original_frame_range':[22201,22801],'output_sha256':sha256(b'private proof').hexdigest()}
+            write_record(lane/'run.json',receipt)
+            self.assertEqual(published(lane,'camera-cohort',lambda:False,(22201,22801)),receipt)
+            self.assertIsNone(published(lane,'camera-cohort',lambda:False,(22801,23401)))
 
     def test_span_binds_absolute_and_relative_audio_sample_ranges(self):
         span = Span(3, 7, 2, Fraction(60000, 1001))

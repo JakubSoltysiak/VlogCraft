@@ -489,7 +489,10 @@ def assemble(state, spans, results, lane, work, authoring, cancelled, report, pr
     report["audio_graph_seconds"] = time.perf_counter() - began
 
     began = time.perf_counter()
-    video_list = lane / "picture-concat.txt"
+    part_lane = parts[0].parent
+    playlist_name = ('picture-concat.txt' if part_lane==lane else
+                     f'picture-concat-{spans[0].first}-{spans[-1].last}.txt')
+    video_list = part_lane/playlist_name
     playlist(video_list, parts, durations)
     clock = hdr_render.final_clock(video_list, rate, count, cancelled)
     static = work / "static.mp4"
@@ -557,11 +560,12 @@ def compare_layouts(reference, candidate, program, work, cancelled):
     return result
 
 
-def published(lane, spec_digest, cancelled):
+def published(lane, spec_digest, cancelled, expected_range):
     if not lane.is_dir() or not plain(lane):
         return None
     path, receipt = lane / "verified.mp4", read_record(lane / "run.json")
     if (receipt.get("state") == "passed" and receipt.get("spec_sha256") == spec_digest and
+            receipt.get('original_frame_range') == list(expected_range) and
             path.is_file() and plain(path) and receipt.get("output_sha256") == content_identity(path, cancelled)["sha256"]):
         return receipt
     return None
@@ -570,7 +574,8 @@ def published(lane, spec_digest, cancelled):
 def qualify(project, folder, first, last, reference=None, reference_sha256=None, *, continuous_reference=None,
             continuous_sha256=None, author_dll=None, workers=1, stop_after=None, cancelled=lambda: False,
             progress=print, mixed_worker=None, runtime=None, segment_frames=None, interrupt_before_receipt=None,
-            continuous_control=False, recovery=False, accumulate_camera=False, checkpoints_only=False):
+            continuous_control=False, recovery=False, accumulate_camera=False, checkpoints_only=False,
+            publish_window=False):
     import server
 
     require(workers in (1, 2), "Select one or two segment workers")
@@ -590,6 +595,8 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
             'Select an independent single continuous encoder control without external masters or injected stops')
     require(not recovery or (raw_gate and workers==1), 'Recovery comparison requires a qualified serial subdivision plan')
     require(not checkpoints_only or accumulate_camera, 'Checkpoint-only operation requires a fixed camera cohort')
+    require(not publish_window or (accumulate_camera and not checkpoints_only),
+            'Publishing an individual window requires the fixed camera cohort and existing checkpoints')
     require(not accumulate_camera or (raw_gate and workers==1 and not reference and not continuous_reference and
                                       not continuous_control and not recovery),
             'Incremental camera cohorts require one worker and the independent raw-input verification route')
@@ -608,8 +615,8 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
     state = sequences.playback(server.validate_document(document))
     if accumulate_camera:
         cohort, spans = camera_checkpoint_plan(state,first,last,segment_frames)
-        require(checkpoints_only or spans==cohort,
-                'Interior windows qualify checkpoints only. Request the complete camera plan to assemble delivery')
+        require(checkpoints_only or spans==cohort or (publish_window and last-first<=MAX_PICTURES),
+                'Qualify checkpoints first. Select a bounded checked window or the complete camera plan to publish')
     else:
         spans = cohort = select_spans(state, first, last, segment_frames)
     if raw_gate:
@@ -710,9 +717,9 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
             write_record(settings, spec)
         require(read_record(settings) == spec, "The trial's pinned identities or configuration changed")
         serial = folder / "serial"
-        serial_receipt = published(serial, spec_digest, stopping) if workers == 2 or recovery else None
+        serial_receipt = published(serial,spec_digest,stopping,(first,last)) if workers==2 or recovery else None
         control_lane = folder / 'continuous'
-        direct_control = published(control_lane, spec_digest, stopping) if raw_gate else None
+        direct_control = published(control_lane,spec_digest,stopping,(first,last)) if raw_gate else None
         if recovery:
             require(serial_receipt, 'Pass the cold serial export before starting the independent recovery comparison')
         before_worker = None
@@ -727,9 +734,13 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
                         'System memory pressure stopped admission of the next segment worker')
         lane = (control_lane if continuous_control else folder/'recovery' if recovery else
                 serial if workers == 1 else folder/'two-workers')
+        if accumulate_camera and not checkpoints_only:
+            require(serial.is_dir() and plain(serial),'The camera cohort has no verified checkpoint folder')
+            lane = folder/f'delivery-{first}-{last}'
+        checkpoint_lane = serial if accumulate_camera else lane
         lane.mkdir(exist_ok=True)
         require(plain(lane) and lane.is_dir(), "Use a local checkpoint directory")
-        if receipt := published(lane, spec_digest, stopping):
+        if receipt := published(lane,spec_digest,stopping,(first,last)):
             return receipt
         require(not (lane / "verified.mp4").exists(), "The existing qualified artifact failed its receipt")
         report = {"state": "running", "spec_sha256": spec_digest, "workers": workers, "frames": last-first,
@@ -769,7 +780,7 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
                     require(shutil.disk_usage(lane).free >= required,
                             'Insufficient free scratch for the next raw-verified camera segment')
 
-            value = build_segment(state, span, slot, lane, spec_digest, reference, workers, stopping, mixed,
+            value = build_segment(state, span, slot, checkpoint_lane, spec_digest, reference, workers, stopping, mixed,
                                   raw_gate=raw_gate, interrupt_before_receipt=fault_slot, admit=admit)
             progress(f"{span.first}:{span.last} {'reused' if value[2] else 'verified'}")
             return value
@@ -817,7 +828,8 @@ def qualify(project, folder, first, last, reference=None, reference_sha256=None,
                   tempfile.TemporaryDirectory(prefix="assembly-", dir=lane, ignore_cleanup_errors=True) as directory):
                 work = Path(directory)
                 authoring = author_options(author_dll) if author_dll else {}
-                candidate = assemble(state, spans, results, lane, work, authoring, stopping, report, progress,
+                delivery_spans = [Span(span.first,span.last,first,span.rate) for span in spans] if accumulate_camera else spans
+                candidate = assemble(state, delivery_spans, results, lane, work, authoring, stopping, report, progress,
                                      original_audio=raw_gate)
                 began = time.perf_counter()
                 if reference:
@@ -892,6 +904,8 @@ if __name__ == "__main__":
                         help='Reuse grid-aligned verified checkpoints across windows of one original camera scene')
     parser.add_argument('--checkpoints-only', action='store_true',
                         help='Keep verified segments private without assembling or publishing a master')
+    parser.add_argument('--publish-window', action='store_true',
+                        help='Publish a bounded camera window from its existing verified checkpoints')
     parser.add_argument("--stop-after", type=int, help="Pause after writing this many new serial checkpoints")
     args = parser.parse_args()
     if args.plan_only:
@@ -907,5 +921,6 @@ if __name__ == "__main__":
                      segment_frames=args.segment_frames, interrupt_before_receipt=args.interrupt_before_receipt,
                      continuous_control=args.continuous_control, recovery=args.recovery,
                      accumulate_camera=args.accumulate_camera, checkpoints_only=args.checkpoints_only,
+                     publish_window=args.publish_window,
                      progress=lambda message: print(message, flush=True),mixed_worker=args.mixed_worker,runtime=args.runtime)
     print(json.dumps(result))

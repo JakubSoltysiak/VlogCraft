@@ -6882,7 +6882,7 @@
   ],
   "source_fingerprint": "613b04e79314401e5481d6380bb4b3b149fc40b6fdfdb354c24884a88d35a966",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "a761c02be86e0084c7d5a766f57292e793ef4b1ac046e06b69bafb8a9b47e2f5",
+  "benchmark_protocol_fingerprint": "1a0ac69308ef842e8c6925b7f0b84cf72247277d9599e6fa820b6a71773e5a73",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -86081,7 +86081,8 @@
     "docs/benchmarks/studio-3.6.0-mixed-export.json": "21e400a2a68041f84ce0d777ad1f3e32c457c7cab0c1549b5a96753f4243de84",
     "docs/benchmarks/studio-3.6.0-mixed-qualification.json": "435fc0e85fa056c2c43f31a863d2ca89cd5549183bcd77d9467ef02b40cabba9",
     "docs/benchmarks/studio-3.6.0-original-timeline.json": "cd7678a6dd9824785867f513cadd43cade6b88f890d04bef3a82ea8aac28d204",
-    "docs/benchmarks/studio-3.6.0-long-camera-serial.json": "820364fa6dc83451dbc8e13d0d5aaba06f8ba531ff9a37d0834b0363ab85e76f"
+    "docs/benchmarks/studio-3.6.0-long-camera-serial.json": "820364fa6dc83451dbc8e13d0d5aaba06f8ba531ff9a37d0834b0363ab85e76f",
+    "docs/benchmarks/studio-3.6.0-long-camera-layouts.json": "a6c9dfecdb505778f2035cd2912c2728c20b2783006aa9b24f560cc52e8106bb"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",
@@ -86114,6 +86115,10 @@
   },
   "deep_camera_serial_qualification": {
     "measurement_file": "docs/benchmarks/studio-3.6.0-long-camera-serial.json",
+    "draft_pr": 22
+  },
+  "deep_camera_layouts_and_recovery": {
+    "measurement_file": "docs/benchmarks/studio-3.6.0-long-camera-layouts.json",
     "draft_pr": 22
   }
 }
