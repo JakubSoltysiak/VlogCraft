@@ -75,3 +75,23 @@ The matching 18-second replay acquired the already-retired epoch 1 key surface a
 Each trace matches all 66 incoming floor/successor pictures to a unique codec-node packet, with zero lost ETL events or buffers. The compositor uses the selected floor to render and the CPU uses the successor to prove the interval. The intervention bypassed the newly decoded floor's dependency while the median retirement relative to the cut stayed near +40 ms. Exact codec DMA execution and the driver's wait object remain unresolved.
 
 The instrumented warm replay recorded 58.348 distinct FPS, 13 skips and a 92.469 ms maximum active gap. It reached frame 1079 and 864,000 PCM frames with zero underruns and zero surviving processes. The 18-second default and warm runs measured peak summed working set of 4,013.5 and 3,580.9 MiB. All four recorder-off arms measured 3,699.9–3,859.5 MiB. Every trial retained a four-slot compositor and a maximum source queue of four, with the same estimated 1,245.85 MiB retained texture footprint. Those are bounded short-run observations. [Per-cut identities, timings and operating conditions](benchmarks/convergence/ordinary-dependency.json)
+
+## Picture identity after an ambiguous rewind
+
+The worker used in the two passing ordinary pairs had a correctness defect outside those fixtures. A generated AVC file contains two different key pictures at PTS 0 with the same following distinct timestamp. GPU readback of its live floor produced SHA-256 `c22aa2f9…53cb28`. Reusing the retained floor produced `905e7176…473116`. Both surfaces came from the same texture pool.
+
+The revised worker carries the original MOV/MP4 sample position, byte size, PTS and DTS across FFmpeg reordering into each eligible progressive AVC or HEVC key frame. Reuse requires matching sample identities. An unknown identity leaves the live decode in use. A repeated timestamp in the cached window also disables that window's fallback across a seek. Decoder and texture budgets are unchanged.
+
+On the Radeon, the revised worker returned all 460,800 correct FP16 bytes for the ambiguous floor, retained exact NV12 and P010 reuse on the two ordinary files, and rejected a different packet at the same timestamps. All twelve separate parity draws passed. Run `benchmarks/windows/warm_rewind_check.py --current` with the fixture directory and a fresh output directory to reproduce the three cases. [Matched readbacks and worker identities](benchmarks/convergence/key-sample-identity.json)
+
+### Packaged host before the identity correction
+
+The 286,417,495-byte development MSI built from `5616257` passed all 59 administrative-image checks, including the executable icon and native runtime. Its actual-layout preview measured 1562 × 878 at Windows scaling of 175%. All three runs reached frame 3599 and exactly 2,880,000 PCM frames with zero underruns, zero alignment error and zero surviving processes.
+
+| Worker on the same host | Distinct FPS | Skips | Maximum active gap | Passed timing |
+|---|---:|---:|---:|---|
+| Initial warm candidate | 58.997 | 35 | 430.212 ms | No |
+| Frozen control | 59.235 | 27 | 273.170 ms | No |
+| Warm candidate repeat | 59.570 | 1 | 39.489 ms | Yes |
+
+The first candidate accumulated all 35 skips by frame 65 and the frozen control all 27 by frame 58, before the first backward cut at frame 90. Both recorded source waits during startup. The status samples cannot identify the precise cause of those waits or assign the longest gap to a particular picture. The passing repeat retained its single skip, observed by frame 871. This development MSI predates the duplicate-timestamp correction and is unsuitable for daily use. [Per-attempt conditions and package checks](benchmarks/convergence/package-root-cause.json)

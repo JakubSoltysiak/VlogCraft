@@ -6880,9 +6880,9 @@
       "cause": "The old binding checked the historical Phase 3A measurement against changed Phase 3B source. CI now verifies Phase 3A using its archived commit, then checks the new record."
     }
   ],
-  "source_fingerprint": "b824d37c323c7d5a3afa1752fde792bec4ddcb771b17c7c091b217ccfb6d7e2b",
+  "source_fingerprint": "ff554afcd8b1bfd5e647250dd382dd45901b0ac5515e75fb854295f24b2ab698",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "b33bf4543f1cff12553f59279c6136247e00fb9ba843e988271faded45cbb5fa",
+  "benchmark_protocol_fingerprint": "6498c771a994e9ed627d8a7063194686f706d7732bb842d4f7a7c328da5b92a8",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -86108,7 +86108,9 @@
     "docs/benchmarks/convergence/ledger-003.json": "4dffaf3f7db3917db647cce07482c6457a4e8164eb0a03a9583d0514f6b0122a",
     "docs/benchmarks/convergence/windows-worker-lifetime.json": "4ae536fce617eb0d010b16616f12e3eaab1ae391cf0e8ab414bf820792502e56",
     "docs/benchmarks/convergence/ordinary-dependency.json": "f4d5f769787980420dda891444eb1153cf0cbf399315386080bc422dbbd7e752",
-    "docs/benchmarks/convergence/quality-context.json": "27ceef240c27b1dacdbbd64903ef16dc9aea2ac356755961612fc3fc25786af7"
+    "docs/benchmarks/convergence/quality-context.json": "27ceef240c27b1dacdbbd64903ef16dc9aea2ac356755961612fc3fc25786af7",
+    "docs/benchmarks/convergence/key-sample-identity.json": "13ee261194cde3bdf18684dc7d9dc65c1ce3b7385a32aea9b339b9fff172f92a",
+    "docs/benchmarks/convergence/package-root-cause.json": "de42866999a7e5ada5a0983758c5dfae6da930be0dfd0627e4831014faa49ae5"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",

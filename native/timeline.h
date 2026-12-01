@@ -87,6 +87,7 @@ struct Producer {
  SourceTrace::Context request;
  std::mutex guard;std::condition_variable changed;std::deque<Frame> queue;Frame current;
  std::vector<Frame> warm;size_t warmBudget=0;int64_t warmTarget=INT64_MIN;uint64_t warmHits=0;uint64_t warmRewindHits=0;
+ int64_t priorDecodedPTS=AV_NOPTS_VALUE;bool ambiguousWarmWindow=false;
  std::thread worker;std::atomic<bool> stop{false};bool eof=false;std::string failure;
  int64_t epoch=0,workerEpoch=-1,seekTick=0,wantedPTS=0;size_t peak=0;double decodedSeconds=0;uint64_t decoded=0,seeks=0;
  uint64_t surfacePoolBytes=0;int poolFrames=0,codecThreads=0,threadType=0;
@@ -153,7 +154,7 @@ struct Producer {
     auto* hd=static_cast<AVD3D11VADeviceContext*>(reinterpret_cast<AVHWDeviceContext*>(local.ref->data)->hwctx);
     hd->BindFlags|=D3D11_BIND_SHADER_RESOURCE;
    }
-   decoder=std::make_unique<Decoder>(clip->path,local.ref?local.ref:device,!software,extraHardwareFrames+(int)warmBudget,&reservation,cancel);
+   decoder=std::make_unique<Decoder>(clip->path,local.ref?local.ref:device,!software,extraHardwareFrames+(int)warmBudget,&reservation,cancel,warmBudget!=0);
    auto* stream=decoder->file->streams[decoder->stream];
    auto* parameters=stream->codecpar;
    auto* matrix=av_packet_side_data_get(parameters->coded_side_data,parameters->nb_coded_side_data,AV_PKT_DATA_DISPLAYMATRIX);
@@ -205,11 +206,11 @@ struct Producer {
  }
  void resetLocked(int64_t tick,AVRational sourceBase){
   setRefillLocked(false,3);lastTimedRefillFrame=lastTimedRefillGeneration=-1;
-  adoptedCut=nullptr;
+  adoptedCut=nullptr;priorDecodedPTS=AV_NOPTS_VALUE;
   epoch++;requestedTick=tick;requestedBase=sourceBase;
   if(opened){
    seekTick=streamTick(tick,sourceBase);wantedPTS=seekTick+origin;
-   if(warmTarget!=seekTick){warm.clear();warmTarget=seekTick;}
+   if(warmTarget!=seekTick){warm.clear();warmTarget=seekTick;ambiguousWarmWindow=false;}
   }
   queue.clear();current.reset();eof=false;watchQueueLocked();changed.notify_all();
  }
@@ -319,6 +320,12 @@ struct Producer {
     if(!ok){eof=true;setRefillLocked(false,5);}
     else{
      if(frame->best_effort_timestamp==AV_NOPTS_VALUE)throw std::runtime_error("Missing source presentation timestamp");
+     const auto pts=frame->best_effort_timestamp;
+     // Two different pictures can occupy the same tick. The warm cache keeps
+     // increasing timestamps, while live selection consumes every tied floor.
+     if(pts==priorDecodedPTS&&!warm.empty()&&pts>=warm.front()->best_effort_timestamp&&
+        pts<=warm.back()->best_effort_timestamp)ambiguousWarmWindow=true;
+     priorDecodedPTS=pts;
      if(frame->format==AV_PIX_FMT_D3D11&&lastPool!=(ID3D11Texture2D*)frame->data[0]){
       if(lastPool)singlePool=false;lastPool=(ID3D11Texture2D*)frame->data[0];
       D3D11_TEXTURE2D_DESC desc{};
@@ -443,7 +450,7 @@ struct Producer {
   watchQueueLocked();
   const bool preferWarm=ready&&warmAtRewind&&adoptedCut==&clip&&adoptedGeneration==transportGeneration&&
                         frame==clip.position&&epoch==workerEpoch&&singlePool&&!queue.empty();
-  if((!ready||preferWarm)&&warm.size()>1){
+  if((!ready||preferWarm)&&!ambiguousWarmWindow&&warm.size()>1){
    for(size_t i=1;i<warm.size();i++)if(warm[i-1]->best_effort_timestamp<=target&&target<warm[i]->best_effort_timestamp){
     // The existing cache owns the exact decoded key picture. Prefer that surface
     // only at the adopted cut and only when both PTS bounds agree with live decode.
@@ -453,7 +460,7 @@ struct Producer {
         successor->best_effort_timestamp!=queue.front()->best_effort_timestamp||
         !(floor->flags&AV_FRAME_FLAG_KEY)||!(current->flags&AV_FRAME_FLAG_KEY)||
         floor->format!=AV_PIX_FMT_D3D11||current->format!=AV_PIX_FMT_D3D11||
-        !floor->data[0]||floor->data[0]!=current->data[0])break;
+        !floor->data[0]||floor->data[0]!=current->data[0]||!KeySample::matches(floor.get(),current.get()))break;
     }
     watchSelection(watch.lane,frame,transportGeneration,target,warm[i-1]->best_effort_timestamp,warm[i]->best_effort_timestamp,2);
     record(target,warm[i-1]->best_effort_timestamp,warm[i]->best_effort_timestamp,PictureReason::warm);

@@ -9,6 +9,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -87,6 +88,34 @@ enum AVPixelFormat hardware_format(AVCodecContext* codec,const enum AVPixelForma
     for(auto p=choices;*p!=AV_PIX_FMT_NONE;p++)if(*p==AV_PIX_FMT_D3D11)return *p;
     return AV_PIX_FMT_NONE;
 }
+// A progressive AVC/HEVC sample in a MOV-family track is an access unit. Keep
+// its demux identity across decoder reordering and AVFrame clones on a rewind.
+struct KeySample {
+    int64_t position, pts, dts;
+    int size;
+    inline static char tag;
+    static void attach(AVPacket* packet) {
+        if (!(packet->flags & AV_PKT_FLAG_KEY) || packet->flags & (AV_PKT_FLAG_CORRUPT | AV_PKT_FLAG_DISCARD) ||
+            packet->pos < 0 || packet->pts == AV_NOPTS_VALUE || packet->size <= 0 ||
+            packet->opaque_ref || packet->opaque) return;
+        auto* ref = av_buffer_alloc(sizeof(KeySample));
+        if (!ref) return;
+        KeySample sample{packet->pos, packet->pts, packet->dts, packet->size};
+        std::memcpy(ref->data, &sample, sizeof(sample));
+        packet->opaque = &tag;
+        packet->opaque_ref = ref;
+    }
+    static bool matches(const AVFrame* a, const AVFrame* b) {
+        if ((a->flags | b->flags) & (AV_FRAME_FLAG_INTERLACED | AV_FRAME_FLAG_CORRUPT | AV_FRAME_FLAG_DISCARD) ||
+            a->opaque != &tag || b->opaque != &tag || !a->opaque_ref || !b->opaque_ref ||
+            a->opaque_ref->size != sizeof(KeySample) || b->opaque_ref->size != sizeof(KeySample)) return false;
+        KeySample left, right;
+        std::memcpy(&left, a->opaque_ref->data, sizeof(left));
+        std::memcpy(&right, b->opaque_ref->data, sizeof(right));
+        return left.position == right.position && left.size == right.size && left.dts == right.dts &&
+               left.pts == right.pts && left.pts == a->pts && right.pts == b->pts;
+    }
+};
 struct Decoder {
     AVFormatContext* file=nullptr;AVCodecContext* codec=nullptr;
     AVPacket* packet=av_packet_alloc();AVFrame* frame=av_frame_alloc();AVFrame* host=av_frame_alloc();
@@ -94,8 +123,9 @@ struct Decoder {
     std::vector<unsigned char> packed;Com<ID3D11Texture2D> uploaded;
     std::map<std::pair<ID3D11Texture2D*,int>,std::pair<ID3D11ShaderResourceView*,ID3D11ShaderResourceView*>> views;
     double decode_s=0,transfer_s=0,upload_s=0;int frames=0;bool direct=false;
+    bool identifyKeySamples=false;
     Decoder(const std::string& path,AVBufferRef* hw,bool useHardware,int extraHardwareFrames=8,
-            DecodeReservation* reservation=nullptr,AVIOInterruptCB interrupt={}){
+            DecodeReservation* reservation=nullptr,AVIOInterruptCB interrupt={},bool warmKeySamples=false){
       try{
         int workers=1;if(const char* value=std::getenv("VLOGCRAFT_NATIVE_DECODE_THREADS")){char* end=nullptr;long n=std::strtol(value,&end,10);if(*end||n<1||n>4)throw std::runtime_error("Invalid native decoder worker budget");workers=(int)n;}
         if(!packet||!frame||!host)throw std::bad_alloc();
@@ -108,6 +138,9 @@ struct Decoder {
         auto decoder=avcodec_find_decoder(file->streams[stream]->codecpar->codec_id);
         codec=avcodec_alloc_context3(decoder);if(!codec)throw std::bad_alloc();
         avcheck(avcodec_parameters_to_context(codec,file->streams[stream]->codecpar),"parameters");
+        identifyKeySamples=warmKeySamples && useHardware && file->iformat==av_find_input_format("mov") &&
+            (codec->codec_id==AV_CODEC_ID_H264 || codec->codec_id==AV_CODEC_ID_HEVC);
+        if(identifyKeySamples)codec->flags|=AV_CODEC_FLAG_COPY_OPAQUE;
         codec->thread_count=workers;codec->extra_hw_frames=extraHardwareFrames;
         if(useHardware){codec->hw_device_ctx=av_buffer_ref(hw);codec->opaque=reservation;codec->get_format=hardware_format;}
         {SourceStage timer("open_codec");WatchStage watch("open_codec");avcheck(avcodec_open2(codec,decoder,nullptr),"codec open");}
@@ -140,7 +173,8 @@ struct Decoder {
                     if(packet->stream_index==stream){watchPacket(packet->pts,packet->dts);break;}
                     av_packet_unref(packet);
                 }}
-                if(!eof){SourceStage timer("send_packet");{WatchStage watch("send_packet");avcheck(avcodec_send_packet(codec,packet),"send packet");}watchPacketSent();av_packet_unref(packet);}
+                if(!eof){SourceStage timer("send_packet");if(identifyKeySamples)KeySample::attach(packet);
+                    {WatchStage watch("send_packet");avcheck(avcodec_send_packet(codec,packet),"send packet");}watchPacketSent();av_packet_unref(packet);}
             }
         }
     }

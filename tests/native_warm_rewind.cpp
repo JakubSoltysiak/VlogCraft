@@ -17,7 +17,7 @@ template<class Ready> void await(Ready&& ready) {
     }
 }
 
-void run(const char* config, const char* outputs, DXGI_FORMAT format) {
+void run(const char* config, const char* outputs, DXGI_FORMAT format, const std::string& mode) {
     Plan plan(config);
     Renderer renderer(plan, nullptr, true);
     const auto& outgoing = plan.clips.at(0);
@@ -53,6 +53,25 @@ void run(const char* config, const char* outputs, DXGI_FORMAT format) {
     require(select(incoming, frame, generation + 1, true) == live, "A different transport generation reused the warm preference");
     auto otherClip = incoming;
     require(select(otherClip, frame, generation, true) == live, "A different clip reused the warm preference");
+    if (mode == "packet") {
+        auto impostor = retain(warm.get());
+        require(impostor->opaque_ref && av_buffer_make_writable(&impostor->opaque_ref) == 0,
+                "The MOV key frame has no source sample identity");
+        impostor->opaque_ref->data[0] ^= 1;
+        {
+            std::lock_guard<std::mutex> lock(producer.guard);
+            producer.warm[0] = impostor;
+        }
+        require(select(incoming, frame, generation, true) == live,
+                "Equal timestamps allowed reuse of a different source packet");
+        av_buffer_unref(&impostor->opaque_ref);
+        require(select(incoming, frame, generation, true) == live,
+                "Missing packet provenance allowed warm reuse");
+        {
+            std::lock_guard<std::mutex> lock(producer.guard);
+            producer.warm[0] = warm;
+        }
+    }
     {
         std::lock_guard<std::mutex> lock(producer.guard);
         auto different = retain(successor.get());
@@ -66,7 +85,10 @@ void run(const char* config, const char* outputs, DXGI_FORMAT format) {
     }
     require(producer.warmRewindHits == 0, "A rejected match counted as a warm rewind");
     auto selected = select(incoming, frame, generation, true);
-    require(selected == warm && producer.warmRewindHits == 1, "The exact adopted rewind did not select the warm hardware slice");
+    if (mode == "duplicate")
+        require(selected == live && producer.warmRewindHits == 0, "A repeated-PTS key picture replaced the live floor");
+    else
+        require(selected == warm && producer.warmRewindHits == 1, "The exact adopted rewind did not select the warm hardware slice");
     for (const auto& entry : {std::make_pair("-live.rgba16f", live), std::make_pair("-warm.rgba16f", selected)}) {
         auto& slot = *renderer.available();
         renderer.draw(slot, plan, frame, generation, {{&incoming, entry.second}});
@@ -77,10 +99,11 @@ void run(const char* config, const char* outputs, DXGI_FORMAT format) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 4) return 2;
+    if (argc != 4 && argc != 5) return 2;
     try {
         av_log_set_level(AV_LOG_QUIET);
-        run(argv[1], argv[2], std::strcmp(argv[3], "nv12") == 0 ? DXGI_FORMAT_NV12 : DXGI_FORMAT_P010);
+        run(argv[1], argv[2], std::strcmp(argv[3], "nv12") == 0 ? DXGI_FORMAT_NV12 : DXGI_FORMAT_P010,
+            argc == 5 ? argv[4] : "historical");
         return 0;
     } catch (const std::exception& failure) {
         std::cerr << failure.what() << '\n';
