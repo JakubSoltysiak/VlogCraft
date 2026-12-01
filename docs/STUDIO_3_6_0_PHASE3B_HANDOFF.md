@@ -1,5 +1,7 @@
 # Phase 3B qualification handoff
 
+The current PR #27 handoff is the [packet-bound worker qualification](phase3b-ordinary-dependency.md#packet-bound-worker-qualification). Its first recorder-off pair failed the maximum-gap gate. The corresponding 60-second diagnostic identified three missing successor pictures at startup. The earlier capture protocols and stopping rules below remain available for reproduction.
+
 ## Exact picture and scheduler evidence on PR #27
 
 The archive now identifies 72 fence packets for 21 selected incoming pictures. A fresh capture identifies 66 packets for 21 pictures. The latest retirement for every incoming picture in the new capture belongs to node 7. The adapter reports that node as “Video Codec Engine” with engine type OTHER. Three to eight earlier work packets on that queue were still outstanding when the fence was submitted. At sequence frame 630, lane 2, the selected source floor was PTS 0 with successor 256 at 1/15360. Queue sequence 2812 retired 127.8718 ms after enqueue. The worker observed readiness another 0.3385 ms later. The GPU copy timestamp span was 1.2968 ms. The compositor skipped that cut frame. [Per-picture measurements](benchmarks/convergence/broadcast-fences.json)

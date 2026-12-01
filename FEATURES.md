@@ -3,7 +3,7 @@
 | Convergence candidate | Status | Verified scope |
 | --- | --- | --- |
 | Original-camera HDR10+ audit | Tested subset | Verified scopes include a 332-picture original camera/photograph join and an explicit quality repair delivering 127 UHD60 Main10 pictures, 127 HDR10+ records and 101,600 original stereo sample positions per channel. Ordinary repaired checkpoint admission and full-length delivery are open. |
-| Native playback | Partial | The shared-device exact-key-picture correction passed both original three-layer comparison orders with zero skips, underruns or survivors. It keeps NV12/P010 readback parity. Long-session and multi-workstation release qualification remain open. |
+| Native playback | Partial | The first warm-surface worker passed both original timing orders, then failed a duplicate-timestamp picture test. Its packet-bound correction passed NV12/P010 and exact duplicate-PTS readbacks. The corrected worker had a 120.952 ms active gap in its first timing pair. Package repeatability and endurance remain open. |
 | Cache, PCM and WebView release | Tested subset | Real Windows tests cover long-path cache publication, superseded native starts, PCM release, export child cancellation and retry, scratch rollback and confirmed WebView close. Physical device recovery and long-session qualification remain open. |
 
 [Measurements and rollback package](docs/PHASE_3_CONVERGENCE.md).

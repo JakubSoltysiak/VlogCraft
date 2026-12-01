@@ -1,0 +1,1280 @@
+{
+  "series": "Phase 3 convergence",
+  "volume": 4,
+  "continues": {
+    "commit": "1f70613e11cbb41be4343bad4578618332c76931",
+    "path": "docs/benchmarks/convergence/ledger-003.json",
+    "git_blob_contents_sha256": "5424ea69cea09011c7109b62c5b38312df74c6f1d14f7a638dbe8ab6186efe32"
+  },
+  "matrices": {
+    "c1": {
+      "external_wall": {
+        "exit": 0,
+        "seconds": 39.471
+      },
+      "commit": "1f70613e11cbb41be4343bad4578618332c76931",
+      "source_diff_sha256": "f2308a0beb3365333cf1280726efbdce338f083348192e7082d4e5abfe663d9f",
+      "application_fingerprint": "414c0cdea88fd5048bdfa000617ae938d21ec61c843e9d3dc8a7bc1b7eab98fa",
+      "python": "3.11.9",
+      "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "harness_sha256": "438163d16bb3a904385cc0ea50a24596d916902dc7b1abd21bae230029226f99",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 17.533,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 24,
+          "log_sha256": "d04dde47dbaa9e375bafc817d237004de9b4c47eb280644c16833ce2d2dea2f3"
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.203,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 33,
+          "log_sha256": "060c0e54bc1c0497d10cd9b5af952fd00b30818dba521ddc5eb1e3e98c555183"
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 3.538,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 44,
+          "log_sha256": "2439afb6a926b22b55ee100bd7d24eba79f748577dea63e0fc3ff596c3e24574"
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.47,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "9a814e5bdef923bac68613ab0b0ee73a2ad14e02f6b907c827d724aa04cfa519",
+          "pressure": {
+            "allocation_denied": true,
+            "win32_error": 1455,
+            "private_bytes_before_request": 12451840,
+            "process_limit_bytes": 83886080,
+            "requested_commit_bytes": 134217728,
+            "child_exit": 73,
+            "old_master_sha256": "8eef3c2d1ad49e2048641ab3c7381811d93a87459d1072a0a50d3a55c25a70ed",
+            "reclaimed": 1,
+            "retry_clean": true,
+            "survivors": 0,
+            "job_members_at_child_exit": 1,
+            "natural_drain_ms": 31.0
+          }
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.379,
+          "roles_at_command_exit": [],
+          "drain_ms": 0.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 28,
+          "log_sha256": "1415f004984e8accb1b73b75a4da871813972544de4466133d06710755f46d14"
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 9.647,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 1,
+          "log_sha256": "87e3c761a9afef548aa4633c89561efeb44ea279dd3cf9c42e89bd3bc260cd22"
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.585,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "80a56708593266a0272e8caee8296818bff1bb4e5cd0c473b9872836483c7df4"
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 0.878,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "5182c50a508faa21cb25eefd4e7ad17916a18c8e8ad036c614edbcf49434838d"
+        }
+      ],
+      "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4"
+    },
+    "c2": {
+      "external_wall": {
+        "exit": 0,
+        "seconds": 37.157
+      },
+      "commit": "df79f7be301cccde39e9750e2e172a9dc77c27c2",
+      "source_diff_sha256": "fee8ce3a8ed9bb57ad004c85ef5e2be38ad3cc30d49ebdd445e2309b0d4e43f9",
+      "application_fingerprint": "0de2540d68f46a28d1e0cebb1225c2eb2e6741fa9d02988da434fe40f1828f37",
+      "python": "3.11.9",
+      "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "harness_sha256": "3c14924d0ddda5a47372a849340b2cf21f4819613b10ecd8f9b9fc32d8e83ca3",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 16.444,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 25,
+          "log_sha256": "df2c57ed1cbd7f268327e2b35a89d31a9093fc6484e21a31c76235be1129c018"
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.308,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 33,
+          "log_sha256": "b84d4f4b62fbfc4778a95fbf7f53a62116bffe26885b84d830466f28244805f6"
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 3.334,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 44,
+          "log_sha256": "f969e38b3edb1143d289a1c647ca9843ae624c2be82d23bee6fdfbe442012667"
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.401,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "cf9f313051469935b49bb73e47898e29576e8b25c8ec5be52b3b24fed0fd9576",
+          "pressure": {
+            "allocation_denied": true,
+            "win32_error": 1455,
+            "private_bytes_before_request": 12312576,
+            "process_limit_bytes": 83886080,
+            "requested_commit_bytes": 134217728,
+            "child_exit": 73,
+            "old_master_sha256": "8eef3c2d1ad49e2048641ab3c7381811d93a87459d1072a0a50d3a55c25a70ed",
+            "reclaimed": 1,
+            "retry_clean": true,
+            "survivors": 0,
+            "job_members_at_child_exit": 1,
+            "natural_drain_ms": 32.0
+          }
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.293,
+          "roles_at_command_exit": [],
+          "drain_ms": 0.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 28,
+          "log_sha256": "98a5cb56d14fee436cd47dc4b9b5e54795993d665757ae05e025fab1522e8e99"
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 8.961,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 1,
+          "log_sha256": "78de356c65e8ab5ef4e9a16965303d53bb20eff2f3a5bc646be58033286b9b96"
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.349,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "b10578ef15052a5d2d5fb4e6ed32923362c4228b8c2fae1d508672dddb0bd02a"
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 0.821,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "5182c50a508faa21cb25eefd4e7ad17916a18c8e8ad036c614edbcf49434838d"
+        }
+      ],
+      "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4"
+    },
+    "observer": {
+      "external_wall": {
+        "exit": 0,
+        "seconds": 37.024
+      },
+      "commit": "d177ceaaf7d3cfa18a953d4599a7bb56dbc53b34",
+      "source_diff_sha256": "af3dfb5dfd69b2b23f77dcc81e313d79aa265395732c23bad8c57a6984011db1",
+      "application_fingerprint": "0de2540d68f46a28d1e0cebb1225c2eb2e6741fa9d02988da434fe40f1828f37",
+      "python": "3.11.9",
+      "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "harness_sha256": "dc27c47050f8321767f26c473e8a2c9d28bd243506c7afe2b70c5650de68eebc",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 16.909,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 32,
+          "log_sha256": "4e445fb411c9c8a08ea469ef503aba416f22f72d7f891d968e77965b961bd516"
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.033,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 36,
+          "log_sha256": "f61f2ba469265dd9f6d49ccc6a8c796f234b9fdf5814f0b71d224362921beb85"
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 3.333,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 32.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 44,
+          "log_sha256": "2c9356a5a3c2495bef410dd2008665a37facc9eb5a7d05f873e614b97ff5b570"
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.43,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "4c49baa3186cc9958fcb6b0264aedb9afa71bf4f142c3ef886cfe9163b327ce7",
+          "pressure": {
+            "allocation_denied": true,
+            "win32_error": 1455,
+            "private_bytes_before_request": 12414976,
+            "process_limit_bytes": 83886080,
+            "requested_commit_bytes": 134217728,
+            "child_exit": 73,
+            "old_master_sha256": "8eef3c2d1ad49e2048641ab3c7381811d93a87459d1072a0a50d3a55c25a70ed",
+            "reclaimed": 1,
+            "retry_clean": true,
+            "survivors": 0,
+            "job_members_at_child_exit": 1,
+            "natural_drain_ms": 31.0
+          }
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.302,
+          "roles_at_command_exit": [],
+          "drain_ms": 0.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 28,
+          "log_sha256": "92075abe4d23067e2667520184607ec61e54e8fcd47aa171ddd39975d5daa77a"
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 8.605,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 1,
+          "log_sha256": "bdf7226da031c0c6cba77c197c3e75eddfc7dfbbc6704a1e32e3d2c6046774ae"
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.337,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "b84d1b3e34059c9c02360a965a74fd6f8db7a6c1b2ad001f9230d5efb2058290"
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 0.858,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "5182c50a508faa21cb25eefd4e7ad17916a18c8e8ad036c614edbcf49434838d"
+        }
+      ],
+      "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4"
+    },
+    "warm": {
+      "external_wall": {
+        "exit": 0,
+        "seconds": 38.722
+      },
+      "commit": "b063b4473d5886f9cc60980794ad8ca1ad434a75",
+      "source_diff_sha256": "7b04b46d309b6166117e6547ca59b6fcc91759f86f2e012d7f6809a6da398441",
+      "application_fingerprint": "7a88d21eae8744860492b0c34576b63979737cf9fdd4c5e234715dad3a651b6a",
+      "python": "3.11.9",
+      "worker_sha256": "859252e3a671a72106d3fca1c5eb06c80a09cd6ff37f5174d3df72ace6324329",
+      "harness_sha256": "8207b9481f3f563eb1e63f79cb70974a16d4f3f53160f1ac991c992ab291b7df",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 18.17,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 35,
+          "log_sha256": "883ca6b5b3d2790675c8d852ea7b4529b399104c9a86a6d8cd53c79a3a3f1d4b"
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.1,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 32.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 36,
+          "log_sha256": "4aa0d4d84b8621ef783e626f617f1ea5217c2cb9dc150af775a79da742621d2c"
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 3.226,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 44,
+          "log_sha256": "702c5f890957ba7b5b58b62ed8bbec70c29fc22938e742ab1a32a7c17758b84b"
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.416,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "62a5b4da04aeef1a71fa467966bac6fde7157409d23562e6890024d39e0da37a",
+          "pressure": {
+            "allocation_denied": true,
+            "win32_error": 1455,
+            "private_bytes_before_request": 12447744,
+            "process_limit_bytes": 83886080,
+            "requested_commit_bytes": 134217728,
+            "child_exit": 73,
+            "old_master_sha256": "8eef3c2d1ad49e2048641ab3c7381811d93a87459d1072a0a50d3a55c25a70ed",
+            "reclaimed": 1,
+            "retry_clean": true,
+            "survivors": 0,
+            "job_members_at_child_exit": 1,
+            "natural_drain_ms": 15.0
+          }
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.37,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 28,
+          "log_sha256": "cf93c37667794628f426a32aa6f7302c6ba844a00ded71fda971b266fd9d9cce"
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 8.905,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 1,
+          "log_sha256": "5946e1a0c6e22810e5ee013e5715d59b0d2fd7dee764ff9cfd623037947b73fc"
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.481,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "af767440584d664b4ab1592d736b39d0280e261e23660c53973ee4df516e73dc"
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 0.804,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 32.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "5182c50a508faa21cb25eefd4e7ad17916a18c8e8ad036c614edbcf49434838d"
+        }
+      ],
+      "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4"
+    },
+    "final": {
+      "external_wall": {
+        "exit": 0,
+        "seconds": 39.14
+      },
+      "commit": "80a84a8c250f22c952eec0c7e6f1e3fe15c6c3c6",
+      "source_diff_sha256": "a180789b7e82b197d4d52e542cbcabeb0de6a7dad00a3c34f005e7c97d688f5b",
+      "application_fingerprint": "b824d37c323c7d5a3afa1752fde792bec4ddcb771b17c7c091b217ccfb6d7e2b",
+      "python": "3.11.9",
+      "worker_sha256": "859252e3a671a72106d3fca1c5eb06c80a09cd6ff37f5174d3df72ace6324329",
+      "harness_sha256": "c39435f4386a4ddcf61f99ecfa73530ac7134426f3a6f3cadc82fbfea2254bb5",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 17.88,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 39,
+          "log_sha256": "d5e518609dbedb8f91ee2fd27863c934f9d610b59cdb4fbe623e53a8f5e2b717"
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.162,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 36,
+          "log_sha256": "71539d8c20549bfba97e37039d2c4e64e46c33fae006de4f42452aad18c38236"
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 3.651,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 44,
+          "log_sha256": "e5ece57feacc85a16efd564d36c9a8a6c931a207f640e1535c71190551753ece"
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.461,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "55c0abd5f80c13c3572789609a2e90d55b722c290a0bafa58dc5ae7a889f7960",
+          "pressure": {
+            "allocation_denied": true,
+            "win32_error": 1455,
+            "private_bytes_before_request": 12427264,
+            "process_limit_bytes": 83886080,
+            "requested_commit_bytes": 134217728,
+            "child_exit": 73,
+            "old_master_sha256": "8eef3c2d1ad49e2048641ab3c7381811d93a87459d1072a0a50d3a55c25a70ed",
+            "reclaimed": 1,
+            "retry_clean": true,
+            "survivors": 0,
+            "job_members_at_child_exit": 1,
+            "natural_drain_ms": 32.0
+          }
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.387,
+          "roles_at_command_exit": [],
+          "drain_ms": 0.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 28,
+          "log_sha256": "2b7414590db13be4c8efd92f26252d14bfc438d13bd700a1fc0523195c900f0d"
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 9.048,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 1,
+          "log_sha256": "1c6279d2af796b2d3a0ec820595a1ee0d2169ee6d9460a93e21c91513d904529"
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.475,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "331fdec2bf90ebdfc4baea25aacfa5eb6abbaac6125c0c496244938ff91fb4cb"
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 0.814,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "5182c50a508faa21cb25eefd4e7ad17916a18c8e8ad036c614edbcf49434838d"
+        }
+      ],
+      "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4"
+    },
+    "frozen-final": {
+      "external_wall": {
+        "exit": 0,
+        "seconds": 38.356
+      },
+      "commit": "a18f3c5f6bb7462f12dcd871dc5b77733ec5588c",
+      "source_diff_sha256": "a39bb8fdd09880bfdce1c3eacc8a0e963e0c45250e8f9fe9146479db812f27fa",
+      "application_fingerprint": "b824d37c323c7d5a3afa1752fde792bec4ddcb771b17c7c091b217ccfb6d7e2b",
+      "python": "3.11.9",
+      "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "harness_sha256": "c39435f4386a4ddcf61f99ecfa73530ac7134426f3a6f3cadc82fbfea2254bb5",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 17.049,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 39,
+          "log_sha256": "9c560f7ea7586dfe1149a352dbacc35703a9b0d13658d343a35c3353b36abcba"
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.232,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 36,
+          "log_sha256": "a4f0bd59e34139e1eea7c6c41afd706a9cf0acf066aae125738b4ac4ab9d0139"
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 3.746,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 44,
+          "log_sha256": "b7a247615888928aa4bc42454e0705d49415308b8c326e55bdeb04e02b7ef433"
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.472,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "d811549b9dd6091b0c08c49e67cd36a7a6043fbc65756ca15a767444757a7c51",
+          "pressure": {
+            "allocation_denied": true,
+            "win32_error": 1455,
+            "private_bytes_before_request": 12275712,
+            "process_limit_bytes": 83886080,
+            "requested_commit_bytes": 134217728,
+            "child_exit": 73,
+            "old_master_sha256": "8eef3c2d1ad49e2048641ab3c7381811d93a87459d1072a0a50d3a55c25a70ed",
+            "reclaimed": 1,
+            "retry_clean": true,
+            "survivors": 0,
+            "job_members_at_child_exit": 1,
+            "natural_drain_ms": 16.0
+          }
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.32,
+          "roles_at_command_exit": [],
+          "drain_ms": 0.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 28,
+          "log_sha256": "e503aa6ed593cb1f335927b2344b130930e228f8f9f7e5197fa2ab38a6ba9c8c"
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 8.924,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 1,
+          "log_sha256": "08763c1f1571626b6ee5a4a85b81b436551e09cad7092ca6eb57208db49becb2"
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.558,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "3fe873817c8823146974f2af1409bdcfece847a3707f77537fc211a1fb9245a2"
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 0.817,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "5182c50a508faa21cb25eefd4e7ad17916a18c8e8ad036c614edbcf49434838d"
+        }
+      ],
+      "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4"
+    },
+    "key-matrix": {
+      "external_wall": {
+        "exit": 0,
+        "seconds": 37.076
+      },
+      "commit": "5616257c1c1ea95eaf2833c8bf4a31ee476b5fe6",
+      "source_diff_sha256": "9cab78405df55b93b20eaab2af97a1ae9fa1204d4fb77630acaeb995ea97111e",
+      "application_fingerprint": "ff554afcd8b1bfd5e647250dd382dd45901b0ac5515e75fb854295f24b2ab698",
+      "python": "3.11.9",
+      "worker_sha256": "bbd0b29f9fd21fa8e57f0a27e86f45181630dfd0fd7918b5fbe003dfe889156a",
+      "harness_sha256": "c39435f4386a4ddcf61f99ecfa73530ac7134426f3a6f3cadc82fbfea2254bb5",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 16.632,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 32.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 39,
+          "log_sha256": "679e2cc6211dc7b81d9f1a9934f156f8b09fc54729e7b9865eaf534023dde139"
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.188,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 36,
+          "log_sha256": "6c5af190e96dab45f06b5e4208796c49d11675520381f3da872b9106e7025602"
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 3.267,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 44,
+          "log_sha256": "39b16795bca9810e9103466f00a5f32016a2068cc513ed489183a536bf2838ab"
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.43,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "c552c7f435e5acb7157729787d16adad5bbf893e2a46a3e75d9d8d0e4122b8a5",
+          "pressure": {
+            "allocation_denied": true,
+            "win32_error": 1455,
+            "private_bytes_before_request": 12357632,
+            "process_limit_bytes": 83886080,
+            "requested_commit_bytes": 134217728,
+            "child_exit": 73,
+            "old_master_sha256": "8eef3c2d1ad49e2048641ab3c7381811d93a87459d1072a0a50d3a55c25a70ed",
+            "reclaimed": 1,
+            "retry_clean": true,
+            "survivors": 0,
+            "job_members_at_child_exit": 1,
+            "natural_drain_ms": 32.0
+          }
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.288,
+          "roles_at_command_exit": [],
+          "drain_ms": 0.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 28,
+          "log_sha256": "d64c2291174272d177c77d2340a3b11c9b9d6dc8245d755e3531ac7ce92d006d"
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 8.812,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 1,
+          "log_sha256": "6f8a327d41869f264ed8045f3b4ab458784e0188a4ad1e5e5473435bf7f67d88"
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.34,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "fe71d80a8a1cb59d3fbd3f8b88a7fc27a8d68e007d9c986f65c9e1ffee04806e"
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 0.908,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "5182c50a508faa21cb25eefd4e7ad17916a18c8e8ad036c614edbcf49434838d"
+        }
+      ],
+      "export_worker_sha256": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4"
+    },
+    "key-both-workers": {
+      "external_wall": {
+        "exit": 0,
+        "seconds": 37.311
+      },
+      "commit": "34857a8984eddabe3a80abe290a127ad278019eb",
+      "source_diff_sha256": "b206aab7226ea99f5f437560395990ef6894879567456a27a22d0d13f4d2e491",
+      "application_fingerprint": "ff554afcd8b1bfd5e647250dd382dd45901b0ac5515e75fb854295f24b2ab698",
+      "python": "3.11.9",
+      "worker_sha256": "bbd0b29f9fd21fa8e57f0a27e86f45181630dfd0fd7918b5fbe003dfe889156a",
+      "harness_sha256": "c39435f4386a4ddcf61f99ecfa73530ac7134426f3a6f3cadc82fbfea2254bb5",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 17.223,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 32.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 39,
+          "log_sha256": "f1263bc2c7895a1c4a1078c1dc0cc5d233d8152745916ec5a2c6e5171bf86862"
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.097,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 36,
+          "log_sha256": "91b4f9e1bd7ccb37088c5718cd3e399796a51a656280e60d0a1f2944bb4cf336"
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 3.189,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 44,
+          "log_sha256": "1528850cf1e7ca17d619cea885bd2db35de1b6c74df4a717f6ef06e98ddfef64"
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.426,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "7da6a2912b475f1d76c2daaec536ea54706d5d926f7c607dc14ffc964cc9e0dd",
+          "pressure": {
+            "allocation_denied": true,
+            "win32_error": 1455,
+            "private_bytes_before_request": 12410880,
+            "process_limit_bytes": 83886080,
+            "requested_commit_bytes": 134217728,
+            "child_exit": 73,
+            "old_master_sha256": "8eef3c2d1ad49e2048641ab3c7381811d93a87459d1072a0a50d3a55c25a70ed",
+            "reclaimed": 1,
+            "retry_clean": true,
+            "survivors": 0,
+            "job_members_at_child_exit": 1,
+            "natural_drain_ms": 32.0
+          }
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.281,
+          "roles_at_command_exit": [],
+          "drain_ms": 0.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 28,
+          "log_sha256": "a74ef264a3432624773033e090edd68f20f8810cddfad47eca5ecc8bb7e342f7"
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 8.631,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 32.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "tests": 1,
+          "log_sha256": "51d58c5908203fa100094cfc42dd2e4be43a9234e7d2c641795991ff8bea39de"
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.361,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "e15a0a67e9a4716ce17fae0e60b2221f00bd447574e17e628ff93b418dd4c2c1"
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 0.86,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0,
+          "log_sha256": "5182c50a508faa21cb25eefd4e7ad17916a18c8e8ad036c614edbcf49434838d"
+        }
+      ],
+      "export_worker_sha256": "8631bf82f5ac0611ddcab5224df79770514cef04cbe9e88a6b3076c0296c4b04"
+    }
+  },
+  "comprehensive": {
+    "offline_python": {
+      "exit": 0,
+      "seconds": 110.336,
+      "tests": 356,
+      "unittest_seconds": 109.621,
+      "skips": 0,
+      "log_sha256": "0d628527984b0b2b1c7fa6b0ed59b95e220180364e3d4200134a9c4ab2742713"
+    },
+    "frontend_js": {
+      "exit": 0,
+      "seconds": 0.313,
+      "tests_passed": 41,
+      "log_sha256": "15c4017ffd3bf10e0c1efefd845b23f827ead1af09acfa8ad0bc784ae4999736"
+    },
+    "packet_bound_offline_python": {
+      "exit": 0,
+      "seconds": 111.37,
+      "tests": 356,
+      "unittest_seconds": 110.619,
+      "skips": 0,
+      "log_sha256": "c6d91bf7bd91532f62b8b88889a09aefd01cf6ea1773f265b3b055c461d4a04f",
+      "native_worker": "bbd0b29f9fd21fa8e57f0a27e86f45181630dfd0fd7918b5fbe003dfe889156a",
+      "export_worker": "8631bf82f5ac0611ddcab5224df79770514cef04cbe9e88a6b3076c0296c4b04"
+    }
+  },
+  "integrity": {
+    "protected_files": 33,
+    "same_hashes": true,
+    "msi": "94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d",
+    "native_worker": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "project_worker": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "executable": "bd896b0b8831ec3d5f4e15be70619f514f9208b514198e442fd5b5f47aa82bd6"
+  },
+  "generated_on": "2026-12-01",
+  "recovery_faults": {
+    "fixture_sha256": "9a67e5538598c05b99127a22ea1aec422ecb9eac335aa8d22c5bdd1e4698a088",
+    "observations": [
+      {
+        "injected": "renderer",
+        "seconds": 7.109510400000545,
+        "restored_undo_entries": 80,
+        "exact_all_history_content": true,
+        "project_tracks_output_exact": true,
+        "unsaved_draft": true,
+        "undo_redo_exact": true,
+        "paused_position": true,
+        "physical_alignment_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "injected": "browser",
+        "seconds": 6.929506299999957,
+        "restored_undo_entries": 80,
+        "exact_all_history_content": true,
+        "project_tracks_output_exact": true,
+        "unsaved_draft": true,
+        "undo_redo_exact": true,
+        "paused_position": true,
+        "physical_alignment_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "host_ownership": {
+      "Windows_job": true,
+      "job_members_at_cleanup": 0,
+      "remaining_owned_processes": 0,
+      "unrelated_processes_targeted": 0,
+      "forced_member_roles": {},
+      "visible_terminal_windows_before": 0,
+      "owned_visible_terminal_windows_at_cleanup": 0,
+      "visible_terminal_windows_after": 0,
+      "new_visible_terminal_windows_after": 0,
+      "diagnostic_failure_type": null,
+      "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+    },
+    "supervision": 0
+  },
+  "native_receipt_memory": {
+    "control": {
+      "source_sha256": "967560815e7dd878372e64148430a5c4bec5dff8d9f9aef2f07b6dad2977bd23",
+      "diagnostic_bytes": 33554432,
+      "exact_receipt": {
+        "wall_ms": 16.5,
+        "frames": 2,
+        "work_ms": {
+          "median": 15.0,
+          "p95": 19.5,
+          "p99": 19.9,
+          "maximum": 20.0
+        }
+      },
+      "parent_peak_traced_bytes": 100673658,
+      "elapsed_seconds": 0.13356
+    },
+    "proposal": {
+      "source_sha256": "fe557efc658bf16ead1d98059d594eeacbf92363801535d10cc3a9d7de9d369f",
+      "diagnostic_bytes": 33554432,
+      "exact_receipt": {
+        "wall_ms": 16.5,
+        "frames": 2,
+        "work_ms": {
+          "median": 15.0,
+          "p95": 19.5,
+          "p99": 19.9,
+          "maximum": 20.0
+        }
+      },
+      "parent_peak_traced_bytes": 1203184,
+      "elapsed_seconds": 0.11313
+    },
+    "integrated": {
+      "source_sha256": "fe557efc658bf16ead1d98059d594eeacbf92363801535d10cc3a9d7de9d369f",
+      "diagnostic_bytes": 33554432,
+      "exact_receipt": {
+        "wall_ms": 16.5,
+        "frames": 2,
+        "work_ms": {
+          "median": 15.0,
+          "p95": 19.5,
+          "p99": 19.9,
+          "maximum": 20.0
+        }
+      },
+      "parent_peak_traced_bytes": 1200567,
+      "elapsed_seconds": 0.27504
+    }
+  },
+  "native_receipt_memory_method": "Two fresh interpreters read identical 32 MiB unrelated diagnostic lines, including a false JSON prefix, ahead of a real two-frame receipt. Peak traced Python heap includes collection and percentile evaluation. Neither process forces garbage collection.",
+  "hardware": "Serial local AMD Radeon 890M Windows trials. See per-attempt power, display and renderer controls in the linked receipts.",
+  "phases": {
+    "3A": {
+      "status": "partial",
+      "evidence": "quality-context.json",
+      "remaining": "Full original-project checkpoint coverage, explicit segmented repair admission and restart, effects, full mux and independent picture/HDR/audio validation."
+    },
+    "3B": {
+      "status": "partial",
+      "evidence": [
+        "ordinary-dependency.json",
+        "key-sample-identity.json",
+        "package-root-cause.json",
+        "key-ordinary.json"
+      ],
+      "remaining": "The initial warm worker passed both timing orders and then failed repeated-key-PTS pixel identity. After the packet-identity correction the first ordinary pair missed the 100 ms gap gate. Resolve starvation of the successor at startup, qualify both orders of the exact corrected binary, then the current package, protected short runs, endurance and additional adapters."
+    },
+    "3C": {
+      "status": "partial",
+      "evidence": "windows-worker-lifetime.json",
+      "remaining": "Sustained editing and resource pressure, multi-workstation and network storage recovery. Physical device fault requires separate authorization."
+    }
+  },
+  "protected_main": "978c0390f9ff7f14a577061493dc15d9292016af",
+  "protected_daily_branch": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+  "whole_original_master_started": false,
+  "physical_device_reset": false,
+  "chronology": [
+    "Both rejected original camera intervals reproduced against the managed raster.",
+    "Frozen and corrected native starts and exporter child cancellation exercised with real OS ownership.",
+    "Two Windows UI controls used an unsupported width; repeated using supported widths and exact obsolete-generation reason.",
+    "32 MiB discarded managed stderr control and correction.",
+    "Ordinary ETW collector start with missing Playwright retained, followed by two successful full picture-to-packet traces.",
+    "Shared 8-stage observer/quality/lifetime matrix.",
+    "Bounded original ROI, matched literal seven-frame managed graph and isolated HDR10+ and audio delivery; see quality-context.json for failed controls and chronology.",
+    "Recorder-off candidate admission and protected final regressions; see linked detailed records.",
+    "The new standalone MSI passed 59 administrative-image checks. At the larger layout candidate, frozen and candidate repeat were all retained.",
+    "Two distinct key pictures at one timestamp produced different FP16 pixels. Packet identity and duplicate-window exclusion restored the exact live reference.",
+    "The packet-bound worker passed the focused NV12/P010 and duplicate test, parity, and a cross-phase matrix. The forward protected comparison failed the gap limit. Reversal and renewed MSI withheld.",
+    "Two short recorded replays did not reproduce a skip. A 60-second recorded replay captured the actual missing successor on three sources at frame 11.",
+    "Both revised native workers were rebuilt. A final eight-stage matrix, two real WebView faults and comprehensive offline suite verified the combined change."
+  ],
+  "revised_recovery_faults": {
+    "source": "34857a8984eddabe3a80abe290a127ad278019eb",
+    "observations": [
+      {
+        "injected": "renderer",
+        "seconds": 6.736987400000544,
+        "restored_undo_entries": 80,
+        "exact_all_history_content": true,
+        "project_tracks_output_exact": true,
+        "unsaved_draft": true,
+        "undo_redo_exact": true,
+        "paused_position": true,
+        "physical_alignment_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "injected": "browser",
+        "seconds": 6.721005200000036,
+        "restored_undo_entries": 80,
+        "exact_all_history_content": true,
+        "project_tracks_output_exact": true,
+        "unsaved_draft": true,
+        "undo_redo_exact": true,
+        "paused_position": true,
+        "physical_alignment_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "host_ownership": {
+      "Windows_job": true,
+      "job_members_at_cleanup": 0,
+      "remaining_owned_processes": 0,
+      "unrelated_processes_targeted": 0,
+      "forced_member_roles": {},
+      "visible_terminal_windows_before": 0,
+      "owned_visible_terminal_windows_at_cleanup": 0,
+      "visible_terminal_windows_after": 0,
+      "new_visible_terminal_windows_after": 0,
+      "diagnostic_failure_type": null,
+      "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+    },
+    "supervision": 0,
+    "wall": {
+      "exit": 0,
+      "seconds": 26.958
+    },
+    "worker_sha256": "bbd0b29f9fd21fa8e57f0a27e86f45181630dfd0fd7918b5fbe003dfe889156a"
+  },
+  "protected_after_final_tests": {
+    "protected_files": 33,
+    "same_hashes": true,
+    "msi": "94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d",
+    "native_worker": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+    "project_worker": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+    "executable": "bd896b0b8831ec3d5f4e15be70619f514f9208b514198e442fd5b5f47aa82bd6"
+  }
+}

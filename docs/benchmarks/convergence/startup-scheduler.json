@@ -1,0 +1,1528 @@
+{
+  "method": "Retrospective analysis of three retained instrumented CSV and ETL pairs. Use the first source miss in the same flight recorder. Match source, decoder epoch, generation, frame, stream target, and inspected QPC. Within that epoch select the unique adjacent visible floor and successor. The existing picture_timing reducer joins the allocation and exact thread DecoderEndFrame to its scheduler enqueue and retirement. Times are milliseconds relative to the audio-clock start of the requested frame. Data are from earlier recordings on the generated three-source fixture. No new physical run and no attribution of these packets to the separate packet-bound trial.",
+  "records": [
+    {
+      "capture": "run-2",
+      "source_trace_sha256": "65ae7542de9fdd3a405ae0447fa4fd2fd1c360f184069c7c55ae17029640a5fd",
+      "etl_loss": {
+        "Buffers": 0,
+        "Events": 0
+      },
+      "frame": 9,
+      "elapsed_from_audio_boundary_ms": 4.941,
+      "first_request_gpu_slot_available": true,
+      "layers": [
+        {
+          "source": 0,
+          "target_pts": 2304,
+          "first_request_reason": "missing_successor",
+          "observed_floor": 2048,
+          "queue_depth": 0,
+          "source_inspection_trace_delta_ms": -0.0443,
+          "floor_and_successor": [
+            {
+              "pts": 2304,
+              "cpu_ms": {
+                "packet_begin": -0.0104,
+                "packet_return": 5.2967,
+                "decoder_output": 5.3019,
+                "queue_visible": 5.3034,
+                "surface_allocated": 0.0284
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": 4.7753,
+                  "return_ms": 4.9486
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 4.9505,
+                  "return_ms": 4.9772,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 4.9876,
+                  "return_ms": 4.9904,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 4.9926,
+                  "return_ms": 5.0084,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 5.0286,
+                  "return_ms": 5.0346,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": 5.0369,
+                  "return_ms": 5.0563
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": 5.0575,
+                  "return_ms": 5.2867
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 139,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 5.241,
+                  "retired_ms": 32.3392,
+                  "residence_ms": 27.0982
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 139,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 5.241,
+                  "retired_ms": 32.3392,
+                  "residence_ms": 27.0982
+                }
+              ]
+            },
+            {
+              "pts": 2560,
+              "cpu_ms": {
+                "packet_begin": -48.2009,
+                "packet_return": -0.1238,
+                "decoder_output": 8.5959,
+                "queue_visible": 8.5968,
+                "surface_allocated": -48.0808
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -47.2701,
+                  "return_ms": -46.9525
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -46.9506,
+                  "return_ms": -46.9019,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -46.895,
+                  "return_ms": -46.8929,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -46.8913,
+                  "return_ms": -0.478,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -0.4242,
+                  "return_ms": -0.4173,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -0.4148,
+                  "return_ms": -0.3801
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -0.3794,
+                  "return_ms": -0.1494
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 130,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -0.2527,
+                  "retired_ms": 21.5995,
+                  "residence_ms": 21.8522
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 130,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -0.2527,
+                  "retired_ms": 21.5995,
+                  "residence_ms": 21.8522
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": 1,
+          "target_pts": 2304,
+          "first_request_reason": "missing_successor",
+          "observed_floor": 2048,
+          "queue_depth": 0,
+          "source_inspection_trace_delta_ms": -0.0466,
+          "floor_and_successor": [
+            {
+              "pts": 2304,
+              "cpu_ms": {
+                "packet_begin": 0.4814,
+                "packet_return": 5.5638,
+                "decoder_output": 5.5681,
+                "queue_visible": 5.5696,
+                "surface_allocated": 0.5153
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": 5.3219,
+                  "return_ms": 5.3329
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 5.3351,
+                  "return_ms": 5.3556,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 5.3607,
+                  "return_ms": 5.3634,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 5.3689,
+                  "return_ms": 5.399,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 5.4226,
+                  "return_ms": 5.4297,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": 5.4321,
+                  "return_ms": 5.4579
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": 5.4591,
+                  "return_ms": 5.5523
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 142,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 5.5349,
+                  "retired_ms": 35.6727,
+                  "residence_ms": 30.1378
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 142,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 5.5349,
+                  "retired_ms": 35.6727,
+                  "residence_ms": 30.1378
+                }
+              ]
+            },
+            {
+              "pts": 2560,
+              "cpu_ms": {
+                "packet_begin": -47.9686,
+                "packet_return": 0.3648,
+                "decoder_output": 8.7263,
+                "queue_visible": 8.7271,
+                "surface_allocated": -47.8907
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -0.1347,
+                  "return_ms": -0.128
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -0.1275,
+                  "return_ms": -0.1203,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -0.1188,
+                  "return_ms": -0.1165,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -0.1152,
+                  "return_ms": -0.1064,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -0.0951,
+                  "return_ms": -0.0939,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -0.0931,
+                  "return_ms": -0.0858
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -0.0854,
+                  "return_ms": 0.3516
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 133,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 0.3275,
+                  "retired_ms": 25.5571,
+                  "residence_ms": 25.2296
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 133,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 0.3275,
+                  "retired_ms": 25.5571,
+                  "residence_ms": 25.2296
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": 2,
+          "target_pts": 2304,
+          "first_request_reason": "missing_successor",
+          "observed_floor": 2048,
+          "queue_depth": 0,
+          "source_inspection_trace_delta_ms": -0.0491,
+          "floor_and_successor": [
+            {
+              "pts": 2304,
+              "cpu_ms": {
+                "packet_begin": 1.2196,
+                "packet_return": 5.7204,
+                "decoder_output": 5.7239,
+                "queue_visible": 5.7247,
+                "surface_allocated": 1.2539
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": 5.5741,
+                  "return_ms": 5.5801
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 5.581,
+                  "return_ms": 5.592,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 5.5943,
+                  "return_ms": 5.5961,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 5.5977,
+                  "return_ms": 5.6095,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 5.6265,
+                  "return_ms": 5.6282,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": 5.6297,
+                  "return_ms": 5.6433
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": 5.644,
+                  "return_ms": 5.7135
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 145,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 5.6984,
+                  "retired_ms": 38.9938,
+                  "residence_ms": 33.2954
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 145,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 5.6984,
+                  "retired_ms": 38.9938,
+                  "residence_ms": 33.2954
+                }
+              ]
+            },
+            {
+              "pts": 2560,
+              "cpu_ms": {
+                "packet_begin": -47.6121,
+                "packet_return": 1.0804,
+                "decoder_output": 8.924,
+                "queue_visible": 8.9251,
+                "surface_allocated": -47.5332
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": 0.3739,
+                  "return_ms": 0.3838
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 0.3856,
+                  "return_ms": 0.3967,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 0.4003,
+                  "return_ms": 0.4022,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 0.4041,
+                  "return_ms": 0.4196,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 0.4324,
+                  "return_ms": 0.4338,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": 0.4363,
+                  "return_ms": 0.4512
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": 0.4521,
+                  "return_ms": 1.0702
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 136,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 1.0547,
+                  "retired_ms": 29.1701,
+                  "residence_ms": 28.1154
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 136,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 1.0547,
+                  "retired_ms": 29.1701,
+                  "residence_ms": 28.1154
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "first_subsequent_draw": {
+        "serial": 7,
+        "frame": 9,
+        "cpu_ms": {
+          "draw_begin": 9.7411,
+          "draw_acquired": 9.9293,
+          "flush_begin": 10.0072,
+          "flush_return": 17.9037,
+          "present_begin": 17.9242,
+          "present_return": 18.3592,
+          "query_complete": 67.4468
+        },
+        "composition_gpu_ms": 2.56292,
+        "same_thread_graphics_packets_in_composition": [
+          {
+            "submit_sequence": 59,
+            "node": 0,
+            "engine_type": "0x00000001",
+            "enqueued_ms": 17.8194,
+            "retired_ms": 56.9371,
+            "residence_ms": 39.1177
+          }
+        ],
+        "dxgi_present_id": 7,
+        "display": {
+          "statistics_observed_ms": 75.8012,
+          "refreshes_before_sync_sample": 0,
+          "sync_sample_ms": 72.2129
+        }
+      }
+    },
+    {
+      "capture": "run-3",
+      "source_trace_sha256": "1c43ef4c27ec8a7ac49261b5f5f2ebdf5920155da2bef371e29883328352388d",
+      "etl_loss": {
+        "Buffers": 0,
+        "Events": 0
+      },
+      "frame": 12,
+      "elapsed_from_audio_boundary_ms": 0.013,
+      "first_request_gpu_slot_available": true,
+      "layers": [
+        {
+          "source": 0,
+          "target_pts": 3072,
+          "first_request_reason": "missing_successor",
+          "observed_floor": 2304,
+          "queue_depth": 0,
+          "source_inspection_trace_delta_ms": -0.0379,
+          "floor_and_successor": [
+            {
+              "pts": 3072,
+              "cpu_ms": {
+                "packet_begin": -130.2946,
+                "packet_return": -115.5615,
+                "decoder_output": 21.0635,
+                "queue_visible": 21.0654,
+                "surface_allocated": -130.2665
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -116.067,
+                  "return_ms": -115.852
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.8505,
+                  "return_ms": -115.8065,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.7974,
+                  "return_ms": -115.7955,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.7942,
+                  "return_ms": -115.7848,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.7717,
+                  "return_ms": -115.7704,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -115.7668,
+                  "return_ms": -115.7522
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -115.7517,
+                  "return_ms": -115.5959
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 89,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -115.6327,
+                  "retired_ms": -71.4816,
+                  "residence_ms": 44.1511
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 89,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -115.6327,
+                  "retired_ms": -71.4816,
+                  "residence_ms": 44.1511
+                }
+              ]
+            },
+            {
+              "pts": 3328,
+              "cpu_ms": {
+                "packet_begin": 21.1382,
+                "packet_return": 31.2261,
+                "decoder_output": 31.2348,
+                "queue_visible": 31.2359,
+                "surface_allocated": 21.1606
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": 21.839,
+                  "return_ms": 21.8429
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 21.8433,
+                  "return_ms": 21.8496,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 21.8513,
+                  "return_ms": 21.8525,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 21.8535,
+                  "return_ms": 21.8602,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 21.8677,
+                  "return_ms": 21.869,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": 21.87,
+                  "return_ms": 21.8777
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": 21.8781,
+                  "return_ms": 31.2079
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 139,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 31.1797,
+                  "retired_ms": 145.0676,
+                  "residence_ms": 113.8879
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 139,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 31.1797,
+                  "retired_ms": 145.0676,
+                  "residence_ms": 113.8879
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": 1,
+          "target_pts": 3072,
+          "first_request_reason": "missing_successor",
+          "observed_floor": 2304,
+          "queue_depth": 0,
+          "source_inspection_trace_delta_ms": -0.0435,
+          "floor_and_successor": [
+            {
+              "pts": 3072,
+              "cpu_ms": {
+                "packet_begin": -130.0152,
+                "packet_return": -115.1388,
+                "decoder_output": 21.2801,
+                "queue_visible": 21.2817,
+                "surface_allocated": -129.9778
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -115.4255,
+                  "return_ms": -115.4214
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.4209,
+                  "return_ms": -115.414,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.4124,
+                  "return_ms": -115.4108,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.4096,
+                  "return_ms": -115.3986,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.386,
+                  "return_ms": -115.3848,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -115.3837,
+                  "return_ms": -115.3594
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -115.359,
+                  "return_ms": -115.1495
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 95,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -115.1703,
+                  "retired_ms": -36.5476,
+                  "residence_ms": 78.6227
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 95,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -115.1703,
+                  "retired_ms": -36.5476,
+                  "residence_ms": 78.6227
+                }
+              ]
+            },
+            {
+              "pts": 3328,
+              "cpu_ms": {
+                "packet_begin": 21.332,
+                "packet_return": 41.064,
+                "decoder_output": 41.0717,
+                "queue_visible": 41.0733,
+                "surface_allocated": 21.3502
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": 31.2242,
+                  "return_ms": 31.2288
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 31.2296,
+                  "return_ms": 31.2396,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 31.243,
+                  "return_ms": 31.2445,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 31.2457,
+                  "return_ms": 31.254,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 31.264,
+                  "return_ms": 31.2649,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": 31.2659,
+                  "return_ms": 31.9908
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": 31.9917,
+                  "return_ms": 41.0457
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 142,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 41.0156,
+                  "retired_ms": 152.1192,
+                  "residence_ms": 111.1036
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 142,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 41.0156,
+                  "retired_ms": 152.1192,
+                  "residence_ms": 111.1036
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": 2,
+          "target_pts": 3072,
+          "first_request_reason": "missing_successor",
+          "observed_floor": 2304,
+          "queue_depth": 0,
+          "source_inspection_trace_delta_ms": -0.0461,
+          "floor_and_successor": [
+            {
+              "pts": 3072,
+              "cpu_ms": {
+                "packet_begin": -130.2329,
+                "packet_return": -115.4215,
+                "decoder_output": 21.8432,
+                "queue_visible": 21.8449,
+                "surface_allocated": -130.1831
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -115.5766,
+                  "return_ms": -115.5722
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.5716,
+                  "return_ms": -115.5659,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.5642,
+                  "return_ms": -115.5631,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.5617,
+                  "return_ms": -115.5541,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -115.5426,
+                  "return_ms": -115.5412,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -115.5403,
+                  "return_ms": -115.5281
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -115.5277,
+                  "return_ms": -115.4398
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 92,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -115.4599,
+                  "retired_ms": -67.9537,
+                  "residence_ms": 47.5062
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 92,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -115.4599,
+                  "retired_ms": -67.9537,
+                  "residence_ms": 47.5062
+                }
+              ]
+            },
+            {
+              "pts": 3328,
+              "cpu_ms": {
+                "packet_begin": 21.8976,
+                "packet_return": 41.3308,
+                "decoder_output": 41.3387,
+                "queue_visible": 41.3414,
+                "surface_allocated": 21.9176
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": 41.0799,
+                  "return_ms": 41.0937
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 41.0955,
+                  "return_ms": 41.1156,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 41.1206,
+                  "return_ms": 41.123,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 41.1285,
+                  "return_ms": 41.148,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": 41.1636,
+                  "return_ms": 41.1651,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": 41.1666,
+                  "return_ms": 41.1866
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": 41.1875,
+                  "return_ms": 41.3126
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 144,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 41.2853,
+                  "retired_ms": 153.8476,
+                  "residence_ms": 112.5623
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 144,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": 41.2853,
+                  "retired_ms": 153.8476,
+                  "residence_ms": 112.5623
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "first_subsequent_draw": {
+        "serial": 8,
+        "frame": 18,
+        "cpu_ms": {
+          "draw_begin": 106.7598,
+          "draw_acquired": 119.3708,
+          "flush_begin": 119.4461,
+          "flush_return": 119.8863,
+          "present_begin": 119.8923,
+          "present_return": 120.1579,
+          "query_complete": 237.3384
+        },
+        "composition_gpu_ms": 2.4924,
+        "same_thread_graphics_packets_in_composition": [
+          {
+            "submit_sequence": 65,
+            "node": 0,
+            "engine_type": "0x00000001",
+            "enqueued_ms": 119.8526,
+            "retired_ms": 181.1482,
+            "residence_ms": 61.2956
+          }
+        ],
+        "dxgi_present_id": 8
+      }
+    },
+    {
+      "capture": "warm-diagnostic-18s",
+      "source_trace_sha256": "645c85c61df1c766d56a355b907ca6949d8ed138860933211d31a4738afb190c",
+      "etl_loss": {
+        "Buffers": 0,
+        "Events": 0
+      },
+      "frame": 6,
+      "elapsed_from_audio_boundary_ms": 4.035,
+      "first_request_gpu_slot_available": true,
+      "layers": [
+        {
+          "source": 0,
+          "target_pts": 1536,
+          "first_request_reason": "missing_successor",
+          "observed_floor": 1536,
+          "queue_depth": 0,
+          "source_inspection_trace_delta_ms": -0.0546,
+          "floor_and_successor": [
+            {
+              "pts": 1536,
+              "cpu_ms": {
+                "packet_begin": -1965.8236,
+                "packet_return": -1941.6126,
+                "decoder_output": -37.7028,
+                "queue_visible": -37.7014,
+                "surface_allocated": -1965.7086
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -1942.6272,
+                  "return_ms": -1942.6211
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1942.6198,
+                  "return_ms": -1942.6068,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1942.5984,
+                  "return_ms": -1942.5945,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1942.5927,
+                  "return_ms": -1942.3914,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1942.3723,
+                  "return_ms": -1942.3691,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -1942.3675,
+                  "return_ms": -1942.3541
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -1942.3536,
+                  "return_ms": -1941.6304
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 41,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -1941.658,
+                  "retired_ms": -1913.8564,
+                  "residence_ms": 27.8016
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 41,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -1941.658,
+                  "retired_ms": -1913.8564,
+                  "residence_ms": 27.8016
+                }
+              ]
+            },
+            {
+              "pts": 1792,
+              "cpu_ms": {
+                "packet_begin": -65.8502,
+                "packet_return": -37.7187,
+                "decoder_output": 4.8974,
+                "queue_visible": 4.9,
+                "surface_allocated": -65.7888
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -65.7533,
+                  "return_ms": -65.745
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -65.7426,
+                  "return_ms": -65.7096,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -65.7025,
+                  "return_ms": -65.6991,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -65.6975,
+                  "return_ms": -37.9891,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -37.9539,
+                  "return_ms": -37.9458,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -37.9434,
+                  "return_ms": -37.9215
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -37.9205,
+                  "return_ms": -37.7585
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 96,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -37.8068,
+                  "retired_ms": 9.5512,
+                  "residence_ms": 47.358
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 96,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -37.8068,
+                  "retired_ms": 9.5512,
+                  "residence_ms": 47.358
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": 1,
+          "target_pts": 1536,
+          "first_request_reason": "missing_successor",
+          "observed_floor": 1536,
+          "queue_depth": 0,
+          "source_inspection_trace_delta_ms": -0.0548,
+          "floor_and_successor": [
+            {
+              "pts": 1536,
+              "cpu_ms": {
+                "packet_begin": -1852.162,
+                "packet_return": -1851.3922,
+                "decoder_output": -37.4852,
+                "queue_visible": -37.4841,
+                "surface_allocated": -1852.1239
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -1852.1124,
+                  "return_ms": -1852.1107
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1852.1103,
+                  "return_ms": -1852.106,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1852.1053,
+                  "return_ms": -1852.1044,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1852.1036,
+                  "return_ms": -1852.101,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1852.0962,
+                  "return_ms": -1852.0949,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -1852.0941,
+                  "return_ms": -1852.0881
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -1852.0877,
+                  "return_ms": -1851.397
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 84,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -1851.4104,
+                  "retired_ms": -1838.7935,
+                  "residence_ms": 12.6169
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 84,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -1851.4104,
+                  "retired_ms": -1838.7935,
+                  "residence_ms": 12.6169
+                }
+              ]
+            },
+            {
+              "pts": 1792,
+              "cpu_ms": {
+                "packet_begin": -65.8506,
+                "packet_return": -37.4989,
+                "decoder_output": 5.0814,
+                "queue_visible": 5.0828,
+                "surface_allocated": -65.7891
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -37.73,
+                  "return_ms": -37.7223
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -37.7217,
+                  "return_ms": -37.7164,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -37.7147,
+                  "return_ms": -37.713,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -37.7111,
+                  "return_ms": -37.7029,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -37.6908,
+                  "return_ms": -37.6891,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -37.6877,
+                  "return_ms": -37.6786
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -37.6781,
+                  "return_ms": -37.5291
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 99,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -37.5706,
+                  "retired_ms": 12.9959,
+                  "residence_ms": 50.5665
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 99,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -37.5706,
+                  "retired_ms": 12.9959,
+                  "residence_ms": 50.5665
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "source": 2,
+          "target_pts": 1536,
+          "first_request_reason": "missing_successor",
+          "observed_floor": 1536,
+          "queue_depth": 0,
+          "source_inspection_trace_delta_ms": -0.0546,
+          "floor_and_successor": [
+            {
+              "pts": 1536,
+              "cpu_ms": {
+                "packet_begin": -1927.5144,
+                "packet_return": -1924.5643,
+                "decoder_output": -37.1858,
+                "queue_visible": -37.1819,
+                "surface_allocated": -1927.4752
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -1927.4626,
+                  "return_ms": -1927.4595
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1927.459,
+                  "return_ms": -1927.4525,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1927.4511,
+                  "return_ms": -1927.4502,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1927.4493,
+                  "return_ms": -1927.4429,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -1927.4346,
+                  "return_ms": -1927.4337,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -1927.4329,
+                  "return_ms": -1926.5054
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -1926.5042,
+                  "return_ms": -1924.5771
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 63,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -1924.6078,
+                  "retired_ms": -1886.1537,
+                  "residence_ms": 38.4541
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 63,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -1924.6078,
+                  "retired_ms": -1886.1537,
+                  "residence_ms": 38.4541
+                }
+              ]
+            },
+            {
+              "pts": 1792,
+              "cpu_ms": {
+                "packet_begin": -65.7989,
+                "packet_return": -37.1939,
+                "decoder_output": 4.6772,
+                "queue_visible": 4.678,
+                "surface_allocated": -65.7108
+              },
+              "video_calls": [
+                {
+                  "api": "DecoderBeginFrame",
+                  "begin_ms": -37.5006,
+                  "return_ms": -37.4939
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -37.4928,
+                  "return_ms": -37.4862,
+                  "buffer_type": 0
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -37.4837,
+                  "return_ms": -37.4816,
+                  "buffer_type": 4
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -37.4796,
+                  "return_ms": -37.466,
+                  "buffer_type": 6
+                },
+                {
+                  "api": "GetDecoderBuffer",
+                  "begin_ms": -37.4538,
+                  "return_ms": -37.4517,
+                  "buffer_type": 5
+                },
+                {
+                  "api": "SubmitDecoderBuffers",
+                  "begin_ms": -37.4504,
+                  "return_ms": -37.4284
+                },
+                {
+                  "api": "DecoderEndFrame",
+                  "begin_ms": -37.4276,
+                  "return_ms": -37.2111
+                }
+              ],
+              "same_thread_video_packets_in_decoder_end_frame": [
+                {
+                  "submit_sequence": 102,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -37.241,
+                  "retired_ms": 16.3879,
+                  "residence_ms": 53.6289
+                }
+              ],
+              "same_thread_video_packets_in_packet_call": [
+                {
+                  "submit_sequence": 102,
+                  "node": 7,
+                  "engine_type": "0x00000000",
+                  "engine_name": "Video Codec Engine",
+                  "enqueued_ms": -37.241,
+                  "retired_ms": 16.3879,
+                  "residence_ms": 53.6289
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "first_subsequent_draw": {
+        "serial": 5,
+        "frame": 6,
+        "cpu_ms": {
+          "draw_begin": 5.8161,
+          "draw_acquired": 9.838,
+          "flush_begin": 9.9877,
+          "flush_return": 10.4964,
+          "present_begin": 10.5081,
+          "present_return": 10.8478,
+          "query_complete": 74.1338
+        },
+        "composition_gpu_ms": 3.4868,
+        "same_thread_graphics_packets_in_composition": [
+          {
+            "submit_sequence": 36,
+            "node": 0,
+            "engine_type": "0x00000001",
+            "enqueued_ms": 10.3578,
+            "retired_ms": 62.003,
+            "residence_ms": 51.6452
+          }
+        ],
+        "dxgi_present_id": 5
+      }
+    }
+  ]
+}

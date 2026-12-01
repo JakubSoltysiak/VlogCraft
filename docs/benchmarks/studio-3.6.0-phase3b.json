@@ -86110,7 +86110,10 @@
     "docs/benchmarks/convergence/ordinary-dependency.json": "f4d5f769787980420dda891444eb1153cf0cbf399315386080bc422dbbd7e752",
     "docs/benchmarks/convergence/quality-context.json": "27ceef240c27b1dacdbbd64903ef16dc9aea2ac356755961612fc3fc25786af7",
     "docs/benchmarks/convergence/key-sample-identity.json": "13ee261194cde3bdf18684dc7d9dc65c1ce3b7385a32aea9b339b9fff172f92a",
-    "docs/benchmarks/convergence/package-root-cause.json": "de42866999a7e5ada5a0983758c5dfae6da930be0dfd0627e4831014faa49ae5"
+    "docs/benchmarks/convergence/package-root-cause.json": "de42866999a7e5ada5a0983758c5dfae6da930be0dfd0627e4831014faa49ae5",
+    "docs/benchmarks/convergence/ledger-004.json": "8b78b8b14b7c0dbd9fca390637ad22d0208ac08539cce62a1ae1dac08f7dc2a6",
+    "docs/benchmarks/convergence/key-ordinary.json": "2b494ac09e83f3327816d99d3db03f901cc018d3946b4f06f71ff139b9b61b5d",
+    "docs/benchmarks/convergence/startup-scheduler.json": "1ccb999c913c709e9c28eb0337f019452e5f52831fef95f2cc6d348962f40b26"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",

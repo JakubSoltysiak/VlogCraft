@@ -215,3 +215,22 @@ The scoped repair gives x265 a negative quantization offset over the full pictur
 The D3D11 investigation follows both the retained decoder texture and its array slice. FFmpeg represents the pair separately. libplacebo gives the shader view a specific first slice and size, and mpv requests shader-readable decoder surfaces. These are concrete mechanisms for sampling a decoder-owned frame directly. None supplies the timestamp of an individual VlogCraft GPU command. [FFmpeg D3D11 frames](https://ffmpeg.org/doxygen/trunk/hwcontext__d3d11va_8c_source.html) · [libplacebo texture views](https://github.com/haasn/libplacebo/blob/master/src/d3d11/gpu_tex.c) · [mpv D3D11 device setup](https://github.com/mpv-player/mpv/blob/master/video/d3d.c).
 
 Moonlight serializes access when its decoder and renderer share the immediate context. GStreamer likewise protects immediate-context calls and exposes GPU completion as a separate operation. For the ordinary VlogCraft investigation, decoder readiness, context acquisition, GPU submission, completion and the swap-chain presentation must each be established for the same requested picture. [Moonlight renderer](https://github.com/moonlight-stream/moonlight-qt/blob/master/app/streaming/video/ffmpeg-renderers/d3d11va.cpp) · [GStreamer D3D11 device and fence](https://github.com/GStreamer/gstreamer/blob/main/subprojects/gst-plugins-bad/gst-libs/gst/d3d11/gstd3d11device.cpp).
+
+### Combined qualification on 1 December
+
+| Eight-stage Windows matrix | Wall time | Surviving owned processes |
+|---|---:|---:|
+| Overlapping preview starts | 39.471 s | 0 |
+| Export child cancellation and logging | 37.157 s | 0 |
+| Instrumentation and camera quality controls | 37.024 s | 0 |
+| Initial retained key-picture worker | 38.722 s | 0 |
+| Integrated editor with initial warm worker | 39.140 s | 0 |
+| Integrated editor with frozen worker | 38.356 s | 0 |
+| Packet-bound playback worker | 37.076 s | 0 |
+| Packet-bound worker and rebuilt export worker | 37.311 s | 0 |
+
+The final matrix passed 39 export, 36 playback and 44 recovery fixtures, 28 JavaScript tests, the process-limited allocation fault, WARP export device loss, native rewind and source-timebase checks. Full offline discovery passed 356 Python tests on the initial integrated build and again on both revised workers. The final discovery took 110.619 s. All 41 frontend tests passed. The protected MSI, two projects and 31 linked originals retained their hashes. [Matrix stages, executable hashes and fault receipts](benchmarks/convergence/ledger-004.json)
+
+The revised source host recovered the exact unsaved edit and 80 history entries after separate renderer and browser failures in 6.737 and 6.721 s. Both restored undo/redo and the paused picture with zero alignment error. The process exited with zero survivors. This qualifies the two faults on one workstation. Sustained memory behavior, system-wide pressure, physical adapter recovery and additional workstations remain open.
+
+The original camera quality repair passed its standalone picture, HDR10+, audio and timing checks. Integrating its provenance and restart into the normal checkpoint store remains a release gate. The first playback fix passed both timing orders and later failed a duplicate-timestamp picture test. Its packet-bound revision restored exact pixels and failed the forward 100 ms gap gate. An independently instrumented 60-second replay found that all three decoders lacked the required successor at frame 11. In a retained earlier replay, the three successor calls at frame 12 began after that picture's deadline. Phase 3A, 3B and 3C remain partial. [Original export](phase3a-quality-context.md) · [Playback, earlier MSI and revision](phase3b-ordinary-dependency.md) · [Complete product roadmap](../TODO.md#milestone-roadmap)

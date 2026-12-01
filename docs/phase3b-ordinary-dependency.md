@@ -95,3 +95,22 @@ The 286,417,495-byte development MSI built from `5616257` passed all 59 administ
 | Warm candidate repeat | 59.570 | 1 | 39.489 ms | Yes |
 
 The first candidate accumulated all 35 skips by frame 65 and the frozen control all 27 by frame 58, before the first backward cut at frame 90. Both recorded source waits during startup. The status samples cannot identify the precise cause of those waits or assign the longest gap to a particular picture. The passing repeat retained its single skip, observed by frame 871. This development MSI predates the duplicate-timestamp correction and is unsuitable for daily use. [Per-attempt conditions and package checks](benchmarks/convergence/package-root-cause.json)
+
+### Packet-bound worker qualification
+
+| First recorder-off pair, 958 × 539 | Distinct FPS | Skips | Maximum active gap | Peak summed working set |
+|---|---:|---:|---:|---:|
+| Frozen control | 59.768 | 2 | 49.941 ms | 3,677.9 MiB |
+| Packet-bound candidate | 59.686 | 10 | 120.952 ms | 3,849.6 MiB |
+
+Both arms met the original workload controls, reached frame 3599, delivered 2,880,000 PCM frames and exited with zero underruns and zero surviving processes. The corrected worker had already accumulated nine skips by frame 19 and all ten by frame 62. It subsequently reused the tested key picture 39 times on each decoder. The 100 ms maximum gap gate withheld the reverse order, a new package and the long playback and editing trials. [Complete valid forward pair](benchmarks/convergence/key-ordinary.json)
+
+Two separate 12-second recorded replays each submitted all pictures with zero skips. Their maximum active gaps were 26.282 and 31.394 ms. A recorded replay with the full 60-second workload had 12 skips, a 109.317 ms maximum active gap and zero audio underruns. All skips had accumulated by frame 42. The first missing selection was frame 11. All three live decoders had the requested floor at stream tick 2816 and an empty successor queue. An available GPU slot could accept a composite. All three source intervals next verified at frame 13, 39.541 ms after the frame-11 request.
+
+The watchdog sample 6.324 ms after that miss showed one producer holding the shared device inside packet submission and the other two waiting to submit. Its 100 ms continuous non-submission trigger did not fire. The recorded maximum Present interval and the watchdog measure different events. The trace identifies a missing prerequisite for exact source selection during startup. It does not time the individual decoder packets responsible for the recorder-off maximum. The next controlled comparison should bind those successor packets to their decoder transactions and retirement while preserving the original four-picture queue and exact VFR rules. [Recorded first request, decoder states and timing](benchmarks/convergence/key-ordinary.json)
+
+### Startup in three retained scheduler traces
+
+The first missing startup requests in the earlier instrumented captures occurred at frames 9, 12 and 6. Their ETW and application observations were matched within each recording by source, decoder epoch, frame, stream tick and performance-counter time. All 18 floor and successor pictures matched one video-codec packet each. The ordinary 18-second replay missed frame 12 and next drew frame 18. Its three floor packets had already retired 36.548–71.482 ms before frame 12 began. FFmpeg returned those floors 21.064–21.843 ms after the boundary. All three successor packet calls began after the frame's 16.667 ms interval. Their decoded pictures reached the CPU queues at +31.236 to +41.341 ms, with GPU retirement later at +145.068 to +153.848 ms.
+
+The other two first requests recovered in the same picture interval. Their successors reached the queues at +8.597 to +8.925 ms for frame 9 and +4.678 to +5.083 ms for frame 6. This distinguishes startup decoder output and successor submission from the late GPU retirement of a selected floor at a backward cut. The work still needed on the corrected binary is to establish why the next compressed packets enter the decoder late under the full workload. [Matched historical scheduler records and exact input identities](benchmarks/convergence/startup-scheduler.json)

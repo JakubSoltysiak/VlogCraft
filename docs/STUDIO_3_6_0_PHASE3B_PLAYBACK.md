@@ -1,5 +1,7 @@
 # VlogCraft Studio 3.6.0 Phase 3B playback and editing
 
+The December convergence run qualified the ordinary cut mechanism and reproduced a duplicate-timestamp pixel failure. The corrected worker's first timing pair and its startup diagnostic are recorded in the [current playback report](phase3b-ordinary-dependency.md#packet-bound-worker-qualification).
+
 ## Exact incoming picture after a backward cut
 
 All three measured workers below preserve bounded resources, rational source selection and the shared-device default. Each valid recorder-off R→F trial used the original three-video/three-audio UHD60 workload. Every arm reached frame 3,599 with 2,880,000 PCM frames, zero underruns and zero surviving owned processes.
