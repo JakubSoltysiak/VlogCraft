@@ -9,6 +9,9 @@ FILES=sorted({str(p.relative_to(ROOT)).replace('\\','/') for p in ROOT.glob('*.p
 
 PROTOCOL_FILES=(
  '.gitattributes',
+ 'benchmarks/phase3a_checkpoint_job.py','tests/test_checkpoint_export.py','tests/test_export_publication.py',
+ 'tests/test_owned_export_process.py','tests/test_shutdown_ownership.py','tests/windows_development_install.py',
+ 'tests/test_phase3a_checkpoint_job.py','tests/windows_checkpoint_editor.py',
  'benchmarks/convergence.py','benchmarks/export_child_memory.py','tests/windows_visibility_owner.py','tests/windows_native_edit_resume.py',
  'tests/windows_recovery_startup.py','tests/recovery.test.js','tests/windows_export_pressure.py','tests/windows_native_start_ownership.py',
  'tests/native_clock.test.js','tests/test_pcm_disconnect.py','tests/test_native_lifecycle.py','tests/test_export_child_lifetime.py','tests/test_preview_cache_faults.py',
