@@ -76,7 +76,8 @@ EDITOR_PREFERENCES=None
 PROXY_QUEUE=collections.deque()
 CURRENT_PROCESS={'export':None,'proxy':None}
 NATIVE_PROJECT_RUNTIME=None
-NATIVE_EXPORT_THREAD=None
+EXPORT_THREAD=None
+EXPORT_CLOSING=False
 CHOOSE_COMPARISON_MASTER=lambda:None
 CANCEL={'export':threading.Event(),'proxy':threading.Event()}
 AI_PREVIEW={'token':None,'digest':None,'created':0}
@@ -570,7 +571,9 @@ def reconcile_export_jobs():
         except (OSError, ValueError):
             logging.exception('Reconciling local export receipts')
             return
-        if JOBS['export']['status'] == 'idle' and status and status['status'] == 'interrupted':
+        if (JOBS['export']['status'] == 'idle' and status and
+                (status['status'] == 'interrupted' or status.get('recoveredPublication') or
+                 status.get('resumable') and status['status'] in {'error','cancelled'})):
             JOBS['export'] = status
 
 
@@ -595,12 +598,50 @@ def job_status(which,**kw):
         if which == 'export':
             record_export_progress(job, force=job['status'] != 'rendering')
 
+
+def require_export_slot():
+    # Called under JOB_LOCK at actual admission as well as preliminary validation.
+    if EXPORT_CLOSING:
+        raise ValueError('This project window is closing')
+    if JOBS['export']['status'] == 'rendering':
+        raise ValueError('Another export is active')
+
+
+def stop_background_jobs():
+    global EXPORT_CLOSING
+    with JOB_LOCK:
+        EXPORT_CLOSING = True
+        PROXY_QUEUE.clear()
+        for event in CANCEL.values():
+            event.set()
+        for process in CURRENT_PROCESS.values():
+            if process and process.poll() is None:
+                try:
+                    process.terminate()
+                except ProcessLookupError:
+                    pass
+        thread = EXPORT_THREAD
+    if thread:
+        thread.join(timeout=10)
+        if thread.is_alive():
+            with JOB_LOCK:
+                process = CURRENT_PROCESS['export']
+                if process and process.poll() is None:
+                    process.kill()
+            thread.join(timeout=3)
+            if thread.is_alive():
+                raise TimeoutError('The export owner did not finish draining before shutdown')
+
 def exec_process(command,cwd,which):
     if CANCEL[which].is_set():raise RuntimeError('Cancelled')
     creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0
-    with tempfile.TemporaryFile() as errors:
+    with tempfile.TemporaryFile() as errors, ExitStack() as ownership:
         cmd=[command[0],'-progress','pipe:1',*command[1:]]
-        p=subprocess.Popen(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=errors,creationflags=creationflags)
+        if which == 'export' and os.name == 'nt':
+            from windows_export_process import launch
+            p=ownership.enter_context(launch(cmd,cwd,errors))
+        else:
+            p=subprocess.Popen(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=errors,creationflags=creationflags)
         with JOB_LOCK:
             CURRENT_PROCESS[which]=p
             if CANCEL[which].is_set():p.terminate()
@@ -684,8 +725,99 @@ def publish_export(part, dest, assets, overwrite):
         os.link(part,dest)  # Atomic no-clobber publication on POSIX.
 
 
+def publish_job_export(job_id, part, destination, assets, overwrite):
+    part, destination = Path(part), Path(destination)
+    with JOB_LOCK:
+        job = JOBS['export']
+        record = job.get('_receipt')
+        if ((record or {}).get('job_id') != job_id or job.get('_published') or
+                (record is not None and job.get('status') != 'rendering')):
+            raise RuntimeError('This export no longer owns publication')
+        job['_publishing'] = True
+    signature = None
+    if record:
+        signature = export_jobs.prepare_publication(WORK, record, part, destination, CANCEL['export'].is_set)
+    with JOB_LOCK:
+        if (JOBS['export'] is not job or job.get('_published') or CANCEL['export'].is_set() or
+                (record is not None and job.get('status') != 'rendering')):
+            raise RuntimeError('Export cancelled or superseded before publication')
+        if signature is not None and not export_jobs.still_staged(part, signature):
+            raise ValueError('Export file changed before publication')
+        publish_export(part, destination, assets, overwrite)
+        job['_published'] = True
+
+
+def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, camera_mode='indexed'):
+    import checkpoint_export
+
+    count = checkpoint_export.preflight(snapshot)
+    if camera_mode not in ('indexed', 'prepared'):
+        raise ValueError('Unknown checkpoint camera mode')
+    picture = checkpoint_export.picture_project(sequences.playback(snapshot))
+    checkpoint_export.slots_for(picture, count, frame_range, grid)
+    with JOB_LOCK:
+        global EXPORT_THREAD
+        require_export_slot()
+        CANCEL['export'].clear()
+        status = dict(status='rendering', percent=0, path=None, error=None, message='Preparing checkpoint export',
+                      stage='checkpoint-preparing', encoder='HEVC Slow CRF 20', frames=0, encodedSeconds=0,
+                      delivery='hdr10plus-master', resumable=True, resumeDestination=str(destination))
+        record = export_jobs.start(WORK, snapshot, destination, {
+            'checkpoint_export': True, 'overwrite': overwrite, 'frame_range': frame_range,
+            'grid': grid, 'camera_mode': camera_mode,
+        }, status)
+        status['jobId'] = record['job_id']
+        export_jobs.write(WORK, record, status)
+        started = time.monotonic()
+        JOBS['export'] = dict(status, _started=started, _last_receipt=started, _receipt=record)
+        thread = threading.Thread(target=run_checkpoint_export,
+                                  args=(snapshot, destination, overwrite, record['job_id'], frame_range, grid, camera_mode),
+                                  daemon=True)
+        EXPORT_THREAD = thread
+        try:
+            thread.start()
+        except RuntimeError:
+            EXPORT_THREAD = None
+            job_status('export', status='error', message='Could not start the checkpoint export worker',
+                       _finished=time.monotonic())
+            raise
+    return record['job_id']
+
+
+def run_checkpoint_export(snapshot, destination, overwrite, job_id, frame_range, grid, camera_mode='indexed'):
+    import checkpoint_export
+
+    cancelled = CANCEL['export'].is_set
+
+    def progress(stage, message, percent, **fields):
+        job_status('export', stage=stage, message=message, percent=percent, _activity=time.monotonic(), **fields)
+
+    def own_analysis(process):
+        with JOB_LOCK:
+            CURRENT_PROCESS['export'] = process
+            if process and cancelled() and process.poll() is None:
+                process.terminate()
+
+    try:
+        result = checkpoint_export.export(
+            snapshot, destination, WORK, NATIVE_PROJECT_RUNTIME, cancelled=cancelled, progress=progress,
+            publish=lambda part, target: publish_job_export(job_id, part, target, snapshot['assets'], overwrite),
+            own_analysis=own_analysis, frame_range=frame_range, grid=grid, camera_mode=camera_mode,
+        )
+        with JOB_LOCK:
+            checkpoint_export.check(lambda: cancelled() and not JOBS['export'].get('_published'))
+            JOBS['export']['_published'] = True
+            job_status('export', status='done', percent=100, path=str(destination), resumable=False,
+                       message='Verified HDR10+ master completed', _finished=time.monotonic(), **result)
+    except Exception as error:
+        job_status('export', status='cancelled' if cancelled() else 'error', error=str(error),
+                   message='Checkpoint export stopped. Verified checkpoints are available to resume.',
+                   _finished=time.monotonic())
+
+
 def run_export(snapshot,path,review=False,overwrite=False,delivery='render',authored_frames=0,comparison=None,first_time=False,*,mixed=False):
     dest=Path(path)
+    job_id = JOBS['export'].get('_receipt', {}).get('job_id')
     owned=ExitStack()
     try:
         temp=owned.enter_context(export_scratch.create(WORK,dest))
@@ -724,7 +856,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
             if mixed and comparison is not None:
                 from mixed_project_delivery import protect_comparison_master
                 protect_comparison_master(target,comparison)
-            publish_export(part,target,snapshot['assets'],overwrite)
+            publish_job_export(job_id,part,target,snapshot['assets'],overwrite)
         def deliver():
             return engine.render(snapshot,dest,temp,review=review,cancelled=CANCEL['export'].is_set,
                                  audio_bitrate='384k' if delivery=='youtube-hdr' else '192k',
@@ -748,7 +880,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
                 receipt=export_mixed_editor(snapshot,dest,comparison,runtime,temp,
                                             cancelled=CANCEL['export'].is_set,progress=progress,
                                             fallback=reference_fallback,
-                                            publish=lambda part,target:publish_export(part,target,snapshot['assets'],overwrite))
+                                            publish=lambda part,target:publish_job_export(job_id,part,target,snapshot['assets'],overwrite))
                 job_status('export',**receipt)
                 return
             progress(1,'Preparing GPU project render')
@@ -760,7 +892,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
             receipt=export_native(snapshot,dest,comparison,runtime/'VlogCraftProject.exe',runtime,
                                   authoring=authoring,cancelled=CANCEL['export'].is_set,progress=progress,timeout=1200,
                                   fallback=reference_fallback,scratch=temp,first_time=first_time,
-                                  publish=lambda part,target:publish_export(part,target,snapshot['assets'],overwrite))
+                                  publish=lambda part,target:publish_job_export(job_id,part,target,snapshot['assets'],overwrite))
             job_status('export',deliveredBackend=receipt['delivered_backend'],
                        verificationPolicy=receipt['verification_policy'])
         try:
@@ -770,7 +902,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
                 deliver_native()
         except Exception:
             chosen=snapshot['output'].get('encoder','libx264')
-            if review or CANCEL['export'].is_set() or chosen.split('_')[-1] not in encoders.BACKENDS:raise
+            if review or JOBS['export'].get('_publishing') or CANCEL['export'].is_set() or chosen.split('_')[-1] not in encoders.BACKENDS:raise
             replacement=encoders.CODECS[chosen.split('_')[0]][0]
             snapshot['output']['encoder']=replacement
             fallback=' · used '+encoders.NAMES[replacement]+' after hardware encoder failure'
@@ -778,17 +910,25 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
                        fallback=fallback.strip(' ·'),message='Hardware encoder failed. Retrying with '+encoders.NAMES[replacement])
             deliver()
         message='Verified edited HDR10+ master completed' if authored_frames else 'Export completed'+fallback
-        job_status('export',status='done',percent=100,path=str(dest),message=message,_finished=time.monotonic())
+        terminal=dict(status='done',percent=100,path=str(dest),message=message)
     except Exception as ex:
-        job_status('export',status='cancelled' if CANCEL['export'].is_set() else 'error',error=str(ex),message='Export stopped',_finished=time.monotonic())
-    finally:
+        terminal=dict(status='cancelled' if CANCEL['export'].is_set() else 'error',error=str(ex),message='Export stopped')
+    try:
         owned.close()
+    except Exception as cleanup_error:
+        logging.exception('Closing export scratch')
+        terminal['cleanupWarning'] = str(cleanup_error)
+    if JOBS['export'].get('_published') and terminal['status'] != 'done':
+        terminal = dict(status='done',percent=100,path=str(dest),error=None,
+                        message='Export completed with a cleanup warning',cleanupWarning=terminal['error'])
+    job_status('export',**terminal,_finished=time.monotonic())
 
 
 def run_hdr10plus_copy(snapshot,path,overwrite):
     import hdr10plus_export
 
     dest = Path(path)
+    job_id = JOBS['export'].get('_receipt', {}).get('job_id')
     cancelled = CANCEL['export'].is_set
 
     def stage(message,percent):
@@ -802,7 +942,7 @@ def run_hdr10plus_copy(snapshot,path,overwrite):
             frames = hdr10plus_export.render(snapshot,part,lambda c,d:exec_process(c,d,'export'),stage,cancelled)
             if cancelled():
                 raise RuntimeError('Export cancelled')
-            publish_export(part,dest,snapshot['assets'],overwrite)
+            publish_job_export(job_id,part,dest,snapshot['assets'],overwrite)
         job_status('export',status='done',percent=100,path=str(dest),frames=frames,
                    message='Verified HDR10+ copy completed',_finished=time.monotonic())
     except Exception as error:
@@ -822,7 +962,8 @@ def storage_usage(snapshot):
             return 0
 
     def folder_size(folder):
-        if not folder.is_dir() or not folder.resolve().is_relative_to(WORK.resolve()):
+        folder = project_store.io_path(folder)
+        if not folder.is_dir() or not folder.resolve().is_relative_to(project_store.io_path(WORK).resolve()):
             return 0
         return sum(size(path) for path in folder.rglob('*') if not path.is_symlink())
 
@@ -836,6 +977,7 @@ def storage_usage(snapshot):
         'Preview cache':folder_size(WORK/'preview-cache'),
         'HDR10+ metadata indexes':folder_size(WORK/'hdr10plus-index'),
         'Registered export scratch':export_scratch.usage(WORK),
+        'Verified export checkpoints':folder_size(WORK/'export-checkpoints'),
     }
 
 
@@ -1419,10 +1561,23 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/export/comparison-master':
                 chosen=CHOOSE_COMPARISON_MASTER() if NATIVE_PROJECT_RUNTIME is not None else None
                 return self.json_response({'path':chosen,'cancelled':not chosen})
+            if path=='/api/export/resume':
+                import checkpoint_export
+
+                record, snapshot = checkpoint_export.open_resume(WORK, data.get('jobId'))
+                snapshot = validate_document(snapshot)
+                destination = export_destination(record['destination'], snapshot['assets'])
+                overwrite = data.get('overwrite') is True
+                if destination.exists() and not overwrite:
+                    raise ValueError('The destination already exists. Confirm replacement to resume.')
+                options = record['options']
+                job_id = start_checkpoint_job(snapshot, destination, overwrite, options['frame_range'], options['grid'],
+                                              options.get('camera_mode','indexed'))
+                return self.json_response({'started':True,'jobId':job_id})
             if path=='/api/export' or path=='/api/review/video':
-                global NATIVE_EXPORT_THREAD
+                global EXPORT_THREAD
                 with JOB_LOCK:
-                    if JOBS['export']['status']=='rendering':raise ValueError('Another export is active')
+                    require_export_slot()
                 with LOCK:snap=deepcopy(STATE)
                 if engine.sequence_duration(snap)<=0:raise ValueError('Timeline empty')
                 review=path=='/api/review/video'
@@ -1456,6 +1611,15 @@ class Handler(BaseHTTPRequestHandler):
                 overwrite=not review and (data.get('overwrite') is True or not data.get('path'))
                 if dest.exists() and not overwrite:
                     raise ValueError('Output already exists. Confirm replacement to export.')
+                if {'checkpointExport','frameRange','checkpointGrid','checkpointCamera'} & data.keys():
+                    if (review or delivery != 'hdr10plus-master' or data.get('checkpointExport') is not True or
+                            {'comparisonMaster','experimentalFirstExport','experimentalMixedExport',
+                             'experimentalMixedFirstExport'} & data.keys()):
+                        raise ValueError('Select checkpoint verification for an edited HDR10+ master')
+                    job_id = start_checkpoint_job(snap, dest, overwrite, data.get('frameRange'),
+                                                  data.get('checkpointGrid', 120), data.get('checkpointCamera','indexed'))
+                    remember_export_folder(dest)
+                    return self.json_response({'started':True,'jobId':job_id})
                 comparison=None
                 first_time=data.get('experimentalFirstExport') is True
                 mixed=data.get('experimentalMixedExport') is True
@@ -1490,7 +1654,7 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError('Choose a destination different from the comparison master')
                 dest.parent.mkdir(parents=True,exist_ok=True)
                 with JOB_LOCK:
-                    if JOBS['export']['status']=='rendering':raise ValueError('Another export is active')
+                    require_export_slot()
                     CANCEL['export'].clear()
                     status = dict(status='rendering',percent=0,path=None,error=None,message='Preparing export',
                                   stage='preparing',frames=0,encodedSeconds=0,delivery=delivery)
@@ -1510,11 +1674,11 @@ class Handler(BaseHTTPRequestHandler):
                     if native:
                         args=(*args,comparison,first_time)
                     thread=threading.Thread(target=target,args=args,kwargs={'mixed':True} if mixed or mixed_first else {},daemon=True)
-                    NATIVE_EXPORT_THREAD=thread if native else None
+                    EXPORT_THREAD=thread
                     try:
                         thread.start()
                     except RuntimeError:
-                        NATIVE_EXPORT_THREAD=None
+                        EXPORT_THREAD=None
                         job_status('export',status='error',message='Could not start the export worker',_finished=time.monotonic())
                         raise
                 if not review:remember_export_folder(dest)
@@ -1522,8 +1686,10 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/job/cancel':
                 kind=data.get('job','export')
                 if kind not in ('export','proxy','motion'):raise ValueError('Invalid job')
-                CANCEL[kind].set()
                 with JOB_LOCK:
+                    if kind=='export' and JOBS[kind].get('_published'):
+                        return self.json_response({'cancelRequested':False,'published':True})
+                    CANCEL[kind].set()
                     if kind=='proxy':PROXY_QUEUE.clear()
                     p=CURRENT_PROCESS[kind]
                     if p and p.poll() is None:p.terminate()

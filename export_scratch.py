@@ -9,6 +9,7 @@ import stat
 import uuid
 
 import psutil
+from project_store import io_path
 
 REPARSE=getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',0x400)
 TOKEN=re.compile('[0-9a-f]{32}')
@@ -17,7 +18,10 @@ ARTIFACT=re.compile(
     r'(?:hdr_)?graph_segment_\d{5,}_video\.txt|graph_segment_\d{5,}_audio\.txt|'
     r'title_\d+\.txt|hdr-title-[0-9a-f]{64}\.png|alpha_\d+\.cmd|'
     r'grade_[0-9a-f]{24}\.cube|segoeui\.ttf|arial\.ttf|georgia\.ttf|concat\.txt|pictures\.bin|'
-    r'fragments\.mp4|authored\.mp4|delivery\.partial\.mp4|master\.partial\.mp4|preserved\.mp4)')
+    r'fragments\.mp4|authored\.mp4|delivery\.partial\.mp4|master\.partial\.mp4|preserved\.mp4|'
+    r'checkpoint-(?:base|repaired|static|candidate|\d+)\.mp4|checkpoint\.yuv|checkpoint-audio\.m4a|'
+    r'checkpoint-(?:pcm|decoded)\.wav|(?:hdr_graph_|graph_)(?:checkpoint-base|original-(?:audio-)?\d+)\.txt|'
+    r'original-audio-\d+\.wav|(?:plan|sources)\.bin|encoder-0\.log|native\.log|raster-0\.sha256)')
 
 
 def plain(path):
@@ -53,7 +57,7 @@ def lease(path):
 
 
 def catalog(work):
-    root=Path(work).resolve()/'export-ownership'
+    root=io_path(work).resolve()/'export-ownership'
     root.mkdir(parents=True,exist_ok=True)
     if not plain(root):
         raise ValueError('The export scratch catalog must be a local VlogCraft folder')
@@ -154,7 +158,7 @@ def create(work, destination):
             registered=False
             try:
                 with marker.open('x',encoding='ascii') as handle:
-                    owner=os.fstat(handle.fileno())
+                    owner=marker.lstat() if os.name=='nt' else os.fstat(handle.fileno())
                     handle.write(token)
                 record={'parent':str(parent),'identity':_identity(info),'marker':_identity(owner)}
                 _write_entry(entry,record)
@@ -185,7 +189,7 @@ def owned_files(folder):
 
 def media_worker_uses(folder):
     for process in psutil.process_iter(['name']):
-        if (process.info['name'] or '').lower() not in ('ffmpeg','ffmpeg.exe','ffprobe','ffprobe.exe'):
+        if (process.info['name'] or '').lower() not in ('ffmpeg','ffmpeg.exe','ffprobe','ffprobe.exe','vlogcraftproject.exe'):
             continue
         try:
             cwd=Path(process.cwd()).resolve()

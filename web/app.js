@@ -720,6 +720,7 @@ async function startExport(){
  try{
   const delivery=$('exportWorkflow').value;
   const preserving=delivery==='hdr10plus-copy';
+  const checkpoint=delivery==='hdr10plus-master'&&$('checkpointExport').checked;
   const nativeProject=!$('nativeProjectExport').hidden&&$('useNativeProjectExport').checked;
   const firstExport=nativeProject&&$('nativeProjectPolicy').value==='first';
   const mixedFirstExport=nativeProject&&$('nativeProjectPolicy').value==='mixed-first';
@@ -749,16 +750,31 @@ async function startExport(){
   }
   await flushSave();
   const res=await request('export','POST',{path:destination.path,overwrite:destination.exists,delivery,
+                                         ...(checkpoint?{checkpointExport:true}:{}),
                                          ...(firstExport?{experimentalFirstExport:true}:needsComparison?{comparisonMaster}:{}),
                                          ...(mixedFirstExport?{experimentalMixedFirstExport:true}:{}),
                                          ...(mixedExport?{experimentalMixedExport:true}:{}),
                                          ...(delivery!=='render'&&!preserving?{settings:renderSettings}:{})});
   if(res.cancelled)return;
   started=true;
-  $('renderProgress').hidden=false;$('openExportFolder').hidden=true;
+  $('renderProgress').hidden=false;$('openExportFolder').hidden=true;$('resumeRender').hidden=true;
   $('cancelRender').hidden=false;beginJobPoll('export');
  }catch(e){toast('Export: '+e.message,true);}
  finally{if(!started)$('startRender').disabled=false;}
+}
+async function resumeCheckpointExport(){
+ const button=$('resumeRender');
+ button.disabled=true;
+ try{
+  const destination=await request('export/destination','POST',{path:button.dataset.destination});
+  if(destination.exists&&!confirm('Replace the existing MP4 when the resumed export completes?'))return;
+  await request('export/resume','POST',{jobId:button.dataset.jobId,overwrite:destination.exists});
+  $('startRender').disabled=true;
+  $('cancelRender').hidden=false;
+  button.hidden=true;
+  beginJobPoll('export');
+ }catch(error){toast('Resume export: '+error.message,true);}
+ finally{button.disabled=false;}
 }
 function paintExportJob(j){
   $('renderProgress').hidden=false;
@@ -774,7 +790,13 @@ function paintExportJob(j){
    j.activityAge>=15?'No FFmpeg progress reported for '+Math.floor(j.activityAge)+'s':'Last progress '+j.activityAge.toFixed(1)+'s ago');
   if(j.fallback)details.push(j.fallback);
   if(j.deliveredBackend==='reference' && j.gpuAdmissionReason)details.push(j.gpuAdmissionReason);
+  if(j.status==='done'&&j.reusedCheckpoints!=null){
+   details.push(j.reusedCheckpoints+' reused checkpoints',j.repairedCheckpoints+' repaired checkpoints');
+  }
   $('renderDetails').textContent=details.join(' · ');
+  const resume=$('resumeRender');
+  resume.hidden=!(j.resumable&&j.jobId&&['interrupted','cancelled','error'].includes(j.status));
+  if(!resume.hidden){resume.dataset.jobId=j.jobId;resume.dataset.destination=j.resumeDestination;}
   $('openExportFolder').hidden=j.status!=='done' || !document.documentElement.classList.contains('native-ready');
 }
 function beginJobPoll(which,onDone){clearInterval(renderPoll);renderPoll=setInterval(async()=>{try{const d=await request('jobs');const j=d[which];if(which==='export')paintExportJob(j);

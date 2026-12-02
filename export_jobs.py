@@ -5,12 +5,13 @@ import json
 import logging
 import os
 from pathlib import Path
+import stat
 import uuid
 
 import psutil
 
 from export_scratch import TOKEN, lease, plain
-from project_store import atomic_write
+from project_store import atomic_write, io_path
 
 
 def _utc():
@@ -22,7 +23,7 @@ def _json_bytes(value):
 
 
 def _catalog(work):
-    root = Path(work) / 'export-jobs'
+    root = io_path(Path(work) / 'export-jobs')
     try:
         if not plain(root) or not root.is_dir():
             raise ValueError('The export job catalog must be a local VlogCraft folder')
@@ -32,7 +33,7 @@ def _catalog(work):
 
 
 def start(work, snapshot, destination, options, status):
-    root = Path(work) / 'export-jobs'
+    root = io_path(Path(work) / 'export-jobs')
     root.mkdir(parents=True, exist_ok=True)
     root = _catalog(work)
     job_id = uuid.uuid4().hex
@@ -60,6 +61,78 @@ def start(work, snapshot, destination, options, status):
 def write(work, record, status):
     updated = dict(record, status=status, updated_utc=_utc())
     atomic_write(Path(work) / 'export-jobs' / record['job_id'] / 'status.json', _json_bytes(updated))
+
+
+def _signature(info):
+    return [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns]
+
+
+def _file_proof(path, *, staged=False, cancelled=lambda: False):
+    """Hash a single stable file. A staged file is flushed before recording intent."""
+    path = io_path(path)
+    initial = path.lstat()
+    signature = _signature(initial)
+    if not plain(path) or not stat.S_ISREG(initial.st_mode):
+        raise ValueError('Publication requires a regular file')
+    with path.open('r+b' if staged else 'rb') as handle:
+        if staged:
+            os.fsync(handle.fileno())
+        opened = _signature(os.fstat(handle.fileno()))
+        if opened[2:] != signature[2:] or (os.name != 'nt' and opened != signature):
+            raise ValueError('Export file changed before verification')
+        digest = hashlib.sha256()
+        while True:
+            if cancelled():
+                raise RuntimeError('Export cancelled')
+            block = handle.read(1024 * 1024)
+            if not block:
+                break
+            digest.update(block)
+        if _signature(os.fstat(handle.fileno())) != opened or _signature(path.lstat()) != signature:
+            raise ValueError('Export file changed during verification')
+        # Windows pathname stat and CRT descriptor stat can represent volume
+        # and file IDs differently. Compare the open handle with a second
+        # handle through the same pathname before committing its path identity.
+        if os.name == 'nt':
+            with path.open('rb') as current:
+                if _signature(os.fstat(current.fileno())) != opened:
+                    raise ValueError('Export file changed while checking its pathname')
+            if _signature(path.lstat()) != signature:
+                raise ValueError('Export file changed after verification')
+    return {'file': signature, 'sha256': digest.hexdigest()}
+
+
+def prepare_publication(work, record, part, destination, cancelled):
+    if Path(record['destination']) != destination:
+        raise ValueError('Export destination differs from the frozen job')
+    proof = _file_proof(part, staged=True, cancelled=cancelled)
+    intent = dict(schema_version=1, job_id=record['job_id'], destination=str(destination),
+                  snapshot_sha256=record['snapshot_sha256'], **proof)
+    atomic_write(Path(work) / 'export-jobs' / record['job_id'] / 'publication.json', _json_bytes(intent))
+    return proof['file']
+
+
+def still_staged(part, signature):
+    part = io_path(part)
+    return plain(part) and _signature(part.lstat()) == signature
+
+
+def _recovered_publication(folder, record):
+    """Recognize only this owner's renamed file. Never touch the output during recovery."""
+    try:
+        intent = _read_record(folder / 'publication.json', record['job_id'])
+        if not intent or any(intent[field] != record[field] for field in ('destination', 'snapshot_sha256')):
+            return False
+        path = io_path(record['destination'])
+        signature = _signature(path.lstat())
+        if not signature[1] or signature != intent['file'] or not plain(path):
+            return False
+        if _file_proof(folder / 'project.json')['sha256'] != record['snapshot_sha256']:
+            return False
+        proof = _file_proof(path)
+        return proof['file'] == signature and proof['sha256'] == intent['sha256']
+    except (OSError, ValueError, TypeError, KeyError):
+        return False
 
 
 def _owner_exited(owner):
@@ -118,8 +191,13 @@ def reconcile(work):
                         continue
                     status = final['status']
                     if status['status'] == 'rendering':
-                        status = dict(status, status='interrupted', path=None, error=None,
-                                      message='The previous export was interrupted. Last recorded progress is shown below.')
+                        if _recovered_publication(folder, final):
+                            status = dict(status, status='done', path=final['destination'], error=None,
+                                          percent=100, recoveredPublication=True,
+                                          message='Verified the completed export after the editor restarted.')
+                        else:
+                            status = dict(status, status='interrupted', path=None, error=None,
+                                          message='The previous export was interrupted. Last recorded progress is shown below.')
                         try:
                             write(work, final, status)
                         except OSError:

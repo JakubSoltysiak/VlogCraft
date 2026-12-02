@@ -6,6 +6,19 @@ import base64,gzip,hashlib,json,logging,threading,time,shutil
 import project_store
 
 
+def close_owned_resources(event, steps):
+    """Attempt independent releases even if one component cannot drain."""
+    for owner, action in steps:
+        event('cleanup_begin', owner=owner)
+        try:
+            action()
+        except Exception as error:
+            logging.exception('Closing %s', owner)
+            event('cleanup_failed', owner=owner, exception_type=type(error).__name__)
+        else:
+            event('cleanup_end', owner=owner)
+
+
 class Journal:
     """One coalescing writer; acknowledgements follow atomic publication, never precede it."""
     def __init__(self,path,ack=lambda epoch,sequence:None):

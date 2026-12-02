@@ -122,6 +122,10 @@ async function openExport(){
   $('exportWorkflow').value='render';
   $('nativeProjectExport').hidden=true;
   $('useNativeProjectExport').checked=false;
+  $('checkpointExport').checked=false;
+  $('checkpointExport').onchange=updateExportWorkflow;
+  $('resumeRender').hidden=true;
+  $('resumeRender').onclick=resumeCheckpointExport;
   $('nativeProjectPolicy').value='master';
   $('nativeProjectPolicy').onchange=updateExportWorkflow;
   $('comparisonMaster').value='';
@@ -175,7 +179,7 @@ async function openExport(){
     if(!choice.value)choice.selectedIndex=0;
     if(state.output.color?.output==='hdr10')choice.value='libx265';
     $('startRender').disabled=!choice.value || jobs.export.status==='rendering';
-    if(jobs.export.status==='interrupted')paintExportJob(jobs.export);
+    if(jobs.export.status==='interrupted'||(jobs.export.resumable&&['cancelled','error'].includes(jobs.export.status)))paintExportJob(jobs.export);
   }catch(error){toast('Encoder check failed: '+error.message,true);}
   finally{updateExportWorkflow();}
 }
@@ -188,7 +192,10 @@ function updateExportWorkflow(){
   $('exportRenderSettings').hidden=preserving;
   $('exportCopyRequirements').hidden=!preserving;
   $('exportMasterRequirements').hidden=!master;
-  $('nativeProjectExport').hidden=mode!=='hdr10plus-master'||!workflow.dataset.nativeProjectAvailable;
+  const checkpoint=mode==='hdr10plus-master'&&$('checkpointExport').checked;
+  $('checkpointExportRow').hidden=mode!=='hdr10plus-master';
+  $('checkpointExportNote').hidden=!checkpoint;
+  $('nativeProjectExport').hidden=mode!=='hdr10plus-master'||checkpoint||!workflow.dataset.nativeProjectAvailable;
   const native=$('useNativeProjectExport').checked;
   const first=$('nativeProjectPolicy').value==='first';
   const mixed=$('nativeProjectPolicy').value==='mixed';

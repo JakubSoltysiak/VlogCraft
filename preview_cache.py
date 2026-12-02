@@ -16,11 +16,7 @@ import timing
 
 
 def _cache_path(path):
-    """Use extended Win32 paths for cache I/O regardless of host settings."""
-    path = os.path.abspath(path)
-    if os.name == 'nt' and not path.startswith('\\\\?\\'):
-        path = '\\\\?\\UNC\\' + path[2:] if path.startswith('\\\\') else '\\\\?\\' + path
-    return Path(path)
+    return project_store.io_path(path)
 
 
 class PreviewCache:

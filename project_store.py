@@ -5,16 +5,26 @@ import tempfile
 from pathlib import Path
 
 
+def io_path(path):
+    """Spell internal file operations explicitly on Windows, including UNC shares."""
+    path = os.path.abspath(path)
+    if os.name == 'nt' and not path.startswith('\\\\?\\'):
+        path = '\\\\?\\UNC\\' + path[2:] if path.startswith('\\\\') else '\\\\?\\' + path
+    return Path(path)
+
+
 def backup_path(path):
     return path.with_name(path.name + '.bak')
 
 
 def atomic_write(path, data):
+    path = io_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
     try:
         with os.fdopen(fd, 'wb') as handle:
-            handle.write(data)
+            if handle.write(data) != len(data):
+                raise OSError('Incomplete write while staging a project or receipt')
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(name, path)
