@@ -65,6 +65,7 @@ def session(executable,results,*,offline=False,project_path=None,entrypoint=None
                     page.on('domcontentloaded',lambda:observe('document_loaded'))
                     page.set_default_timeout(120000)
                     page.wait_for_function("typeof state !== 'undefined' && state?.desktop && document.documentElement.classList.contains('native-ready')")
+                    page._vlogcraft_project_ready_ns=time.perf_counter_ns()
                     (results/'webview-graphics.json').write_text(json.dumps(graphics_diagnostics(browser),indent=2),encoding='utf8')
                     page._vlogcraft_launch_seconds=time.perf_counter()-launch_started
                     if legacy_viewport:page.set_viewport_size({'width':1440,'height':850})

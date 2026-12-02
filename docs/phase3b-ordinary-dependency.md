@@ -114,3 +114,46 @@ The watchdog sample 6.324 ms after that miss showed one producer holding the sha
 The first missing startup requests in the earlier instrumented captures occurred at frames 9, 12 and 6. Their ETW and application observations were matched within each recording by source, decoder epoch, frame, stream tick and performance-counter time. All 18 floor and successor pictures matched one video-codec packet each. The ordinary 18-second replay missed frame 12 and next drew frame 18. Its three floor packets had already retired 36.548–71.482 ms before frame 12 began. FFmpeg returned those floors 21.064–21.843 ms after the boundary. All three successor packet calls began after the frame's 16.667 ms interval. Their decoded pictures reached the CPU queues at +31.236 to +41.341 ms, with GPU retirement later at +145.068 to +153.848 ms.
 
 The other two first requests recovered in the same picture interval. Their successors reached the queues at +8.597 to +8.925 ms for frame 9 and +4.678 to +5.083 ms for frame 6. This distinguishes startup decoder output and successor submission from the late GPU retirement of a selected floor at a backward cut. The work still needed on the corrected binary is to establish why the next compressed packets enter the decoder late under the full workload. [Matched historical scheduler records and exact input identities](benchmarks/convergence/startup-scheduler.json)
+
+### Paused coverage and the first active refill loss
+
+In the recorded 60-second run of the packet-bound worker, the transport-start status already showed four queued successors and five decoded pictures per source, with zero deferred refills. Each request through frame 7 had three queued successors per layer. Frame 7's `Present` took 49.580 ms. All three refill holds expired independently between 14.227 and 14.234 ms into that call. Coherent samples at +29.739 and +45.877 ms showed one producer holding the shared device in `send_packet` and both peers waiting to submit. Those three states overlap. The next request was frame 10 with one queued successor on each source. Frame 11 then had no queued successors and one more packet read than submitted on each lane. This places the first missing source selection after a Present delay and a loss of refill headroom. It leaves the driver's dependency, exact packet retirement and the recorder-off maximum gap unmeasured. [Recorded first request and packet-bound worker](benchmarks/convergence/key-ordinary.json)
+
+The startup readiness path keeps the exact paused picture acknowledgment and observes existing per-source queues through the next two contiguous sequence frames, shortened at any layer boundary. Every applicable layer must prove a live floor and strictly later successor or verified decoder EOF. The check consumes no pictures, changes no source target and acquires no D3D11 device lock. Full queues without a usable successor, expiry, cancellation and superseded anchors have distinct outcomes. On normal play and seek resume, the editor waits up to 100 ms for a pending matching-generation proof while showing preparation status. If it expires or cannot be proved under the four-picture limit, the editor uses the existing exact playback selection path. Audio starts through the same PCM worklet call after that transition. The existing active refill and renderer policies still determine headroom after the transport begins.
+
+Use the shared-device `refill-build`, then `refill-prepare --comparison ordinary --startup-readiness` with the existing frozen package and protected media arguments. It deploys the identical production `native_preview.js` to two isolated copies of the verified frozen host, selecting the original worker in R and the new worker in F. The comparison pins and verifies the resource digest and leaves the extracted original package untouched. Run the existing sequential first pair and review before any reversal. The readiness result is reported separately from the original playback gates. The observer retains the original benchmark denominator and separately times the full interval from transport request to the terminal sample. Browser request/audio milestones are aligned to native QPC through a bounded calibration. Audio output is estimated from the worklet context time and Web Audio output timestamp. The candidate reports a display-refresh sample only when DXGI statistics identify the exact Present ID and its synchronization refresh. The unchanged worker has no matching-ID startup event in recorder-off runs. Startup comparison on a different host resource or on warm resumes requires separate matched evidence.
+
+### Refill expiry reconstruction
+
+Frame 7 in the same recorded 60-second run had a frame due time of 116,667 µs and a sampled playback clock of 117,140 µs. Its three source queues each had 50,000 µs of headroom. The existing policy could hold each refill through half the 16,667 µs sequence period after the deadline. The resulting 7,860 µs allowance is relative to the request clock sample taken before the render loop stamp, so the recorded stamp of 2,377,981 µs sets an upper bound of 2,385,841 µs on expiry. Actual recorded expiries were 2,392,926–2,392,933 µs, at least 7.085–7.092 ms late on that recorder clock. This is a lower bound from historical sampling. The trace lacks the raw request-clock sample used to calculate the deadline. The packet-bound recorder-off pair never recorded those expiry times.
+
+To reproduce the calculation, set `$capture` to the retained full-run recorder JSON path. Verify SHA-256 `563607bb90e1c812ee41dc257f2acb17e08fcc2c353d470fd10f3fb5ade0a645` first. The protected fixture uses 60 fps and unit clip speed. These inputs matter for the sequence-period and source-headroom conversions.
+
+```powershell
+@'
+from fractions import Fraction
+import json, math, sys
+from pathlib import Path
+sys.path.insert(0, 'benchmarks')
+from phase3b_stall_evidence import pacing_window, source_request
+
+capture = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8-sig'))
+first = capture['first_source_miss']
+requests = [source_request(row) for row in first['requests']]
+request = next(row for row in requests if row and row['frame'] == 7 and row['playing'])
+samples = first['samples']
+loop_stamp = next(row[4][4] for row in samples if row[4][:2] == [7, request['generation']])
+period = math.ceil(Fraction(8_000_000, 60)) - request['due_us']
+present = next(row for row in pacing_window(samples, loop_stamp, request['observed_us'] + 100_000,
+              request['generation'])['reported_present_intervals'] if row['frame'] == 7)
+for layer in request['layers']:
+    headroom = layer['queue_headroom_pts'] * Fraction(layer['stream_timebase_num'], layer['stream_timebase_den'])
+    allowance = min(period // 2, math.floor(headroom * 1_000_000) - period)
+    deadline_upper = loop_stamp + request['due_us'] - request['clock_us'] + allowance
+    hold = next(row for row in present['refill_holds'] if row['lane'] == f"source_{layer['layer']}")
+    assert hold['release_reason'] == 'expired'
+    print(layer['layer'], deadline_upper, hold['end_us'], hold['end_us'] - deadline_upper)
+'@ | python - $capture
+```
+
+The focused refill candidate retains that deadline and substitutes the worker's high-resolution waitable timer for finite refill holds. The existing guarded expiry path measures the elapsed time between deadline and observed release. Renderer release, source reset and close wake the existing owner through an event. Unsupported or failed timer operations retain the condition-variable wait. The native status includes separate timer/CV wait counts and an expiry-delay histogram. Those counts include early renderer release and cancellation. The histogram counts only actual producer-owned expiries. An earlier timer wake can restore part of the observed headroom. The overlapping 49.580 ms Present, device ownership sequence and missing successor can still occur if the driver holds the dependency independently of timer precision.

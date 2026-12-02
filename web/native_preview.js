@@ -63,6 +63,7 @@ function nativeClock(){
  return position;
 }
 function nativePause(){
+ if(nativeState.startupWait)nativeState.startupWait.cancelled=true;
  nativeState.node?.port.postMessage({type:'play',generation:nativeState.generation,playing:false});
  if(nativeState.prepared)void request('native/clock','POST',{generation:nativeState.generation,microseconds:Math.round(nativeClock()*1e6),playing:false}).catch(()=>{});
 }
@@ -72,6 +73,7 @@ function nativeReleaseAudio(){
  try{node.port.postMessage({type:'dispose'});}finally{node.port.onmessage=null;node.port.close();node.disconnect();}
 }
 async function nativeStop(){
+ if(nativeState.startupWait)nativeState.startupWait.cancelled=true;
  nativeState.serial++;nativeState.pendingSeek=null;nativeState.prepareSeek=null;nativeReleaseAudio();nativeState.metrics=null;nativeState.signature='';nativeState.bounds='';
  nativeState.prepared=false;nativeState.seeking=false;nativeState.scrubbing=false;nativeState.activeSeek=null;nativeState.scrubRequest=null;nativeState.ack=null;clearInterval(nativeState.timer);nativeState.timer=null;
  await request('native/stop','POST',{}).catch(()=>{});
@@ -126,13 +128,21 @@ async function nativeAudio(frame,serial){
  })().catch(error=>{if(error.name!=='AbortError'&&serial===nativeState.serial)nativeFail(error.message);});
 }
 async function nativeResumeSeekAudio(frame,serial){
- await nativeAudio(frame,serial);
- const began=performance.now();
- while(serial===nativeState.serial&&isPlaying&&(!nativeState.ack||nativeState.ack.queued<Math.min(12000,(nativeDuration()-nativeState.start)*48000)||nativeState.seeking)){
-  if(performance.now()-began>30000)throw Error('Native seek preparation timed out');
-  await new Promise(r=>setTimeout(r,10));
+ nativeState.seekAudio=serial;
+ try{
+  await nativeAudio(frame,serial);
+  const began=performance.now();
+  while(serial===nativeState.serial&&isPlaying&&(!nativeState.ack||nativeState.ack.queued<Math.min(12000,(nativeDuration()-nativeState.start)*48000)||nativeState.seeking)){
+   if(performance.now()-began>30000)throw Error('Native seek preparation timed out');
+   await new Promise(r=>setTimeout(r,10));
+  }
+  if(serial!==nativeState.serial||!isPlaying)return;
+  const startup=await nativeWaitForStartup();
+  if(startup.outcome!=='cancelled'&&serial===nativeState.serial&&isPlaying)
+   nativeState.node?.port.postMessage({type:'play',generation:nativeState.generation,playing:true});
+ }finally{
+  if(nativeState.seekAudio===serial)nativeState.seekAudio=null;
  }
- if(serial===nativeState.serial&&isPlaying)nativeState.node.port.postMessage({type:'play',generation:nativeState.generation,playing:true});
 }
 function nativeSeekCompleted(metrics,generation,frame){
  return !metrics?.waiting&&metrics?.completed_generation===generation&&metrics.completed_sequence_frame===frame;
@@ -222,7 +232,7 @@ async function nativePrepare(){
     // The seek request already placed the exact paused clock anchor.
     // Read complete status without waking the clock loop to repeat that anchor.
     const metrics=nativeState.seeking||nativeState.scrubbing?await request('native/status'):
-      await request('native/clock','POST',{generation,microseconds:Math.round(nativeClock()*1e6),playing:isPlaying&&!!nativeState.ack&&!nativeState.ack.waiting});
+      await request('native/clock','POST',{generation,microseconds:Math.round(nativeClock()*1e6),playing:isPlaying&&nativeState.seekAudio!==serial&&!!nativeState.ack&&!nativeState.ack.waiting});
     if(generation!==nativeState.generation||serial!==nativeState.serial||!nativeState.prepared)return;
     nativeState.metrics=metrics;
     if(nativeState.completionTrace)nativeTraceStatus(metrics,result.endFrame-1);
@@ -251,9 +261,39 @@ function nativePreview(force,scrubbing=false){
  }
  return true;
 }
+function nativeStartupState(){
+ const metrics=nativeState.metrics,startup=metrics?.startup_preparation;
+ return startup&&startup.generation===nativeState.generation&&startup.generation===metrics.completed_generation&&
+  startup.frame===metrics.completed_sequence_frame?startup:null;
+}
+async function nativeWaitForStartup(){
+ const first=nativeStartupState();
+ if(first?.state!=='pending')return {outcome:first?.state||'unreported',wait_ms:0,preparation:first};
+ const serial=nativeState.serial,generation=nativeState.generation,started=performance.now();
+ const wait={cancelled:false};nativeState.startupWait=wait;
+ const status=$('programPreviewStatus'),label='Preparing native playback…',text=status.textContent;
+ status.textContent=label;
+ try{
+  while(!wait.cancelled&&nativeSelected()&&nativeState.prepared&&nativeState.serial===serial&&nativeState.generation===generation){
+   const next=nativeStartupState(),elapsed=performance.now()-started;
+   if(next?.frame!==first.frame)return {outcome:'cancelled',wait_ms:elapsed,preparation:next};
+   if(next.state!=='pending')return {outcome:next.state,wait_ms:elapsed,preparation:next};
+   if(elapsed>=100)return {outcome:'timeout',wait_ms:elapsed,preparation:next};
+   await new Promise(resolve=>setTimeout(resolve,10));
+  }
+  return {outcome:'cancelled',wait_ms:performance.now()-started,preparation:first};
+ }finally{
+  if(nativeState.startupWait===wait){
+   nativeState.startupWait=null;
+   if(status.textContent===label)status.textContent=text;
+  }
+ }
+}
 async function nativePlayPause(){
  if(isPlaying){stopPlayback();return;}
+ if(nativeState.startupWait){nativeState.startupWait.cancelled=true;return;}
  if(!duration())return;
+ const playCall=performance.now();
  if(playhead>=duration()-.001){playhead=0;if(nativeState.prepared)await nativeSeek(0);}
  await initializeMixer();if(!nativeState.prepared)await nativePrepare();
  if(!nativeSelected()||!nativeState.prepared)return;
@@ -263,10 +303,11 @@ async function nativePlayPause(){
   if(performance.now()-started>30000)return nativeFail('Native audio preparation timed out');
   await new Promise(r=>setTimeout(r,10));
  }
- const node=nativeState.node;
- if(!nativeSelected()||!nativeState.prepared||!node||isPlaying)return;
+ const node=nativeState.node,serial=nativeState.serial;
+ const startup=await nativeWaitForStartup();
+ if(startup.outcome==='cancelled'||!nativeSelected()||!nativeState.prepared||!node||node!==nativeState.node||serial!==nativeState.serial||isPlaying)return;
  isPlaying=true;
- if(nativeState.completionTrace)Object.assign(nativeState.completionTrace,{generation:nativeState.generation,play_requested_ms:performance.now()});
+ if(nativeState.completionTrace)Object.assign(nativeState.completionTrace,{generation:nativeState.generation,play_call_ms:playCall,play_requested_ms:performance.now(),startup});
  node.port.postMessage({type:'play',generation:nativeState.generation,playing:true});
  $('playBtn').innerHTML=svg('pause');requestAnimationFrame(animate);
 }

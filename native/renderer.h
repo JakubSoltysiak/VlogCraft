@@ -81,6 +81,7 @@ struct NativeDisplay {
  HWND window=nullptr,parent=nullptr;Com<IDXGISwapChain> swap;Com<ID3D11RenderTargetView> target;
  ID3D11Device* device;Com<ID3D11PixelShader> pixel;int width=0,height=0;bool hdr=false;
  uint64_t calls=0;UINT displayed=0;bool statistics=false,wasVisible=false;Distribution presentTime,presentIntervals,playIntervals;Clock::time_point lastFlip={};bool lastPlaying=false;double lastPresentMs=0;
+ int64_t displayedRefreshQpc=0;
  static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM a,LPARAM b){return DefWindowProcW(w,m,a,b);}
  NativeDisplay(ID3D11Device* d,HWND p,int w,int h,bool pq,decltype(&D3DCompile) compile):parent(p),device(d),hdr(pq){
   if(parent)SetThreadDpiAwarenessContext(GetWindowDpiAwarenessContext(parent));
@@ -143,7 +144,9 @@ struct NativeDisplay {
  }
  void stats(){
   WatchStage watch("dxgi_statistics");
-  DXGI_FRAME_STATISTICS data={};if(SUCCEEDED(swap->GetFrameStatistics(&data))){statistics=true;displayed=data.PresentCount;}else statistics=false;
+  DXGI_FRAME_STATISTICS data={};statistics=SUCCEEDED(swap->GetFrameStatistics(&data));
+  if(statistics)displayed=data.PresentCount;
+  displayedRefreshQpc=statistics&&data.PresentRefreshCount==data.SyncRefreshCount?data.SyncQPCTime.QuadPart:0;
  }
  ~NativeDisplay(){if(window)DestroyWindow(window);}
 };

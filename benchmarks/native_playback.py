@@ -27,7 +27,61 @@ SETUP="""({assets,seconds,cut,switchSources=false,staggerRewinds=false})=>{
   state.tracks.unshift(video);state.tracks.push(audio);
  });playhead=0;redraw();save();return flushSave();
 }"""
+
+def browser_clock_sample(page, expression):
+ before=time.perf_counter_ns()/1e6
+ observed=page.evaluate(expression)
+ after=time.perf_counter_ns()/1e6
+ return observed,(before-observed['now']-.1,after-observed['now']+.1)
+
+
+def startup_summary(sample, clock_before, clock_after, worker, project_ready_ns, native_open_ns, data):
+ trace=sample['trace'] or {}
+ request=trace.get('play_call_ms')
+ lower=max(clock_before[0],clock_after[0]);upper=min(clock_before[1],clock_after[1])
+ offset=(lower+upper)/2 if lower<=upper else None
+ def since_request(value):
+  return round(value-request,3) if value is not None and request is not None else None
+ def qpc_since_request(value):
+  return since_request(value/1000-offset) if value and offset is not None else None
+ started=trace.get('pcm_started_ack') or {}
+ first_audio=None
+ if started.get('output_ms') and started.get('output_context') is not None and started.get('context_start') is not None:
+  first_audio=started['output_ms']+(started['context_start']-started['output_context'])*1000
+ wall=since_request(sample['bench_start_ms']+1000*data['measured_seconds']) if sample['bench_start_ms'] is not None else None
+ paused=worker.get('paused_presentation') or {}
+ advancing=worker.get('first_advancing_presentation') or {}
+ selected_frame=worker.get('frame')
+ first_frame=advancing.get('frame')
+ fps=data.get('distinct_sequence_fps')
+ return {
+  'browser_qpc_calibration_bound_ms':round((upper-lower)/2,3) if offset is not None else None,
+  'relative_to_transport_request_ms':{
+   'project_ready_observed':qpc_since_request(project_ready_ns/1000) if project_ready_ns else None,
+   'native_preview_open_requested':qpc_since_request(native_open_ns/1000),
+   'paused_picture_gpu_complete':qpc_since_request(worker.get('paused_complete_qpc_us')),
+   'source_interval_ready':qpc_since_request(worker.get('ready_qpc_us')),
+   'paused_picture_display_refresh':qpc_since_request(paused.get('refresh_qpc_us')),
+   'audio_start_requested':since_request(trace.get('play_requested_ms')),
+   'audio_first_output_estimated':since_request(first_audio),
+   'first_advancing_present_return':qpc_since_request(advancing.get('present_return_qpc_us')),
+   'first_advancing_display_refresh':qpc_since_request(advancing.get('refresh_qpc_us')),
+   'first_backward_cut_present_return':qpc_since_request(worker.get('through_cut_present_return_qpc_us')),
+   'terminal_observer_sample':wall,
+  },
+  'transport_request_wall_fps':round(fps*data['measured_seconds']/(wall/1000),6) if wall and fps is not None else None,
+  'transport_readiness':trace.get('startup'),
+  'paused_sequence_frame':selected_frame,'first_advancing_sequence_frame':first_frame,
+  'first_advance_is_next_frame':first_frame==selected_frame+1 if first_frame is not None and selected_frame is not None else None,
+  'first_backward_cut':worker.get('first_backward_cut'),
+  'through_cut_submitted_frame':worker.get('through_cut_submitted_frame'),
+  'through_cut_skips':worker.get('through_cut_skips'),
+  'through_cut_max_active_present_return_gap_us':worker.get('through_cut_max_active_present_return_gap_us'),
+ }
+
+
 def main(a):
+ observe_startup=getattr(a,'startup_observation',False)
  with session(a.executable,a.results,offline=True,legacy_viewport=a.legacy_viewport,legacy_focus_emulation=a.legacy_focus_emulation) as (page,proc,project,errors),ExitStack() as owned_windows:
   result=page.evaluate("paths=>request('import','POST',{paths,autoProxy:false})",[str((a.media/f'h264-4k60-{n}.mp4').resolve()) for n in range(3 if a.switch_sources else a.layers)])
   assert not result['errors']
@@ -46,6 +100,10 @@ def main(a):
    display=actual_display(page,proc)
   if a.large_surface:
    page.evaluate("""()=>{const w=Math.min(innerWidth-24,(innerHeight-140)*16/9),css=document.createElement('style');css.textContent='#previewStage{position:fixed!important;left:12px!important;top:90px!important;width:'+w+'px!important;height:'+w*9/16+'px!important;max-height:none!important;max-width:none!important;z-index:400}';document.head.append(css);}""")
+  startup_before=startup_open_ns=None;startup_worker={}
+  if observe_startup:
+   _,startup_before=browser_clock_sample(page,"()=>{nativeState.completionTrace={};return {now:performance.now()};}")
+   startup_open_ns=time.perf_counter_ns()
   begin=time.perf_counter();page.select_option('#playbackEngine','native')
   page.wait_for_function('nativeState.metrics?.completed_frames>0',timeout=30000);ready=time.perf_counter()-begin
   physical_alignment=None
@@ -68,6 +126,11 @@ def main(a):
     data=page.evaluate("""()=>({measured_seconds:(performance.now()-nativeBench.start)/1000,base:nativeBench.base,last:nativeState.metrics,
      samples:nativeState.ack?.samples,underruns:nativeState.ack?.underruns,playing:isPlaying,
      reached_end:playhead>=nativeDuration()-.001,peak_meter_db:nativeBench.peak,browser_focused:document.hasFocus()})""")
+    if observe_startup:
+     active=data['last'].get('startup_preparation') or {}
+     base=data['base'].get('startup_preparation') or {}
+     if active and active.get('generation')==base.get('generation') and active.get('frame')==base.get('frame'):
+      startup_worker=active
     if not focus_changes or focus_changes[-1]['focused']!=data['browser_focused']:focus_changes.append({'seconds':data['measured_seconds'],'focused':data['browser_focused']})
     if a.trace and data['last'].get('wall_seconds',-1)>last_status:
      row=data['last'];last_status=row['wall_seconds'];status_rows.append({k:row[k] for k in ('wall_seconds','sequence_frame','present_calls','completed_frames','skipped_sequence_frames','source_wait_iterations','gpu_wait_iterations','skipped_without_queue_wait','clock_rewind_hold_iterations') if k in row})
@@ -106,6 +169,10 @@ def main(a):
    data[key+'_per_second']=((data['last'][key]-data['base'][key])/elapsed if key in data['last'] and key in data['base'] else None)
   if 'distinct_sequence_submissions' in data['last']:
    data['distinct_sequence_fps']=(data['last']['distinct_sequence_submissions']-data['base'].get('distinct_sequence_submissions',1))/elapsed
+  if observe_startup:
+   sample,startup_after=browser_clock_sample(page,"()=>({now:performance.now(),trace:nativeState.completionTrace,bench_start_ms:window.nativeBench?.start})")
+   data['startup_observation']=startup_summary(sample,startup_before,startup_after,startup_worker,
+    getattr(page,'_vlogcraft_project_ready_ns',None),startup_open_ns,data)
   cache=project.parent/(project.name+'.data')
   data['intermediate_encoded_video_files']=len(list((cache/'native-preview').rglob('*.mp4')))+len(list((cache/'preview-cache').glob('*.mp4')))
   (a.results/'native-playback.json').write_text(json.dumps(data,indent=2));print(json.dumps(data),flush=True)
@@ -124,6 +191,7 @@ if __name__=='__main__':
  p.add_argument('--diagnostic-no-gpu-counters',action='store_true',help='Attribution control only; retain all original/default-observer acceptance scores')
  p.add_argument('--legacy-viewport',action='store_true',help='Replay historical DPR1 measurement geometry; not visual-placement qualification');p.add_argument('--trace',action='store_true');p.add_argument('--ui-source',action='store_true');p.add_argument('--actual-display',action='store_true');p.add_argument('--large-surface',action='store_true');p.add_argument('--width',type=int,default=960);p.add_argument('--layers',type=int,choices=(1,3),default=3);p.add_argument('--rate',default='60/1');p.add_argument('--switch-sources',action='store_true',help='Alternate three sources in one picture track and one audio track')
  p.add_argument('--native-miss-trace',action='store_true',help='Retain the native per-miss diagnostic on clean playback-worker shutdown')
+ p.add_argument('--startup-observation',action='store_true',help='Retain bounded playback startup milestones without changing the historical timing denominator')
  p.add_argument('--stagger-source-rewinds',action='store_true',help='Diagnostic: offset the three source loops by one cut each while preserving all pictures, audio tracks and cut boundaries')
  args=p.parse_args()
  if args.stagger_source_rewinds and (args.layers!=3 or args.switch_sources or args.cut!=.5):p.error('Staggered rewinds require the three-layer half-second cut fixture')

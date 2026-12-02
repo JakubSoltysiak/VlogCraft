@@ -38,6 +38,45 @@ test('completion probe timestamps only the active PCM generation and leaves the 
  assert.equal(observed.trace.pcm_finished_ack.received_ms,1050);
  assert.equal(observed.trace.audio_clock_endpoint.pending_samples,0);
 });
+test('playback waits for the current startup interval, falls back on timeout and cancels stale work',async()=>{
+ const ctx=transportContext(),ticks=[],played=[];
+ let now=100;
+ const status={textContent:'Native GPU experimental'};
+ Object.assign(ctx,{
+  $:name=>({playbackEngine:{value:'native'},playBtn:{},programPreviewStatus:status}[name]),
+  performance:{now:()=>now},setTimeout:cb=>ticks.push(cb),frameIndex:t=>Math.round(t*60),
+  duration:()=>1,playhead:0,isPlaying:false,initializeMixer:async()=>{},svg:()=>'',requestAnimationFrame(){},animate(){},
+  record:message=>played.push(message)
+ });
+ vm.runInNewContext(`
+  nativeState.prepared=true;nativeState.generation=3;nativeState.ack={queued:12000};nativeState.completionTrace={};
+  nativeState.node={port:{postMessage:record}};
+  globalThis.prepare=(state,generation=3)=>nativeState.metrics={completed_frames:1,completed_generation:3,
+   completed_sequence_frame:0,waiting:false,startup_preparation:{state,generation,frame:0}};
+  globalThis.play=nativePlayPause;
+  globalThis.trace=()=>nativeState.completionTrace;
+  globalThis.newTarget=()=>nativeState.serial++;
+ `,ctx);
+ const turn=()=>new Promise(resolve=>setImmediate(resolve));
+ ctx.prepare('pending');
+ const ready=ctx.play();await turn();
+ assert.deepEqual(played,[]);assert.equal(status.textContent,'Preparing native playback…');
+ now=135;ctx.prepare('ready');ticks.shift()();await ready;
+ assert.equal(played.length,1);assert.equal(ctx.trace().startup.wait_ms,35);
+ assert.equal(ctx.trace().play_call_ms,100);assert.equal(ctx.trace().play_requested_ms,135);
+ assert.equal(status.textContent,'Native GPU experimental');
+
+ ctx.isPlaying=false;ctx.prepare('pending');
+ const expired=ctx.play();await turn();now=235;ticks.shift()();await expired;
+ assert.equal(played.length,2);assert.equal(ctx.trace().startup.outcome,'timeout');
+
+ ctx.isPlaying=false;ctx.prepare('pending');
+ const cancelled=ctx.play();await turn();ctx.newTarget();ticks.shift()();await cancelled;
+ assert.equal(played.length,2);assert.equal(status.textContent,'Native GPU experimental');
+
+ ctx.prepare('pending',2);await ctx.play();
+ assert.equal(played.length,3);assert.equal(ctx.trace().startup.outcome,'unreported');
+});
 test('rapid seeks keep the newest destination and advance backend generation in order',async()=>{
  const ctx=transportContext();
  let generation=2;const seeks=[],audio=[];

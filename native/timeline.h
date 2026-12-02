@@ -1,5 +1,6 @@
 #pragma once
 #include "telemetry.h"
+#include "timing_wait.h"
 #include <algorithm>
 #include <atomic>
 #include <condition_variable>
@@ -81,6 +82,7 @@ struct RefillWindow {
  Clock::time_point observedAt;
  int64_t clockUs,frameDueUs,periodUs;
 };
+enum class StartupCoverage {pending, ready, unavailable};
 struct Producer {
  WatchLease watch;
  const int watchSourceId,watchDecoderId;
@@ -97,6 +99,9 @@ struct Producer {
  uint64_t deferredRefills=0;
  WatchTuple<7>::Values refillEdge{};
  Clock::time_point refillDeadline=Clock::time_point::max();
+ RefillExpiryWait refillWait;
+ Distribution refillExpiryDelay;
+ uint64_t timerRefillWaits=0,cvRefillWaits=0;
  int64_t lastTimedRefillFrame=-1,lastTimedRefillGeneration=-1;
  ID3D11Texture2D* lastPool=nullptr;
  int64_t requestedTick=0;AVRational requestedBase{1,1};
@@ -131,7 +136,7 @@ struct Producer {
  void setRefillLocked(bool hold,int reason){
   if(hold==holdRefill)return;
   holdRefill=hold;
-  if(!hold)refillDeadline=Clock::time_point::max();
+  if(!hold){refillDeadline=Clock::time_point::max();refillWait.wake();}
   if(!stallWatch||watch.lane<0)return;
   auto now=stallWatch->now();
   if(hold)refillEdge={now,0,0,wantedPTS,queue.back()->best_effort_timestamp,epoch,refillEdge[6]+1};
@@ -293,12 +298,20 @@ struct Producer {
      std::unique_lock<std::mutex> lock(guard,std::defer_lock);
      {WatchStage stage("producer_guard");lock.lock();}
      while(!stop&&workerEpoch==epoch){
-      if(holdRefill&&refillDeadline!=Clock::time_point::max()&&Clock::now()>=refillDeadline){
-       setRefillLocked(false,6);watchQueueLocked();
+      if(holdRefill&&refillDeadline!=Clock::time_point::max()){
+       const auto now=Clock::now();
+       if(now>=refillDeadline){
+        refillExpiryDelay.add(std::chrono::duration<double,std::milli>(now-refillDeadline).count());
+        setRefillLocked(false,6);watchQueueLocked();
+       }
       }
       if(!eof&&!holdRefill&&queue.size()+cutTail.size()<4)break;
       if(holdRefill&&refillDeadline!=Clock::time_point::max()){
-       WatchStage stage("refill_deferred");changed.wait_until(lock,refillDeadline);
+       WatchStage stage("refill_deferred");
+       if(refillWait.wait(lock,refillDeadline))++timerRefillWaits;
+       else if(!stop&&workerEpoch==epoch&&holdRefill&&refillDeadline!=Clock::time_point::max()){
+        ++cvRefillWaits;changed.wait_until(lock,refillDeadline);
+       }
       }else{
        WatchStage stage(eof?"producer_eof":queue.size()+cutTail.size()>=4?"queue_full":"refill_deferred");changed.wait(lock);
       }
@@ -350,6 +363,25 @@ struct Producer {
   WatchStage stage("release_refill");
   std::lock_guard<std::mutex> lock(guard);
   if(holdRefill){setRefillLocked(false,2);watchQueueLocked();changed.notify_one();}
+ }
+ // Prove the existing paused floor and the contiguous source interval through
+ // the last requested tick. All pictures stay in presentation order and under
+ // the original budget. A full queue can lack enough proof at high source rates.
+ StartupCoverage startupCoverage(const Clip& clip,int64_t first,int64_t through){
+  std::lock_guard<std::mutex> lock(guard);
+  if(stop||!failure.empty()||cutNext)return StartupCoverage::unavailable;
+  if(!opened||epoch!=workerEpoch)return StartupCoverage::pending;
+  const auto start=streamTick(first,clip.timebase)+origin;
+  const auto end=streamTick(through,clip.timebase)+origin;
+  bool floor=current&&current->best_effort_timestamp<=start;
+  for(const auto& picture:queue){
+   const auto pts=picture->best_effort_timestamp;
+   if(pts<=start)floor=true;
+   if(pts>end&&floor)return StartupCoverage::ready;
+  }
+  if(eof&&floor)return StartupCoverage::ready;
+  if(eof||queue.size()+cutTail.size()>=4)return StartupCoverage::unavailable;
+  return StartupCoverage::pending;
  }
  // Snapshot existing decoded references without consuming a successor or
  // changing the producer's target, epoch, queue or refill deadline.
