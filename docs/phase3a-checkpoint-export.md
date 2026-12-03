@@ -34,7 +34,7 @@ The coordinator runs one video encoder at a time. UHD120-picture scratch for the
 
 ## Isolated local qualification
 
-Use a copy of the saved project with linked source media intact. The audited original revision uses the v3 schema. The editor validates and normalizes it on admission. Keep each trial's profile, server and output separate from the daily installation. The optional runtime directory contains the project export worker, its matching shared FFmpeg DLLs and the native HDR statistics DLL. The tool calls the same export API used by the editor.
+Use a copy of the saved project with linked source media intact. The pinned project file declares schema version 4. The editor validates and normalizes it on admission. Keep each trial's profile, server and output separate from the daily installation. The optional runtime directory contains the project export worker, its matching shared FFmpeg DLLs and the native HDR statistics DLL. The tool calls the same export API used by the editor.
 
 ```powershell
 python benchmarks/phase3a_checkpoint_job.py serve $ProjectCopy $Profile --runtime $Runtime

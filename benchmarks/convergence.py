@@ -17,7 +17,7 @@ from tools.performance_record import fingerprint
 
 PHASES = {
     "export": ["test_hdr10plus_master", "test_original_timeline_audio", "test_mixed_reference_quality", "test_segment_resume",
-               "test_checkpoint_export","test_phase3a_checkpoint_job",
+               "test_checkpoint_export","test_phase3a_checkpoint_job","test_export_still_hold",
                "test_original_project_plan", "test_export_child_lifetime", "test_phase3a_quality_context",
                "test_native_project_render.NativeReceiptTests", "test_phase3a_quality_join",
                "test_mixed_export.MixedExportTests.test_upright_audit_keeps_black_at_source_exhaustion",
@@ -26,6 +26,7 @@ PHASES = {
                  "test_native_pcm_lock", "test_native_lifecycle", "test_phase3b_copy_timing",
                  "test_phase3b_broadcast_fences", "test_phase3b_ordinary_evidence"],
     "recovery": ["test_export_jobs", "test_export_publication", "test_shutdown_ownership", "test_desktop_recovery", "test_preview_persistence",
+                 "test_cache_recovery.CacheRecoveryTests.test_long_project_recovers_previous_valid_revision",
                  "test_preview_cache_faults", "test_export_scratch", "test_pcm_disconnect"],
 }
 if os.name == "nt":

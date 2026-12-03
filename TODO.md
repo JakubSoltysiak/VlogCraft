@@ -2,7 +2,7 @@
 
 **Canonical living document for the owner, ChatGPT, and Codex.**  
 **Project:** [JakubSoltysiak/VlogCraft](https://github.com/JakubSoltysiak/VlogCraft)  
-**Last consolidated:** 2026-12-01\
+**Last consolidated:** 2026-12-03\
 **Source of requirements:** discussions about VlogCraft Studio, the Kenya travel vlog, Samsung Galaxy footage, the 3.0–3.4 development history, and GitHub PR #1.  
 **Current development state:** `codex/studio-3.6.0-unified` on [draft #26](https://github.com/JakubSoltysiak/VlogCraft/pull/26) is the canonical 3.6 development baseline. Main retains the verified 3.3 foundation. Draft [#27](https://github.com/JakubSoltysiak/VlogCraft/pull/27) continues joint export, playback and recovery qualification. Full-project HDR10+, consistent three-layer playback and long-session reliability remain open. [Inclusion and installer](docs/DEVELOPMENT_3_6_BASELINE.md) · [History and sync policy](docs/DEVELOPMENT_3_6_AUDIT.md).
 
@@ -62,6 +62,10 @@
 ## Milestone roadmap
 
 The completed rows identify development checkpoints. Release readiness is assessed separately.
+
+**Current Phase 3 development decision, 3 December 2026.** Use draft #27 for convergence and the qualified #26 MSI for daily editing. The normal export job now repairs the two original rejected camera intervals, verifies the original-timeline audio, resumes from immutable checkpoints and publishes after a fresh process restart. A 127-picture cold indexed delivery took 574.118 s, a new destination with verified checkpoints took 25.301 s and an unchanged verified output reopened in 7.428 s. Source-picture-correct playback passed the first timer comparison and failed its reverse with 53 skips and a 541.073 ms gap. Continue the production gates below and retain the failing receipts. [Integrated qualification and current blockers](docs/phase3-convergence-qualification.md).
+
+The measured photo-to-camera first export improved from 176.073 to 36.494 s. The complete 13-picture MP4 was byte-identical across implementations, including HDR10+ and audio. The accelerated path admits a verified single stationary photograph. Broader camera/effects throughput, full-project assembly and the separate master authorization remain open.
 
 The original mixed delivery now reopens from a clean Git for Windows checkout with its exact existing receipt. Its portability fixture runs with the original-plan export tests. [Checkout regression and correction](docs/benchmarks/convergence/ledger-003.json).
 

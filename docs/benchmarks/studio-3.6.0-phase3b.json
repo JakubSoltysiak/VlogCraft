@@ -6882,7 +6882,7 @@
   ],
   "source_fingerprint": "a776f477b692c2c46f21d132467f15c8050950bf3d3c1ec95ea8670ffcdb6808",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "c42e63df9204869dd1152bdee8dcd64f62edc933b27a1651fbf270b9064bed29",
+  "benchmark_protocol_fingerprint": "855da77f63f2e0f9026c05e6bdce56e841a78b9ff05c2cf3bf337d3e0e3e3487",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -86114,7 +86114,8 @@
     "docs/benchmarks/convergence/ledger-004.json": "8b78b8b14b7c0dbd9fca390637ad22d0208ac08539cce62a1ae1dac08f7dc2a6",
     "docs/benchmarks/convergence/key-ordinary.json": "2b494ac09e83f3327816d99d3db03f901cc018d3946b4f06f71ff139b9b61b5d",
     "docs/benchmarks/convergence/startup-scheduler.json": "1ccb999c913c709e9c28eb0337f019452e5f52831fef95f2cc6d348962f40b26",
-    "docs/benchmarks/convergence/integrated-startup.json": "9ab7ce74c45d95a1b6105d2d56582fc77e528943ee85ddb5e1d8c7cd7d843e16"
+    "docs/benchmarks/convergence/integrated-startup.json": "9ab7ce74c45d95a1b6105d2d56582fc77e528943ee85ddb5e1d8c7cd7d843e16",
+    "docs/benchmarks/convergence/ledger-005.json": "96a893e61fc81e9a4316ae508b7b7f9af892c344d2decd093d6f39647f10f4ed"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",

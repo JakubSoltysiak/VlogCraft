@@ -2,6 +2,12 @@
 
 ## Phase 3 convergence
 
+### Integrated fixes and Windows qualification, 3 December 2026
+
+The normal editor job delivered the original 127-picture repair and a restartable 134-picture camera-to-photograph extension. The indexed and prepared routes matched every original camera timestamp, canonical picture, integer quality error, coded packet, decoded picture and final master byte. The independent AAC encode matched both the packet digest and the presented stereo samples. On the recorder-off playback workload the timer candidate passed its first order at 59.650 FPS, one skip and a 34.108 ms gap. The valid reverse candidate failed at 58.663 FPS, 53 skips and 541.073 ms. The two-order gate and dependent endurance tests remain open. [Trials, faults, commands and package scope](docs/phase3-convergence-qualification.md).
+
+The physically installed development MSI from `4f6ea0b` passed 61 bundle checks and produced the identical original 127-picture master after UI cancellation and fresh-process resume. Installed renderer/browser fault tests restored the draft and 80 history entries. A renderer failure during an authorized export preserved all 720 UHD60 output frames. Side-by-side install and uninstall preserved the daily editor. The final offline run passed all 382 Python and 42 frontend tests with zero skips. Three eight-stage matrices passed, the last with both packaged workers. All 33 protected original projects/media and the daily installer retained their hashes. [Package, faults and measured resource release](docs/phase3-convergence-qualification.md#installed-windows-editing-recovery-and-resources) · [Sanitized results](docs/benchmarks/convergence/ledger-005.json).
+
 ### Root-cause campaign, 1 December 2026
 
 The original camera ranges `[57694, 57814)` and `[57814, 57821)` each reproduced their rejected accelerated output through independent managed Main10 reconstruction and matched closed-GOP encoding. All 127 input, coded and decoded picture identities and the integer picture errors matched their controls. On the seven-frame range, the full managed composition and encoder invocation also reproduced the original video file hash. These failures arise during lossy x265 encoding. [Matched source and encoder evidence](docs/phase3a-quality-context.md).

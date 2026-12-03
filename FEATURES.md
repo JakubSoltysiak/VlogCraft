@@ -1,5 +1,15 @@
 # Professional editing capability matrix
 
+| Integrated development capability | Current verification |
+|---|---|
+| Restartable edited UHD60 HDR10+ master | The normal export job repaired and joined both original camera intervals, then reused their checkpoints across two cancellations and fresh server processes. Every final picture and its metadata passed. The full vlog remains unrendered. |
+| Original audio verification | A fresh AAC encode from the independent stereo PCM archive matched the original 127-picture delivery, including priming, packet hashes, presented samples and endpoint. |
+| Stationary photographs in original-timeline HDR checkpoints | The six-picture photo tail and seven-picture camera join exported in 36.494 s versus 176.073 s with identical MP4 bytes. Animated opacity kept the full managed graph in a separate raster regression. |
+| Ordinary native preview | Exact source pictures and a first-order short timing pass on the high-resolution timer candidate. The reverse order fell to 58.663 FPS with 53 skips and a 541.073 ms gap. |
+| Windows publication recovery | Local NTFS tests cover abrupt process death on both sides of replacement, denial, corruption and long paths. Remote shares, sudden power loss and physical GPU removal remain open. |
+
+[Integrated receipts and development-package scope](docs/phase3-convergence-qualification.md).
+
 | Convergence candidate | Status | Verified scope |
 | --- | --- | --- |
 | Original-camera HDR10+ audit | Tested subset | Verified scopes include a 332-picture original camera/photograph join and an explicit quality repair delivering 127 UHD60 Main10 pictures, 127 HDR10+ records and 101,600 original stereo sample positions per channel. Ordinary repaired checkpoint admission and full-length delivery are open. |

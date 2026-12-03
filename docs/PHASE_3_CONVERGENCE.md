@@ -4,6 +4,8 @@ The daily editing baseline is the local MSI from draft #26. This campaign starts
 
 ## Controls and admission
 
+The 3 December follow-up includes the normal editor repair coordinator, original audio verification, paired startup measurements, Windows resource ownership and side-by-side installation. [Integrated qualification from e1e0a0c](phase3-convergence-qualification.md).
+
 The workstation ran Windows build 26300 with the Radeon 890M, driver 32.0.32029.2010, a 2880 × 1800 display at 120 Hz and 168 DPI. Local tests used Python 3.11.9, FFmpeg 9.0.2 and Node 26.13. Source and candidate comparison windows ran serially. The native short gate used the original generated media hashes, sequence rate 60/1, three half-second-cut video tracks and three audio tracks, the repeating 0, 0.5 and 1.0-second offsets, hardware decode, AC and the visible unobscured 958 × 539 physical preview. The audio master runs at 48 kHz. The stall recorder, miss recorder and experimental separate-device transport were off. The retained system and process counters include external workload without identifying other applications. Thermal throttling was not measured.
 
 | Protected artifact | SHA-256 |

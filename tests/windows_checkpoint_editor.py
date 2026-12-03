@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import time
 
 from PIL import Image
 
@@ -60,11 +61,15 @@ def exercise(exe, results, camera_project=None):
         assert reply.value.ok, reply.value.json()
         job = reply.value.json()['jobId']
         if camera_project:
-            page.wait_for_function("""async () => {
-                const job = (await request('jobs')).export;
-                return job.status !== 'rendering' || (job.segment === 2 && job.stage === 'checkpoint-repair');
-            }""", timeout=1800000, polling=300)
-            assert page.evaluate("request('jobs')")['export']['stage'] == 'checkpoint-repair'
+            deadline = time.monotonic()+1800
+            while time.monotonic() < deadline:
+                status = page.evaluate("request('jobs')")['export']
+                assert status['status'] == 'rendering', status.get('error')
+                if status.get('segment') == 2 and status.get('stage') == 'checkpoint-repair':
+                    break
+                time.sleep(.3)
+            else:
+                raise TimeoutError('The second original camera repair never became active')
         with page.expect_response(lambda r:r.url.endswith('/api/job/cancel')) as cancel:
             page.click('#cancelRender')
         assert cancel.value.json()['cancelRequested']
