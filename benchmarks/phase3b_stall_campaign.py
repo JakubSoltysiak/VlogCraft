@@ -718,6 +718,15 @@ def summarize_refill_attempt(results, attempt, image):
     frame_keys = ("distinct_sequence_submissions", "skipped_sequence_frames", "source_wait_iterations", "gpu_wait_iterations",
                   "skipped_after_source_wait", "skipped_after_gpu_wait", "skipped_without_queue_wait")
     frame_delta = {key: last[key] - start[key] if key in last and key in start else None for key in frame_keys}
+    summary_build = (image.get("diagnostic_build") or {}).get("present_summary_sha256")
+    summary = None
+    if summary_build and not original_worker:
+        from phase3b_late_gap import post_session_gap
+        try:
+            summary = post_session_gap(drained if drained.get("late_present_summary") else last)
+        except (KeyError, TypeError, ValueError):
+            pass
+        controls["post_session_gap_bound"] = summary is not None and summary_build == digest(PRESENT_SUMMARY_PATCH)
     active_intervals = last.get("timings", {}).get("playback_present_interval", {})
     active_gap = active_intervals.get("max_ms") if active_intervals.get("count", 0) > 0 else None
     fps = raw.get("distinct_sequence_fps")
@@ -739,6 +748,7 @@ def summarize_refill_attempt(results, attempt, image):
         "frames": {**{key: last.get(key) for key in frame_keys},
                    **{key: last.get(key) for key in ("peak_source_queue_frames", "peak_inflight_gpu_frames")}},
         "active_frame_delta": frame_delta,
+        **({"post_session_gap":summary} if summary_build and not original_worker else {}),
         "performance_screens": screens,
         "timings": {key: last.get("timings", {}).get(key) for key in ("playback_present_interval", "present_call")},
         **({"producer_refill_waits": [{key: row.get(key) for key in (

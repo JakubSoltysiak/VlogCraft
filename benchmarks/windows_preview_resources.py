@@ -72,7 +72,7 @@ def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=
     results = results.resolve()
     results.mkdir(parents=True, exist_ok=False)
     cycles = []
-    report_path = results/'resources.json'
+    progress_path = results/'resources.partial.json'
     with session(exe, results, offline=True) as (page, host, _, errors):
         assets = page.evaluate("paths=>request('import','POST',{paths,autoProxy:false})",
                                [str((media/f'h264-4k60-{i}.mp4').resolve()) for i in range(3)])
@@ -83,7 +83,7 @@ def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=
         baseline = measure()
         report = {'baseline':baseline, 'requested_cycles':count, 'play_before_stop':play,
                   'cycles':cycles, 'complete':False}
-        report_path.write_text(json.dumps(report, indent=2)+'\n')
+        progress_path.write_text(json.dumps(report, indent=2)+'\n')
         for index in range(count):
             if index == 0:
                 page.select_option('#playbackEngine', 'native')
@@ -114,7 +114,7 @@ def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=
             idle = measure()
             assert not idle['media_children'] and not errors
             cycles.append({'cycle':index+1, 'audio':audio, 'active':active, 'stop_ms':stop_ms, 'settled':idle})
-            report_path.write_text(json.dumps(report, indent=2)+'\n')
+            progress_path.write_text(json.dumps(report, indent=2)+'\n')
             if play:
                 assert audio['underruns'] == 0, f'Audio underrun during cycle {index+1}'
         if final_idle:
@@ -124,12 +124,13 @@ def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=
                 time.sleep(max(0, target-(time.monotonic()-began)))
                 sample = measure()
                 report['idle_after_cycles'].append(dict(seconds=round(time.monotonic()-began,3), **sample))
-                report_path.write_text(json.dumps(report, indent=2)+'\n')
+                progress_path.write_text(json.dumps(report, indent=2)+'\n')
                 assert not sample['media_children'] and not errors
     ownership = json.loads((results/'process-ownership.json').read_bytes())
     assert not ownership['remaining_owned_processes']
     report.update(complete=True, remaining_owned_processes=ownership['remaining_owned_processes'])
-    report_path.write_text(json.dumps(report, indent=2)+'\n')
+    progress_path.write_text(json.dumps(report, indent=2)+'\n')
+    progress_path.replace(results/'resources.json')
 
 
 if __name__ == '__main__':

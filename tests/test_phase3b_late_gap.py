@@ -4,11 +4,21 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks'))
-from phase3b_late_gap import active_pairs, counter_windows, select_gaps, unavailable_layer
+from phase3b_late_gap import active_pairs, counter_windows, post_session_gap, select_gaps, unavailable_layer
 from phase3b_stall_evidence import NO_PTS, PICTURE_REASONS
 
 
 class LateGapTests(unittest.TestCase):
+    def test_post_session_summary_must_match_the_active_histogram(self):
+        gap = dict(first_generation=1,last_generation=1,first_frame=10,last_frame=14,interval_ms=74.1,
+                   ending_present_ms=4.2,misses_in_interval=[{'frame':14,'skips':3}])
+        status = dict(late_present_summary=gap, timings={'playback_present_interval':{'max_ms':74.1}})
+        self.assertIs(post_session_gap(status), gap)
+        for edit in ({'interval_ms':75.0}, {'first_generation':0}, {'ending_present_ms':75.0},
+                     {'misses_in_interval':[{'frame':19,'skips':1}]}):
+            with self.assertRaises(ValueError):
+                post_session_gap(dict(status, late_present_summary=dict(gap, **edit)))
+
     def test_missing_successor_uses_a_later_tick_from_the_same_decode_epoch(self):
         decoded = defaultdict(lambda: defaultdict(list))
         missing = dict(source=1, decoder=2, epoch=3, value=100, pts=96, detail=NO_PTS,

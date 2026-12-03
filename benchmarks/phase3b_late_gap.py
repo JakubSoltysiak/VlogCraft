@@ -9,6 +9,22 @@ from phase3b_ordinary_evidence import draw_timing, index_lines, only, picture_ti
 from phase3b_stall_evidence import NO_PTS, PICTURE_REASONS
 
 
+def post_session_gap(status):
+    detail = status.get('late_present_summary')
+    if not detail:
+        raise ValueError('Missing post-session presentation summary')
+    maximum = status['timings']['playback_present_interval']['max_ms']
+    if detail['interval_ms'] != maximum or not 0 <= detail['ending_present_ms'] <= maximum + 0.001:
+        raise ValueError('Presentation summary differs from the original active histogram')
+    if (detail['first_generation'] != detail['last_generation'] or
+            not 0 <= detail['first_frame'] < detail['last_frame']):
+        raise ValueError('Largest interval did not span advancing pictures in one generation')
+    if any(not detail['first_frame'] < m['frame'] <= detail['last_frame'] or m['skips'] <= 0
+           for m in detail['misses_in_interval']):
+        raise ValueError('Miss does not belong to the reported presentation interval')
+    return detail
+
+
 def counter_windows(status):
     counters = ('present_calls', 'completed_frames', 'skipped_sequence_frames',
                 'source_wait_iterations', 'gpu_wait_iterations', 'skipped_without_queue_wait')
