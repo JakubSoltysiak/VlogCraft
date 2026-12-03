@@ -757,7 +757,8 @@ async function startExport(){
   }
   await flushSave();
   const res=await request('export','POST',{path:destination.path,overwrite:destination.exists,delivery,
-                                         ...(checkpoint?{checkpointExport:true,frameRange}:{}),
+                                         ...(checkpoint?{checkpointExport:true,frameRange,
+                                             checkpointX265Pool:Number($('checkpointPool').value)}:{}),
                                          ...(firstExport?{experimentalFirstExport:true}:needsComparison?{comparisonMaster}:{}),
                                          ...(mixedFirstExport?{experimentalMixedFirstExport:true}:{}),
                                          ...(mixedExport?{experimentalMixedExport:true}:{}),

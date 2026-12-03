@@ -123,6 +123,7 @@ async function openExport(){
   $('nativeProjectExport').hidden=true;
   $('useNativeProjectExport').checked=false;
   $('checkpointExport').checked=false;
+  $('checkpointPool').value='2';
   $('checkpointExport').onchange=updateExportWorkflow;
   $('checkpointRange').checked=false;
   $('checkpointRange').onchange=updateExportWorkflow;
@@ -199,6 +200,7 @@ function updateExportWorkflow(){
   const checkpoint=mode==='hdr10plus-master'&&$('checkpointExport').checked;
   $('checkpointExportRow').hidden=mode!=='hdr10plus-master';
   $('checkpointExportNote').hidden=!checkpoint;
+  $('checkpointPoolRow').hidden=!checkpoint;
   $('checkpointRangeOption').hidden=!checkpoint;
   $('checkpointRangeFields').hidden=!checkpoint||!$('checkpointRange').checked;
   $('nativeProjectExport').hidden=mode!=='hdr10plus-master'||checkpoint||!workflow.dataset.nativeProjectAvailable;

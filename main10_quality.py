@@ -4,6 +4,7 @@ from hashlib import sha256
 import math
 from pathlib import Path
 import subprocess
+import worker_process
 import tempfile
 from threading import Event, Thread
 
@@ -107,8 +108,8 @@ def raw_stream(command, work, cancelled):
     """Drain a supervised raw decoder or raster without a sequence-sized buffer."""
     done = Event()
     with (tempfile.TemporaryFile() as errors,
-          subprocess.Popen([str(value) for value in command], cwd=work, stdin=subprocess.DEVNULL,
-                           stdout=subprocess.PIPE, stderr=errors, creationflags=CREATE_FLAGS) as process):
+          worker_process.popen([str(value) for value in command], cwd=work, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=errors, creationflags=CREATE_FLAGS) as process):
         def watch():
             while not done.wait(.1):
                 if cancelled():

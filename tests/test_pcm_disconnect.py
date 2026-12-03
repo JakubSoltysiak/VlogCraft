@@ -33,7 +33,7 @@ class PCMDisconnectTests(unittest.TestCase):
                 try:
                     with patch.object(server, "NATIVE_PLAYBACK", controller), \
                          patch("native_playback.render_engine.segment_command", return_value=["encoder", "out"]), \
-                         patch("native_playback.subprocess.Popen", side_effect=launch):
+                         patch("native_playback.worker_process.popen", side_effect=launch):
                         server.Handler.do_GET(handler)
                         self.assertFalse(controller.audio_processes, "disconnected request retained its PCM worker")
                         self.assertEqual(len(workers), 1)

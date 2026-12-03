@@ -11,7 +11,7 @@ class IndexShutdownTests(unittest.TestCase):
             original=tempfile.NamedTemporaryFile
             def close_before_launch(*args,**kwargs):
                 file=original(*args,**kwargs);index.close();return file
-            with mock.patch('source_frames.tempfile.NamedTemporaryFile',side_effect=close_before_launch),mock.patch('source_frames.subprocess.Popen') as spawn:
+            with mock.patch('source_frames.tempfile.NamedTemporaryFile',side_effect=close_before_launch),mock.patch('source_frames.worker_process.popen') as spawn:
                 with self.assertRaisesRegex(ValueError,'cancelled'):
                     index.build({'id':'asset','path':str(root/'unused.mp4')},root/'pts'/'new.pts')
                 spawn.assert_not_called()

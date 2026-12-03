@@ -25,7 +25,7 @@ from hdr10plus_bitstream import codec_configuration, conformance_issues, length_
 from main10_quality import canonical_command, decode_command, main10_errors, quality_report, raw_stream, read_picture, read_raster_hashes
 from mixed_export import camera_clip, first_picture_is_idr
 from native_project_plan import Ineligible, compile_project, run_capture, write_plan, write_sources
-from native_project_render import NativeFailure, PQ_TAGS, ProjectVideo, probe_frames, raw_input
+from native_project_render import NativeFailure, PQ_TAGS, ProjectVideo, parallel_camera_x265, probe_frames, raw_input
 from native_project_verification import original_seek_window, verify_source_clocks, verify_static
 from original_timeline_audio import encode_aac, render_pcm, verify_aac
 from project_store import atomic_write, io_path
@@ -42,6 +42,7 @@ RATE = Fraction(60)
 TIMESCALE = 120000
 TICKS = 2000
 GRID = 120
+X265_POOLS = (2, 8)
 TIMEOUT = 40 * 60
 POLICY = 'main10-all-pictures-roi-v1'
 ROI = 'addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1'
@@ -288,17 +289,20 @@ def title_fonts(tracks_by_slot):
     return dict.fromkeys(names, path)
 
 
-def slot_recipe(state, slot, tracks, pins, fonts, tools, native, grid, camera_route):
+def slot_recipe(state, slot, tracks, pins, fonts, tools, native, grid, camera_route, x265_pool=2):
     assets = {asset['id']: asset for asset in state['assets']}
     asset_ids = {clip['assetId'] for track in tracks for clip in track['clips'] if clip.get('assetId')}
     dependency = [{'asset': assets[asset_id], 'sha256': pins[assets[asset_id]['path']]}
                   for asset_id in sorted(asset_ids)]
     font_paths = {fonts[clip.get('titleFont', 'segoe')] for track in tracks for clip in track['clips']
                   if clip['kind'] == 'title' and clip.get('titleFont', 'segoe') in fonts}
-    return {'policy': POLICY, 'grid': grid, 'scene': [slot.scene_first, slot.scene_last],
+    recipe = {'policy': POLICY, 'grid': grid, 'scene': [slot.scene_first, slot.scene_last],
             'range': [slot.first, slot.last], 'output': {key: state['output'][key] for key in ENCODE_FIELDS},
             'tracks': tracks, 'fonts': {str(path): pins[str(path)] for path in sorted(font_paths)},
             'assets': dependency, 'tools': tools, 'native': native, 'camera_route': camera_route}
+    if x265_pool != 2:
+        recipe['x265_pool'] = x265_pool
+    return recipe
 
 
 def run(command, work, cancelled, timeout=TIMEOUT):
@@ -363,6 +367,9 @@ def indexed_base(state, slot, command, work, runtime, cancelled):
     return clock, {'preparation_seconds': prepared-began, 'encode_seconds': encoded-prepared,
                    'encoder_feed_seconds': owned.encoder_seconds, 'encoder_cpu_seconds': owned.encoder_cpu_seconds,
                    'source_clock_seconds': perf_counter()-encoded,
+                   'worker_seconds': native['wall_ms']/1000,
+                   'worker_readback_ms': native.get('readback_ms'), 'worker_write_ms': native.get('write_ms'),
+                   'resident_sources': native.get('resident_sources'),
                    'peak_worker_bytes': native['peak_rss_bytes'], 'peak_gpu_local_bytes': native['gpu_local_bytes'],
                    'peak_gpu_shared_bytes': native['gpu_nonlocal_bytes']}
 
@@ -429,7 +436,7 @@ def encoder_arguments(output, managed, raster, target, repair):
     feed = 'setsar=1,'+PQ_TAGS+(','+ROI if repair else '')
     suffix = managed[managed.index('-an', managed.index('-/filter_complex')):]
     suffix[-1] = str(target)
-    return [command[0], '-benchmark', '-nostats', '-xerror', '-loglevel', 'warning',
+    return [command[0], '-benchmark', '-nostats', '-xerror',
             *command[1:], '-map', '0:v:0', '-vf', feed, *suffix]
 
 
@@ -468,20 +475,29 @@ def check_video(video, output, count):
             'The Main10 video declarations or presentation endpoint differ from the original edit')
 
 
-def audit_attempt(path, output, slot, raster, raster_sha, work, cancelled):
+def audit_attempt(path, output, slot, raster, raster_sha, work, cancelled, x265_pool=2):
+    began = perf_counter()
     video, = hdr10plus_export.media(path)
     check_video(video, output, slot.count)
+    codec = codec_configuration(video)
+    if x265_pool != 2:
+        settings = {f'numa-pools={x265_pool}'.encode('ascii'), b'frame-threads=2', b'rc=crf', b'crf=20.0'}
+        require(settings <= set(codec.split(b' ')), 'The checkpoint does not declare the requested x265 configuration')
     packets = packet_timeline(path, video, slot.count, cancelled)
     frames = probe_frames(path, cancelled, TIMEOUT)
     require(len(frames) == slot.count and all(int(row['pts']) == index*TICKS for index, row in enumerate(frames))
             and verify_static(frames, output['color']) and verify_static(frames[:1], output['color']),
             'The checkpoint did not decode at every expected timestamp with the specified static HDR')
+    declarations_verified = perf_counter()
     with raster.open('rb') as raw, raw_stream(decode_command(path), work, cancelled) as decoded:
         errors, pictures = main10_errors(raw, decoded, output['width'], output['height'], slot.count,
                                         raster_sha, cancelled=cancelled)
     quality = quality_report(errors, output['width'], output['height'], [(0, slot.count)])
     return {'picture_count': slot.count, 'closed_idr': True, 'exact_video_pts': True, 'static_hdr_matches': True,
-            'codec_sha256': sha256(codec_configuration(video)).hexdigest(), 'packet_sha256': packets,
+            'packet_and_static_verify_seconds': declarations_verified-began,
+            'reconstruction_verify_seconds': perf_counter()-declarations_verified,
+            **({'verified_x265_pool': x265_pool} if x265_pool != 2 else {}),
+            'codec_sha256': sha256(codec).hexdigest(), 'packet_sha256': packets,
             'decoded_sha256': [digest.hex() for digest in pictures], 'quality': quality}
 
 
@@ -511,6 +527,9 @@ def valid_proof(proof, recipe, slot):
         if repaired and (attempts[0]['decoded_sha256'] == result['decoded_sha256'] or
                          attempts[0]['codec_sha256'] != result['codec_sha256'] or
                          attempts[0]['sha256'] == result['sha256']):
+            return False
+        if 'x265_pool' in recipe and (recipe['x265_pool'] != 8 or
+                not all(attempt.get('verified_x265_pool') == recipe['x265_pool'] for attempt in attempts)):
             return False
         for attempt in attempts:
             errors = attempt['quality']['per_frame_squared_error']
@@ -601,6 +620,11 @@ def build_slot(state, slot, folder, recipe, staged, profile, destination, runtim
         managed = render_engine.segment_command(state, float(slot.first/RATE), float(slot.last/RATE),
                                                 base, work, 'final', 'video')
         managed[managed.index('-x265-params')+1] += ':log-level=0'
+        x265_pool = recipe.get('x265_pool', 2)
+        if x265_pool == 8:
+            # Use one setting for every route and the conditional repair. x265
+            # records its pool in the HEVC configuration used to join slots.
+            managed = parallel_camera_x265(managed)
         output = state['output']
         proof = {'recipe': recipe, 'provider': 'managed', 'attempts': [],
                  'encoder': {'preset': 'slow', 'crf': 20, 'parameters': managed[managed.index('-x265-params')+1]}}
@@ -627,7 +651,7 @@ def build_slot(state, slot, folder, recipe, staged, profile, destination, runtim
         indexed = proof['provider'] == 'indexed-camera'
         raster_sha, raster_hashes = capture_raster(state, slot, raster, work, clock, indexed, cancelled)
         proof.update(canonical_raster_sha256=raster_sha, canonical_picture_sha256=raster_hashes,
-                     raster_seconds=perf_counter()-began)
+                     raster_seconds=perf_counter()-began, canonical_raster_bytes=raster.stat().st_size)
         attempts = proof['attempts']
         for repair, path in ((False, base), (True, repaired)):
             if repair:
@@ -643,10 +667,14 @@ def build_slot(state, slot, folder, recipe, staged, profile, destination, runtim
             if repair:
                 require(b'skipping roi' not in warnings.lower(), 'x265 rejected ROI because adaptive quantization is disabled')
             progress('checkpoint-verify', f'Verifying every picture in {slot.first}–{slot.last-1}')
-            attempt = audit_attempt(path, output, slot, raster, raster_sha, work, cancelled)
+            attempt = audit_attempt(path, output, slot, raster, raster_sha, work, cancelled, x265_pool)
+            benchmark = re.search(rb'utime=([\d.]+)s stime=([\d.]+)s', warnings)
+            cpu_seconds = (proof['indexed_stages']['encoder_cpu_seconds'] if not repair and indexed else
+                           sum(map(float, benchmark.groups())) if benchmark else None)
             attempt.update(roi=ROI if repair else None,
                            encode_seconds=(proof['indexed_stages']['encode_seconds'] if not repair and indexed
                                            else encoded-started), verify_seconds=perf_counter()-encoded,
+                           encode_process_cpu_seconds=cpu_seconds,
                            bytes=path.stat().st_size, sha256=hash_file(path, cancelled))
             quality_passed = attempt['quality']['passed']
             attempt['state'] = 'passed' if quality_passed else 'rejected'
@@ -827,6 +855,7 @@ def summarize(report):
     scores = [item['minimum_psnr_db'] for item in report['checkpoints']]
     minimum = min(scores, key=float)
     return {'verificationPolicy': POLICY, 'deliveredBackend': 'verified-checkpoints',
+            'checkpointX265Pool': report['identity'].get('x265_pool', 2),
             'frames': picture_count, 'verifiedFrames': picture_count, 'verifiedHdr10PlusFrames': picture_count,
             'verifiedAudioSamples': audio_count, 'minimumRawPsnrDb': minimum,
             'reusedCheckpoints': report['reused_checkpoints'], 'repairedCheckpoints': report['repaired_checkpoints']}
@@ -849,8 +878,9 @@ def plan_inputs(state, frame_range=None, grid=GRID):
 
 
 def export(state, destination, profile, runtime, *, cancelled, progress, publish, own_analysis,
-           frame_range=None, grid=GRID, camera_mode='indexed'):
+           frame_range=None, grid=GRID, camera_mode='indexed', x265_pool=2):
     require(camera_mode in ('indexed', 'prepared'), 'Unknown checkpoint camera mode')
+    require(type(x265_pool) is int and x265_pool in X265_POOLS, 'Choose an x265 pool of 2 or 8 workers')
     started = perf_counter()
     state, picture, slots, picture_tracks, fonts, audio_scenes, sources = plan_inputs(state, frame_range, grid)
     first, last = slots[0].first, slots[-1].last
@@ -892,13 +922,15 @@ def export(state, destination, profile, runtime, *, cancelled, progress, publish
                     elif native:
                         route = 'indexed-camera'
                 recipes.append(slot_recipe(picture, slot, tracks, pins, fonts, video_tools,
-                                           native if route == 'indexed-camera' else None, grid, route))
+                                           native if route == 'indexed-camera' else None, grid, route, x265_pool))
             audio_spec = {'code': module_pins(AUDIO_MODULES), 'tools': settings,
                           'timeline': pcm_recipe(state, first, last, pins, audio_scenes)}
             delivery = {'range': [first,last], 'policy': POLICY,
                         'slot_keys': [identity(recipe) for recipe in recipes], 'pcm_key': identity(audio_spec),
                         'assembly': module_pins(ASSEMBLY_MODULES),
                         'hdr10plus_author': pins[str(author_dll)] if author_dll else None}
+            if x265_pool != 2:
+                delivery['x265_pool'] = x265_pool
             destination_key = identity(str(destination))
             pin_seconds = perf_counter()-began
             if destination.is_file():

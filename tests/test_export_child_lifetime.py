@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from native_project_render import NativeFailure, ProjectVideo
+from worker_process import popen
 
 
 class ExportChildLifetimeTests(unittest.TestCase):
@@ -24,7 +25,6 @@ class ExportChildLifetimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
             cancelled = Event()
-            popen = subprocess.Popen
             children = []
             program = SimpleNamespace(spans=[])
             with ProjectVideo(program, work, Path(sys.executable), None, 12, cancelled.is_set, 'test', None) as video:
@@ -36,7 +36,7 @@ class ExportChildLifetimeTests(unittest.TestCase):
                     self.assertFalse(video.thread.is_alive())
                     return process
                 command = [sys.executable, '-c', "import time; from pathlib import Path; time.sleep(1); Path('late-write').touch()"]
-                with patch('native_project_render.subprocess.Popen', side_effect=launch_then_cancel):
+                with patch('native_project_render.worker_process.popen', side_effect=launch_then_cancel):
                     with self.assertRaisesRegex(NativeFailure, 'cancelled'):
                         video.run(command, work)
                 self.assertIsNone(video.active)

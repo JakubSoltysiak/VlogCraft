@@ -19,7 +19,7 @@ import server
 import timing
 
 
-def exercise(exe, results, camera_project=None):
+def exercise(exe, results, camera_project=None, pool=2):
     results = results.resolve()
     results.mkdir(parents=True, exist_ok=False)
     document = results/'qualification.vlogcraft'
@@ -43,7 +43,7 @@ def exercise(exe, results, camera_project=None):
         def admit_bounded(route):
             payload = route.request.post_data_json
             if (payload.get('frameRange') == [first,last] and payload.get('checkpointExport') is True
-                    and Path(payload['path']) == target):
+                    and payload.get('checkpointX265Pool') == pool and Path(payload['path']) == target):
                 route.continue_()
             else:
                 route.abort()
@@ -52,6 +52,8 @@ def exercise(exe, results, camera_project=None):
         page.wait_for_function("!$('startRender').disabled")
         page.select_option('#exportWorkflow', 'hdr10plus-master')
         page.check('#checkpointExport')
+        assert page.input_value('#checkpointPool') == '2'
+        page.select_option('#checkpointPool', str(pool))
         page.check('#checkpointRange')
         page.fill('#checkpointFirst', str(first))
         page.fill('#checkpointLast', str(last-1))
@@ -88,11 +90,12 @@ def exercise(exe, results, camera_project=None):
             assert outcome['reusedCheckpoints'] == 1 and outcome['repairedCheckpoints'] == 2
         assert not errors
     proof = verify(document.with_name(document.name+'.data'), target)
+    assert proof['checkpointX265Pool'] == pool
     assert proof['verifiedHdr10PlusFrames'] == last-first and digest(original) == original_sha
     row = {'function':'installed UI cancel, fresh-process resume and verified export',
            'range':[first,last], 'samples_per_channel':(last-first)*800, 'sha256':digest(target).hex(),
            'minimum_psnr_db':outcome['minimumRawPsnrDb'], 'reused':outcome['reusedCheckpoints'],
-           'repaired':outcome['repairedCheckpoints'], 'original_unchanged':True}
+           'repaired':outcome['repairedCheckpoints'], 'original_unchanged':True, 'x265_pool':pool}
     (results/'ui-export.json').write_text(json.dumps(row, indent=2)+'\n')
     print(json.dumps(row))
 
@@ -102,5 +105,6 @@ if __name__ == '__main__':
     parser.add_argument('exe', type=Path)
     parser.add_argument('results', type=Path)
     parser.add_argument('--camera-repair-project', type=Path, help='Pinned original edit for the bounded 127-picture test')
+    parser.add_argument('--x265-pool', type=int, choices=(2, 8), default=2)
     args = parser.parse_args()
-    exercise(args.exe, args.results, args.camera_repair_project)
+    exercise(args.exe, args.results, args.camera_repair_project, args.x265_pool)

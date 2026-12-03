@@ -8,14 +8,14 @@ from benchmarks.owned_process import ProcessScope
 class ConsoleLaunchTests(unittest.TestCase):
  def test_metadata_probe_retains_command_output_and_timeout_without_console(self):
   result=SimpleNamespace(returncode=0,stdout=json.dumps({'format':{'duration':'1'},'streams':[{'codec_type':'video','width':64,'height':36,'r_frame_rate':'24/1','codec_name':'h264'}]}))
-  with mock.patch('server.subprocess.run',return_value=result) as run:
+  with mock.patch('server.worker_process.run',return_value=result) as run:
    data=server.probe(Path('generated.mp4'))
   self.assertEqual((data['width'],data['height'],data['fps']),(64,36,24))
   self.assertEqual(run.call_args.kwargs['creationflags'],getattr(subprocess,'CREATE_NO_WINDOW',0))
   self.assertEqual(run.call_args.kwargs['timeout'],75)
 
  def test_thumbnail_and_default_renderer_keep_logging_and_hide_console(self):
-  with tempfile.TemporaryDirectory() as folder,mock.patch.object(server,'THUMBS',Path(folder)),mock.patch('subprocess.run',return_value=SimpleNamespace(returncode=0,stderr='')) as run:
+  with tempfile.TemporaryDirectory() as folder,mock.patch.object(server,'THUMBS',Path(folder)),mock.patch('worker_process.run',return_value=SimpleNamespace(returncode=0,stderr='')) as run:
    server.create_thumbnail({'id':'generated','kind':'video','duration':1,'path':'generated.mp4'})
    self.assertEqual(run.call_args.kwargs['creationflags'],getattr(subprocess,'CREATE_NO_WINDOW',0))
    render_engine._run(['ffmpeg','-version'],folder)
@@ -43,7 +43,7 @@ class ConsoleLaunchTests(unittest.TestCase):
         mock.patch.object(server,'CANCEL',{'proxy':threading.Event()}), \
         mock.patch.object(server,'job_status') as status, \
         mock.patch.object(server,'start_next_proxy'), \
-        mock.patch('server.subprocess.Popen',side_effect=launch):
+        mock.patch('server.worker_process.popen',side_effect=launch):
     server.run_proxy(asset)
     self.assertEqual(proxy.read_bytes(),b'completed proxy')
     self.assertEqual(server.CURRENT_PROCESS,{'proxy':None})

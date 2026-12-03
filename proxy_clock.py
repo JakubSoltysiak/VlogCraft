@@ -5,15 +5,16 @@ import heapq
 from itertools import zip_longest
 import json
 import subprocess
+import worker_process
 
 
 FLAGS = getattr(subprocess,'CREATE_NO_WINDOW',0)
 
 
 def stream_clock(path):
-    info = json.loads(subprocess.check_output([
+    info = json.loads(worker_process.run([
         'ffprobe','-v','error','-select_streams','v:0','-show_entries',
-        'stream=time_base:format=start_time','-of','json',str(path)],creationflags=FLAGS))
+        'stream=time_base:format=start_time','-of','json',str(path)],stdout=subprocess.PIPE,check=True,creationflags=FLAGS).stdout)
     stream, = info['streams']
     return Fraction(stream['time_base']),Fraction(info['format'].get('start_time','0'))
 
@@ -22,7 +23,7 @@ def stream_clock(path):
 def presentation_ticks(path, cancelled):
     command = ['ffprobe','-v','error','-select_streams','v:0','-show_entries','packet=pts',
                '-of','csv=p=0',str(path)]
-    with subprocess.Popen(command,stdout=subprocess.PIPE,stdin=subprocess.DEVNULL,creationflags=FLAGS) as reader:
+    with worker_process.popen(command,stdout=subprocess.PIPE,stdin=subprocess.DEVNULL,creationflags=FLAGS) as reader:
         def ordered():
             heap = []
             for line in reader.stdout:

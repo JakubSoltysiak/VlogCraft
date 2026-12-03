@@ -1,6 +1,7 @@
 """Bounded-memory peak overview, independent of project or preview resolution."""
 import subprocess
 import tempfile
+import worker_process
 
 import numpy as np
 from PIL import Image,ImageDraw
@@ -14,7 +15,7 @@ def build(asset,dest):
     position=0
     cmd=['ffmpeg','-nostdin','-v','error','-i',asset['path'],'-map','0:a:0','-vn','-ac','1','-ar',str(rate),
          '-f','s16le','pipe:1']
-    with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
+    with worker_process.popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
         try:
             while data:=proc.stdout.read(65536):
                 block=np.frombuffer(data,dtype='<i2').astype('int32')

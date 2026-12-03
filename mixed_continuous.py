@@ -28,6 +28,7 @@ from native_project_verification import source_snapshot, verify_source_clocks
 import render_engine
 import sequences
 import timing
+import worker_process
 
 
 RELAY_BYTES = 1024*1024
@@ -66,7 +67,7 @@ class Processes:
     def start(self, command, **kwargs):
         with self.lock:
             self.check()
-            process = subprocess.Popen(command, creationflags=CREATE_FLAGS, **kwargs)
+            process = worker_process.popen(command, creationflags=CREATE_FLAGS, **kwargs)
             self.children.add(process)
         return process
 

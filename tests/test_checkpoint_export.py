@@ -6,11 +6,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import wave
 
 import checkpoint_export as export
 import export_jobs
+import server
 
 
 class CheckpointExportTests(unittest.TestCase):
@@ -44,6 +45,10 @@ class CheckpointExportTests(unittest.TestCase):
         self.assertNotEqual(export.slot_recipe(picture, slots[0], tracks, pins, {}, {}, None, 600, 'managed'), recipe)
         self.assertNotEqual(export.slot_recipe(picture, slots[0], tracks, pins, {}, {}, None, 120, 'prepared-camera'),
                             recipe)
+        self.assertEqual(export.slot_recipe(picture, slots[0], tracks, pins, {}, {}, None, 120, 'managed', 2), recipe)
+        self.assertNotIn('x265_pool', recipe)
+        self.assertEqual(export.slot_recipe(picture, slots[0], tracks, pins, {}, {}, None, 120, 'managed', 8),
+                         {**recipe, 'x265_pool': 8})
 
     @unittest.skipUnless(shutil.which('ffmpeg'), 'FFmpeg is required for the short PCM fixture')
     def test_selected_scene_pcm_binds_fade_history_from_an_earlier_audio_transition(self):
@@ -110,6 +115,55 @@ class CheckpointExportTests(unittest.TestCase):
                 self.assertFalse(export.valid_proof(invalid, recipe, slot))
         proof['attempts'][-1]['quality']['per_frame_squared_error'][1] = 100000
         self.assertFalse(export.valid_proof(proof, recipe, slot))
+
+    def test_wide_pool_repair_requires_verified_configuration_on_both_attempts(self):
+        recipe = {'policy': export.POLICY, 'output': {'width': 4, 'height': 4}, 'x265_pool': 8}
+        slot = export.Slot(100, 103, 101, 103)
+        proof = self.repaired_proof(recipe)
+        for attempt in reversed(proof['attempts']):
+            self.assertFalse(export.valid_proof(proof, recipe, slot))
+            attempt['verified_x265_pool'] = 8
+        self.assertTrue(export.valid_proof(proof, recipe, slot))
+
+    @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'FFmpeg is required for the short fixture')
+    def test_managed_checkpoint_verifies_wide_pool_and_keeps_quality_repair_conditional(self):
+        from test_hdr_color import project
+
+        state = project([])
+        state['output'].update(fps=60, crf=20, preset='slow', bitrate=60)
+        slot = export.Slot(0, 3, 0, 3)
+        recipe = export.slot_recipe(state, slot, [], {}, {}, {}, None, 120, 'managed', 8)
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            staged = work/'staged.mp4'
+            proof = export.build_slot(state, slot, work, recipe, staged, work, work/'delivery.mp4', None,
+                                      lambda: False, lambda *_: None, lambda: None, None)
+            self.assertEqual(proof['provider'], 'managed')
+            self.assertEqual([(a['roi'], a['verified_x265_pool']) for a in proof['attempts']], [(None, 8)])
+            self.assertTrue(export.valid_proof(proof, recipe, slot))
+            self.assertTrue(staged.is_file())
+
+    def test_resume_uses_frozen_pool_and_defaults_legacy_jobs_to_two(self):
+        state = server.default_state()
+        state['tracks'][0]['clips'].append(server.default_title(0))
+        handler = server.Handler.__new__(server.Handler)
+        handler.path = '/api/export/resume'
+        handler.check_origin = lambda: True
+        handler.json_response = Mock()
+        with tempfile.TemporaryDirectory() as temporary:
+            profile = Path(temporary)
+            destination = profile/'delivery.mp4'
+            options = {'checkpoint_export': True, 'frame_range': [0, 3], 'grid': 120}
+            for pool, extra in ((8, {'x265_pool': 8}), (2, {})):
+                with self.subTest(pool=pool):
+                    record = export_jobs.start(profile, state, destination, {**options, **extra}, {'status': 'cancelled'})
+                    # Resume cannot override the configured pool via a new request.
+                    handler.read_json = lambda: {'jobId': record['job_id'], 'checkpointX265Pool': 10-pool}
+                    with (patch.object(server, 'WORK', profile), patch.object(server, 'validate_document', return_value=state),
+                          patch.object(server, 'start_checkpoint_job', return_value='resumed') as start):
+                        handler.do_POST()
+                    start.assert_called_once_with(state, destination, False, [0, 3], 120, 'indexed', pool)
+                    handler.json_response.assert_called_with({'started': True, 'jobId': 'resumed'})
 
     @staticmethod
     def repaired_proof(recipe):

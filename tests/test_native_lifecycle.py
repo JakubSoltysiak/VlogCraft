@@ -1,6 +1,5 @@
 """Exercise overlapping native start, recovery stop and replacement using real child pipes."""
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import threading
@@ -8,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from native_playback import Controller
+from worker_process import popen
 
 
 class NativeLifecycleTests(unittest.TestCase):
@@ -15,7 +15,6 @@ class NativeLifecycleTests(unittest.TestCase):
         state = {'assets': [], 'tracks': []}
         entered, resume = threading.Event(), threading.Event()
         errors, workers = [], []
-        popen = subprocess.Popen
         child = "import sys\nfor line in sys.stdin:\n if line.strip() == 'CLOSE': break"
         def compile_plan(snapshot, width):
             if width == 640:
@@ -39,7 +38,7 @@ class NativeLifecycleTests(unittest.TestCase):
             with patch('native_plan.compile_plan', side_effect=compile_plan), \
                     patch.object(controller, 'runtime', return_value=(Path(sys.executable), root)), \
                     patch.object(controller, '_panel', return_value=0), \
-                    patch('native_playback.subprocess.Popen', side_effect=launch):
+                    patch('native_playback.worker_process.popen', side_effect=launch):
                 old.start()
                 try:
                     self.assertTrue(entered.wait(5))

@@ -80,6 +80,9 @@
     <div id="checkpointExportRow" hidden>
       <label><input type="checkbox" id="checkpointExport"> Save verified checkpoints for resume</label>
       <p class="dialog-note" id="checkpointExportNote" hidden>Requires UHD at 60 fps, Slow, CRF 20, 60 Mb/s and complete mastering metadata. Studio checks every picture and retries segments that fall below 50 dB.</p>
+      <label id="checkpointPoolRow" hidden>x265 worker pool
+        <select id="checkpointPool"><option value="2">2 workers (default)</option><option value="8">8 workers (higher CPU use)</option></select>
+      </label>
       <label id="checkpointRangeOption" hidden><input type="checkbox" id="checkpointRange"> Export a picture range</label>
       <div class="export-settings" id="checkpointRangeFields" hidden>
         <label>First picture (0-based)<input id="checkpointFirst" type="number" min="0" step="1"></label>

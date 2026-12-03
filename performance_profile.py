@@ -2,6 +2,7 @@
 import ctypes,importlib.util,json,os,subprocess,tempfile,threading,time
 from pathlib import Path
 import psutil
+import worker_process
 from app_version import VERSION
 FIELDS={
  'cpu':('Name','NumberOfCores','NumberOfLogicalProcessors','L2CacheSize','L3CacheSize'),
@@ -35,7 +36,7 @@ $ErrorActionPreference='Stop'
  letter=drive[0].upper() if len(drive)==2 and drive[1]==':' and drive[0].isalpha() else None
  if letter:script=script.replace('Get-Volume -DriveLetter C','Get-Volume -DriveLetter '+letter)
  else:script=script.replace('Get-Volume -DriveLetter C','@()')
- p=(runner or subprocess.run)(['powershell','-NoProfile','-NonInteractive','-Command',script],capture_output=True,text=True,encoding='utf8',errors='replace',timeout=35,creationflags=subprocess.CREATE_NO_WINDOW)
+ p=(runner or worker_process.run)(['powershell','-NoProfile','-NonInteractive','-Command',script],capture_output=True,text=True,encoding='utf8',errors='replace',timeout=35,creationflags=subprocess.CREATE_NO_WINDOW)
  if p.returncode:raise RuntimeError('Local hardware inventory failed')
  result=sanitize(json.loads(p.stdout));b=psutil.sensors_battery()
  result.update(available=True,ac_power=None if b is None else b.power_plugged,available_memory_MiB=psutil.virtual_memory().available//2**20,
@@ -50,7 +51,7 @@ def find_tool(bundle,name):
 def run_probe(exe,args,bundle,runner=None):
  sdk=Path(__file__).resolve().parent/'build/tools/architecture/ffmpeg-shared/ffmpeg-9.0.2-full_build-shared/bin'
  env=dict(os.environ,PATH=str(exe.parent)+os.pathsep+str(sdk)+os.pathsep+os.environ['PATH'])
- p=(runner or subprocess.run)([str(exe),*map(str,args)],env=env,capture_output=True,text=True,timeout=45,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+ p=(runner or worker_process.run)([str(exe),*map(str,args)],env=env,capture_output=True,text=True,timeout=45,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
  if p.returncode:return {'available':False,'reason':'Local probe unavailable'}
  return json.loads(p.stdout)
 def storage_test(bundle,cache,runner=None):
@@ -81,7 +82,7 @@ class Diagnostics:
   if kwargs.pop('capture_output',False):kwargs.update(stdout=subprocess.PIPE,stderr=subprocess.PIPE)
   with self.lock:
    if self.closed:raise ValueError('Diagnostics closed before process launch')
-   child=subprocess.Popen(command,**kwargs);self.processes.add(child)
+   child=worker_process.popen(command,**kwargs);self.processes.add(child)
   try:
    stdout,stderr=child.communicate(timeout=timeout)
    return subprocess.CompletedProcess(command,child.returncode,stdout,stderr)

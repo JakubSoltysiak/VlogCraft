@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import subprocess
+import worker_process
 import tempfile
 import threading
 import time
@@ -156,7 +157,7 @@ def save_state(candidate=None):
         STATE.update(new)
 
 def probe(path):
-    p=subprocess.run(['ffprobe','-v','error','-show_entries',
+    p=worker_process.run(['ffprobe','-v','error','-show_entries',
                       'format=format_name,duration,start_time:stream=time_base,start_pts,duration_ts,avg_frame_rate,codec_type,codec_name,profile,width,height,r_frame_rate,channels,channel_layout,sample_rate,sample_aspect_ratio,bits_per_raw_sample,color_transfer,color_primaries,color_space,color_range,pix_fmt:stream_side_data',
                       '-of','json',str(path)],capture_output=True,text=True,timeout=75,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
@@ -178,7 +179,7 @@ def probe(path):
     frame=None
     if v and v.get('color_transfer') in ('smpte2084','arib-std-b67'):
         try:
-            first=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-read_intervals','%+#1','-show_frames',
+            first=worker_process.run(['ffprobe','-v','error','-select_streams','v:0','-read_intervals','%+#1','-show_frames',
                 '-show_entries','frame=best_effort_timestamp:frame_side_data','-of','json',str(path)],capture_output=True,text=True,timeout=30,
                 creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             if first.returncode==0:frame=next(iter(json.loads(first.stdout).get('frames',[])),None)
@@ -271,7 +272,7 @@ def create_thumbnail(asset):
            'scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2:black',
            '-q:v','5',str(temporary)]
     try:
-        result=subprocess.run(args,capture_output=True,timeout=55,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        result=worker_process.run(args,capture_output=True,timeout=55,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         if result.returncode==0 and temporary.is_file():
             os.replace(temporary,out)
     except (OSError,subprocess.TimeoutExpired):pass
@@ -489,7 +490,7 @@ def choose_files():
             '$d.Title="Link original media files (no copying)"; '
             '$d.Multiselect=$true; $d.Filter="Media|*.mp4;*.m4v;*.mov;*.mkv;*.webm;*.mts;*.avi;*.wmv;*.jpg;*.jpeg;*.png;*.webp;*.mp3;*.wav;*.m4a;*.flac|All files|*.*"; '
             'if($d.ShowDialog() -eq "OK") { ConvertTo-Json -Compress -InputObject @($d.FileNames) }')
-        r=subprocess.run(['powershell.exe','-NoProfile','-STA','-Command',ps],capture_output=True,text=True,timeout=300)
+        r=worker_process.run(['powershell.exe','-NoProfile','-STA','-Command',ps],capture_output=True,text=True,timeout=300)
         if r.returncode:raise RuntimeError(r.stderr[-500:])
         return json.loads(r.stdout.strip()) if r.stdout.strip() else []
     from tkinter import filedialog,Tk
@@ -555,8 +556,8 @@ def choose_save_path(suggested=''):
             '$d.DefaultExt="mp4"; $d.FileName=$env:VLOGCRAFT_EXPORT_NAME; '
             '$d.InitialDirectory=$env:VLOGCRAFT_EXPORT_FOLDER; '
             'if($d.ShowDialog() -eq "OK") {$d.FileName}')
-        r=subprocess.run(['powershell.exe','-NoProfile','-STA','-Command',ps],capture_output=True,text=True,timeout=300,
-                         env={**os.environ,'VLOGCRAFT_EXPORT_NAME':name,'VLOGCRAFT_EXPORT_FOLDER':str(folder)})
+        r=worker_process.run(['powershell.exe','-NoProfile','-STA','-Command',ps],capture_output=True,text=True,timeout=300,
+                             env={**os.environ,'VLOGCRAFT_EXPORT_NAME':name,'VLOGCRAFT_EXPORT_FOLDER':str(folder)})
         if r.returncode:raise RuntimeError(r.stderr[-500:])
         return r.stdout.strip() or None
     from tkinter import filedialog,Tk
@@ -641,7 +642,7 @@ def exec_process(command,cwd,which):
             from windows_export_process import launch
             p=ownership.enter_context(launch(cmd,cwd,errors))
         else:
-            p=subprocess.Popen(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=errors,creationflags=creationflags)
+            p=worker_process.popen(cmd,cwd=cwd,stdout=subprocess.PIPE,stderr=errors,creationflags=creationflags)
         with JOB_LOCK:
             CURRENT_PROCESS[which]=p
             if CANCEL[which].is_set():p.terminate()
@@ -747,12 +748,14 @@ def publish_job_export(job_id, part, destination, assets, overwrite):
         job['_published'] = True
 
 
-def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, camera_mode='indexed'):
+def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, camera_mode='indexed', x265_pool=2):
     import checkpoint_export
 
     count = checkpoint_export.preflight(snapshot)
     if camera_mode not in ('indexed', 'prepared'):
         raise ValueError('Unknown checkpoint camera mode')
+    checkpoint_export.require(type(x265_pool) is int and x265_pool in checkpoint_export.X265_POOLS,
+                              'Choose an x265 pool of 2 or 8 workers')
     picture = checkpoint_export.picture_project(sequences.playback(snapshot))
     checkpoint_export.slots_for(picture, count, frame_range, grid)
     with JOB_LOCK:
@@ -765,13 +768,15 @@ def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, ca
         record = export_jobs.start(WORK, snapshot, destination, {
             'checkpoint_export': True, 'overwrite': overwrite, 'frame_range': frame_range,
             'grid': grid, 'camera_mode': camera_mode,
+            **({'x265_pool': x265_pool} if x265_pool != 2 else {}),
         }, status)
         status['jobId'] = record['job_id']
         export_jobs.write(WORK, record, status)
         started = time.monotonic()
         JOBS['export'] = dict(status, _started=started, _last_receipt=started, _receipt=record)
         thread = threading.Thread(target=run_checkpoint_export,
-                                  args=(snapshot, destination, overwrite, record['job_id'], frame_range, grid, camera_mode),
+                                  args=(snapshot, destination, overwrite, record['job_id'], frame_range, grid,
+                                        camera_mode, x265_pool),
                                   daemon=True)
         EXPORT_THREAD = thread
         try:
@@ -784,7 +789,8 @@ def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, ca
     return record['job_id']
 
 
-def run_checkpoint_export(snapshot, destination, overwrite, job_id, frame_range, grid, camera_mode='indexed'):
+def run_checkpoint_export(snapshot, destination, overwrite, job_id, frame_range, grid, camera_mode='indexed',
+                          x265_pool=2):
     import checkpoint_export
 
     cancelled = CANCEL['export'].is_set
@@ -802,7 +808,7 @@ def run_checkpoint_export(snapshot, destination, overwrite, job_id, frame_range,
         result = checkpoint_export.export(
             snapshot, destination, WORK, NATIVE_PROJECT_RUNTIME, cancelled=cancelled, progress=progress,
             publish=lambda part, target: publish_job_export(job_id, part, target, snapshot['assets'], overwrite),
-            own_analysis=own_analysis, frame_range=frame_range, grid=grid, camera_mode=camera_mode,
+            own_analysis=own_analysis, frame_range=frame_range, grid=grid, camera_mode=camera_mode, x265_pool=x265_pool,
         )
         with JOB_LOCK:
             checkpoint_export.check(lambda: cancelled() and not JOBS['export'].get('_published'))
@@ -1041,7 +1047,7 @@ def run_proxy(asset):
              '-c:a','aac','-b:a','160k','-movflags','+faststart',str(tmp)]
         with tempfile.TemporaryFile() as errors:
             flags=getattr(subprocess,'CREATE_NO_WINDOW',0) | getattr(subprocess,'BELOW_NORMAL_PRIORITY_CLASS',0)
-            with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=errors,creationflags=flags) as proc:
+            with worker_process.popen(cmd,stdout=subprocess.PIPE,stderr=errors,creationflags=flags) as proc:
                 with JOB_LOCK:
                     CURRENT_PROCESS['proxy']=proc
                     if CANCEL['proxy'].is_set():proc.terminate()
@@ -1256,7 +1262,7 @@ class Handler(BaseHTTPRequestHandler):
                 asset,clip=motion_source(parse_qs(parsed.query).get('clip',[''])[0])
                 cmd=['ffmpeg','-nostdin','-v','error','-ss',str(clip['start']),'-i',asset['path'],
                      '-frames:v','1','-vf','scale=640:-2','-c:v','mjpeg','-f','image2pipe','pipe:1']
-                frame=subprocess.run(cmd,capture_output=True,timeout=30,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                frame=worker_process.run(cmd,capture_output=True,timeout=30,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 if frame.returncode or not frame.stdout:raise ValueError('Unable to decode source frame')
                 self.send_response(200);self.send_header('Content-Type','image/jpeg')
                 self.send_header('Content-Length',str(len(frame.stdout)));self.end_headers()
@@ -1572,7 +1578,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('The destination already exists. Confirm replacement to resume.')
                 options = record['options']
                 job_id = start_checkpoint_job(snapshot, destination, overwrite, options['frame_range'], options['grid'],
-                                              options.get('camera_mode','indexed'))
+                                              options.get('camera_mode','indexed'), options.get('x265_pool', 2))
                 return self.json_response({'started':True,'jobId':job_id})
             if path=='/api/export' or path=='/api/review/video':
                 global EXPORT_THREAD
@@ -1611,13 +1617,14 @@ class Handler(BaseHTTPRequestHandler):
                 overwrite=not review and (data.get('overwrite') is True or not data.get('path'))
                 if dest.exists() and not overwrite:
                     raise ValueError('Output already exists. Confirm replacement to export.')
-                if {'checkpointExport','frameRange','checkpointGrid','checkpointCamera'} & data.keys():
+                if {'checkpointExport','frameRange','checkpointGrid','checkpointCamera','checkpointX265Pool'} & data.keys():
                     if (review or delivery != 'hdr10plus-master' or data.get('checkpointExport') is not True or
                             {'comparisonMaster','experimentalFirstExport','experimentalMixedExport',
                              'experimentalMixedFirstExport'} & data.keys()):
                         raise ValueError('Select checkpoint verification for an edited HDR10+ master')
                     job_id = start_checkpoint_job(snap, dest, overwrite, data.get('frameRange'),
-                                                  data.get('checkpointGrid', 120), data.get('checkpointCamera','indexed'))
+                                                  data.get('checkpointGrid', 120), data.get('checkpointCamera','indexed'),
+                                                  data.get('checkpointX265Pool', 2))
                     remember_export_folder(dest)
                     return self.json_response({'started':True,'jobId':job_id})
                 comparison=None

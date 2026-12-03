@@ -2,7 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import json,logging,os,subprocess,tempfile,threading,time
-import native_plan,render_engine,timing,sequences
+import native_plan,render_engine,timing,sequences,worker_process
 
 
 class CompletionTrace:
@@ -122,7 +122,7 @@ class Controller:
    env=dict(os.environ,PATH=str(dll)+os.pathsep+os.environ['PATH'])
    started_ns=time.perf_counter_ns() if self.completion_trace else None
    with (self.cache/'native-errors.log').open('w',encoding='utf8') as log:
-    process=subprocess.Popen([str(exe),'--plan',str(target),'--parent',str(parent)],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,text=True,encoding='utf8',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    process=worker_process.popen([str(exe),'--plan',str(target),'--parent',str(parent)],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,text=True,encoding='utf8',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
    self.process=process;self.snapshot=working;self.generation+=1;generation=self.generation;self.latest={'event':'starting'}
    if self.completion_trace:self.completion_trace.start(process,plan,started_ns)
    self.reader_thread=threading.Thread(target=self._read,args=(process,),daemon=True);self.reader_thread.start()
@@ -198,7 +198,7 @@ class Controller:
     if self.closed or generation!=self.generation or self.snapshot is not snapshot:raise ValueError('Obsolete native audio preparation')
     if sum(p.poll() is None for p in self.audio_processes)>=2:raise ValueError('Native PCM stream budget is busy')
     with (root/'error.log').open('wb') as error:
-     p=subprocess.Popen(cmd,cwd=root,stdout=subprocess.PIPE,stderr=error,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+     p=worker_process.popen(cmd,cwd=root,stdout=subprocess.PIPE,stderr=error,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     self.audio_processes.add(p)
   except BaseException:
    folder.cleanup();raise

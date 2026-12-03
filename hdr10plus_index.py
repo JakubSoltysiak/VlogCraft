@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import sqlite3
 import subprocess
+import worker_process
 import tempfile
 import threading
 import xml.etree.ElementTree as ET
@@ -259,7 +260,7 @@ class HDR10PlusIndex:
                     if cancelled():
                         raise ValueError('Cancelled')
                     flags = getattr(subprocess,'CREATE_NO_WINDOW',0) | getattr(subprocess,'BELOW_NORMAL_PRIORITY_CLASS',0)
-                    process = subprocess.Popen(command,stdout=subprocess.PIPE,stderr=errors,creationflags=flags)
+                    process = worker_process.popen(command,stdout=subprocess.PIPE,stderr=errors,creationflags=flags)
                     task['process'] = process
                 with process as probe,closing(sqlite3.connect(temporary)) as database:
                     try:

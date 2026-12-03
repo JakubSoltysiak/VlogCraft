@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import worker_process
 import tempfile
 import threading
 
@@ -199,8 +200,8 @@ class PreviewCache:
         with tempfile.TemporaryFile() as errors:
             with self.guard:
                 if job['cancel'].is_set():raise RuntimeError('Preview cancelled')
-                process=subprocess.Popen(command,cwd=cwd,stdout=subprocess.PIPE,stderr=errors,
-                                         creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                process=worker_process.popen(command,cwd=cwd,stdout=subprocess.PIPE,stderr=errors,
+                                             creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 job['process']=process
             try:
                 for line in process.stdout:
