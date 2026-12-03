@@ -16,8 +16,9 @@ from types import CodeType
 
 import numpy
 import PIL
-from PIL import ImageFont
+from PIL import Image, ImageFont
 
+from export_raster_options import constant_still_clip, hold_quantized_picture
 from export_scratch import create, lease, plain
 from hdr_layers import TITLE_FONTS
 from hdr10plus_bitstream import codec_configuration, conformance_issues, length_size, packet_records, sample_metadata
@@ -52,7 +53,7 @@ VIDEO_MODULES = (
     'checkpoint_export', 'main10_quality', 'animation', 'color_management', 'grading', 'hdr_layers',
     'hdr_render', 'hdr10plus_bitstream', 'hdr10plus_export', 'mixed_export', 'native_project_plan',
     'native_project_render', 'native_project_verification', 'native_source_seek', 'render_engine',
-    'sequences', 'timeline_transitions', 'timing', 'video_effects',
+    'sequences', 'timeline_transitions', 'timing', 'video_effects', 'export_raster_options',
 )
 AUDIO_MODULES = ('original_timeline_audio', 'render_engine', 'audio_edit', 'animation', 'sequences',
                  'timeline_transitions', 'timing', 'native_project_plan', 'hdr10plus_bitstream')
@@ -370,6 +371,20 @@ def raster_command(state, slot, work, clock):
     if clock:
         return canonical_command(state, slot.first, slot.last, RATE, work, origin=slot.first-clock['prefix'],
                                  seek=Fraction(clock['seek']), opaque_camera=True)
+    still = constant_still_clip(state, slot.scene_first, slot.scene_last, RATE)
+    if still is not None:
+        asset = next(a for a in state['assets'] if a['id'] == still['assetId'])
+        if Path(asset['path']).suffix.lower() in ('.jpg', '.jpeg', '.png'):
+            try:
+                with Image.open(asset['path']) as image:
+                    single = image.format in ('JPEG', 'PNG') and getattr(image, 'n_frames', 1) == 1
+            except (OSError, Image.DecompressionBombError):
+                single = False
+            if single:
+                # The complete scene has one unchanging still. Begin at its
+                # authored origin, preserving the managed graph and quantizer.
+                command = canonical_command(state, slot.scene_first, slot.scene_first+slot.count, RATE, work)
+                return hold_quantized_picture(command, slot.count, RATE, work)
     # Render the original scene clock, then trim its canonical output. Restarting
     # the effect/source graph at each checkpoint can change VFR and effect phase.
     command = canonical_command(state, slot.scene_first, slot.scene_last, RATE, work)
