@@ -163,7 +163,16 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - name: Cross-phase fixture matrix
-        run: python benchmarks/convergence.py build/qa/cross-phase
+        shell: pwsh
+        run: |
+          python benchmarks/convergence.py build/qa/cross-phase
+          $matrixExit = $LASTEXITCODE
+          if ($matrixExit -ne 0 -and (Test-Path 'build/qa/cross-phase/matrix.json')) {
+            $report = Get-Content -Raw 'build/qa/cross-phase/matrix.json' | ConvertFrom-Json
+            $lastStage = $report.stages[-1].name
+            Get-Content -LiteralPath "build/qa/cross-phase/$lastStage.log" -Tail 160
+          }
+          exit $matrixExit
       - name: Python regression
         env:
           PYTHONUTF8: "1"
