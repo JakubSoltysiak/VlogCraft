@@ -101,6 +101,8 @@ Two independent plain-Python controls each launched and waited for 24 normal exi
 
 The full offline suite passed 394 Python tests and all 42 frontend tests with zero skips. Two serial eight-stage integrated matrices passed. The final matrix included 53 export, 40 playback, 64 recovery and 29 transport/UI tests, a limited-commit recovery case, WARP injected device removal, native rewind and native source-timebase checks. Every stage drained to zero owned processes. The native tests used the same playback and export worker bytes as the development MSI. The pinned cold-export snapshot matched all 54 top-level application Python modules in the final working tree after line-ending normalization.
 
+The first hosted matrix stopped in export. A second run exposed the failing fixture in the CI log. Windows supplied an 8.3 temporary-directory alias while the resume job correctly returned the canonical destination. Both pool assertions failed solely on the path spelling. A local junction reproduced both failures. The fixture now checks the resolved destination while retaining exact assertions on the frozen pool, frame range, grid, overwrite policy and provider. All five hosted-style stages then passed locally under the junction, including the 53 export fixtures, with zero processes at cleanup. [Initial hosted failure](https://github.com/JakubSoltysiak/VlogCraft/actions/runs/47221697953) · [Hosted assertion details](https://github.com/JakubSoltysiak/VlogCraft/actions/runs/47222324768).
+
 | Candidate identity | SHA-256 or Git commit |
 |---|---|
 | Packaged source | `7d6a0bfbfc3b27187455dfa37991a7de3b602697` |

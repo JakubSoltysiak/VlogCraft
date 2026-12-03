@@ -162,7 +162,7 @@ class CheckpointExportTests(unittest.TestCase):
                     with (patch.object(server, 'WORK', profile), patch.object(server, 'validate_document', return_value=state),
                           patch.object(server, 'start_checkpoint_job', return_value='resumed') as start):
                         handler.do_POST()
-                    start.assert_called_once_with(state, destination, False, [0, 3], 120, 'indexed', pool)
+                    start.assert_called_once_with(state, destination.resolve(), False, [0, 3], 120, 'indexed', pool)
                     handler.json_response.assert_called_with({'started': True, 'jobId': 'resumed'})
 
     @staticmethod

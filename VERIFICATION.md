@@ -10,6 +10,8 @@ The separate post-session diagnostic passed the first visible order at 59.540 FP
 
 Twenty-four additional play/seek/stop cycles on the packaged executable left zero audio underruns and zero media children at every stop. Most of the handle increase occurred in the WebView renderer. Standard and job-aware launchers returned to identical handle and thread baselines over 24 normal exits and 24 cancellations in separate processes. All 33 protected original files and the daily installer retained their SHA-256 digests. The complete local offline suite passed 394 Python and 42 frontend tests. [Resource measurements and full regression scope](docs/phase3-late-convergence.md#windows-process-ownership).
 
+Hosted Windows also exposed an 8.3 temporary-path alias in the checkpoint resume fixture. A local junction reproduced failures for both eight-worker and legacy two-worker jobs. Checking the resolved destination restored both assertions. [Failed runs and reproduction](docs/phase3-late-convergence.md#automated-qualification).
+
 ## Phase 3 convergence
 
 ### Integrated fixes and Windows qualification, 3 December 2026
