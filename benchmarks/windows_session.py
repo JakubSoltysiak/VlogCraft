@@ -7,6 +7,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 from owned_process import ProcessScope
 from graphics_diagnostics import graphics_diagnostics
+from window_geometry import editor_title
 ROOT=Path(__file__).resolve().parents[1]
 
 @contextmanager
@@ -113,7 +114,7 @@ def session(executable,results,*,offline=False,project_path=None,entrypoint=None
                 def close(hwnd,_):
                     pid=ctypes.c_ulong();ctypes.windll.user32.GetWindowThreadProcessId(hwnd,ctypes.byref(pid))
                     title=ctypes.create_unicode_buffer(256);ctypes.windll.user32.GetWindowTextW(hwnd,title,256)
-                    if pid.value in family and title.value=='VlogCraft Studio • '+project.stem:ctypes.windll.user32.PostMessageW(hwnd,0x10,0,0)
+                    if pid.value in family and editor_title(title.value,project.stem):ctypes.windll.user32.PostMessageW(hwnd,0x10,0,0)
                     return True
                 callback=ctypes.WINFUNCTYPE(ctypes.c_bool,ctypes.c_void_p,ctypes.c_void_p)(close);ctypes.windll.user32.EnumWindows(callback,0)
                 cache=project.parent/(project.name+'.data')

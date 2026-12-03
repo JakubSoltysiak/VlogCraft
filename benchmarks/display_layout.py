@@ -1,11 +1,12 @@
 """Use the owned native window and actual WebView2 DPI instead of emulated DPR1."""
 import ctypes as ct,psutil
+from window_geometry import editor_title
 def actual_display(page,process):
  family={process.pid,*[p.pid for p in psutil.Process(process.pid).children(recursive=True)]};windows=[]
  def visit(hwnd,unused):
   pid=ct.c_ulong();ct.windll.user32.GetWindowThreadProcessId(hwnd,ct.byref(pid))
   text=ct.create_unicode_buffer(256);ct.windll.user32.GetWindowTextW(hwnd,text,256)
-  if pid.value in family and text.value.startswith('VlogCraft Studio • '):windows.append(hwnd)
+  if pid.value in family and editor_title(text.value):windows.append(hwnd)
   return True
  callback=ct.WINFUNCTYPE(ct.c_bool,ct.c_void_p,ct.c_void_p)(visit);ct.windll.user32.EnumWindows(callback,0)
  assert windows,'Owned native window unavailable'

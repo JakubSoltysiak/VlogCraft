@@ -58,12 +58,14 @@ def verify_picture_metadata(output, video, count):
             export.require(actual == expected, f'HDR10+ statistics differ from decoded display picture {index}')
 
 
-def verify_reference_pcm(path, expected_full, excerpt):
+def verify_reference_audio(path, expected_full, excerpt, actual_aac, work, runner, cancelled):
     from hashlib import sha256
     import wave
 
-    from original_timeline_audio import checked_wave, samples
+    from hdr10plus_export import probe_streams
+    from original_timeline_audio import checked_wave, encode_aac, samples, verify_aac
 
+    selected_pcm = work/'archived-excerpt.wav'
     with wave.open(str(path), 'rb') as source:
         checked_wave(source)
         full = sha256()
@@ -72,10 +74,20 @@ def verify_reference_pcm(path, expected_full, excerpt):
         if full.hexdigest() != expected_full:
             raise ValueError('The independently qualified original PCM digest differs')
         selected = sha256()
-        for block in samples(source, *excerpt['original_sample_range']):
-            selected.update(block)
+        with wave.open(str(selected_pcm), 'wb') as destination:
+            destination.setparams(source.getparams())
+            for block in samples(source, *excerpt['original_sample_range']):
+                destination.writeframesraw(block)
+                selected.update(block)
     if selected.hexdigest() != excerpt['pcm_sha256']:
         raise ValueError('The published PCM proof differs from the original sample range')
+    encoded = work/'archived-excerpt.m4a'
+    encode_aac(selected_pcm, encoded, runner, work)
+    stream, = probe_streams(encoded)['streams']
+    reference = verify_aac(encoded, stream, excerpt['samples_per_channel'], work/'reference-decoded.wav',
+                           runner, cancelled)
+    if reference != actual_aac:
+        raise ValueError('The delivered AAC differs from the independently encoded original audio')
 
 
 def verify(profile, output, original_pcm=None, original_pcm_sha256=None):
@@ -144,16 +156,19 @@ def verify_locked(profile, output, original_pcm, original_pcm_sha256):
         decoded = export.frame_hashes(output, count, work, cancel)
         if decoded != [digest for proof in checks for digest in proof['decoded_sha256']]:
             raise ValueError('A continuous final picture differs from its isolated checkpoint')
+        def runner(command, cwd):
+            return export.run(command, cwd, cancel)
         actual = export.verify_aac(output, audio, receipt['aac']['audio_endpoint_samples'], work/'decoded.wav',
-                                   lambda command, cwd: export.run(command, cwd, cancel), cancel)
+                                   runner, cancel)
         if actual != receipt['aac']:
             raise ValueError('The final AAC differs from the original timing proof')
-    if original_pcm is not None:
-        verify_reference_pcm(original_pcm, original_pcm_sha256, pcm)
+        if original_pcm is not None:
+            verify_reference_audio(original_pcm, original_pcm_sha256, pcm, actual, work, runner, cancel)
     if os.name != 'nt':
         export.require(export.hash_file(output, cancel) == digest, 'The delivered file changed during verification')
     return {'state': 'verified', 'sha256': digest, 'picture_range': receipt['identity']['range'],
             'hdr10plus_metadata_matches_decoded': count, 'compared_archived_original_pcm': original_pcm is not None,
+            'compared_independent_aac': original_pcm is not None,
             **export.summarize(receipt)}
 
 

@@ -32,7 +32,7 @@ The coordinator runs one video encoder at a time. UHD120-picture scratch for the
 
 ## Isolated local qualification
 
-Use the original v4 project copy with linked source media intact. Keep each trial's profile, server and output separate from the daily installation. The optional runtime directory contains the project export worker, its matching shared FFmpeg DLLs and the native HDR statistics DLL. The tool calls the same export API used by the editor.
+Use a copy of the saved project with linked source media intact. The audited original revision uses the v3 schema. The editor validates and normalizes it on admission. Keep each trial's profile, server and output separate from the daily installation. The optional runtime directory contains the project export worker, its matching shared FFmpeg DLLs and the native HDR statistics DLL. The tool calls the same export API used by the editor.
 
 ```powershell
 python benchmarks/phase3a_checkpoint_job.py serve $ProjectCopy $Profile --runtime $Runtime
@@ -54,7 +54,7 @@ python benchmarks/phase3a_checkpoint_job.py watch
 python benchmarks/phase3a_checkpoint_job.py verify $Profile $Output
 ```
 
-The standalone verifier reconstructs each final picture's HDR10+ statistics with the Python reference, reads the encoded record for that picture's PTS and compares the values. To also compare the saved original PCM in a bounded trial, append `--original-pcm $OriginalWave --original-pcm-sha256 $OriginalPcmSha` to `verify`. The latter SHA-256 covers the full wave's PCM sample payload.
+The standalone verifier reconstructs each final picture's HDR10+ statistics with the Python reference, reads the encoded record for that picture's PTS and compares the values. For independent audio qualification append `--original-pcm $OriginalWave --original-pcm-sha256 $OriginalPcmSha` to `verify`. The digest covers the complete WAV sample payload. The verifier extracts the original stereo range, encodes it with the pinned AAC settings and compares priming, packet hashes, presented sample hashes and the endpoint with the delivered audio. This additional encode runs only when the verifier receives the reference WAV.
 
 For a matched cold encode comparison, use a fresh profile and output and append `--prepared-camera` to `start`. The qualification mode checks the original PTS/DTS against the independent source decoder, extracts one prepared managed Main10 raster at that source context, and feeds the same file to the base encoder and any bounded repair. Compare each slot's canonical picture hashes, source clock, base and repaired packet and decode hashes, minimum scores, complete codec configuration and wall time through publication against the indexed control. The editor continues to use the indexed route on admitted cameras.
 

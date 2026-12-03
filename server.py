@@ -1752,16 +1752,20 @@ def main():
         if not shutil.which(app):raise SystemExit(f'{app} not in PATH. Windows: winget install Gyan.FFmpeg')
     for p in (MEDIA,THUMBS,PROXIES,REVIEWS,EXPORTS):p.mkdir(parents=True,exist_ok=True)
     reconcile_export_jobs()
-    server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
-    server.daemon_threads=True
-    url='http://127.0.0.1:'+str(server.server_address[1])+'/'
-    print('VLOGCRAFT STUDIO 3 • '+url,flush=True)
-    print('All projects, sources and renders stay local. Close this terminal to stop.',flush=True)
-    if not args.no_browser:threading.Timer(.6,lambda:webbrowser.open(url)).start()
-    try:server.serve_forever(.25)
-    except KeyboardInterrupt:pass
-    finally:
-        PROGRAM_PREVIEW.close()
-        HDR10PLUS_INDEX.close()
-        server.server_close()
+    with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as http, ExitStack() as cleanup:
+        http.daemon_threads=True
+        cleanup.callback(HDR10PLUS_INDEX.close)
+        cleanup.callback(PROGRAM_PREVIEW.close)
+        cleanup.callback(stop_background_jobs)
+        url='http://127.0.0.1:'+str(http.server_address[1])+'/'
+        print('VLOGCRAFT STUDIO 3 • '+url,flush=True)
+        print('All projects, sources and renders stay local. Close this terminal to stop.',flush=True)
+        if not args.no_browser:
+            browser=threading.Timer(.6,webbrowser.open,args=(url,))
+            cleanup.callback(browser.cancel)
+            browser.start()
+        try:
+            http.serve_forever(.25)
+        except KeyboardInterrupt:
+            pass
 if __name__=='__main__':main()
