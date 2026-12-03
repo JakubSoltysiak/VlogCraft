@@ -1,0 +1,70 @@
+--- a/native/renderer.h
++++ b/native/renderer.h
+@@ -81,6 +81,9 @@
+  HWND window=nullptr,parent=nullptr;Com<IDXGISwapChain> swap;Com<ID3D11RenderTargetView> target;
+  ID3D11Device* device;Com<ID3D11PixelShader> pixel;int width=0,height=0;bool hdr=false;
+  uint64_t calls=0;UINT displayed=0;bool statistics=false,wasVisible=false;Distribution presentTime,presentIntervals,playIntervals;Clock::time_point lastFlip={};bool lastPlaying=false;double lastPresentMs=0;
++ // Read only at final status. Reuse the two timers already sampled by flip().
++ int64_t priorFrame=-1,priorGeneration=-1,gapFirst=-1,gapLast=-1,gapFirstGeneration=-1,gapLastGeneration=-1;
++ double callAtLargestGapMs=0;
+  int64_t displayedRefreshQpc=0;
+  static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM a,LPARAM b){return DefWindowProcW(w,m,a,b);}
+  NativeDisplay(ID3D11Device* d,HWND p,int w,int h,bool pq,decltype(&D3DCompile) compile):parent(p),device(d),hdr(pq){
+@@ -139,7 +142,13 @@
+    stallWatch->lanes[0].pacing.set(presentSpan);
+   }
+   watchPresent();lastPresentMs=seconds(began)*1000;presentTime.add(lastPresentMs);calls++;
+-  if(lastFlip!=Clock::time_point{}){double interval=seconds(lastFlip)*1000;presentIntervals.add(interval);if(playing&&lastPlaying)playIntervals.add(interval);}lastFlip=Clock::now();lastPlaying=playing;
++  if(lastFlip!=Clock::time_point{}){double interval=seconds(lastFlip)*1000;presentIntervals.add(interval);if(playing&&lastPlaying){
++   if(interval>playIntervals.maximum){
++    gapFirst=priorFrame;gapLast=frame;gapFirstGeneration=priorGeneration;gapLastGeneration=generation;
++    callAtLargestGapMs=lastPresentMs;
++   }
++   playIntervals.add(interval);
++  }}lastFlip=Clock::now();lastPlaying=playing;priorFrame=frame;priorGeneration=generation;
+   wasVisible=IsWindowVisible(window);stats();
+  }
+  void stats(){
+--- a/native/player.cpp
++++ b/native/player.cpp
+@@ -147,7 +147,7 @@
+   std::set<std::string> retryOnFailure;
+   std::vector<std::pair<const Clip*,Frame>> selected;bool ready=false,eos=false;double first=0;
+   bool selectedForDrawnFrame=false,retrySharedPicture=false;
+-  struct Miss {int64_t frame,lost,adjustment;double loopGap,sourceMs,clockAge,presentMs,contextMs;bool source,gpu;};
++  struct Miss {int64_t generation,frame,lost,adjustment;double loopGap,sourceMs,clockAge,presentMs,contextMs;bool source,gpu;};
+   std::deque<Miss> misses;auto lastLoop=Clock::now();Distribution selectTime;double clockAge=0;int64_t adjustment=0;
+   // Reservations cover in-flight opens. Once a pool exists its exact texture
+   // payload replaces the reservation; while idle it cannot allocate a second pool.
+@@ -193,6 +193,22 @@
+     p.refillExpiryDelay.json();std::cout<<"}";}
+    std::cout<<"]";input.clockStats();std::cout<<",\"retained_surface_views\":"<<renderer.textures.views.size()<<",\"retained_texture_pools\":"<<renderer.textures.pools.size()<<",\"retained_texture_estimated_MiB\":"<<renderer.textures.estimatedBytes()/1048576.;
+    if(traceCompletion&&(completion.draw||completion.eos))completion.json(std::cout);
++   if(renderer.display && (frame==plan.end-1 || std::strcmp(event,"closed")==0)){
++    const auto& d=*renderer.display;
++    std::cout<<",\"late_present_summary\":{\"first_frame\":"<<d.gapFirst<<",\"last_frame\":"<<d.gapLast
++     <<",\"first_generation\":"<<d.gapFirstGeneration<<",\"last_generation\":"<<d.gapLastGeneration
++     <<",\"interval_ms\":"<<d.playIntervals.maximum<<",\"ending_present_ms\":"<<d.callAtLargestGapMs
++     <<",\"retained_misses\":"<<misses.size()<<",\"misses_in_interval\":[";
++    bool separator=false;
++    for(const auto& m:misses){
++     if(m.generation!=d.gapLastGeneration || m.frame<=d.gapFirst || m.frame>d.gapLast)continue;
++     if(separator)std::cout<<",";separator=true;
++     std::cout<<"{\"frame\":"<<m.frame<<",\"skips\":"<<m.lost<<",\"last_loop_ms\":"<<m.loopGap
++      <<",\"source_selection_ms\":"<<m.sourceMs<<",\"audio_clock_age_ms\":"<<m.clockAge
++      <<",\"audio_correction_us\":"<<m.adjustment<<",\"source_wait\":"<<m.source<<",\"gpu_wait\":"<<m.gpu<<"}";
++    }
++    std::cout<<"]}";
++   }
+    startup.json(std::cout);
+    std::cout<<"}"<<std::endl;
+   };
+@@ -476,7 +492,7 @@
+    // Fence it at the same submission boundary as a paused seek.
+    if(!limit&&!input.isGeneration(epoch)){releaseRefills();continue;}
+    if(previous>=0&&drawnGeneration==generation&&frame>previous+1){auto lost=frame-previous-1;if(trace)trace->miss(frame,lost);skipped+=lost;if(sawSourceWait)sourceSkipped+=lost;else if(sawGpuWait)gpuSkipped+=lost;else clockSkipped+=lost;
+-    if(misses.size()==256)misses.pop_front();misses.push_back({frame,lost,adjustment,loopGap,sourceMs,clockAge,renderer.display?renderer.display->lastPresentMs:0,renderer.contextWait.last,sawSourceWait,sawGpuWait});}
++    if(misses.size()==256)misses.pop_front();misses.push_back({epoch,frame,lost,adjustment,loopGap,sourceMs,clockAge,renderer.display?renderer.display->lastPresentMs:0,renderer.contextWait.last,sawSourceWait,sawGpuWait});}
+    if(drawnGeneration==generation&&frame<previous)clockBackwards++;
+    for(auto& item:selected){auto pts=item.second->best_effort_timestamp;if(drawnGeneration==generation&&frame>previous&&lastPTS.count(item.first->asset)&&lastPTS[item.first->asset]==pts)repeatedSource++;lastPTS[item.first->asset]=pts;}
+    sawSourceWait=sawGpuWait=false;
