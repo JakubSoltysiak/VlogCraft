@@ -721,6 +721,13 @@ async function startExport(){
   const delivery=$('exportWorkflow').value;
   const preserving=delivery==='hdr10plus-copy';
   const checkpoint=delivery==='hdr10plus-master'&&$('checkpointExport').checked;
+  let frameRange;
+  if(checkpoint&&$('checkpointRange').checked){
+   const first=$('checkpointFirst').valueAsNumber,last=$('checkpointLast').valueAsNumber;
+   if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last+1)||first<0||last<first)
+    throw Error('Enter whole first and last picture numbers in timeline order, starting at zero.');
+   frameRange=[first,last+1];
+  }
   const nativeProject=!$('nativeProjectExport').hidden&&$('useNativeProjectExport').checked;
   const firstExport=nativeProject&&$('nativeProjectPolicy').value==='first';
   const mixedFirstExport=nativeProject&&$('nativeProjectPolicy').value==='mixed-first';
@@ -750,7 +757,7 @@ async function startExport(){
   }
   await flushSave();
   const res=await request('export','POST',{path:destination.path,overwrite:destination.exists,delivery,
-                                         ...(checkpoint?{checkpointExport:true}:{}),
+                                         ...(checkpoint?{checkpointExport:true,frameRange}:{}),
                                          ...(firstExport?{experimentalFirstExport:true}:needsComparison?{comparisonMaster}:{}),
                                          ...(mixedFirstExport?{experimentalMixedFirstExport:true}:{}),
                                          ...(mixedExport?{experimentalMixedExport:true}:{}),

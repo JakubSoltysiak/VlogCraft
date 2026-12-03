@@ -124,6 +124,10 @@ async function openExport(){
   $('useNativeProjectExport').checked=false;
   $('checkpointExport').checked=false;
   $('checkpointExport').onchange=updateExportWorkflow;
+  $('checkpointRange').checked=false;
+  $('checkpointRange').onchange=updateExportWorkflow;
+  $('checkpointFirst').value='0';
+  $('checkpointLast').value='';
   $('resumeRender').hidden=true;
   $('resumeRender').onclick=resumeCheckpointExport;
   $('nativeProjectPolicy').value='master';
@@ -195,6 +199,8 @@ function updateExportWorkflow(){
   const checkpoint=mode==='hdr10plus-master'&&$('checkpointExport').checked;
   $('checkpointExportRow').hidden=mode!=='hdr10plus-master';
   $('checkpointExportNote').hidden=!checkpoint;
+  $('checkpointRangeOption').hidden=!checkpoint;
+  $('checkpointRangeFields').hidden=!checkpoint||!$('checkpointRange').checked;
   $('nativeProjectExport').hidden=mode!=='hdr10plus-master'||checkpoint||!workflow.dataset.nativeProjectAvailable;
   const native=$('useNativeProjectExport').checked;
   const first=$('nativeProjectPolicy').value==='first';

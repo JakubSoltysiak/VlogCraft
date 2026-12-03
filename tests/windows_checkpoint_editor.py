@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import shutil
 import sys
 
 from PIL import Image
@@ -17,28 +18,53 @@ import server
 import timing
 
 
-def exercise(exe, results):
+def exercise(exe, results, camera_project=None):
     results = results.resolve()
     results.mkdir(parents=True, exist_ok=False)
-    original, document = results/'image.png', results/'qualification.vlogcraft'
+    document = results/'qualification.vlogcraft'
     target = results/'bounded-master.mp4'
-    Image.new('RGB', (160,90), '#426788').save(original)
-    asset = dict(id='still', kind='image', path=str(original), name='Still', **server.probe(original))
-    state = project([asset], width=3840, height=2160)
-    state['output'].update(fps=60, crf=20, bitrate=60, preset='slow')
-    state['tracks'][0]['clips'][0].update(end=.2, contrast=1.15)
-    save(document, timing.encode(state), server.validate_document)
+    if camera_project:
+        original = camera_project.resolve(strict=True)
+        assert digest(original).hex() == 'b5249d117fcfde6b3191fee7b9311c06769b814fb3fba34eb021b41cb5937c7e'
+        shutil.copyfile(original, document)
+        first, last = 57694, 57821
+    else:
+        original = results/'image.png'
+        Image.new('RGB', (160,90), '#426788').save(original)
+        asset = dict(id='still', kind='image', path=str(original), name='Still', **server.probe(original))
+        state = project([asset], width=3840, height=2160)
+        state['output'].update(fps=60, crf=20, bitrate=60, preset='slow')
+        state['tracks'][0]['clips'][0].update(end=.2, contrast=1.15)
+        save(document, timing.encode(state), server.validate_document)
+        first, last = 0, 12
     original_sha = digest(original)
     with session(exe, results/'first', offline=True, project_path=document) as (page, _, _, errors):
+        def admit_bounded(route):
+            payload = route.request.post_data_json
+            if (payload.get('frameRange') == [first,last] and payload.get('checkpointExport') is True
+                    and Path(payload['path']) == target):
+                route.continue_()
+            else:
+                route.abort()
+        page.route('**/api/export', admit_bounded)
         page.click('#exportBtn')
         page.wait_for_function("!$('startRender').disabled")
         page.select_option('#exportWorkflow', 'hdr10plus-master')
         page.check('#checkpointExport')
+        page.check('#checkpointRange')
+        page.fill('#checkpointFirst', str(first))
+        page.fill('#checkpointLast', str(last-1))
         page.fill('#exportPath', str(target))
         with page.expect_response(lambda r:r.url.endswith('/api/export')) as reply:
             page.click('#startRender')
         assert reply.value.ok, reply.value.json()
         job = reply.value.json()['jobId']
+        if camera_project:
+            page.wait_for_function("""async () => {
+                const job = (await request('jobs')).export;
+                return job.status !== 'rendering' || (job.segment === 2 && job.stage === 'checkpoint-repair');
+            }""", timeout=1800000, polling=300)
+            assert page.evaluate("request('jobs')")['export']['stage'] == 'checkpoint-repair'
         with page.expect_response(lambda r:r.url.endswith('/api/job/cancel')) as cancel:
             page.click('#cancelRender')
         assert cancel.value.json()['cancelRequested']
@@ -52,18 +78,24 @@ def exercise(exe, results):
         assert resumed.value.ok and resumed.value.request.post_data_json['jobId'] == job
         outcome = wait_until_done(page, timeout=360)
         assert outcome['status'] == 'done', outcome.get('error')
-        assert outcome['verifiedFrames'] == 12 and outcome['verifiedAudioSamples'] == 9600
+        assert outcome['verifiedFrames'] == last-first and outcome['verifiedAudioSamples'] == (last-first)*800
+        if camera_project:
+            assert outcome['reusedCheckpoints'] == 1 and outcome['repairedCheckpoints'] == 2
         assert not errors
     proof = verify(document.with_name(document.name+'.data'), target)
-    assert proof['verifiedHdr10PlusFrames'] == 12 and digest(original) == original_sha
-    print(json.dumps({'function': 'installed UI cancel, fresh-process resume and verified export',
-                      'pictures':12, 'samples_per_channel':9600, 'sha256':digest(target).hex(),
-                      'minimum_psnr_db':outcome['minimumRawPsnrDb'], 'original_unchanged':True}))
+    assert proof['verifiedHdr10PlusFrames'] == last-first and digest(original) == original_sha
+    row = {'function':'installed UI cancel, fresh-process resume and verified export',
+           'range':[first,last], 'samples_per_channel':(last-first)*800, 'sha256':digest(target).hex(),
+           'minimum_psnr_db':outcome['minimumRawPsnrDb'], 'reused':outcome['reusedCheckpoints'],
+           'repaired':outcome['repairedCheckpoints'], 'original_unchanged':True}
+    (results/'ui-export.json').write_text(json.dumps(row, indent=2)+'\n')
+    print(json.dumps(row))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('exe', type=Path)
     parser.add_argument('results', type=Path)
+    parser.add_argument('--camera-repair-project', type=Path, help='Pinned original edit for the bounded 127-picture test')
     args = parser.parse_args()
-    exercise(args.exe, args.results)
+    exercise(args.exe, args.results, args.camera_repair_project)
