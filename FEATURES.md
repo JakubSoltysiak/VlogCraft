@@ -12,8 +12,8 @@
 
 | Convergence candidate | Status | Verified scope |
 | --- | --- | --- |
-| Original-camera HDR10+ audit | Tested subset | Verified scopes include a 332-picture original camera/photograph join and an explicit quality repair delivering 127 UHD60 Main10 pictures, 127 HDR10+ records and 101,600 original stereo sample positions per channel. Ordinary repaired checkpoint admission and full-length delivery are open. |
-| Native playback | Partial | The first warm-surface worker passed both original timing orders, then failed a duplicate-timestamp picture test. Its packet-bound correction passed NV12/P010 and exact duplicate-PTS readbacks. The corrected worker had a 120.952 ms active gap in its first timing pair. Package repeatability and endurance remain open. |
+| Original-camera HDR10+ audit | Tested subset | A 332-picture camera/photograph join, an independently verified 127-picture installed repair and a restartable 134-picture extension passed. The 127-picture delivery carried 127 HDR10+ records and 101,600 original stereo sample positions per channel. Full-length delivery remains open. |
+| Native playback | Partial | A warm-surface candidate passed timing and failed duplicate-PTS picture identity. The packet-bound correction restored exact NV12/P010 readbacks. The current timer worker passed its forward order and failed its reverse with a 541.073 ms active gap. Package repeatability and endurance remain open. |
 | Cache, PCM and WebView release | Tested subset | Real Windows tests cover long-path cache publication, superseded native starts, PCM release, export child cancellation and retry, scratch rollback and confirmed WebView close. Physical device recovery and long-session qualification remain open. |
 
 [Measurements and rollback package](docs/PHASE_3_CONVERGENCE.md).
@@ -32,7 +32,7 @@ Tested means the specific check in VERIFICATION.md passed. Implemented means cod
 
 | 3.6.0 Phase 3B editing transport | Status | Verified scope and remaining limits |
 |---|---|---|
-| Independent GPU picture queues | Experimental | Exact NV12/P010, bounded retirement, seek fencing and independent preparation passed. The latest ordinary three-layer worker reached 43.860 FPS with 947 skips and a 660.611 ms maximum gap after protecting outgoing frames. Production playback still uses the shared device. [Physical trials](docs/STUDIO_3_6_0_PHASE3B_PLAYBACK.md#exact-incoming-picture-after-a-backward-cut). |
+| Independent GPU picture queues | Experimental | Exact NV12/P010, bounded retirement, seek fencing and independent preparation passed. The earlier three-layer measurement in the linked handoff study reached 43.860 FPS with 947 skips and a 660.611 ms maximum gap after protecting outgoing frames. Production playback still uses the shared device. [Physical trials](docs/STUDIO_3_6_0_PHASE3B_PLAYBACK.md#exact-incoming-picture-after-a-backward-cut). |
 | Native timeline ruler | Tested subset | Coalesced transient seeks, exact released frame, a single committed recovery checkpoint and PCM preparation, and no stale playhead movement on the tested ruler drag. The final matched ruler repeat improved release-to-picture latency. Cold seek latency and broader workloads remain under qualification. |
 | Native source handoff | Tested subset | Reuses compatible decoders across cuts. An independent four-source Windows fixture verified source identity on the visible surface, held VFR timestamps, bounded queues, exact PCM and cancellation. The packaged timestamp check verified 117 layer/frame selections across backward cuts, including seek and shutdown while preparation was pending. Two of three 60-second three-layer runs met all timing gates. |
 | Interactive priority during proxy generation | Implemented | Windows proxy FFmpeg starts below normal priority. Installed Live Layers controls measure active proxy contention and still use original media. Longer proxy concurrency, completed-proxy playback and HDR source coverage remain open. |
