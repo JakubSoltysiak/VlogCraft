@@ -7,7 +7,7 @@ import sys
 import uuid
 
 from phase3b_stall_campaign import (BASELINES, CONTROLLED_ENV_KEYS, EDITOR_PREVIEW, ORDINARY_TRACE_BASE,
-                                    ORDINARY_TRACE_KEY, ORDINARY_TRACE_PATCH,
+                                    ORDINARY_TRACE_KEY, ORDINARY_TRACE_PATCH, LATE_TRACE_BASE, LATE_TRACE_PATCH,
                                     PROTECTED_FIXTURE_SHA256, ROOT, conditions, digest, read, save, serial, verify)
 
 DXG = "Microsoft-Windows-DxgKrnl"
@@ -22,7 +22,8 @@ def capture(image, results, *, ordinary=False, seconds=12):
     media = Path(image["media"])
     if ordinary:
         build = image["diagnostic_build"]
-        if (build["head_at_build"] != ORDINARY_TRACE_BASE or build["patch_sha256"] != digest(ORDINARY_TRACE_PATCH)
+        base, patch = (LATE_TRACE_BASE, LATE_TRACE_PATCH) if seconds == 60 else (ORDINARY_TRACE_BASE, ORDINARY_TRACE_PATCH)
+        if (build["head_at_build"] != base or build["patch_sha256"] != digest(patch)
                 or build["worker"]["sha256"] != worker):
             raise ValueError("The ordinary diagnostic requires the isolated trace build")
     def check_inputs():
@@ -46,7 +47,10 @@ def capture(image, results, *, ordinary=False, seconds=12):
     if ordinary:
         env[ORDINARY_TRACE_KEY] = str(results / "ordinary.private.csv")
         provider_file = results / "providers.private.txt"
-        provider_file.write_text(f'"{DXG}" {KEYWORDS} 5\n"{D3D11}" 0xffffffffffffffff 5\n', encoding="ascii")
+        providers_text = f'"{DXG}" {KEYWORDS} 5\n"{D3D11}" 0xffffffffffffffff 5\n'
+        if seconds == 60:
+            providers_text += '"Microsoft-Windows-DXGI" 0xffffffffffffffff 5\n'
+        provider_file.write_text(providers_text, encoding="ascii")
         providers = ["-pf", str(provider_file)]
     else:
         env.update(VLOGCRAFT_EXPERIMENTAL_PICTURE_HANDOFF="1",
@@ -58,7 +62,8 @@ def capture(image, results, *, ordinary=False, seconds=12):
               "ordinary_shared_device": ordinary}
     try:
         record["start"] = collect("logman", "start", logger, *providers, "-bs", "256",
-                                  "-nb", "32", "128", "-o", str(etl), "-f", "bin", "-max", "768", "-ets")
+                                  "-nb", "32", "128", "-o", str(etl), "-f", "bin",
+                                  "-max", "2048" if seconds == 60 else "768", "-ets")
         if record["start"]:
             raise RuntimeError("Unable to start private graphics collector; see collector log")
         try:
@@ -91,7 +96,7 @@ if __name__ == "__main__":
     parser.add_argument("image", type=Path, help="Prepared refill-image.private.json with the selected QPC trace worker")
     parser.add_argument("results", type=Path)
     parser.add_argument("--ordinary", action="store_true", help="Trace shared-device playback and D3D11 decoder calls")
-    parser.add_argument("--seconds", type=int, choices=(12, 18), default=12)
+    parser.add_argument("--seconds", type=int, choices=(12, 18, 60), default=12)
     args = parser.parse_args()
     if not args.ordinary and args.seconds != 12:
         parser.error("The handoff trace uses the original 12-second workload")

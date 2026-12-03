@@ -34,6 +34,8 @@ PICTURE_HANDOFF_KEY = "VLOGCRAFT_EXPERIMENTAL_PICTURE_HANDOFF"
 ORDINARY_TRACE_KEY = "VLOGCRAFT_ORDINARY_PICTURE_TRACE"
 ORDINARY_TRACE_BASE = "1f70613e11cbb41be4343bad4578618332c76931"
 ORDINARY_TRACE_PATCH = ROOT / "benchmarks/windows/ordinary-picture-trace.patch"
+LATE_TRACE_BASE = "a18f73631f8e4e5f50521de78e11895ad1815ce3"
+LATE_TRACE_PATCH = ROOT / "benchmarks/windows/late-picture-trace.patch"
 WARM_REWIND_PATCH = ROOT / "benchmarks/windows/warm-rewind-picture.patch"
 CONTROLLED_ENV_KEYS = (CAPTURE_KEY, COMPLETION_KEY, "VLOGCRAFT_NATIVE_TRACE_FILE", "VLOGCRAFT_HANDOFF_TRACE_FILE", WORKER_OVERRIDE_KEY,
                        *DIAGNOSTIC_KEYS, PICTURE_HANDOFF_KEY, ORDINARY_TRACE_KEY, "VLOGCRAFT_DXGI_BUDGET_TRACE")
@@ -198,10 +200,11 @@ def build_refill_worker(results, *, source_root=ROOT, identity=None):
 
 
 @contextmanager
-def isolated_native_source(*patches):
+def isolated_native_source(*patches, base=ORDINARY_TRACE_BASE):
     # Pin the checkout representation used by the measured Windows patch.
     archive = subprocess.check_output([
-        "git", "-c", "core.autocrlf=true", "archive", "--format=zip", ORDINARY_TRACE_BASE, "--", "native",
+        "git", "-c", "core.autocrlf=" + ("false" if base == LATE_TRACE_BASE else "true"),
+        "archive", "--format=zip", base, "--", "native",
         "experiments/native_d3d11", "experiments/render_phase2", "tools/setup_architecture_lab.py",
     ], cwd=ROOT)
     with tempfile.TemporaryDirectory(prefix="vc3b-ordinary-") as temp, ZipFile(BytesIO(archive)) as source:
@@ -212,16 +215,17 @@ def isolated_native_source(*patches):
         yield source_root
 
 
-def build_ordinary_trace(results, *, recorder=True, warm_rewind=False):
-    identity = {"head_at_build": ORDINARY_TRACE_BASE}
+def build_ordinary_trace(results, *, recorder=True, warm_rewind=False, late=False):
+    base = LATE_TRACE_BASE if late else ORDINARY_TRACE_BASE
+    identity = {"head_at_build": base}
     patches = []
-    for selected, path, key in ((recorder, ORDINARY_TRACE_PATCH, "patch_sha256"),
+    for selected, path, key in ((recorder, LATE_TRACE_PATCH if late else ORDINARY_TRACE_PATCH, "patch_sha256"),
                                (warm_rewind, WARM_REWIND_PATCH, "warm_rewind_patch_sha256")):
         if selected:
             patch = path.read_bytes()
             identity[key] = hashlib.sha256(patch).hexdigest()
             patches.append(patch)
-    with isolated_native_source(*patches) as source_root:
+    with isolated_native_source(*patches, base=base) as source_root:
         build_refill_worker(results, source_root=source_root, identity=identity)
 
 
@@ -846,6 +850,7 @@ def main():
     trial.add_argument("--capture", action="store_true", help="Enable the recorder for a frozen trial")
     build = commands.add_parser("refill-build", help="Build and identify one worker using the pinned local SDK")
     build.add_argument("--ordinary-trace", action="store_true", help="Build the isolated ordinary picture trace worker")
+    build.add_argument("--late-trace", action="store_true", help="Build the 60-second observer on the packet-correct timer worker")
     build.add_argument("--warm-rewind", action="store_true", help="Build the isolated warm picture rewind candidate")
     commands.add_parser("decoder-attribution", help="Capture one source-first workload with bounded local GPU/API ETW")
     refill = commands.add_parser("refill-prepare", help="Prepare the pinned editor-size refill comparison")
@@ -876,8 +881,11 @@ def main():
         if args.command == "decoder-attribution":
             return decoder_attribution(results)
         if args.command == "refill-build":
-            if args.ordinary_trace or args.warm_rewind:
-                build_ordinary_trace(results, recorder=args.ordinary_trace, warm_rewind=args.warm_rewind)
+            if args.late_trace and (args.ordinary_trace or args.warm_rewind):
+                parser.error("--late-trace already selects the packet-correct timer implementation")
+            if args.ordinary_trace or args.warm_rewind or args.late_trace:
+                build_ordinary_trace(results, recorder=args.ordinary_trace or args.late_trace,
+                                     warm_rewind=args.warm_rewind, late=args.late_trace)
             else:
                 build_refill_worker(results)
             return 0

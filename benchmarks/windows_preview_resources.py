@@ -1,4 +1,4 @@
-"""Measure three prepare/seek/stop cycles on one offline installed editor."""
+"""Measure repeated prepare, seek and stop operations on one offline installed editor."""
 import argparse
 import ctypes
 from ctypes import wintypes
@@ -42,7 +42,9 @@ def snapshot(pid, results):
             'children': len(children), 'media_children': media_children, 'scratch_free_bytes': shutil.disk_usage(results).free}
 
 
-def qualify(exe, media, results):
+def qualify(exe, media, results, count=3, play=False):
+    if count < 1:
+        raise ValueError('The cycle count must be positive')
     results = results.resolve()
     results.mkdir(parents=True, exist_ok=False)
     cycles = []
@@ -52,7 +54,7 @@ def qualify(exe, media, results):
         assert not assets['errors']
         page.evaluate(SETUP, {'assets':assets['assets'], 'seconds':6, 'cut':.5})
         baseline = snapshot(host.pid, results)
-        for index in range(3):
+        for index in range(count):
             if index == 0:
                 page.select_option('#playbackEngine', 'native')
             else:
@@ -60,9 +62,16 @@ def qualify(exe, media, results):
             page.wait_for_function('nativeState.prepared && nativeState.ack?.queued >= 12000', timeout=45000)
             page.evaluate('()=>nativeSeek(90)')
             page.wait_for_function('!nativeState.seeking && nativeState.ack?.queued >= 12000', timeout=30000)
+            audio = None
+            if play:
+                page.evaluate('nativePlayPause()')
+                page.wait_for_function('isPlaying && nativeState.ack?.samples >= 24000', timeout=30000)
+                audio = page.evaluate('()=>({samples:nativeState.ack.samples,underruns:nativeState.ack.underruns})')
             active = snapshot(host.pid, results)
             assert active['media_children'] > 0
             start = time.monotonic()
+            if play:
+                page.evaluate('stopPlayback()')
             page.evaluate('nativeStop()')
             assert not page.evaluate("request('native/status')")['running']
             settled = snapshot(host.pid, results)
@@ -74,7 +83,7 @@ def qualify(exe, media, results):
             time.sleep(2)
             idle = snapshot(host.pid, results)
             assert not idle['media_children'] and not errors
-            cycles.append({'cycle':index+1, 'active':active, 'stop_ms':stop_ms, 'settled':idle})
+            cycles.append({'cycle':index+1, 'audio':audio, 'active':active, 'stop_ms':stop_ms, 'settled':idle})
     ownership = json.loads((results/'process-ownership.json').read_bytes())
     assert not ownership['remaining_owned_processes']
     (results/'resources.json').write_text(json.dumps({'baseline':baseline, 'cycles':cycles,
@@ -85,5 +94,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for label in ('executable','media','results'):
         parser.add_argument(label, type=Path)
+    parser.add_argument('--cycles',type=int,default=3)
+    parser.add_argument('--play-before-stop',action='store_true')
     args = parser.parse_args()
-    qualify(args.executable, args.media, args.results)
+    qualify(args.executable, args.media, args.results, args.cycles, args.play_before_stop)
