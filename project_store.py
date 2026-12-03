@@ -33,6 +33,7 @@ def atomic_write(path, data):
 
 
 def load(path, validate):
+    path = io_path(path)
     errors = []
     for candidate in (path, backup_path(path)):
         if not candidate.exists():
@@ -48,6 +49,7 @@ def load(path, validate):
 
 
 def save(path, state, validate):
+    path = io_path(path)
     data = json.dumps(state, ensure_ascii=False, allow_nan=False, indent=2).encode('utf8')
     if path.exists():
         previous = path.read_bytes()

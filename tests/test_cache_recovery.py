@@ -13,6 +13,23 @@ import server
 
 
 class CacheRecoveryTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == 'nt', 'Exercises Windows length-limited project paths')
+    def test_long_project_recovers_previous_valid_revision(self):
+        root = Path(tempfile.gettempdir())
+        with tempfile.TemporaryDirectory(dir=project_store.io_path(root)) as temporary:
+            path = root/Path(temporary).name
+            while len(str(path)) < 265:
+                path /= 'project-backup-and-recovery'
+            path /= 'edit.vlogcraft'
+            state = server.default_state()
+            project_store.save(path, {**state,'name':'Previous'}, server.validate_document)
+            project_store.save(path, {**state,'name':'Latest'}, server.validate_document)
+            loaded, recovered = project_store.load(path, server.validate_document)
+            self.assertEqual((loaded['name'], recovered), ('Latest', False))
+            project_store.atomic_write(path, b'{')
+            loaded, recovered = project_store.load(path, server.validate_document)
+            self.assertEqual((loaded['name'], recovered), ('Previous', True))
+
     def test_audio_cache_decodes_matching_samples_and_cleans_interrupted_file(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);source=root/'source.wav';cached=root/'cache.flac'
