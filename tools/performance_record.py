@@ -11,7 +11,7 @@ PROTOCOL_FILES=(
  '.gitattributes',
  'benchmarks/phase3b_late_gap.py','benchmarks/windows/late-picture-trace.patch',
  'benchmarks/windows/late-present-summary.patch',
- 'tests/test_phase3b_late_gap.py','benchmarks/windows_preview_resources.py',
+ 'tests/test_phase3b_late_gap.py','benchmarks/windows_preview_resources.py','benchmarks/windows_worker_handles.py',
  'benchmarks/phase3a_checkpoint_job.py','tests/test_checkpoint_export.py','tests/test_export_publication.py',
  'tests/test_owned_export_process.py','tests/test_shutdown_ownership.py','tests/windows_development_install.py',
  'tests/test_phase3a_checkpoint_job.py','tests/windows_checkpoint_editor.py',

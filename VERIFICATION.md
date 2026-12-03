@@ -1,5 +1,15 @@
 # VlogCraft Studio development qualification
 
+## Cold x265 export, late presentation stalls and Windows worker ownership
+
+Matched cold exports of the same original 127 pictures published in 548.088 s with two x265 workers and 424.391 s with eight. A separate 240-picture camera interval required no repair and published in 356.432 s with two workers and 409.033 s with eight. All source-clock and canonical picture hashes matched within each pair. The independent verifier confirmed the final dynamic metadata, original PCM and encoded audio in all four outputs. The two-worker default is retained.
+
+The archived reverse failure had 328 source retries and zero GPU-slot retries in its main loss window. At least 458.736 ms of the 541.073 ms interval occurred outside the ending Present call. A new loss-free 156,719-event trace resolved a different startup miss through packet, decoder, shared-device, GPU and present timing. It did not reproduce the archived late stall. Twelve installed play/seek/stop cycles drained every media worker with zero audio underruns. The two-order playback and dependent endurance gates remain open. [Detailed measurements, controls and candidate identities](docs/phase3-late-convergence.md).
+
+The separate post-session diagnostic passed the first visible order at 59.540 FPS, one skip and a 42.212 ms maximum. It failed the valid reverse order at 59.089 FPS, 41 skips and 540.797 ms. That maximum spanned startup pictures 7–43. Only 0.310 ms was inside the ending Present. All four arms completed picture 3599 and 2,880,000 PCM frames with zero underruns and zero surviving owned processes. [Both physical orders and timing attribution](docs/phase3-late-convergence.md#measuring-the-worst-interval-without-a-live-trace).
+
+Twenty-four additional play/seek/stop cycles on the packaged executable left zero audio underruns and zero media children at every stop. Most of the handle increase occurred in the WebView renderer. Standard and job-aware launchers returned to identical handle and thread baselines over 24 normal exits and 24 cancellations in separate processes. All 33 protected original files and the daily installer retained their SHA-256 digests. The complete local offline suite passed 394 Python and 42 frontend tests. [Resource measurements and full regression scope](docs/phase3-late-convergence.md#windows-process-ownership).
+
 ## Phase 3 convergence
 
 ### Integrated fixes and Windows qualification, 3 December 2026

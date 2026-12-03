@@ -3,12 +3,14 @@
 | Integrated development capability | Current verification |
 |---|---|
 | Restartable edited UHD60 HDR10+ master | The normal export job repaired and joined both original camera intervals, then reused their checkpoints across two cancellations and fresh server processes. Every final picture and its metadata passed. The full vlog remains unrendered. |
+| Checkpoint x265 pool | Implemented and physically tested at two and eight workers. Eight reduced cold 127-picture repair-heavy publication from 548.088 s to 424.391 s. For the 240-picture camera excerpt with zero repairs, two workers took 356.432 s and eight took 409.033 s. The default is two. |
+| Windows worker ownership | Partially qualified. Editor-owned preview, export, metadata, analysis and proxy processes use creation-time Job Objects. Finite release, abrupt parent exit and installed WebView recovery passed. Long-session stability and device-loss qualification remain open. |
 | Original audio verification | A fresh AAC encode from the independent stereo PCM archive matched the original 127-picture delivery, including priming, packet hashes, presented samples and endpoint. |
 | Stationary photographs in original-timeline HDR checkpoints | The six-picture photo tail and seven-picture camera join exported in 36.494 s versus 176.073 s with identical MP4 bytes. Animated opacity kept the full managed graph in a separate raster regression. |
 | Ordinary native preview | Exact source pictures and a first-order short timing pass on the high-resolution timer candidate. The reverse order fell to 58.663 FPS with 53 skips and a 541.073 ms gap. |
 | Windows publication recovery | Local NTFS tests cover abrupt process death on both sides of replacement, denial, corruption and long paths. Remote shares, sudden power loss and physical GPU removal remain open. |
 
-[Integrated receipts and development-package scope](docs/phase3-convergence-qualification.md).
+[Current measurements and open gates](docs/phase3-late-convergence.md) · [Previous integrated receipts and development-package scope](docs/phase3-convergence-qualification.md).
 
 | Convergence candidate | Status | Verified scope |
 | --- | --- | --- |
