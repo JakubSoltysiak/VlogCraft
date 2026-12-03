@@ -6880,7 +6880,7 @@
       "cause": "The old binding checked the historical Phase 3A measurement against changed Phase 3B source. CI now verifies Phase 3A using its archived commit, then checks the new record."
     }
   ],
-  "source_fingerprint": "87f619a517256d05bb83e5b194e4389b10041c4065e746c37e4d9b77b3f16ed1",
+  "source_fingerprint": "aec6ffdee50548539487334a3b4425526ad2e2b7ca55155be07ef2aa276806d6",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
   "benchmark_protocol_fingerprint": "4f937d7a5e8461a045f5b0ce584cc34a1aa94ea41bcb539e1c58710bcafffc30",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
