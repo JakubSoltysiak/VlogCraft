@@ -45,7 +45,7 @@ class CacheRecoveryTests(unittest.TestCase):
             script="""import os,sys,pathlib,project_store
 path=pathlib.Path(sys.argv[1])
 def crash(src,dest):
- if pathlib.Path(dest)==path:os._exit(73)
+ if project_store.io_path(dest)==project_store.io_path(path):os._exit(73)
  return original(src,dest)
 original=project_store.os.replace
 project_store.os.replace=crash
