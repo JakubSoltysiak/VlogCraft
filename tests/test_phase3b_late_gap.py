@@ -7,7 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks'))
 from phase3b_late_gap import active_pairs, counter_windows, post_session_gap, report, select_gaps, unavailable_layer
-from phase3b_incident_history import References, incident_details, observer_comparison
+from phase3b_incident_history import (References, decoder_packet_sends, earlier_video_packet_evidence,
+                                      incident_details, observer_comparison)
 from phase3b_ordinary_evidence import SchedulerIndex
 from phase3b_stall_evidence import NO_PTS, PICTURE_REASONS
 
@@ -66,7 +67,8 @@ class LateGapTests(unittest.TestCase):
         rows = []
         def add(event, qpc, **values):
             row = dict(index=len(rows), event=event, qpc=qpc, source=-1, decoder=-1, epoch=-1, frame=-1,
-                       generation=2, thread=4, texture=0, slice=-1, pts=NO_PTS, value=0, detail=0, extra=0)
+                       generation=2, thread=4, texture=0, slice=-1, pts=NO_PTS, value=0, detail=0, extra=0,
+                       request_generation=2)
             row.update(values)
             rows.append(row)
             return row
@@ -88,7 +90,7 @@ class LateGapTests(unittest.TestCase):
         add('present_return', 60, frame=25, value=13, extra=1)
         etw = SchedulerIndex()
         etw.calls[7].append(('GetDecoderBuffer', 5, 33, '0'))
-        etw.calls[8].extend([('GetDecoderBuffer', 39, 49, '0'), ('ReleaseDecoderBuffer', 46, 51, '0'),
+        etw.calls[8].extend([('GetDecoderBuffer', 39, 49, '6'), ('ReleaseDecoderBuffer', 46, 51, '0'),
                              ('DecoderEndFrame', 53, 54, None), ('DecoderBeginFrame', 34, 39, None)])
         etw.contexts['context'].add(('device', 7))
         etw.adapters['device'].add('adapter')
@@ -96,7 +98,7 @@ class LateGapTests(unittest.TestCase):
         key = ('context', '18', 'packet')
         etw.work_by_thread[8].append((53, key))
         etw.stops[key] = [(71, '0', 'false', 'false')]
-        reduced = report({'qpc_hz':1000}, rows, etw, 1645, 1732)['longest_active']
+        reduced = report({'qpc_hz':1000}, rows, etw, 1645, 1732, earlier_video_packets=True)['longest_active']
         self.assertEqual(reduced['longest_device_hold']['source'], 1)
         attr = reduced['longest_decoder_hold_attribution']
         self.assertEqual((attr['decoder'], attr['hold_ms'], attr['packet_send']['pts']), (8,17,4096))
@@ -107,11 +109,52 @@ class LateGapTests(unittest.TestCase):
         self.assertEqual((sched['count'], sched['retired'], sched['dma_observed']), (1,1,0))
         self.assertEqual(sched['packets'][0]['residence_ms'], 18)
         self.assertEqual(attr['same_thread_video_scheduler_packets_in_decoder_end_frame'], sched)
+        earlier = attr['earlier_video_packets']
+        self.assertEqual((earlier['call_begin_qpc'], earlier['call_return_qpc']), (39,49))
+        self.assertEqual([lane['source'] for lane in earlier['lanes']], [1,2])
         returned['detail'] += 1
         unbound = report({'qpc_hz':1000}, rows, etw, 1645, 1732)['longest_active']['longest_decoder_hold_attribution']
         self.assertEqual(unbound['observation'], 'no_unique_containing_packet_send')
         self.assertEqual(unbound['hold_outside_observed_api_ms'], 17)
         self.assertIsNone(unbound['same_thread_video_scheduler_packets'])
+
+    def test_earlier_packets_preserve_qpc_order_and_sender_epoch(self):
+        rows = []
+        def send(thread, source, epoch, generation, begin, end):
+            fields = dict(thread=thread, source=source, decoder=source+8, epoch=epoch, request_generation=generation,
+                          pts=256, value=128, detail=1024, extra=64)
+            rows.extend([dict(fields, event='packet_begin', qpc=begin), dict(fields, event='packet_return', qpc=end)])
+
+        send(7, 0, 0, 1, 1, 3)
+        send(7, 0, 1, 2, 8, 24)
+        send(8, 1, 4, 2, 5, 14)
+        send(9, 2, 3, 2, 8, 11)
+        send(9, 2, 4, 2, 12, 19)
+        etw = SchedulerIndex()
+        etw.contexts['context'].add(('device', 7))
+        etw.adapters['device'].add('adapter')
+        etw.nodes['adapter', 7].add(('0x00000002', 'Video Codec Engine'))
+        for tid, seq, enqueue, retire in ((7, 1, 2, 31), (7, 2, 9, 15), (7, 3, 10, 14),
+                                         (8, 4, 7, None), (8, 5, 8, 9), (8, 6, 9, 10), (9, 7, 9, 21)):
+            key = ('context', str(seq), str(seq))
+            etw.work_by_thread[tid].append((enqueue, key))
+            if retire is not None:
+                etw.stops[key] = [(retire, '0', 'false', 'false')]
+        sends = decoder_packet_sends(sorted(rows, key=lambda row: row['qpc']))
+        hold = dict(thread=7, request_generation=2)
+        evidence = earlier_video_packet_evidence(etw, sends, hold, (10,20), 8, 1_000_000_000)
+        self.assertEqual((evidence['observed_outstanding_at_entry'], evidence['observed_outstanding_through_return']), (2,1))
+        self.assertEqual(evidence['ambiguous_sender_threads'], [9])
+        self.assertEqual(evidence['unresolved_before_entry_count'], 1)
+        hold_lane, peer = evidence['lanes']
+        older, current = hold_lane['outstanding_at_entry']
+        self.assertEqual((older['submit_sequence'], older['sender']['decoder_epoch']), (1,0))
+        self.assertFalse(older['observed_sender_matches_incident'])
+        self.assertTrue(current['observed_sender_matches_incident'])
+        self.assertEqual(current['retire_qpc'], 15)
+        self.assertEqual(hold_lane['submitted_during_call'][0]['submit_sequence'], 3)
+        self.assertEqual((peer['latest_prior_retirement']['retire_qpc'], peer['retirements_at_entry_order_unknown']), (9,1))
+        self.assertEqual(peer['unresolved_before_entry'][0]['submit_sequence'], 4)
 
     def test_surface_slices_wrappers_aliases_and_shader_views_are_independent(self):
         refs = References()

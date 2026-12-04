@@ -6,7 +6,8 @@ from pathlib import Path
 
 from phase3b_copy_timing import read_slots, read_packets
 from phase3b_gpu_events import thread_id
-from phase3b_incident_history import incident_details, observer_comparison, observer_cost
+from phase3b_incident_history import (decoder_packet_sends, earlier_video_packet_evidence, incident_details,
+                                      observer_comparison, observer_cost)
 from phase3b_ordinary_evidence import draw_timing, index_lines, only, picture_timing, surface
 from phase3b_stall_evidence import NO_PTS, PICTURE_REASONS
 
@@ -116,7 +117,7 @@ def containing_send(hold, timeline):
     return begin, end
 
 
-def hold_attribution(hold, timeline, index, left, right, hz, *, limit=12):
+def hold_attribution(hold, timeline, index, left, right, hz, *, limit=12, earlier_sends=None):
     def ms(stamp):
         return round((stamp-left['qpc'])*1000/hz, 4)
 
@@ -130,6 +131,8 @@ def hold_attribution(hold, timeline, index, left, right, hz, *, limit=12):
                   packet_send=None, d3d11_video_api=None, same_thread_video_scheduler_packets=None,
                   same_thread_video_scheduler_packets_in_decoder_end_frame=None,
                   hold_outside_observed_api_ms=round(duration*1000/hz, 4))
+    if earlier_sends is not None:
+        result['earlier_video_packets'] = {'observation': 'no_unique_bitstream_call'}
     send = containing_send(hold, timeline)
     if not send:
         result['observation'] = 'no_unique_containing_packet_send'
@@ -166,11 +169,19 @@ def hold_attribution(hold, timeline, index, left, right, hz, *, limit=12):
     end_frame = only((start, stop) for api, start, stop, _ in calls if api == 'DecoderEndFrame')
     if end_frame:
         result['same_thread_video_scheduler_packets_in_decoder_end_frame'] = scheduler_packets(*end_frame)
+    if earlier_sends is not None:
+        bitstream = [(start, stop) for api, start, stop, kind in calls
+                     if api == 'GetDecoderBuffer' and kind is not None and thread_id(kind) == 6]
+        longest = max((stop-start for start, stop in bitstream), default=0)
+        target = only((start, stop) for start, stop in bitstream if stop-start == longest and longest > 0)
+        if target:
+            result['earlier_video_packets'] = earlier_video_packet_evidence(index, earlier_sends, hold, target,
+                                                                           left['qpc'], hz, limit=limit)
     result['observation'] = 'api_spans_observed' if calls else 'no_matching_d3d11_video_api_spans'
     return result
 
 
-def report(header, rows, index, first, last):
+def report(header, rows, index, first, last, *, earlier_video_packets=False):
     draws = defaultdict(list)
     decoded = defaultdict(lambda: defaultdict(list))
     displays = defaultdict(list)
@@ -186,6 +197,7 @@ def report(header, rows, index, first, last):
     result = {}
     gaps = select_gaps(active_pairs(draws), first, last)
     details = incident_details(rows, gaps, hz) if header.get('incident_schema') == 1 else {}
+    sends = decoder_packet_sends(rows) if earlier_video_packets else None
     for label, pair in gaps.items():
         if not pair:
             result[label] = None
@@ -252,7 +264,9 @@ def report(header, rows, index, first, last):
                              longest_device_hold=lock_times(hold) if hold else None,
                              longest_decoder_hold_attribution=hold_attribution(
                                  decoder_hold, decoded[decoder_hold['decoder'], decoder_hold['epoch']],
-                                 index, left, right, hz) if decoder_hold else None)
+                                 index, left, right, hz,
+                                 earlier_sends=sends if label in ('first_skipped', 'longest_active') else None)
+                             if decoder_hold else None)
         if label in details:
             for lane in details[label]['lanes']:
                 first_unmet = lane['first_unmet']
@@ -271,13 +285,17 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('--window', nargs=2, type=int, default=(1645,1732))
     parser.add_argument('--control', type=Path, help='Matching --incident control run directory for observer comparison')
+    parser.add_argument('--earlier-video-packets', action='store_true',
+                        help='Reduce earlier decoder packets at the longest-gap and first-skipped bitstream calls')
     args = parser.parse_args()
     header, rows = read_slots(args.trace)
+    if args.earlier_video_packets and (args.etl == '-' or header.get('incident_schema') != 1):
+        parser.error('--earlier-video-packets requires an incident-history CSV and its matching ETL')
     loss, index = (None, None) if args.etl == '-' else read_packets(
         Path(args.etl), header, rows, index_lines, include_rundown=True)
     data = dict(etl_loss=loss, events=len(rows), dropped=header['dropped'], window=args.window,
                 etw_available=index is not None, observer=observer_cost(header),
-                gaps=report(header, rows, index, *args.window))
+                gaps=report(header, rows, index, *args.window, earlier_video_packets=args.earlier_video_packets))
     if args.control:
         data['observer_comparison'] = observer_comparison(args.trace.parent, args.control)
     with args.output.open('x',encoding='utf8') as stream:

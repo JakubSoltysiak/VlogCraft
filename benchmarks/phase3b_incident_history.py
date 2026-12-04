@@ -1,6 +1,6 @@
 """Reduce bounded playback history without joining ambiguous hardware observations."""
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 import json
 
@@ -13,6 +13,7 @@ GUARD_STAGES = ('refill_admission', 'seek_return', 'decode_commit', 'source_sele
 REFILL_RELEASE = {2: 'renderer_release', 3: 'reset', 4: 'cancel', 5: 'eof', 6: 'expiry', 7: 'failure'}
 REFILL_WAITS = {1: 'timed_hold', 2: 'eof', 3: 'queue_full', 4: 'untimed_hold'}
 UNAVAILABLE = {'opening', 'missing_floor', 'missing_successor', 'replaced'}
+PACKET_SEND_KEYS = ('source', 'decoder', 'epoch', 'request_generation', 'pts', 'value', 'detail', 'extra')
 
 
 def observer_cost(header):
@@ -71,6 +72,85 @@ def observer_comparison(recorded, control):
                 record_minus_control={key: metrics['record'][key]-metrics['control'][key]
                                                  for key in metrics['record']},
                 interpretation='One matched observer comparison. Performance differences can include run-to-run variation.')
+
+
+def decoder_packet_sends(rows):
+    """Index paired packet calls by their application decoder thread."""
+    sends, pending = defaultdict(list), {}
+    for row in rows:
+        event = row['event']
+        thread = row['thread']
+        if event == 'packet_begin':
+            pending[thread] = None if thread in pending else row
+        elif event in ('packet_return', 'packet_error'):
+            first = pending.pop(thread, None)
+            if first and first['qpc'] <= row['qpc'] and all(first[k] == row[k] for k in PACKET_SEND_KEYS):
+                sends[thread].append((first, row['qpc']))
+    return sends
+
+
+def earlier_video_packet_evidence(index, sends, hold, call, incident_start, hz, *, limit=12):
+    start, stop = call
+
+    def ms(qpc):
+        return round((qpc-incident_start)*1000/hz, 4)
+
+    def sender(row):
+        return dict(source=row['source'], decoder=row['decoder'], decoder_epoch=row['epoch'],
+                    transport_generation=row['request_generation'])
+
+    lanes, ambiguous_threads, retirement_times = [], [], []
+    for thread, intervals in sorted(sends.items()):
+        observed = [row for row, end in intervals if row['source'] >= 0 and row['decoder'] >= 0
+                    and row['request_generation'] == hold['request_generation']
+                    and row['qpc'] <= stop and end >= min(incident_start, start)]
+        if not observed:
+            continue
+        active = sender(observed[0])
+        if any(sender(row) != active for row in observed[1:]):
+            ambiguous_threads.append(thread)
+            continue
+
+        def attributed(packet):
+            item = bisect_right(intervals, packet['enqueue_qpc'], key=lambda span: span[0]['qpc']) - 1
+            previous, end = intervals[item] if item >= 0 else (None, None)
+            tied = item > 0 and packet['enqueue_qpc'] <= intervals[item-1][1]
+            binding = sender(previous) if previous and packet['enqueue_qpc'] <= end and not tied else None
+            return dict(packet, sender=binding, observed_sender_matches_incident=binding == active if binding else None)
+
+        prior = index.work_packets(thread, 0, start-1, ms, video=True, include_qpc=True)
+        during = index.work_packets(thread, start, stop, ms, video=True, include_qpc=True)
+        before_entry = [p for p in prior if p.get('retire_qpc', start) < start]
+        outstanding = [p for p in prior if 'retire_qpc' in p and p['retire_qpc'] > start]
+        coincident = sum(p.get('retire_qpc') == start for p in prior)
+        unresolved = [p for p in prior if 'retire_qpc' not in p]
+        last_prior = max(before_entry, key=lambda p: p['retire_qpc']) if before_entry else None
+        retirement_times.extend(p['retire_qpc'] for p in outstanding)
+        # Keep the latest retirements when the bounded detail list is full.
+        outstanding.sort(key=lambda p: p['retire_qpc'], reverse=True)
+        lanes.append(dict(**active, thread=thread, previous_observed=len(prior),
+                          latest_prior_retirement=attributed(last_prior) if last_prior else None,
+                          outstanding_at_entry_count=len(outstanding),
+                          outstanding_at_entry=[attributed(p) for p in outstanding[:limit]],
+                          retirements_at_entry_order_unknown=coincident,
+                          unresolved_before_entry_count=len(unresolved),
+                          unresolved_before_entry=[attributed(p) for p in unresolved[-limit:]],
+                          submitted_during_call_count=len(during),
+                          submitted_during_call=[attributed(p) for p in during[:limit]]))
+    last = max(retirement_times) if retirement_times else None
+    lanes.sort(key=lambda lane: (lane['source'], lane['decoder'], lane['decoder_epoch'], lane['thread']))
+    observed_owner = any(lane['thread'] == hold['thread'] for lane in lanes)
+    return dict(observation='packet_observations_by_thread' if observed_owner else 'owner_not_uniquely_observed',
+                call_begin_qpc=start, call_return_qpc=stop, call_begin_ms=ms(start), call_return_ms=ms(stop),
+                observed_outstanding_at_entry=len(retirement_times),
+                observed_outstanding_through_return=sum(qpc > stop for qpc in retirement_times),
+                retirements_at_return_order_unknown=sum(qpc == stop for qpc in retirement_times),
+                unresolved_before_entry_count=sum(lane['unresolved_before_entry_count'] for lane in lanes),
+                last_observed_retirement_ms=ms(last) if last is not None else None,
+                call_time_after_last_observed_retirement_ms=round(max(0, stop-last)*1000/hz, 4) if last is not None else None,
+                ambiguous_sender_thread_count=len(ambiguous_threads), ambiguous_sender_threads=ambiguous_threads[:limit],
+                observed_sender_count=len(lanes), lanes=lanes[:limit],
+                scope='Video scheduler packets on observed application decoder threads. Physical coded-input buffer ownership is unmeasured.')
 
 
 class References:

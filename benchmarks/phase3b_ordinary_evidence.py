@@ -35,7 +35,7 @@ class SchedulerIndex(BroadcastIndex):
             start, kind = self.pending_calls[key].pop()
             self.calls[tid].append((api, start, stamp, kind))
 
-    def work_packets(self, tid, begin, end, relative, *, video):
+    def work_packets(self, tid, begin, end, relative, *, video, include_qpc=False):
         result = []
         for enqueue, key in self.work_by_thread[tid]:
             if not begin <= enqueue <= end:
@@ -47,9 +47,13 @@ class SchedulerIndex(BroadcastIndex):
             if not video and kind not in GRAPHICS_ENGINE_TYPES:
                 continue
             packet = {"submit_sequence": int(key[1]), **node, "enqueued_ms": relative(enqueue)}
+            if include_qpc:
+                packet["enqueue_qpc"] = enqueue
             stop = only(self.stops[key])
             if stop and stop[0] >= enqueue and stop[1:] == ("0", "false", "false"):
                 packet.update(retired_ms=relative(stop[0]), residence_ms=round(relative(stop[0]) - relative(enqueue), 4))
+                if include_qpc:
+                    packet["retire_qpc"] = stop[0]
                 dma = only(self.dma.get(key[:2], ()))
                 if dma:
                     dispatch, dma_key = dma

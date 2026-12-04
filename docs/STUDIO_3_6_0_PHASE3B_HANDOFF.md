@@ -212,6 +212,17 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 For a new justified correction use a fresh directory, the same build command and `refill-prepare --comparison ordinary` with both MSI paths, worker and fixtures as above. Run `refill-pair --slot 1` and `refill-review --slot 1`. Only a passing candidate qualifies for `refill-pair --slot 2 --reverse-reviewed` and its review. Keep the original thresholds, every raw receipt and each packaged baseline. The separate Windows cache publication and cold mixed-preview tasks remain below.
 
+### Earlier video packet retirement from the saved trace
+
+Run the offline reducer against the incident-history CSV and graphics ETL from the same capture. For the longest active gap and the first skipped advance, it selects the shared-device decoder hold with the greatest overlap. Within the identified packet call, it selects the longest uniquely observed bitstream-buffer acquisition and checks earlier video enqueues on each decoder thread observed around that call. The capture remains private.
+
+```powershell
+$capture = 'build/qa/upstream-dec04/holding-capture'
+& $py benchmarks/phase3b_late_gap.py "$capture/ordinary.private.csv" "$capture/gpu.private.etl" "$capture/earlier-video-packets.private.json" --earlier-video-packets
+```
+
+Read `longest_decoder_hold_attribution.earlier_video_packets` in each selected interval. The output preserves integer QPC boundaries, scheduler enqueue and retirement times, and the sender's decoder epoch when the enqueue falls in a uniquely paired application packet call. The summary counts known outstanding work, retirements with unknown order at entry, and earlier packets without a matched retirement. It lists at most 12 packet details per group. The result measures observed scheduler work. Physical coded-input buffer ownership and the driver wait reason remain unmeasured.
+
 ## Recorder campaign from a fresh checkout
 
 Point `$latestMsi` and `$priorMsi` to the retained `cand3` and `cand1` development packages identified above. Point `$media` to the established generated fixture directory and `$py` to the QA Python environment. The command builds the original A/B diagnostic source with the pinned Zig 0.17.1 and FFmpeg 9.0.2 shared SDK.
