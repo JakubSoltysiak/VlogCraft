@@ -6880,9 +6880,9 @@
       "cause": "The old binding checked the historical Phase 3A measurement against changed Phase 3B source. CI now verifies Phase 3A using its archived commit, then checks the new record."
     }
   ],
-  "source_fingerprint": "b994aaa3839851458fa0a03f8422dd2068c5220061c8310c9c50ddb47aab411e",
+  "source_fingerprint": "41220af7589dd5c67a006c38480215670ea770575c680818cf77b8f49ed12208",
   "fingerprint_method": "SHA256 sorted relevant relative path + NUL + LF-normalized source + NUL",
-  "benchmark_protocol_fingerprint": "b90c0cfd099a7f32409dc73909cc72403f7ca9a3f7c3d69ad891e134db05be82",
+  "benchmark_protocol_fingerprint": "a2bdcf0afee69fc2f5935de6e648f8f831578e2417cd49401e88001885a6985a",
   "benchmark_protocol_fingerprint_method": "SHA256 sorted benchmark driver/observer relative path + NUL + LF-normalized source + NUL",
   "follow_up": {
     "status": "development checkpoint",
@@ -86118,7 +86118,8 @@
     "docs/benchmarks/convergence/ledger-005.json": "96a893e61fc81e9a4316ae508b7b7f9af892c344d2decd093d6f39647f10f4ed",
     "docs/benchmarks/convergence/ledger-006.json": "fc21dc45369da15c149806f694768345d87d2c0cf109aa0a6b42a9155a749964",
     "docs/benchmarks/convergence/ledger-007.json": "c7b24bc957af3135bf8fca19c60c16d70467d5f4d5546946b06eb1da4867a2d1",
-    "docs/benchmarks/convergence/ledger-008.json": "9185323dabfc90dd18a063fc1473555ac413bb1c9b34e04e0a4fe2a566a489a0"
+    "docs/benchmarks/convergence/ledger-008.json": "9185323dabfc90dd18a063fc1473555ac413bb1c9b34e04e0a4fe2a566a489a0",
+    "docs/benchmarks/convergence/ledger-009.json": "a500eed5c20a50d675b64aa7f3d54fb4013b83113770d0de6d97a9e7d54b2765"
   },
   "camera_raster_corrected3600": {
     "implementation": "5638eb8",

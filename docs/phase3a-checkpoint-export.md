@@ -92,6 +92,8 @@ The two measured cold camera classes delivered 240 pictures in 289.083 s without
 
 Allow 2.986 GB per active raw 120-picture slot, or up to 14.930 GB for 600. Account separately for persisted encoded slots, assembly copies, original PCM and encoded audio, the staging master and verification scratch. The earlier 60.90 GB volume allowance included transient encoded copies and a reserve. Preserve the existing master on its volume and check free capacity again before starting. The sample camera extension covered six seconds of timeline. Whole-film resource and verification behavior remain open.
 
+The retained stereo 48 kHz, 16-bit reference contains 250,966,400 PCM bytes. A hypothetical 60 Mb/s video stream for 78,427 pictures at 60 FPS would occupy 9.803 GB before audio and container overhead. Actual CRF output size varies with picture content and repair. The project snapshot has no saved master destination. Choose a new output file and measure free space with the prior master still present. Recheck the space budget on the actual destination and scratch volumes immediately before an authorized launch.
+
 For the next bounded confirmation start the service on a disposable project copy, with an empty profile and a new destination. Verify the pinned runtime and archival PCM digest first. Use the same profile to resume by the returned job ID after restarting the service.
 
 ```powershell

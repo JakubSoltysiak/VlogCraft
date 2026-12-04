@@ -4,6 +4,8 @@
 
 Two independent UHD60 camera comparisons preserved final MP4 bytes, source PTS/DTS, canonical pixels, rejected and accepted quality receipts, HDR10+ and original audio. A fresh owner extended the camera excerpt to 360 pictures. Another verified the last seven pictures of the saved vlog through its final sample. The matched WebView test delivered 2,304 validated HTTP range responses per arm. Physical playback remains below the repeatability gate. [Run results, installer scope and remaining qualifications](docs/phase3-upstream-convergence.md)
 
+The corrected development MSI passed installed managed-effect and original-camera cancellation, fresh-process resume, legacy interrupted-receipt recovery and original-audio verification. A separate cold cancellation visibility failure remains recorded along with the successful reproduction controls. The final eight-stage physical matrix passed with zero survivors at every stage. All 34 protected file hashes matched. [Final installed qualification receipts](docs/benchmarks/convergence/ledger-009.json)
+
 ## Cold x265 export, late presentation stalls and Windows worker ownership
 
 Matched cold exports of the same original 127 pictures published in 548.088 s with two x265 workers and 424.391 s with eight. A separate 240-picture camera interval required no repair and published in 356.432 s with two workers and 409.033 s with eight. All source-clock and canonical picture hashes matched within each pair. The independent verifier confirmed the final dynamic metadata, original PCM and encoded audio in all four outputs. The two-worker default is retained.

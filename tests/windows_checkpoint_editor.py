@@ -19,6 +19,19 @@ import server
 import timing
 
 
+def record_cancel_control(page, path, stage, segment):
+    observation = page.evaluate("""() => {
+        const dialog = document.getElementById('exportModal');
+        const cancel = document.getElementById('cancelRender');
+        const rect = cancel.getBoundingClientRect();
+        return {dialogHidden: dialog.hidden, buttonHidden: cancel.hidden, disabled: cancel.disabled,
+            width: rect.width, height: rect.height, display: getComputedStyle(cancel).display,
+            visibility: document.visibilityState, focused: document.hasFocus()};
+    }""")
+    with path.open('a', encoding='utf8') as stream:
+        stream.write(json.dumps(dict(stage=stage, segment=segment, control=observation)) + '\n')
+
+
 def exercise(exe, results, camera_project=None, pool=2, raster_overlap=False):
     results = results.resolve()
     results.mkdir(parents=True, exist_ok=False)
@@ -69,9 +82,14 @@ def exercise(exe, results, camera_project=None, pool=2, raster_overlap=False):
         job = reply.value.json()['jobId']
         if camera_project:
             deadline = time.monotonic()+1800
+            previous = None
             while time.monotonic() < deadline:
                 status = page.evaluate("request('jobs')")['export']
                 assert status['status'] == 'rendering', status.get('error')
+                stage = (status.get('stage'), status.get('segment'))
+                if stage != previous:
+                    record_cancel_control(page, results/'cancel-control.jsonl', *stage)
+                    previous = stage
                 if status.get('segment') == 2 and status.get('stage') == 'checkpoint-repair':
                     break
                 time.sleep(.3)
