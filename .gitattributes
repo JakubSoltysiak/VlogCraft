@@ -4,4 +4,5 @@ benchmarks/phase3a_mixed_join.py text eol=lf
 benchmarks/windows/ordinary-picture-trace.patch -text whitespace=trailing-space,space-before-tab,cr-at-eol
 benchmarks/windows/late-picture-trace.patch -text whitespace=trailing-space,space-before-tab,cr-at-eol
 benchmarks/windows/late-present-summary.patch -text whitespace=trailing-space,space-before-tab,cr-at-eol
+benchmarks/windows/incident-history.patch -text whitespace=trailing-space,space-before-tab,cr-at-eol
 benchmarks/windows/warm-rewind-picture.patch -text whitespace=trailing-space,space-before-tab,cr-at-eol

@@ -103,6 +103,8 @@ def picture_timing(events, index, key, pts, relative):
             or output and surface(output) != surface(allocated) or visible and surface(visible) != surface(allocated)):
         return result
     result["cpu_ms"]["surface_allocated"] = relative(allocated["qpc"])
+    if index is None:
+        return result
     calls = [(name, start, stop, kind) for name, start, stop, kind in index.calls[tid]
              if allocated["qpc"] <= start <= stop <= end["qpc"]]
     frame_begin = only((start, stop) for name, start, stop, _ in calls if name == "DecoderBeginFrame")
@@ -125,7 +127,7 @@ def draw_timing(rows, index, group, present_stats, relative):
     if composition:
         result["composition_gpu_ms"] = composition["detail"] / 1e6
     begin, end = by_name.get("draw_acquired"), by_name.get("flush_return")
-    if begin and end:
+    if index is not None and begin and end:
         result["same_thread_graphics_packets_in_composition"] = index.work_packets(
             begin["thread"], begin["qpc"], end["qpc"], relative, video=False)
     present = by_name.get("present_return")

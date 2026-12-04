@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from phase3b_copy_timing import read_slots, read_packets
+from phase3b_incident_history import incident_details, observer_comparison, observer_cost
 from phase3b_ordinary_evidence import draw_timing, index_lines, only, picture_timing, surface
 from phase3b_stall_evidence import NO_PTS, PICTURE_REASONS
 
@@ -62,8 +63,10 @@ def select_gaps(pairs, first, last):
         raise ValueError('No adjacent advancing active returns')
     gap = lambda pair: pair[1]['qpc'] - pair[0]['qpc']
     missed = next((p for p in pairs if p[1]['frame'] > p[0]['frame'] + 1), None)
+    startup = [p for p in pairs if p[0]['frame'] < 90]
     window = [p for p in pairs if p[0]['frame'] < last and p[1]['frame'] >= first]
     return {'first_skipped': missed, 'longest_active': max(pairs, key=gap),
+            'longest_in_startup': max(startup, key=gap) if startup else None,
             'longest_in_requested_window': max(window, key=gap) if window else None}
 
 
@@ -79,15 +82,17 @@ def unavailable_layer(row, decoded, index, ms):
     key = row['decoder'], row['epoch']
     result = dict(source=row['source'], decoder_epoch=key[1], target=row['value'],
                   floor=row['pts'], successor=row['detail'], reason=reason)
-    if reason != 'missing_successor' or row['value'] == NO_PTS:
+    if reason not in ('missing_floor', 'missing_successor') or row['value'] == NO_PTS:
         return result
-    # Only a strictly later tick from this decoder epoch can prove the upper
-    # bound. Duplicate timestamps and pictures from the next seek cannot.
-    successor = next((r for r in decoded[key]['decode_visible']
-                      if r['index'] > row['index'] and r['pts'] > row['value']), None)
-    if successor:
-        pts = successor['pts']
-        result['next_published_successor'] = dict(pts=pts, visible_ms=ms(successor['qpc']),
+    # A usable upper bound strictly follows the requested tick. A floor can
+    # land on it. Neither may come from the next seek.
+    successor = reason == 'missing_successor'
+    published = next((r for r in decoded[key]['decode_visible'] if r['index'] > row['index']
+                      and (r['pts'] > row['value'] if successor else r['pts'] <= row['value'])), None)
+    if published:
+        pts = published['pts']
+        name = 'next_published_successor' if successor else 'next_published_floor_candidate'
+        result[name] = dict(pts=pts, visible_ms=ms(published['qpc']),
             unique_packet=packet_identity(decoded[key], pts), decode=picture_timing(decoded, index, key, pts, ms))
     return result
 
@@ -106,7 +111,9 @@ def report(header, rows, index, first, last):
             decoded[row['decoder'], row['epoch']][event].append(row)
     hz = header['qpc_hz']
     result = {}
-    for label, pair in select_gaps(active_pairs(draws), first, last).items():
+    gaps = select_gaps(active_pairs(draws), first, last)
+    details = incident_details(rows, gaps, hz) if header.get('incident_schema') == 1 else {}
+    for label, pair in gaps.items():
         if not pair:
             result[label] = None
             continue
@@ -160,19 +167,33 @@ def report(header, rows, index, first, last):
                                  layers_ready=bool(failed['value']),free_slot=bool(failed['detail']),layers=observations),
                              longest_device_wait=lock_times(max(locks,key=lambda r:r['detail']-r['value'])) if locks else None,
                              longest_device_hold=lock_times(max(locks,key=lambda r:r['qpc']-r['detail'])) if locks else None)
+        if label in details:
+            for lane in details[label]['lanes']:
+                first_unmet = lane['first_unmet']
+                if first_unmet:
+                    observed = unavailable_layer(rows[first_unmet['event_index']], decoded, index, ms)
+                    first_unmet.update({key: value for key, value in observed.items()
+                                        if key.startswith('next_published_')})
+            result[label]['incident_history'] = details[label]
     return result
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('trace','etl','output'):
-        parser.add_argument(name, type=Path)
+    parser.add_argument('trace', type=Path)
+    parser.add_argument('etl', help='Path to a matching ETL, or - for an observer-only capture')
+    parser.add_argument('output', type=Path)
     parser.add_argument('--window', nargs=2, type=int, default=(1645,1732))
+    parser.add_argument('--control', type=Path, help='Matching --incident control run directory for observer comparison')
     args = parser.parse_args()
     header, rows = read_slots(args.trace)
-    loss, index = read_packets(args.etl, header, rows, index_lines, include_rundown=True)
+    loss, index = (None, None) if args.etl == '-' else read_packets(
+        Path(args.etl), header, rows, index_lines, include_rundown=True)
     data = dict(etl_loss=loss, events=len(rows), dropped=header['dropped'], window=args.window,
+                etw_available=index is not None, observer=observer_cost(header),
                 gaps=report(header, rows, index, *args.window))
+    if args.control:
+        data['observer_comparison'] = observer_comparison(args.trace.parent, args.control)
     with args.output.open('x',encoding='utf8') as stream:
         json.dump(data,stream,indent=2,allow_nan=False)
         stream.write('\n')

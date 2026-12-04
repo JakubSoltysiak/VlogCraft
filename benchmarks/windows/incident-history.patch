@@ -1,0 +1,536 @@
+diff --git a/native/media.h b/native/media.h
+index 9dc28ff..5e5ff01 100644
+--- a/native/media.h
++++ b/native/media.h
+@@ -126,11 +126,20 @@ struct Decoder {
+     double decode_s=0,transfer_s=0,upload_s=0;int frames=0;bool direct=false;
+     bool identifyKeySamples=false;
+     static int traceBuffer(AVCodecContext* codec,AVFrame* frame,int flags){
++        const bool observe=ordinaryPictureTrace&&ordinaryDecode.decoder>=0;
++        if(observe)ordinaryPictureTrace->add({"decode_surface_begin",-1,-1,ordinaryDecode,frame->pts});
+         const auto result=avcodec_default_get_buffer2(codec,frame,flags);
+-        if(result>=0&&ordinaryDecode.decoder>=0)
+-            ordinaryPictureTrace->add({"decode_surface",-1,-1,ordinaryDecode,frame->pts},frame);
++        if(observe)ordinaryPictureTrace->add({result>=0?"decode_surface":"decode_surface_error",
++             -1,-1,ordinaryDecode,frame->pts,result},result>=0?frame:nullptr);
+         return result;
+     }
++    void traceFrameRelease(bool closing=false){
++        auto* trace=ordinaryPictureTrace;
++        OrdinaryPictureTrace::Event event{"decoder_ref_release",-1,-1,ordinaryDecode};
++        if(trace)event=trace->identity(event,frame);
++        if(closing)av_frame_free(&frame);else av_frame_unref(frame);
++        if(event.holder)trace->add(event);
++    }
+     Decoder(const std::string& path,AVBufferRef* hw,bool useHardware,int extraHardwareFrames=8,
+             DecodeReservation* reservation=nullptr,AVIOInterruptCB interrupt={},bool warmKeySamples=false){
+       try{
+@@ -158,19 +167,30 @@ struct Decoder {
+     void release(){
+         WatchStage watch("close_decoder");
+         for(auto& v:views){v.second.first->Release();v.second.second->Release();}
+-        sws_freeContext(scaler);av_frame_free(&host);av_frame_free(&frame);av_packet_free(&packet);
++        sws_freeContext(scaler);av_frame_free(&host);traceFrameRelease(true);av_packet_free(&packet);
+         avcodec_free_context(&codec);avformat_close_input(&file);
+     }
+     bool next(){
+-        auto start=Clock::now();av_frame_unref(frame);
++        auto start=Clock::now();traceFrameRelease();
++        const bool observe=ordinaryPictureTrace&&ordinaryDecode.decoder>=0;
+         watchDecoderPicture(nullptr);
+         while(true){
++            if(observe)ordinaryPictureTrace->add({"decode_receive_begin",-1,-1,ordinaryDecode});
+             int r;{SourceStage timer("receive_picture");WatchStage watch("receive_picture");r=avcodec_receive_frame(codec,frame);}
++            if(observe)ordinaryPictureTrace->add({"decode_receive_return",-1,-1,ordinaryDecode,
++                r==0?frame->best_effort_timestamp:AV_NOPTS_VALUE,r},r==0?frame:nullptr);
+             if(r==0){watchDecoderPicture(frame);decode_s+=seconds(start);frames++;return true;}
+             if(r==AVERROR_EOF){decode_s+=seconds(start);return false;}
+             if(r!=AVERROR(EAGAIN))avcheck(r,"receive frame");
+-            if(eof){if(!drained){SourceStage timer("drain_codec");WatchStage watch("drain_codec");avcheck(avcodec_send_packet(codec,nullptr),"flush decoder");drained=true;}else throw std::runtime_error("decoder made no progress");}
++            if(eof){
++                if(drained)throw std::runtime_error("decoder made no progress");
++                if(observe)ordinaryPictureTrace->add({"decode_drain_begin",-1,-1,ordinaryDecode});
++                {SourceStage timer("drain_codec");WatchStage watch("drain_codec");r=avcodec_send_packet(codec,nullptr);}
++                if(observe)ordinaryPictureTrace->add({"decode_drain_return",-1,-1,ordinaryDecode,AV_NOPTS_VALUE,r});
++                avcheck(r,"flush decoder");drained=true;
++            }
+             else {
++                if(observe)ordinaryPictureTrace->add({"packet_read_begin",-1,-1,ordinaryDecode});
+                 {SourceStage timer("read_demux");while(true){
+                     {WatchStage watch("read_demux");r=av_read_frame(file,packet);}
+                     if(r==AVERROR_EOF){
+@@ -181,13 +201,16 @@ struct Decoder {
+                     if(packet->stream_index==stream){watchPacket(packet->pts,packet->dts);break;}
+                     av_packet_unref(packet);
+                 }}
++                if(observe){
++                    if(eof)ordinaryPictureTrace->add({"packet_read_eof",-1,-1,ordinaryDecode,AV_NOPTS_VALUE,r});
++                    else ordinaryPictureTrace->add({"packet_ready",-1,-1,ordinaryDecode,packet->pts,packet->dts,packet->pos,packet->size});
++                }
+                 if(!eof){
+                     SourceStage timer("send_packet");if(identifyKeySamples)KeySample::attach(packet);
+-                    const bool observe=ordinaryPictureTrace&&ordinaryDecode.decoder>=0;
+                     if(observe)ordinaryPictureTrace->add({"packet_begin",-1,-1,ordinaryDecode,packet->pts,packet->dts,packet->pos,packet->size});
+-                    {WatchStage watch("send_packet");avcheck(avcodec_send_packet(codec,packet),"send packet");}
+-                    if(observe)ordinaryPictureTrace->add({"packet_return",-1,-1,ordinaryDecode,packet->pts,packet->dts,packet->pos,packet->size});
+-                    watchPacketSent();av_packet_unref(packet);
++                    {WatchStage watch("send_packet");r=avcodec_send_packet(codec,packet);}
++                    if(observe)ordinaryPictureTrace->add({r<0?"packet_error":"packet_return",-1,-1,ordinaryDecode,packet->pts,packet->dts,packet->pos,packet->size});
++                    avcheck(r,"send packet");watchPacketSent();av_packet_unref(packet);
+                 }
+             }
+         }
+diff --git a/native/ordinary_picture_trace.h b/native/ordinary_picture_trace.h
+index e4d4d60..4ace1c4 100644
+--- a/native/ordinary_picture_trace.h
++++ b/native/ordinary_picture_trace.h
+@@ -1,14 +1,15 @@
+ #pragma once
+ 
+-#include <mutex>
++#include <atomic>
++#include <memory>
+ 
+-// Diagnostic only. Record QPC before taking the recorder lock and retain no GPU objects.
++// Diagnostic only. Preallocate the full-session capture and never wait for the recorder.
+ class OrdinaryPictureTrace {
+     static constexpr size_t capacity = 524288;
+ public:
+     struct Decode {
+         int source = -1, decoder = -1;
+-        int64_t epoch = -1;
++        int64_t epoch = -1, request = -1, transport = -1;
+     };
+     struct Event {
+         const char* name;
+@@ -17,14 +18,15 @@ public:
+         int64_t pts = AV_NOPTS_VALUE, value = 0, detail = 0, extra = 0;
+         uintptr_t texture = 0;
+         intptr_t slice = -1;
++        uintptr_t holder = 0;
+     };
+ 
+ private:
+     struct Sample { int64_t qpc; DWORD thread; Event event; };
+-    std::mutex guard;
+     std::ofstream output;
+-    std::vector<Sample> samples;
+-    size_t dropped = 0;
++    std::unique_ptr<Sample[]> samples;
++    std::atomic<size_t> count{0};
++    std::atomic<uint64_t> costTicks{0}, costSamples{0}, maxCostTicks{0};
+     int64_t frequency, qpcBefore, qpcAfter, utc;
+ 
+ public:
+@@ -38,7 +40,7 @@ public:
+         if (std::filesystem::exists(file)) throw std::runtime_error("Ordinary picture trace already exists");
+         output.open(file);
+         if (!output) throw std::runtime_error("Cannot open ordinary picture trace");
+-        samples.reserve(capacity);
++        samples = std::make_unique<Sample[]>(capacity);
+         LARGE_INTEGER hz;
+         QueryPerformanceFrequency(&hz);
+         frequency = hz.QuadPart;
+@@ -49,31 +51,69 @@ public:
+         utc = (uint64_t(ft.dwHighDateTime) << 32) | ft.dwLowDateTime;
+     }
+     ~OrdinaryPictureTrace() {
+-        std::stable_sort(samples.begin(), samples.end(), [](const auto& a, const auto& b) { return a.qpc < b.qpc; });
++        // Producer threads have joined. Sort equal stamps in recorder order.
++        const size_t total = count.load(std::memory_order_relaxed);
++        const size_t stored = std::min(capacity, total);
++        std::stable_sort(samples.get(), samples.get() + stored, [](const auto& a, const auto& b) { return a.qpc < b.qpc; });
+         output << "# pid=" << GetCurrentProcessId() << ",qpc_hz=" << frequency << ",qpc_before=" << qpcBefore
+-               << ",qpc_after=" << qpcAfter << ",utc_100ns=" << utc << ",stored=" << samples.size()
+-               << ",dropped=" << dropped << '\n';
+-        output << "index,us,qpc,thread,event,frame,generation,source,decoder,epoch,pts,value,detail,extra,texture,slice\n";
++               << ",qpc_after=" << qpcAfter << ",utc_100ns=" << utc << ",stored=" << stored << ",dropped=" << total - stored << ",overwritten=0"
++               << ",capacity=" << capacity << ",buffer_bytes=" << capacity * sizeof(Sample)
++               << ",cost_samples=" << costSamples << ",cost_ticks=" << costTicks
++               << ",max_cost_ticks=" << maxCostTicks << ",incident_schema=1" << '\n';
++        output << "index,us,qpc,thread,event,frame,generation,source,decoder,epoch,pts,value,detail,extra,texture,slice,holder,request_frame,request_generation\n";
+         size_t index = 0;
+-        for (const auto& sample : samples) {
++        for (size_t i = 0; i < stored; ++i) {
++            const auto& sample = samples[i];
+             const auto& e = sample.event;
+             output << index++ << ',' << (sample.qpc - qpcBefore) * 1000000 / frequency << ',' << sample.qpc
+                    << ',' << sample.thread << ',' << e.name << ',' << e.frame << ',' << e.generation << ','
+                    << e.decode.source << ',' << e.decode.decoder << ',' << e.decode.epoch << ',' << e.pts
+-                   << ',' << e.value << ',' << e.detail << ',' << e.extra << ',' << e.texture << ',' << e.slice << '\n';
++                   << ',' << e.value << ',' << e.detail << ',' << e.extra << ',' << e.texture << ',' << e.slice << ',' << e.holder << ',' << e.decode.request << ',' << e.decode.transport << '\n';
+         }
+     }
+-    void add(Event event, const AVFrame* picture = nullptr, int64_t stamp = now()) {
++    uintptr_t key(const void* pointer) const {
++        return pointer ? reinterpret_cast<uintptr_t>(pointer) ^ reinterpret_cast<uintptr_t>(this) : 0;
++    }
++    Event identity(Event event, const AVFrame* picture) const {
+         if (picture && picture->format == AV_PIX_FMT_D3D11 && picture->data[0]) {
+-            event.texture = reinterpret_cast<uintptr_t>(picture->data[0]) ^ reinterpret_cast<uintptr_t>(this);
++            event.texture = key(picture->data[0]);
+             event.slice = reinterpret_cast<intptr_t>(picture->data[1]);
++            event.holder = key(picture);
++        }
++        return event;
++    }
++    void add(Event event, const AVFrame* picture = nullptr, int64_t stamp = 0){
++        const auto began = now();
++        if (!stamp) stamp = began;
++        const size_t index = count.fetch_add(1, std::memory_order_relaxed);
++        if (index >= capacity) return;
++        static thread_local const DWORD thread = GetCurrentThreadId();
++        samples[index] = {stamp, thread, identity(event, picture)};
++        if (index % 256 == 0) {
++            const auto cost = static_cast<uint64_t>(now() - began);
++            costSamples.fetch_add(1, std::memory_order_relaxed);
++            costTicks.fetch_add(cost, std::memory_order_relaxed);
++            auto prior = maxCostTicks.load(std::memory_order_relaxed);
++            while (prior < cost && !maxCostTicks.compare_exchange_weak(prior, cost, std::memory_order_relaxed)) {}
+         }
+-        const auto thread = GetCurrentThreadId();
+-        std::lock_guard<std::mutex> lock(guard);
+-        if (samples.size() == capacity) ++dropped;
+-        else samples.push_back({stamp, thread, event});
+     }
+ };
+ 
+ inline OrdinaryPictureTrace* ordinaryPictureTrace = nullptr;
+ inline thread_local OrdinaryPictureTrace::Decode ordinaryDecode;
++
++struct IncidentReference {
++    OrdinaryPictureTrace::Event released;
++    bool held = false;
++    explicit IncidentReference(OrdinaryPictureTrace::Event event):released(event){}
++    void acquired(const AVFrame* frame, const char* name) {
++        if (!ordinaryPictureTrace) return;
++        released = ordinaryPictureTrace->identity(released, frame);
++        if (!released.texture) return;
++        held = true;
++        auto event = released;
++        event.name = name;
++        ordinaryPictureTrace->add(event);
++    }
++    ~IncidentReference() { if (held) ordinaryPictureTrace->add(released); }
++};
+diff --git a/native/player.cpp b/native/player.cpp
+index 032f2cf..d784361 100644
+--- a/native/player.cpp
++++ b/native/player.cpp
+@@ -153,6 +153,11 @@ int main(int argc,char** argv){
+   uint64_t peakStandbyBytes=0,peakReservedBytes=0,decoderOpens=0,resumedDecoders=0,coldPrepares=0,prepareRetries=0;
+   std::set<std::string> retryOnFailure;
+   std::vector<std::pair<const Clip*,Frame>> selected;bool ready=false,eos=false;double first=0;
++  auto clearSelected=[&]{
++   if(selected.empty())return;
++   selected.clear();
++   if(ordinaryTrace)ordinaryTrace->add({"selected_release"});
++  };
+   bool selectedForDrawnFrame=false,retrySharedPicture=false;
+   struct Miss {int64_t frame,lost,adjustment;double loopGap,sourceMs,clockAge,presentMs,contextMs;bool source,gpu;};
+   std::deque<Miss> misses;auto lastLoop=Clock::now();Distribution selectTime;double clockAge=0;int64_t adjustment=0;
+@@ -235,7 +240,7 @@ int main(int argc,char** argv){
+   };
+   auto fallbackFromHandoff=[&]{
+    // Re-open the current clock on the established shared device.
+-   renderer.drain();handoff.trim({});selected.clear();
++   renderer.drain();handoff.trim({});clearSelected();
+    producers.clear();currentClip.clear();parked.clear();lastActive.clear();retryOnFailure.clear();
+    useHandoff=false;ready=false;retrySharedPicture=true;++handoffFallbacks;
+   };
+@@ -421,7 +426,7 @@ int main(int argc,char** argv){
+     lastActive.clear();for(auto* c:active)lastActive.insert(c->id);
+     parked=std::move(keep);observeStandby();
+    }
+-   maxDecoders=std::max(maxDecoders,producers.size());selected.clear();selectedForDrawnFrame=false;ready=true;
++   maxDecoders=std::max(maxDecoders,producers.size());clearSelected();selectedForDrawnFrame=false;ready=true;
+    if(flight)watchSelected(selected);
+    WatchRequest observed;
+    size_t watchIndex=0;
+@@ -453,6 +458,8 @@ int main(int argc,char** argv){
+     catch(const std::runtime_error&){
+      if(!retryOnFailure.erase(c->asset))throw;
+      if(picture)picture[12]=(int64_t)PictureReason::replaced;
++     if(ordinaryTrace)ordinaryTrace->add({"source_selection",frame,epoch,
++         {p.watchSourceId,p.watchDecoderId,-1},AV_NOPTS_VALUE,AV_NOPTS_VALUE,AV_NOPTS_VALUE,(int64_t)PictureReason::replaced});
+      // Oversized/changed-format speculative decoding never removes a source
+      // from playback. Retire and retry the exact active point at normal capacity.
+      renderer.drain();renderer.textures.clear();producers.erase(c->asset);
+@@ -489,8 +496,12 @@ int main(int argc,char** argv){
+    if(!ready||!slot){releaseRefills();waiting++;if(!ready){sourceWait++;sawSourceWait=true;}else{gpuWait++;sawGpuWait=true;}if(seconds(lastReport)>.1){report("status",frame);lastReport=Clock::now();}WatchStage stage(!ready?"wait_source_retry":"wait_gpu_slot");deadline.wait(1000);continue;}
+    // A seek can arrive while a playing source handoff is unlocking or opening.
+    // Fence it at the same submission boundary as a paused seek.
+-   if(!limit&&!input.isGeneration(epoch)){releaseRefills();continue;}
+-   if(previous>=0&&drawnGeneration==generation&&frame>previous+1){auto lost=frame-previous-1;if(trace)trace->miss(frame,lost);skipped+=lost;if(sawSourceWait)sourceSkipped+=lost;else if(sawGpuWait)gpuSkipped+=lost;else clockSkipped+=lost;
++   if(!limit&&!input.isGeneration(epoch)){
++    if(ordinaryTrace)ordinaryTrace->add({"selection_stale",frame,epoch});
++    releaseRefills();continue;
++   }
++   if(previous>=0&&drawnGeneration==generation&&frame>previous+1){auto lost=frame-previous-1;
++    if(ordinaryTrace)ordinaryTrace->add({"miss",frame,epoch,{},AV_NOPTS_VALUE,lost,sawSourceWait,sawGpuWait});if(trace)trace->miss(frame,lost);skipped+=lost;if(sawSourceWait)sourceSkipped+=lost;else if(sawGpuWait)gpuSkipped+=lost;else clockSkipped+=lost;
+     if(misses.size()==256)misses.pop_front();misses.push_back({frame,lost,adjustment,loopGap,sourceMs,clockAge,renderer.display?renderer.display->lastPresentMs:0,renderer.contextWait.last,sawSourceWait,sawGpuWait});}
+    if(drawnGeneration==generation&&frame<previous)clockBackwards++;
+    for(auto& item:selected){auto pts=item.second->best_effort_timestamp;if(drawnGeneration==generation&&frame>previous&&lastPTS.count(item.first->asset)&&lastPTS[item.first->asset]==pts)repeatedSource++;lastPTS[item.first->asset]=pts;}
+@@ -542,7 +553,7 @@ int main(int argc,char** argv){
+   std::unique_ptr<VideoMemorySample> drainingBudget;
+   if(budgetTrace&&*budgetTrace)drainingBudget=std::make_unique<VideoMemorySample>(renderer.device);
+   report("closed",previous);
+-  selected.clear();if(flight)watchSelected(selected);producers.clear();
++  clearSelected();if(flight)watchSelected(selected);producers.clear();
+   if(drainingBudget){
+    handoff.trim({});renderer.textures.clear();
+    VideoMemorySample settled(renderer.device);
+diff --git a/native/renderer.h b/native/renderer.h
+index daaee4c..471927e 100644
+--- a/native/renderer.h
++++ b/native/renderer.h
+@@ -244,6 +244,8 @@ struct Renderer {
+          {},AV_NOPTS_VALUE,slot.submission,(int64_t)(ms*1000000)});
+      }
+      slot.pending=false;slot.holds.clear();completed++;
++     if(ordinaryPictureTrace)ordinaryPictureTrace->add({"slot_ref_release",slot.frame,slot.generation,
++         {},AV_NOPTS_VALUE,slot.submission});
+      if(observation){
+       observation->retired.set({slot.frame,slot.generation,stallWatch->now()});
+       watchHolds(slot);
+@@ -294,7 +296,11 @@ struct Renderer {
+    memcpy(p.matrix,plan.hdr?h:f->colorspace==AVCOL_SPC_BT709?a:b,sizeof(p.matrix));
+    ID3D11ShaderResourceView* srv[2]={view.first,view.second};context->PSSetShaderResources(0,2,srv);context->UpdateSubresource(constants,0,nullptr,&p,0,0);context->Draw(3,0);
+    ID3D11ShaderResourceView* empty[2]={};context->PSSetShaderResources(0,2,empty);
+-   if(!handoff)slot.holds.push_back(layer.second);
++   if(!handoff){
++    slot.holds.push_back(layer.second);
++    if(ordinaryPictureTrace)ordinaryPictureTrace->add({"slot_ref",frame,gen,{},f->best_effort_timestamp,
++        (int64_t)submitted+1,(int64_t)slot.holds.size()-1},f);
++   }
+   }
+   context->End(slot.endStamp);context->End(slot.disjoint);
+   if(display)display->present(context,slot.view);
+diff --git a/native/sampler.h b/native/sampler.h
+index 963162c..6233a0f 100644
+--- a/native/sampler.h
++++ b/native/sampler.h
+@@ -12,7 +12,12 @@ AVFrame* host=av_frame_alloc();SwsContext* scaler=nullptr;std::vector<unsigned c
+ std::map<std::pair<ID3D11Texture2D*,int>,std::pair<ID3D11ShaderResourceView*,ID3D11ShaderResourceView*>> views;
+ std::map<ID3D11Texture2D*,uint64_t> pools;
+ uint64_t estimatedBytes()const{uint64_t total=0;for(auto& p:pools)total+=p.second;return total;}
+-void clear(){for(auto& v:views){v.second.first->Release();v.second.second->Release();}views.clear();pools.clear();uploaded.out();}
++void clear(){
++ const bool hadViews=!views.empty();
++ for(auto& v:views){v.second.first->Release();v.second.second->Release();}
++ views.clear();pools.clear();uploaded.out();
++ if(ordinaryPictureTrace&&hadViews)ordinaryPictureTrace->add({"view_release"});
++}
+ ~Sampler(){clear();av_frame_free(&host);sws_freeContext(scaler);}
+     std::pair<ID3D11ShaderResourceView*,ID3D11ShaderResourceView*> texture(AVFrame* frame,ID3D11Device* device,ID3D11DeviceContext* context,bool download,float* uvscale,float* range){
+         AVFrame* src=frame;ID3D11Texture2D* tex=nullptr;int slice=0;
+@@ -47,6 +52,9 @@ void clear(){for(auto& v:views){v.second.first->Release();v.second.second->Relea
+         d.Format=ten?DXGI_FORMAT_R16G16_UNORM:DXGI_FORMAT_R8G8_UNORM;
+         HRESULT r=device->CreateShaderResourceView(tex,&d,&uv);if(FAILED(r)){y->Release();check(r,"chroma view");}
+         if(views.size()>=192){y->Release();uv->Release();throw std::runtime_error("Surface view budget exceeded");}
+-        views[key]={y,uv};pools[tex]=(uint64_t)desc.Width*desc.Height*desc.ArraySize*3/(ten?1:2);return {y,uv};
++        views[key]={y,uv};pools[tex]=(uint64_t)desc.Width*desc.Height*desc.ArraySize*3/(ten?1:2);
++        if(ordinaryPictureTrace)ordinaryPictureTrace->add({"view_acquire",-1,-1,{},AV_NOPTS_VALUE,
++            2,0,0,ordinaryPictureTrace->key(tex),slice});
++        return {y,uv};
+     }
+ };
+diff --git a/native/timeline.h b/native/timeline.h
+index 1f1ad9f..bb0ece3 100644
+--- a/native/timeline.h
++++ b/native/timeline.h
+@@ -84,6 +84,7 @@ struct RefillWindow {
+ };
+ enum class StartupCoverage {pending, ready, unavailable};
+ struct Producer {
++ IncidentReference traceLifetime;
+  WatchLease watch;
+  const int watchSourceId,watchDecoderId;
+  SourceTrace::Context request;
+@@ -108,9 +109,32 @@ struct Producer {
+  int64_t streamTick(int64_t tick,AVRational sourceBase)const{
+   return av_rescale_q_rnd(tick,sourceBase,base,AV_ROUND_DOWN);
+  }
++ int64_t incidentFrame=-1,incidentGeneration=-1;
++ mutable std::array<OrdinaryPictureTrace::Event,14> incidentReferences{};
++ OrdinaryPictureTrace::Decode incidentContext()const{
++  return {watchSourceId,watchDecoderId,epoch,incidentFrame,incidentGeneration};
++ }
++ // Index the actual application-owned slots; a shared AVFrame can occupy several.
++ void traceReferencesLocked()const{
++  auto* trace=ordinaryPictureTrace;
++  if(!trace)return;
++  auto update=[&](size_t index,int64_t role,const AVFrame* picture){
++   auto next=trace->identity({"producer_ref",incidentFrame,incidentGeneration,incidentContext(),
++       picture?picture->best_effort_timestamp:AV_NOPTS_VALUE,(int64_t)index,role},picture);
++   auto& prior=incidentReferences[index];
++   if(prior.holder==next.holder&&prior.texture==next.texture&&prior.slice==next.slice&&prior.pts==next.pts)return;
++   trace->add(next);
++   prior=next;
++  };
++  update(0,0,current.get());
++  for(size_t i=0;i<4;i++)update(1+i,1,i<queue.size()?queue[i].get():nullptr);
++  for(size_t i=0;i<6;i++)update(5+i,2,i<warm.size()?warm[i].get():nullptr);
++  for(size_t i=0;i<3;i++)update(11+i,3,i<cutTail.size()?cutTail[i].get():nullptr);
++ }
+  // Call with guard held. Incoming decode state stays separate from the
+  // interval the renderer selects from a cached prefix or outgoing tail.
+  void watchQueueLocked()const{
++  traceReferencesLocked();
+   if(!stallWatch||watch.lane<0)return;
+   watchQueue(watch.lane,opened?wantedPTS:AV_NOPTS_VALUE,
+              current?current->best_effort_timestamp:AV_NOPTS_VALUE,
+@@ -136,6 +160,8 @@ struct Producer {
+  void setRefillLocked(bool hold,int reason){
+   if(hold==holdRefill)return;
+   holdRefill=hold;
++  if(ordinaryPictureTrace)ordinaryPictureTrace->add({"refill_transition",incidentFrame,incidentGeneration,
++      incidentContext(),wantedPTS,hold,reason,(int64_t)queue.size()});
+   if(!hold){refillDeadline=Clock::time_point::max();refillWait.wake();}
+   if(!stallWatch||watch.lane<0)return;
+   auto now=stallWatch->now();
+@@ -145,8 +171,10 @@ struct Producer {
+  }
+  Producer(const Clip& c,int64_t initialTick,AVBufferRef* device,bool software,int extraHardwareFrames,size_t cacheFrames,
+           uint64_t speculativeBytes=0,int watchSourceId=-1,int watchDecoderId=-1,bool independentDevice=false):
++          traceLifetime({"producer_release",-1,-1,{watchSourceId,watchDecoderId}}),
+           watchSourceId(watchSourceId),watchDecoderId(watchDecoderId),request(sourceContext),
+           warmBudget(cacheFrames),requestedTick(initialTick),requestedBase(c.timebase){
++  traceLifetime.held=ordinaryPictureTrace!=nullptr;
+   reservation.bytes=speculativeBytes;
+   watchSource(watch.lane,watchSourceId,watchDecoderId,c.timebase.num,c.timebase.den);
+   auto open=[this,clip=&c,device,software,extraHardwareFrames,watchSourceId,watchDecoderId,independentDevice]{
+@@ -270,6 +298,7 @@ struct Producer {
+   cutGeneration=transportGeneration;tailFirstFrame=frame;
+   if(recordTail)tailWatchFirstFrame=frame;
+   if(sourceTrace){request.frame=frame;request.tick=incoming.inTick;request.num=incoming.timebase.num;request.den=incoming.timebase.den;}
++  incidentFrame=incoming.position;incidentGeneration=transportGeneration;
+   resetLocked(incoming.inTick,incoming.timebase);
+   if(ordinaryPictureTrace)ordinaryPictureTrace->add({"prime_rewind",incoming.position,transportGeneration,
+       {watchSourceId,watchDecoderId,epoch},wantedPTS,frame});
+@@ -299,7 +328,10 @@ struct Producer {
+    while(!stop){
+     int64_t generation,target;{
+      std::unique_lock<std::mutex> lock(guard,std::defer_lock);
++     auto requested=ordinaryPictureTrace?OrdinaryPictureTrace::now():0;
+      {WatchStage stage("producer_guard");lock.lock();}
++     if(ordinaryPictureTrace)ordinaryPictureTrace->add({"guard_acquired",incidentFrame,incidentGeneration,
++         incidentContext(),wantedPTS,requested,0});
+      while(!stop&&workerEpoch==epoch){
+       if(holdRefill&&refillDeadline!=Clock::time_point::max()){
+        const auto now=Clock::now();
+@@ -311,33 +343,57 @@ struct Producer {
+       if(!eof&&!holdRefill&&queue.size()+cutTail.size()<4)break;
+       if(holdRefill&&refillDeadline!=Clock::time_point::max()){
+        WatchStage stage("refill_deferred");
++       if(ordinaryPictureTrace)ordinaryPictureTrace->add({"refill_wait_begin",incidentFrame,incidentGeneration,
++           incidentContext(),wantedPTS,1});
+        if(refillWait.wait(lock,refillDeadline))++timerRefillWaits;
+        else if(!stop&&workerEpoch==epoch&&holdRefill&&refillDeadline!=Clock::time_point::max()){
+         ++cvRefillWaits;changed.wait_until(lock,refillDeadline);
+        }
++       if(ordinaryPictureTrace)ordinaryPictureTrace->add({"refill_wake",incidentFrame,incidentGeneration,
++           incidentContext(),wantedPTS,1});
+       }else{
+-       WatchStage stage(eof?"producer_eof":queue.size()+cutTail.size()>=4?"queue_full":"refill_deferred");changed.wait(lock);
++       WatchStage stage(eof?"producer_eof":queue.size()+cutTail.size()>=4?"queue_full":"refill_deferred");
++       if(ordinaryPictureTrace)ordinaryPictureTrace->add({"refill_wait_begin",incidentFrame,incidentGeneration,
++           incidentContext(),wantedPTS,eof?2:queue.size()+cutTail.size()>=4?3:4});
++       changed.wait(lock);
++       if(ordinaryPictureTrace)ordinaryPictureTrace->add({"refill_wake",incidentFrame,incidentGeneration,
++           incidentContext(),wantedPTS,0});
+       }
+      }
+      if(stop)return;decoding=true;generation=epoch;target=seekTick;
+-     if(ordinaryPictureTrace)ordinaryDecode={watchSourceId,watchDecoderId,generation};
++     if(ordinaryPictureTrace)ordinaryDecode=incidentContext();
+      if(sourceTrace){sourceContext=request;sourceContext.decodeEpoch=generation;sourceContext.depth=(int)queue.size();}
+      if(workerEpoch!=generation){workerEpoch=generation;lock.unlock();
+       if(ordinaryPictureTrace)ordinaryPictureTrace->add({"seek_begin",-1,-1,ordinaryDecode,target+origin});
+       {SourceStage timer("seek_demux");WatchStage stage("seek_demux");avcheck(av_seek_frame(decoder->file,decoder->stream,target+origin,AVSEEK_FLAG_BACKWARD),"source seek");}
+       {SourceStage timer("flush_codec");WatchStage stage("flush_codec");avcodec_flush_buffers(decoder->codec);}decoder->eof=decoder->drained=false;
+       if(ordinaryPictureTrace)ordinaryPictureTrace->add({"seek_return",-1,-1,ordinaryDecode,target+origin});
++      requested=ordinaryPictureTrace?OrdinaryPictureTrace::now():0;
+       {WatchStage stage("producer_guard");lock.lock();}seeks++;
++      if(ordinaryPictureTrace)ordinaryPictureTrace->add({"guard_acquired",incidentFrame,incidentGeneration,
++          ordinaryDecode,target+origin,requested,1,epoch});
+       if(stop)return;
+       if(generation!=epoch){decoding=false;continue;}
+      }
+     }
+-    auto began=Clock::now();bool ok;Frame frame;
++    auto began=Clock::now();bool ok;
++    IncidentReference inFlight({"decode_inflight_release",-1,-1,ordinaryDecode});
++    Frame frame;
+     {WatchStage stage("decode_next");ok=decoder->next();if(ok)frame=retain(decoder->frame);}
+-    if(ordinaryPictureTrace&&ok)ordinaryPictureTrace->add({"decode_output",-1,-1,ordinaryDecode,
+-        frame->best_effort_timestamp,frame->pts},frame.get());
++    if(ordinaryPictureTrace&&ok){
++     inFlight.released.pts=frame->best_effort_timestamp;inFlight.released.value=frame->pts;
++     inFlight.acquired(frame.get(),"decode_output");
++    }
++    const auto commitRequested=ordinaryPictureTrace?OrdinaryPictureTrace::now():0;
+     WatchStage stage("producer_commit");
+-    std::lock_guard<std::mutex> lock(guard);decoding=false;decodedSeconds+=seconds(began);if(generation!=epoch)continue;
++    std::lock_guard<std::mutex> lock(guard);decoding=false;decodedSeconds+=seconds(began);
++    if(ordinaryPictureTrace)ordinaryPictureTrace->add({"guard_acquired",incidentFrame,incidentGeneration,
++        ordinaryDecode,ok?frame->best_effort_timestamp:AV_NOPTS_VALUE,commitRequested,2,epoch});
++    if(generation!=epoch){
++     if(ordinaryPictureTrace)ordinaryPictureTrace->add({"decode_stale",incidentFrame,incidentGeneration,
++         ordinaryDecode,ok?frame->best_effort_timestamp:AV_NOPTS_VALUE,epoch});
++     continue;
++    }
+     if(!ok){eof=true;setRefillLocked(false,5);}
+     else{
+      if(frame->best_effort_timestamp==AV_NOPTS_VALUE)throw std::runtime_error("Missing source presentation timestamp");
+@@ -353,6 +409,7 @@ struct Producer {
+       {WatchStage stage("decode_texture_desc");((ID3D11Texture2D*)frame->data[0])->GetDesc(&desc);}
+       if(desc.Format==DXGI_FORMAT_NV12||desc.Format==DXGI_FORMAT_P010){
+        poolFrames=(int)desc.ArraySize;
++       if(ordinaryPictureTrace)ordinaryPictureTrace->add({"decode_pool",-1,-1,ordinaryDecode,pts,poolFrames,1},frame.get());
+        surfacePoolBytes=(uint64_t)desc.Width*desc.Height*desc.ArraySize*3/(desc.Format==DXGI_FORMAT_P010?1:2);
+       }
+      }
+@@ -426,7 +483,11 @@ struct Producer {
+   WatchStage stage("select_picture");
+   auto sourceBase=clip.timebase;
+   auto entered=observation?stallWatch->now():0;
++  const auto requested=ordinaryPictureTrace?OrdinaryPictureTrace::now():0;
+   std::lock_guard<std::mutex> lock(guard);
++  incidentFrame=frame;incidentGeneration=transportGeneration;
++  if(ordinaryPictureTrace)ordinaryPictureTrace->add({"guard_acquired",frame,transportGeneration,
++      incidentContext(),tick,requested,3,workerEpoch});
+   auto record=[&](int64_t target,int64_t floor,int64_t successor,PictureReason reason){
+    if(!observation||watch.lane<0)return;
+    auto& channel=stallWatch->lanes[watch.lane];
+@@ -439,8 +500,12 @@ struct Producer {
+     (int64_t)warm.size(),(int64_t)cutTail.size(),eof,holdRefill,reads,channel.sent.load(std::memory_order_relaxed),
+     (int64_t)decoded,cutGeneration,workerEpoch
+    };
+-   if(ordinaryPictureTrace)ordinaryPictureTrace->add({"source_selection",frame,transportGeneration,
+-       {watchSourceId,watchDecoderId,epoch},floor,target,successor,(int64_t)reason});
++   if(ordinaryPictureTrace){
++    ordinaryPictureTrace->add({"source_selection",frame,transportGeneration,
++        incidentContext(),floor,target,successor,(int64_t)reason});
++    ordinaryPictureTrace->add({"source_state",frame,transportGeneration,incidentContext(),target,
++        workerEpoch,(int64_t)queue.size(),(opened?1:0)|(decoding?2:0)|(holdRefill?4:0)|(cutNext?8:0)|(eof?16:0)});
++   }
+    static_assert(std::size(values)==WatchRequest::layer,"Source observation schema");
+    std::copy(std::begin(values),std::end(values),observation);
+    for(size_t i=0;i<queue.size()&&i<4;i++)observation[16+i]=queue[i]->best_effort_timestamp;
+@@ -484,7 +549,14 @@ struct Producer {
+    const auto holdUs=std::min(window->periodUs/2,ahead-window->periodUs);
+    auto deadline=window->observedAt+std::chrono::microseconds(window->frameDueUs-window->clockUs+holdUs);
+    hold=newRequest&&holdUs>0&&Clock::now()<deadline;
+-   if(hold){refillDeadline=deadline;notifyDeadline=true;}
++   if(hold){
++    refillDeadline=deadline;notifyDeadline=true;
++    if(ordinaryPictureTrace){
++     const auto observed=OrdinaryPictureTrace::now();
++     const auto remaining=std::chrono::duration_cast<std::chrono::microseconds>(deadline-Clock::now()).count();
++     ordinaryPictureTrace->add({"refill_deadline",frame,transportGeneration,incidentContext(),target,remaining},nullptr,observed);
++    }
++   }
+   }
+   setRefillLocked(hold,1);
+   if(holdRefill)deferredRefills++;
