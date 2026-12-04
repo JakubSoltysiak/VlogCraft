@@ -6,8 +6,9 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks'))
-from phase3b_late_gap import active_pairs, counter_windows, post_session_gap, select_gaps, unavailable_layer
+from phase3b_late_gap import active_pairs, counter_windows, post_session_gap, report, select_gaps, unavailable_layer
 from phase3b_incident_history import References, incident_details, observer_comparison
+from phase3b_ordinary_evidence import SchedulerIndex
 from phase3b_stall_evidence import NO_PTS, PICTURE_REASONS
 
 
@@ -60,6 +61,56 @@ class LateGapTests(unittest.TestCase):
         self.assertEqual([r['frame'] for r in choices['longest_active']], [100,104])
         self.assertEqual([r['frame'] for r in choices['first_skipped']], [100,104])
         self.assertEqual([r['frame'] for r in choices['longest_in_requested_window']], [105,108])
+
+    def test_longest_overlapping_decoder_hold_joins_its_send_without_a_presented_picture(self):
+        rows = []
+        def add(event, qpc, **values):
+            row = dict(index=len(rows), event=event, qpc=qpc, source=-1, decoder=-1, epoch=-1, frame=-1,
+                       generation=2, thread=4, texture=0, slice=-1, pts=NO_PTS, value=0, detail=0, extra=0)
+            row.update(values)
+            rows.append(row)
+            return row
+
+        old_decode = dict(source=2, decoder=7, epoch=1, thread=7)
+        decode = dict(source=1, decoder=8, epoch=2, thread=8)
+        packet = dict(pts=4096, value=3800, detail=2000, extra=100)
+        add('packet_begin', 2, **old_decode, **packet)
+        add('draw_begin', 28, frame=8, value=12)
+        add('present_begin', 29, frame=8, value=12, detail=1)
+        add('present_return', 30, frame=8, value=12, extra=1)
+        add('device_span', 34, value=3, detail=4, **old_decode)
+        add('packet_return', 35, **old_decode, **packet)
+        add('packet_begin', 36, **decode, **packet)
+        add('device_span', 55, value=37, detail=38, **decode)
+        returned = add('packet_return', 57, **decode, **packet)
+        add('draw_begin', 58, frame=25, value=13)
+        add('present_begin', 59, frame=25, value=13, detail=1)
+        add('present_return', 60, frame=25, value=13, extra=1)
+        etw = SchedulerIndex()
+        etw.calls[7].append(('GetDecoderBuffer', 5, 33, '0'))
+        etw.calls[8].extend([('GetDecoderBuffer', 39, 49, '0'), ('ReleaseDecoderBuffer', 46, 51, '0'),
+                             ('DecoderEndFrame', 53, 54, None), ('DecoderBeginFrame', 34, 39, None)])
+        etw.contexts['context'].add(('device', 7))
+        etw.adapters['device'].add('adapter')
+        etw.nodes['adapter', 7].add(('0x00000002', 'Video Codec Engine'))
+        key = ('context', '18', 'packet')
+        etw.work_by_thread[8].append((53, key))
+        etw.stops[key] = [(71, '0', 'false', 'false')]
+        reduced = report({'qpc_hz':1000}, rows, etw, 1645, 1732)['longest_active']
+        self.assertEqual(reduced['longest_device_hold']['source'], 1)
+        attr = reduced['longest_decoder_hold_attribution']
+        self.assertEqual((attr['decoder'], attr['hold_ms'], attr['packet_send']['pts']), (8,17,4096))
+        self.assertEqual(attr['hold_outside_observed_api_ms'], 4)
+        self.assertEqual([span['api'] for span in attr['d3d11_video_api']['spans']],
+                         ['GetDecoderBuffer','ReleaseDecoderBuffer','DecoderEndFrame'])
+        sched = attr['same_thread_video_scheduler_packets']
+        self.assertEqual((sched['count'], sched['retired'], sched['dma_observed']), (1,1,0))
+        self.assertEqual(sched['packets'][0]['residence_ms'], 18)
+        returned['detail'] += 1
+        unbound = report({'qpc_hz':1000}, rows, etw, 1645, 1732)['longest_active']['longest_decoder_hold_attribution']
+        self.assertEqual(unbound['observation'], 'no_unique_containing_packet_send')
+        self.assertEqual(unbound['hold_outside_observed_api_ms'], 17)
+        self.assertIsNone(unbound['same_thread_video_scheduler_packets'])
 
     def test_surface_slices_wrappers_aliases_and_shader_views_are_independent(self):
         refs = References()

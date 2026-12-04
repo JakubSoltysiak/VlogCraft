@@ -11,7 +11,7 @@ from phase3b_copy_timing import provider_events, read_packets, read_slots
 from phase3b_gpu_events import payload, thread_id, traced_process
 from phase3b_stall_evidence import NO_PTS, PICTURE_REASONS
 
-DECODE_CALLS = {"DecoderBeginFrame", "DecoderEndFrame", "GetDecoderBuffer", "SubmitDecoderBuffers"}
+DECODE_CALLS = {"DecoderBeginFrame", "DecoderEndFrame", "GetDecoderBuffer", "ReleaseDecoderBuffer", "SubmitDecoderBuffers"}
 VIDEO_ENGINES = {"Video Codec Engine", "Video Decode"}
 VIDEO_ENGINE_TYPES = {"0x00000002", "0x00000009"}
 GRAPHICS_ENGINE_TYPES = {"0x00000001", "0x00000006"}

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from phase3b_copy_timing import read_slots, read_packets
+from phase3b_gpu_events import thread_id
 from phase3b_incident_history import incident_details, observer_comparison, observer_cost
 from phase3b_ordinary_evidence import draw_timing, index_lines, only, picture_timing, surface
 from phase3b_stall_evidence import NO_PTS, PICTURE_REASONS
@@ -97,6 +98,72 @@ def unavailable_layer(row, decoded, index, ms):
     return result
 
 
+def containing_send(hold, timeline):
+    events = sorted((row for name in ('packet_begin', 'packet_return', 'packet_error') for row in timeline[name]
+                     if row['thread'] == hold['thread'] and row['source'] == hold['source']),
+                    key=lambda row: row['index'])
+    before = [row for row in events if row['index'] < hold['index']]
+    after = [row for row in events if row['index'] > hold['index']]
+    if not before or not after:
+        return None
+    begin, end = before[-1], after[0]
+    if (begin['event'] != 'packet_begin' or end['event'] not in ('packet_return', 'packet_error')
+            or len(before) > 1 and before[-2]['event'] == 'packet_begin'
+            or len(after) > 1 and after[1]['event'] != 'packet_begin'
+            or not begin['qpc'] <= hold['value'] <= hold['detail'] <= hold['qpc'] <= end['qpc']
+            or any(begin[key] != end[key] for key in ('pts', 'value', 'detail', 'extra'))):
+        return None
+    return begin, end
+
+
+def hold_attribution(hold, timeline, index, left, right, hz, *, limit=12):
+    def ms(stamp):
+        return round((stamp-left['qpc'])*1000/hz, 4)
+
+    acquire, release = hold['detail'], hold['qpc']
+    duration = release-acquire
+    result = dict(source=hold['source'], decoder=hold['decoder'], decoder_epoch=hold['epoch'], thread=hold['thread'],
+                  request_frame=hold.get('request_frame'), request_generation=hold.get('request_generation'),
+                  requested_ms=ms(hold['value']), acquired_ms=ms(acquire), released_ms=ms(release),
+                  hold_ms=round(duration*1000/hz, 4),
+                  incident_overlap_ms=round((min(right['qpc'], release)-max(left['qpc'], acquire))*1000/hz, 4),
+                  packet_send=None, d3d11_video_api=None, same_thread_video_scheduler_packets=None,
+                  hold_outside_observed_api_ms=round(duration*1000/hz, 4))
+    send = containing_send(hold, timeline)
+    if not send:
+        result['observation'] = 'no_unique_containing_packet_send'
+        return result
+    begin, end = send
+    packet = dict(begin_ms=ms(begin['qpc']), return_ms=ms(end['qpc']), result=end['event'],
+                  pts=begin['pts'], dts=begin['value'], position=begin['detail'], bytes=begin['extra'])
+    result['packet_send'] = packet
+    if index is None:
+        result['observation'] = 'no_etw'
+        return result
+
+    # Keep only paired API spans on the exact sending thread and contained in
+    # that send. A union of observed intervals avoids double-counting nesting.
+    calls = [(api, start, stop, kind) for api, start, stop, kind in index.calls.get(hold['thread'], ())
+             if begin['qpc'] <= start <= stop <= end['qpc'] and start < release and stop > acquire]
+    coverage, last = 0, acquire
+    for _, start, stop, _ in sorted(calls, key=lambda span: span[1]):
+        stop = min(stop, release)
+        coverage += max(0, stop-max(start, last))
+        last = max(last, stop)
+    result['hold_outside_observed_api_ms'] = round((duration-coverage)*1000/hz, 4)
+    longest = sorted(calls, key=lambda call: min(call[2], release)-max(call[1], acquire), reverse=True)[:limit]
+    result['d3d11_video_api'] = dict(count=len(calls), spans=[
+        dict(api=api, begin_ms=ms(start), return_ms=ms(stop),
+             **({'buffer_type': thread_id(kind)} if kind is not None else {}))
+        for api, start, stop, kind in sorted(longest, key=lambda span: span[1])])
+    packets = index.work_packets(hold['thread'], begin['qpc'], end['qpc'], ms, video=True)
+    result['same_thread_video_scheduler_packets'] = dict(
+        count=len(packets), retired=sum('retired_ms' in p for p in packets),
+        dma_observed=sum('dma_span_ms' in p for p in packets), packets=packets[:limit])
+    result['observation'] = 'api_spans_observed' if calls else 'no_matching_d3d11_video_api_spans'
+    return result
+
+
 def report(header, rows, index, first, last):
     draws = defaultdict(list)
     decoded = defaultdict(lambda: defaultdict(list))
@@ -157,6 +224,16 @@ def report(header, rows, index, first, last):
                 pictures.append(info)
             endpoints.append(dict(draw=draw, layers=pictures))
         locks = [r for r in rows if r['event']=='device_span' and r['value']<=right['qpc'] and r['qpc']>=left['qpc']]
+        def overlap(start, end):
+            return min(right['qpc'], end)-max(left['qpc'], start)
+        def longest(intervals, interval):
+            within = [r for r in intervals if overlap(*interval(r)) > 0]
+            return max(within, key=lambda r: overlap(*interval(r))) if within else None
+        def held(row):
+            return row['detail'], row['qpc']
+        wait = longest(locks, lambda row: (row['value'], row['detail']))
+        hold = longest(locks, held)
+        decoder_hold = longest([r for r in locks if r['decoder'] >= 0], held)
         def lock_times(row):
             return {'source':row['source'], 'requested_ms':ms(row['value']), 'acquired_ms':ms(row['detail']),
                     'released_ms':ms(row['qpc'])}
@@ -165,8 +242,11 @@ def report(header, rows, index, first, last):
                              dict(ms=ms(requests[0]['qpc']),frame=requests[0]['frame'],audio_us=requests[0]['value']),
                              first_unavailable=None if not failed else dict(ms=ms(failed['qpc']),frame=failed['frame'],
                                  layers_ready=bool(failed['value']),free_slot=bool(failed['detail']),layers=observations),
-                             longest_device_wait=lock_times(max(locks,key=lambda r:r['detail']-r['value'])) if locks else None,
-                             longest_device_hold=lock_times(max(locks,key=lambda r:r['qpc']-r['detail'])) if locks else None)
+                             longest_device_wait=lock_times(wait) if wait else None,
+                             longest_device_hold=lock_times(hold) if hold else None,
+                             longest_decoder_hold_attribution=hold_attribution(
+                                 decoder_hold, decoded[decoder_hold['decoder'], decoder_hold['epoch']],
+                                 index, left, right, hz) if decoder_hold else None)
         if label in details:
             for lane in details[label]['lanes']:
                 first_unmet = lane['first_unmet']
