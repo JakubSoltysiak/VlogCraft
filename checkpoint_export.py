@@ -1,5 +1,6 @@
 """Restartable Main10/HDR10+ editor export on the original timeline."""
-from contextlib import ExitStack, contextmanager
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import dataclass
 from fractions import Fraction
 from hashlib import sha256
@@ -11,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+from threading import Event
 from time import perf_counter, time_ns
 from types import CodeType
 
@@ -44,6 +46,9 @@ TICKS = 2000
 GRID = 120
 X265_POOLS = (2, 8)
 TIMEOUT = 40 * 60
+# The retained indexed and prepared UHD trials peak around 4.3 and 3.9 GiB
+# for their respective process trees. Admission leaves room for both workloads.
+OVERLAP_HEADROOM_BYTES = 8 * 1024**3
 POLICY = 'main10-all-pictures-roi-v1'
 ROI = 'addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1'
 HEX = re.compile('[0-9a-f]{64}')
@@ -351,11 +356,16 @@ def verify_camera_source(program, clocks, slot, cancelled):
     return camera_source_clock(program, clocks, cancelled)
 
 
-def indexed_base(state, slot, command, work, runtime, cancelled):
+def indexed_base(state, slot, command, work, runtime, cancelled, start_raster=None):
     began = perf_counter()
     program, clocks = plan_camera_source(state, slot, work, cancelled)
     write_plan(work/'plan.bin', program)
     prepared = perf_counter()
+    clock = None
+    if start_raster is not None:
+        clock = verify_camera_source(program, clocks, slot, cancelled)
+        start_raster(clock)
+    encoding = perf_counter()
     with ProjectVideo(program, work, runtime/'VlogCraftProject.exe', runtime, TIMEOUT, cancelled,
                       'gpu32-camera-raster', None, direct_pipe=True, fast_raster=True) as owned:
         owned(command, work)
@@ -363,10 +373,12 @@ def indexed_base(state, slot, command, work, runtime, cancelled):
         if native.get('adapter') != 'AMD Radeon(TM) 890M Graphics':
             raise Ineligible('The adapter is outside the qualified indexed-camera route')
     encoded = perf_counter()
-    clock = verify_camera_source(program, clocks, slot, cancelled)
-    return clock, {'preparation_seconds': prepared-began, 'encode_seconds': encoded-prepared,
+    if clock is None:
+        clock = verify_camera_source(program, clocks, slot, cancelled)
+    checked = perf_counter()
+    return clock, {'preparation_seconds': prepared-began, 'encode_seconds': encoded-encoding,
                    'encoder_feed_seconds': owned.encoder_seconds, 'encoder_cpu_seconds': owned.encoder_cpu_seconds,
-                   'source_clock_seconds': perf_counter()-encoded,
+                   'source_clock_seconds': (encoding-prepared if start_raster is not None else checked-encoded),
                    'worker_seconds': native['wall_ms']/1000,
                    'worker_readback_ms': native.get('readback_ms'), 'worker_write_ms': native.get('write_ms'),
                    'resident_sources': native.get('resident_sources'),
@@ -407,7 +419,9 @@ def raster_command(state, slot, work, clock):
     return command
 
 
-def capture_raster(state, slot, raster, work, clock, indexed, cancelled):
+def capture_raster(state, slot, raster, work, clock, cancelled):
+    began = perf_counter()
+    check(cancelled)
     output = state['output']
     size = output['width']*output['height']*3
     require(shutil.disk_usage(work).free > size*slot.count+512*1024**2,
@@ -415,19 +429,78 @@ def capture_raster(state, slot, raster, work, clock, indexed, cancelled):
     buffer = memoryview(bytearray(size))
     hashes = []
     whole = sha256()
-    expected = read_raster_hashes(work/'raster-0.sha256', slot.count) if indexed else None
     with raster.open('xb') as writer, raw_stream(raster_command(state, slot, work, clock), work, cancelled) as feed:
         for frame in range(slot.count):
             check(cancelled)
             read_picture(feed, buffer, frame, 'canonical Main10 raster')
-            digest = sha256(buffer).hexdigest()
-            require(expected is None or digest == expected[frame],
-                    f'The indexed raster differs from the original at picture {slot.first+frame}')
-            hashes.append(digest)
+            hashes.append(sha256(buffer).hexdigest())
             whole.update(buffer)
             require(writer.write(buffer) == size, 'The canonical raster could not be written completely')
         require(not feed.read(1), 'The canonical Main10 raster contains extra pictures')
-    return whole.hexdigest(), hashes
+    return {'canonical_raster_sha256': whole.hexdigest(), 'canonical_picture_sha256': hashes,
+            'raster_seconds': perf_counter()-began, 'canonical_raster_bytes': raster.stat().st_size}
+
+
+def raster_overlap_admission():
+    if os.environ.get('VLOGCRAFT_CHECKPOINT_RASTER_OVERLAP') != '1':
+        return None
+    if os.name != 'nt':
+        return {'enabled': False, 'reason': 'Windows capacity measurement unavailable'}
+    import ctypes as ct
+    from ctypes import wintypes as wt
+
+    class PerformanceInformation(ct.Structure):
+        _fields_ = [('cb', wt.DWORD), *[(name, ct.c_size_t) for name in
+                    ('CommitTotal', 'CommitLimit', 'CommitPeak', 'PhysicalTotal', 'PhysicalAvailable',
+                     'SystemCache', 'KernelTotal', 'KernelPaged', 'KernelNonpaged', 'PageSize')],
+                    *[(name, wt.DWORD) for name in ('HandleCount', 'ProcessCount', 'ThreadCount')]]
+
+    stats = PerformanceInformation()
+    stats.cb = ct.sizeof(stats)
+    if not ct.windll.psapi.GetPerformanceInfo(ct.byref(stats), stats.cb):
+        return {'enabled': False, 'reason': 'Windows capacity measurement unavailable'}
+    physical = stats.PhysicalAvailable * stats.PageSize
+    commit = (stats.CommitLimit - stats.CommitTotal) * stats.PageSize
+    enabled = min(physical, commit) >= OVERLAP_HEADROOM_BYTES
+    return {'enabled': enabled, 'reason': 'capacity available' if enabled else 'insufficient memory headroom',
+            'available_physical_bytes': physical, 'available_commit_bytes': commit,
+            'required_headroom_bytes': OVERLAP_HEADROOM_BYTES}
+
+
+def indexed_checkpoint(state, slot, command, work, runtime, raster, cancelled, admission):
+    overlapped = bool(admission and admission['enabled'])
+    stop = Event()
+    future = None
+    overlap_start = None
+    with (ThreadPoolExecutor(max_workers=1) if overlapped else nullcontext()) as executor:
+        def start_raster(clock):
+            nonlocal future, overlap_start
+            overlap_start = perf_counter()
+            future = executor.submit(capture_raster, state, slot, raster, work, clock,
+                                     lambda: stop.is_set() or cancelled())
+
+        indexed = None
+        try:
+            indexed = indexed_base(state, slot, command, work, runtime, cancelled,
+                                   start_raster if overlapped else None)
+        except (Ineligible, NativeFailure, OSError, subprocess.SubprocessError) as error:
+            fallback = str(error)[-1500:]
+        finally:
+            if indexed is None:
+                stop.set()
+        if indexed is not None:
+            captured = future.result() if future is not None else None
+            if captured is not None:
+                admission['base_and_raster_wall_seconds'] = perf_counter()-overlap_start
+            clock, stats = indexed
+            return clock, stats, captured, None
+    # Drain the overlapped writer before replacing a partial raster. Independent
+    # raster and attestation failures after a successful native encode propagate.
+    check(cancelled)
+    raster.unlink(missing_ok=True)
+    if overlapped:
+        admission['outcome'] = 'native fallback'
+    return None, None, None, fallback
 
 
 def encoder_arguments(output, managed, raster, target, repair):
@@ -629,6 +702,8 @@ def build_slot(state, slot, folder, recipe, staged, profile, destination, runtim
         proof = {'recipe': recipe, 'provider': 'managed', 'attempts': [],
                  'encoder': {'preset': 'slow', 'crf': 20, 'parameters': managed[managed.index('-x265-params')+1]}}
         clock = None
+        captured = None
+        raster = work/'checkpoint.yuv'
         route = recipe['camera_route']
         if route == 'prepared-camera':
             began = perf_counter()
@@ -639,19 +714,24 @@ def build_slot(state, slot, folder, recipe, staged, profile, destination, runtim
                          prepared_stages={'preparation_seconds': prepared-began,
                                           'source_clock_seconds': perf_counter()-prepared})
         elif route == 'indexed-camera':
-            try:
-                clock, stats = indexed_base(state, slot, managed, work, runtime, cancelled)
+            admission = raster_overlap_admission()
+            clock, stats, captured, fallback = indexed_checkpoint(state, slot, managed, work, runtime, raster,
+                                                                  cancelled, admission)
+            if admission is not None:
+                proof['raster_overlap'] = admission
+            if fallback is None:
                 proof.update(provider='indexed-camera', source_clock=clock, indexed_stages=stats)
-            except (Ineligible, NativeFailure, OSError, subprocess.SubprocessError) as error:
-                check(cancelled)
-                proof['managed_fallback'] = str(error)[-1500:]
+            else:
+                proof['managed_fallback'] = fallback
                 base.unlink(missing_ok=True)
-        began = perf_counter()
-        raster = work/'checkpoint.yuv'
         indexed = proof['provider'] == 'indexed-camera'
-        raster_sha, raster_hashes = capture_raster(state, slot, raster, work, clock, indexed, cancelled)
-        proof.update(canonical_raster_sha256=raster_sha, canonical_picture_sha256=raster_hashes,
-                     raster_seconds=perf_counter()-began, canonical_raster_bytes=raster.stat().st_size)
+        captured = captured or capture_raster(state, slot, raster, work, clock, cancelled)
+        if indexed:
+            expected = read_raster_hashes(work/'raster-0.sha256', slot.count)
+            for frame, (native, canonical) in enumerate(zip(expected, captured['canonical_picture_sha256'], strict=True)):
+                require(native == canonical, f'The indexed raster differs from the original at picture {slot.first+frame}')
+        proof.update(captured)
+        raster_sha = captured['canonical_raster_sha256']
         attempts = proof['attempts']
         for repair, path in ((False, base), (True, repaired)):
             if repair:

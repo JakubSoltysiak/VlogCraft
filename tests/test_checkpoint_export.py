@@ -1,10 +1,14 @@
 import copy
+from contextlib import contextmanager
+from hashlib import sha256
+from io import BytesIO
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 import wave
@@ -15,6 +19,81 @@ import server
 
 
 class CheckpointExportTests(unittest.TestCase):
+    def test_overlap_completes_native_attestation_before_auditing_any_picture(self):
+        slot = export.Slot(100, 103, 101, 103)
+        state = {'output': {'width': 2, 'height': 2}}
+        recipe = {'camera_route': 'indexed-camera'}
+        clock = {'source_pts': [1, 2]}
+        pictures = [bytes(12), b'\x01' * 12]
+        admission = {'enabled': True}
+        for matched in (True, False):
+            with self.subTest(matched=matched), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                started = Event()
+
+                @contextmanager
+                def managed_feed(command, work, cancelled):
+                    started.set()
+                    yield BytesIO(b''.join(pictures))
+
+                def native_base(state, slot, command, work, runtime, cancelled, start_raster):
+                    start_raster(clock)
+                    self.assertTrue(started.wait(5))
+                    last = pictures[1] if matched else pictures[0]
+                    (work/'raster-0.sha256').write_text(
+                        ''.join(f'0,{sha256(picture).hexdigest()}\n' for picture in (pictures[0], last)), 'ascii')
+                    return clock, {}
+
+                with (patch.object(export, 'raster_overlap_admission', return_value=admission.copy()),
+                      patch.object(export, 'indexed_base', side_effect=native_base),
+                      patch.object(export, 'raster_command', return_value=['reference']) as command,
+                      patch.object(export, 'raw_stream', side_effect=managed_feed),
+                      patch.object(export.render_engine, 'segment_command', return_value=['-x265-params', 'pools=2']),
+                      patch.object(export, 'audit_attempt', side_effect=RuntimeError('audit entered')) as audit):
+                    message = 'audit entered' if matched else 'indexed raster differs from the original at picture 102'
+                    with self.assertRaisesRegex((RuntimeError, ValueError), message):
+                        export.build_slot(state, slot, root, recipe, root/'staged.mp4', root, root/'master.mp4',
+                                          root, lambda: False, lambda *_: None, lambda: None, None)
+                self.assertIs(command.call_args.args[-1], clock)
+                if matched:
+                    audit.assert_called_once()
+                    self.assertEqual(audit.call_args.args[4], sha256(b''.join(pictures)).hexdigest())
+                else:
+                    audit.assert_not_called()
+                self.assertFalse((root/'staged.mp4').exists())
+
+    def test_overlap_drains_and_removes_incomplete_raster_on_native_failure(self):
+        slot = export.Slot(0, 3, 0, 3)
+        begun, drained = Event(), Event()
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            raster = work/'checkpoint.yuv'
+
+            def partial_raster(state, slot, raster, work, clock, cancelled):
+                with raster.open('xb') as stream:
+                    stream.write(b'partial')
+                    begun.set()
+                    deadline = export.perf_counter()+5
+                    while not cancelled() and export.perf_counter() < deadline:
+                        drained.wait(.01)
+                    self.assertTrue(cancelled())
+                drained.set()
+                raise ValueError('cancelled independent raster')
+
+            def fail_native(state, slot, command, work, runtime, cancelled, start_raster):
+                start_raster({'source_pts': [1, 2, 3]})
+                self.assertTrue(begun.wait(5))
+                raise export.NativeFailure('native worker failed')
+
+            admission = {'enabled': True}
+            with (patch.object(export, 'indexed_base', side_effect=fail_native),
+                  patch.object(export, 'capture_raster', side_effect=partial_raster)):
+                result = export.indexed_checkpoint({}, slot, [], work, work, raster, lambda: False, admission)
+            self.assertEqual(result, (None, None, None, 'native worker failed'))
+            self.assertEqual(admission['outcome'], 'native fallback')
+            self.assertTrue(drained.is_set())
+            self.assertFalse(raster.exists())
+
     def test_video_recipe_survives_soundtrack_only_changes(self):
         state = {'output': dict.fromkeys(export.ENCODE_FIELDS, 60), 'assets': [
             {'id': 'v', 'path': 'camera.mp4', 'kind': 'video', 'hasAudio': True},
