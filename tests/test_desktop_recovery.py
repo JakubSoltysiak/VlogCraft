@@ -23,6 +23,20 @@ class RecoveryTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.backend=Backend(self.root)
     def tearDown(self):self.tmp.cleanup()
 
+    def test_queued_ready_cannot_hide_a_later_recovery(self):
+        host=r.WindowsRecovery(SimpleNamespace(),self.backend,self.root,'http://127.0.0.1/')
+        posted=[]
+        host.dispatch=posted.append
+        host.hide=Mock()
+        host.ready(host.model.epoch)
+        host.model.begin()
+        timer=Mock()
+        host.timer=timer
+        for callback in posted:callback()
+        host.hide.assert_not_called()
+        timer.cancel.assert_not_called()
+        self.assertEqual(host.model.phase,'recovering')
+
     def test_replaced_controller_cannot_attach_or_report_from_a_queued_callback(self):
         class Event:
             def __init__(self):self.handlers=[]

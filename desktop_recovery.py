@@ -159,9 +159,10 @@ class Recovery:
         with self.guard:return {'epoch':self.epoch,'phase':self.phase,'restore':deepcopy(self.restore),'warning':self.journal.warning}
 
     def ready(self,epoch):
-        self.check_epoch(epoch)
-        with self.guard:self.phase='ready';self.restore=None
-        self.event('view_ready',epoch=self.epoch)
+        with self.guard:
+            self.check_epoch(epoch)
+            self.phase='ready';self.restore=None
+        self.event('view_ready',epoch=epoch)
 
 
 class WindowsRecovery:
@@ -309,8 +310,11 @@ class WindowsRecovery:
     def ready(self,epoch):
         if self.model.closing:return
         self.model.ready(epoch)
-        if self.timer:self.timer.cancel();self.timer=None
-        self.dispatch(lambda:self.hide())
+        def finish_ready():
+            if self.model.epoch!=epoch or self.model.phase!='ready':return
+            if self.timer:self.timer.cancel();self.timer=None
+            self.hide()
+        self.dispatch(finish_ready)
         self.initial_ready.set()
 
     def hide(self):

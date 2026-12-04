@@ -79,9 +79,16 @@ def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=
         renderer_identities={}
         if inspector:
             page.evaluate("""() => {
-                window.qaResourceCount = 0;
+                window.qaResourceCounts = {total:0, media:0, pcm:0, api:0, other:0};
                 window.qaResourceObserver = new PerformanceObserver(batch => {
-                    window.qaResourceCount += batch.getEntries().length;
+                    for (const entry of batch.getEntries()) {
+                        const path = new URL(entry.name, location.href).pathname;
+                        const group = path.startsWith('/media/') ? 'media' :
+                            path.startsWith('/api/native/audio') ? 'pcm' :
+                            path.startsWith('/api/') ? 'api' : 'other';
+                        window.qaResourceCounts.total++;
+                        window.qaResourceCounts[group]++;
+                    }
                 });
                 window.qaResourceObserver.observe({type:'resource', buffered:true});
             }""")
@@ -97,7 +104,7 @@ def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=
                     continue
             return {'renderer_instances':sorted(identities), 'dom':inspector.send('Memory.getDOMCounters'),
                     'heap':inspector.send('Runtime.getHeapUsage'),
-                    'resource_timing_entries':page.evaluate('window.qaResourceCount'),
+                    'resource_timing_entries':page.evaluate('window.qaResourceCounts'),
                     'measurement_ms':round(1000*(time.monotonic()-started),3)}
         assets = page.evaluate("paths=>request('import','POST',{paths,autoProxy:false})",
                                [str((media/f'h264-4k60-{i}.mp4').resolve()) for i in range(3)])
