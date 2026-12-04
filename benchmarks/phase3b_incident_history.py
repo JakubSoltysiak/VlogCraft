@@ -4,6 +4,7 @@ from bisect import bisect_left
 from collections import Counter, defaultdict
 import json
 
+from phase3b_stall_campaign import EDITOR_PREVIEW, attempt_json
 from phase3b_stall_evidence import NO_PTS, PICTURE_REASONS
 
 
@@ -26,16 +27,39 @@ def observer_cost(header):
                 max_sampled_append_us=round(scale * header['max_cost_ticks'], 3) if samples else None)
 
 
+def incident_controls(directory, playback):
+    last = playback.get('last', {})
+    drained = playback.get('drained_last') or last
+    alignment = playback.get('physical_alignment') or {}
+    power = playback.get('conditions', {}).get('samples', [])
+    supervisor = attempt_json(directory / 'supervisor/supervisor.json')
+    owners = (supervisor.get('process_ownership', {}), attempt_json(directory / 'playback/process-ownership.json'))
+    return {
+        'visible_foreground': playback.get('window_condition', {}).get('condition_held') is True,
+        'ac_observed': bool(power) and all(row.get('ac_power') is True for row in power),
+        'exact_surface': (alignment.get('actual_client_pixels', [])[2:] == EDITOR_PREVIEW
+                          and [last.get('surface_width'), last.get('surface_height')] == EDITOR_PREVIEW),
+        'shared_device_watchdog': last.get('picture_handoff') is False and last.get('stall_recording') is True,
+        'exact_endpoints': (drained.get('completed_sequence_frame') == 3599 and playback.get('reached_end') is True
+                            and playback.get('samples') == playback.get('expected_samples') == 2_880_000
+                            and playback.get('underruns') == 0),
+        'zero_owned_survivors': supervisor.get('exit_code') == 0 and all(
+            owner.get('Windows_job') is True and owner.get('remaining_owned_processes') == 0
+            and owner.get('unrelated_processes_targeted') == 0 for owner in owners),
+    }
+
+
 def observer_comparison(recorded, control):
     keys = ('conditions', 'host_sha256', 'worker_sha256', 'runtime_sha256', 'package_sha256',
             'browser_resource_sha256', 'media_sha256', 'options', 'surface_px', 'etw')
     metrics = {}
-    receipts = []
+    receipts, controls = [], {}
     for mode, directory in (('record', recorded), ('control', control)):
         receipt = json.loads((directory / 'conditions.private.json').read_text(encoding='utf-8'))
-        if receipt.get('incident_mode') != mode or not receipt.get('controls') or not all(receipt['controls'].values()):
-            raise ValueError(f'The {mode} observer arm lacks passing workload controls')
         playback = json.loads((directory / 'playback/native-playback.json').read_text(encoding='utf-8'))
+        controls[mode] = incident_controls(directory, playback)
+        if receipt.get('incident_mode') != mode or receipt.get('playback') != 0 or not all(controls[mode].values()):
+            raise ValueError(f'The {mode} observer arm lacks independently verified workload controls: {controls[mode]}')
         last, start = playback['last'], playback['base']
         metrics[mode] = dict(fps=playback['distinct_sequence_fps'], wall_seconds=playback['measured_seconds'],
                              max_gap_ms=last['timings']['playback_present_interval']['max_ms'],
@@ -43,7 +67,8 @@ def observer_comparison(recorded, control):
         receipts.append(receipt)
     if any(key not in receipts[0] or receipts[0][key] != receipts[1].get(key) for key in keys):
         raise ValueError('Observer arms differ in physical workload, ETW mode or build inputs')
-    return dict(**metrics, record_minus_control={key: metrics['record'][key]-metrics['control'][key]
+    return dict(**metrics, independently_verified_controls=controls,
+                record_minus_control={key: metrics['record'][key]-metrics['control'][key]
                                                  for key in metrics['record']},
                 interpretation='One matched observer comparison. Performance differences can include run-to-run variation.')
 

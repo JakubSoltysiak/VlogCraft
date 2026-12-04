@@ -10,6 +10,7 @@ from phase3b_stall_campaign import (BASELINES, CONTROLLED_ENV_KEYS, EDITOR_PREVI
                                     ORDINARY_TRACE_KEY, ORDINARY_TRACE_PATCH, LATE_TRACE_BASE, LATE_TRACE_PATCH,
                                     INCIDENT_TRACE_PATCH, STARTUP_UI, WORKER,
                                     PROTECTED_FIXTURE_SHA256, ROOT, conditions, digest, read, save, serial, verify)
+from phase3b_incident_history import incident_controls
 
 DXG = "Microsoft-Windows-DxgKrnl"
 KEYWORDS = "0xc043"
@@ -108,16 +109,7 @@ def capture(image, results, *, ordinary=False, seconds=12, incident=None, with_e
                 raise ValueError("The diagnostic surface, transport or trace mode differs from the requested configuration")
             record["surface_px"] = EDITOR_PREVIEW
             if incident:
-                drained = playback.get("drained_last") or last
-                power = playback.get("conditions", {}).get("samples", [])
-                owned = read(results / "status.json").get("process_ownership", {})
-                record["controls"] = {
-                    "visible_foreground": playback["window_condition"]["condition_held"],
-                    "ac_observed": bool(power) and all(row.get("ac_power") is True for row in power),
-                    "exact_endpoints": (drained.get("completed_sequence_frame") == 3599 and playback["reached_end"]
-                                        and playback["samples"] == 2_880_000 and playback["underruns"] == 0),
-                    "zero_owned_survivors": owned.get("remaining_owned_processes") == 0,
-                }
+                record["controls"] = incident_controls(results, playback)
                 if not all(record["controls"].values()):
                     raise ValueError("One or more incident workload controls failed")
     finally:

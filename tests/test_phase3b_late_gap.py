@@ -134,16 +134,32 @@ class LateGapTests(unittest.TestCase):
                             runtime_sha256={'avutil.dll': 'original'}, package_sha256='package',
                             browser_resource_sha256='browser', media_sha256=['fixture'],
                             options=['--seconds', '60'], surface_px=[958,539], etw=False,
-                            controls={'visible_foreground': True, 'exact_endpoints': True})
+                            playback=0, controls={'zero_owned_survivors': False})
+            owner = {'Windows_job': True, 'remaining_owned_processes': 0, 'unrelated_processes_targeted': 0}
             for path, mode, skips in ((recorded, 'record', 20), (control, 'control', 5)):
                 (path / 'playback').mkdir(parents=True)
+                (path / 'supervisor').mkdir()
                 (path / 'conditions.private.json').write_text(json.dumps(dict(expected, incident_mode=mode)),
                                                               encoding='utf-8')
+                (path / 'playback/process-ownership.json').write_text(json.dumps(owner), encoding='utf-8')
+                (path / 'supervisor/supervisor.json').write_text(json.dumps(dict(exit_code=0, process_ownership=owner)),
+                                                               encoding='utf-8')
                 (path / 'playback/native-playback.json').write_text(json.dumps(dict(
                     distinct_sequence_fps=59.5, measured_seconds=60.1, base={'skipped_sequence_frames': 1},
-                    last={'skipped_sequence_frames': skips,
-                          'timings': {'playback_present_interval': {'max_ms': 36}}})), encoding='utf-8')
-            self.assertEqual(observer_comparison(recorded, control)['record_minus_control']['skips'], 15)
+                    window_condition={'condition_held': True}, conditions={'samples': [{'ac_power': True}]},
+                    physical_alignment={'actual_client_pixels': [0,0,958,539]}, reached_end=True, samples=2_880_000,
+                    expected_samples=2_880_000, underruns=0,
+                    last=dict(skipped_sequence_frames=skips, surface_width=958, surface_height=539,
+                              picture_handoff=False, stall_recording=True, completed_sequence_frame=3599,
+                              timings={'playback_present_interval': {'max_ms': 36}}))), encoding='utf-8')
+            result = observer_comparison(recorded, control)
+            self.assertEqual(result['record_minus_control']['skips'], 15)
+            self.assertTrue(result['independently_verified_controls']['record']['zero_owned_survivors'])
+            ownership = control / 'playback/process-ownership.json'
+            ownership.write_text(json.dumps(dict(owner, remaining_owned_processes=1)), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                observer_comparison(recorded, control)
+            ownership.write_text(json.dumps(owner), encoding='utf-8')
             receipt = control / 'conditions.private.json'
             for change in ({'etw': True}, {'runtime_sha256': {'avutil.dll': 'changed'}}):
                 receipt.write_text(json.dumps(dict(expected, incident_mode='control', **change)), encoding='utf-8')
