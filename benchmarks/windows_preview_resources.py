@@ -66,14 +66,39 @@ def snapshot(pid, results, by_role=False):
             **({'roles':roles} if by_role else {})}
 
 
-def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=0):
+def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=0, *,
+            entrypoint=None, renderer_observations=False):
     if count < 1 or final_idle < 0:
         raise ValueError('The cycle count must be positive and final idle time nonnegative')
     results = results.resolve()
     results.mkdir(parents=True, exist_ok=False)
     cycles = []
     progress_path = results/'resources.partial.json'
-    with session(exe, results, offline=True) as (page, host, _, errors):
+    with session(exe, results, offline=True, entrypoint=entrypoint) as (page, host, _, errors):
+        inspector=page.context.new_cdp_session(page) if renderer_observations else None
+        renderer_identities={}
+        if inspector:
+            page.evaluate("""() => {
+                window.qaResourceCount = 0;
+                window.qaResourceObserver = new PerformanceObserver(batch => {
+                    window.qaResourceCount += batch.getEntries().length;
+                });
+                window.qaResourceObserver.observe({type:'resource', buffered:true});
+            }""")
+        def observe_renderer():
+            started=time.monotonic()
+            identities=[]
+            for child in psutil.Process(host.pid).children(recursive=True):
+                try:
+                    if process_role(child,host.pid)=='webview_renderer':
+                        identity=(child.pid,child.create_time())
+                        identities.append(renderer_identities.setdefault(identity,len(renderer_identities)+1))
+                except psutil.NoSuchProcess:
+                    continue
+            return {'renderer_instances':sorted(identities), 'dom':inspector.send('Memory.getDOMCounters'),
+                    'heap':inspector.send('Runtime.getHeapUsage'),
+                    'resource_timing_entries':page.evaluate('window.qaResourceCount'),
+                    'measurement_ms':round(1000*(time.monotonic()-started),3)}
         assets = page.evaluate("paths=>request('import','POST',{paths,autoProxy:false})",
                                [str((media/f'h264-4k60-{i}.mp4').resolve()) for i in range(3)])
         assert not assets['errors']
@@ -114,6 +139,8 @@ def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=
             idle = measure()
             assert not idle['media_children'] and not errors
             cycles.append({'cycle':index+1, 'audio':audio, 'active':active, 'stop_ms':stop_ms, 'settled':idle})
+            if inspector:
+                cycles[-1]['renderer']=observe_renderer()
             progress_path.write_text(json.dumps(report, indent=2)+'\n')
             if play:
                 assert audio['underruns'] == 0, f'Audio underrun during cycle {index+1}'
@@ -124,8 +151,13 @@ def qualify(exe, media, results, count=3, play=False, by_role=False, final_idle=
                 time.sleep(max(0, target-(time.monotonic()-began)))
                 sample = measure()
                 report['idle_after_cycles'].append(dict(seconds=round(time.monotonic()-began,3), **sample))
+                if inspector:
+                    report['idle_after_cycles'][-1]['renderer']=observe_renderer()
                 progress_path.write_text(json.dumps(report, indent=2)+'\n')
                 assert not sample['media_children'] and not errors
+        if inspector:
+            page.evaluate('window.qaResourceObserver.disconnect()')
+            inspector.detach()
     ownership = json.loads((results/'process-ownership.json').read_bytes())
     assert not ownership['remaining_owned_processes']
     report.update(complete=True, remaining_owned_processes=ownership['remaining_owned_processes'])

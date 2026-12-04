@@ -2,7 +2,7 @@ import json,tempfile,threading,unittest
 from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import desktop_recovery as r
 import project_store
 
@@ -22,6 +22,54 @@ class RecoveryTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.backend=Backend(self.root)
     def tearDown(self):self.tmp.cleanup()
+
+    def test_replaced_controller_cannot_attach_or_report_from_a_queued_callback(self):
+        class Event:
+            def __init__(self):self.handlers=[]
+            def __iadd__(self, handler):self.handlers.append(handler);return self
+            def __isub__(self, handler):self.handlers.remove(handler);return self
+
+        def control():
+            env=SimpleNamespace(BrowserProcessExited=Event(), BrowserVersionString='fixture')
+            core=SimpleNamespace(Environment=env,ProcessFailed=Event(),NavigationStarting=Event(),
+                                 NavigationCompleted=Event())
+            view=SimpleNamespace(CoreWebView2=core, CoreWebView2InitializationCompleted=Event())
+            view.Equals=lambda other:view is other
+            return view
+
+        first,second=control(),control()
+        form=SimpleNamespace(webview=first)
+        host=r.WindowsRecovery(SimpleNamespace(native=form),self.backend,self.root,'http://127.0.0.1/')
+        events=[]
+        host.event=lambda name,**details:events.append(name)
+        host.attach()
+        completed,=first.CoreWebView2.NavigationCompleted.handlers
+        host.detach()
+        # CLR dispatch can already hold a delegate which has since been removed.
+        completed(None,SimpleNamespace(IsSuccess=True,NavigationId=1,WebErrorStatus='Ok'))
+        self.assertEqual(events,['controller_attached'])
+        form.webview=second
+        host.wait_for_controller(second)
+        pending,=second.CoreWebView2InitializationCompleted.handlers
+        host.detach()
+        pending(second,SimpleNamespace(IsSuccess=True))
+        self.assertEqual(events,['controller_attached'])
+        self.assertFalse(second.CoreWebView2InitializationCompleted.handlers)
+
+    def test_failed_initialization_detaches_once_and_ignores_late_delivery(self):
+        callbacks=[]
+        class Event:
+            def __iadd__(self, callback):callbacks.append(callback);return self
+            def __isub__(self, callback):callbacks.remove(callback);return self
+        view=SimpleNamespace(CoreWebView2InitializationCompleted=Event())
+        host=r.WindowsRecovery(SimpleNamespace(native=SimpleNamespace(webview=view)),self.backend,self.root,'')
+        host.timeout=Mock()
+        host.wait_for_controller(view)
+        ready,=callbacks
+        ready(view,SimpleNamespace(IsSuccess=False))
+        ready(view,SimpleNamespace(IsSuccess=True))
+        self.assertFalse(callbacks)
+        host.timeout.assert_called_once_with()
     def checkpoint(self,model,name='draft',revision=2,sequence=1):
         return model.checkpoint({'epoch':model.epoch,'sequence':sequence,'revision':revision,
            'document':{'name':name,'tracks':[],'output':{},'apiKey':'must not be retained'},
