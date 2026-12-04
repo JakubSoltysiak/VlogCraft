@@ -283,17 +283,22 @@ class CheckpointExportTests(unittest.TestCase):
             patch.object(server, 'EXPORT_THREAD', None), patch.dict(server.JOBS), patch.dict(server.CANCEL, export=Event()),
             patch.object(export, 'preflight', return_value=3), patch.object(export, 'slots_for', return_value=[slot]),
             patch.object(server.threading, 'Thread') as launch,
+            patch.object(export_jobs, 'write', side_effect=PermissionError('status replacement denied')) as rewrite,
         ):
             destination = Path(temporary)/'master.mp4'
             for overlap in (False, True):
                 job_id = server.start_checkpoint_job(state, destination, False, None, 120, x265_pool=8,
                                                      raster_overlap=overlap)
                 record = json.loads((Path(temporary)/'export-jobs'/job_id/'status.json').read_bytes())
+                self.assertEqual(record['status']['jobId'], job_id)
+                self.assertEqual(server.JOBS['export']['jobId'], job_id)
+                self.assertEqual(record['started_utc'], record['updated_utc'])
                 self.assertEqual(record['options']['x265_pool'], 8)
                 self.assertEqual(record['options'].get('raster_overlap'), True if overlap else None)
                 self.assertEqual(launch.call_args.kwargs['args'][-1], overlap)
             with self.assertRaisesRegex(ValueError, 'overlap checkpoint rasterization'):
                 server.start_checkpoint_job(state, destination, False, None, 120, raster_overlap=1)
+            rewrite.assert_not_called()
 
     def test_overlap_request_reuses_checkpoint_created_by_sequential_job(self):
         slot = export.Slot(100, 103, 101, 103)

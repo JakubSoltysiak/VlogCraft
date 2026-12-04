@@ -42,6 +42,8 @@ def start(work, snapshot, destination, options, status):
     owner = psutil.Process(os.getpid())
     started = _utc()
     frozen = _json_bytes(snapshot)
+    if options.get('checkpoint_export') is True:
+        status = dict(status, jobId=job_id)
     record = {
         'schema_version': 1,
         'job_id': job_id,
@@ -184,24 +186,34 @@ def reconcile(work):
                 if started.tzinfo is None:
                     continue
                 status = record['status']
+                rewrite = False
                 if status['status'] == 'rendering' and _owner_exited(record['owner']) is True:
                     # The owner could publish its terminal state immediately before exit.
                     final = _read_record(path, folder.name)
                     if final is None or final['owner'] != record['owner']:
                         continue
-                    status = final['status']
+                    record = final
+                    status = record['status']
                     if status['status'] == 'rendering':
-                        if _recovered_publication(folder, final):
-                            status = dict(status, status='done', path=final['destination'], error=None,
+                        if _recovered_publication(folder, record):
+                            status = dict(status, status='done', path=record['destination'], error=None,
                                           percent=100, recoveredPublication=True,
                                           message='Verified the completed export after the editor restarted.')
                         else:
                             status = dict(status, status='interrupted', path=None, error=None,
                                           message='The previous export was interrupted. Last recorded progress is shown below.')
-                        try:
-                            write(work, final, status)
-                        except OSError:
-                            logging.exception('Saving an interrupted export receipt')
+                        rewrite = True
+                options = record.get('options')
+                if (isinstance(options, dict) and options.get('checkpoint_export') is True and
+                        status.get('resumable') is True and 'jobId' not in status):
+                    # Older admission wrote the ID in a second status update.
+                    # A stop between writes still leaves a usable frozen job.
+                    status = dict(status, jobId=record['job_id'])
+                if rewrite:
+                    try:
+                        write(work, record, status)
+                    except OSError:
+                        logging.exception('Saving an interrupted export receipt')
                 if latest is None or started > latest[0]:
                     latest = (started, status)
             except FileNotFoundError:

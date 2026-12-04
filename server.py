@@ -775,10 +775,8 @@ def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, ca
             **({'x265_pool': x265_pool} if x265_pool != 2 else {}),
             **({'raster_overlap': True} if raster_overlap else {}),
         }, status)
-        status['jobId'] = record['job_id']
-        export_jobs.write(WORK, record, status)
         started = time.monotonic()
-        JOBS['export'] = dict(status, _started=started, _last_receipt=started, _receipt=record)
+        JOBS['export'] = dict(record['status'], _started=started, _last_receipt=started, _receipt=record)
         thread = threading.Thread(target=run_checkpoint_export,
                                   args=(snapshot, destination, overwrite, record['job_id'], frame_range, grid,
                                         camera_mode, x265_pool, raster_overlap),

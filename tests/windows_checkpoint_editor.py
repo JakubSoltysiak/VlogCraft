@@ -87,8 +87,12 @@ def exercise(exe, results, camera_project=None, pool=2, raster_overlap=False):
         page.wait_for_selector('#resumeRender', state='visible')
         with page.expect_response(lambda r:r.url.endswith('/api/export/resume')) as resumed:
             page.click('#resumeRender')
-        assert resumed.value.ok and resumed.value.request.post_data_json['jobId'] == job
+        response = resumed.value
+        assert response.ok, (response.status, response.text())
+        assert response.request.post_data_json['jobId'] == job
+        resumed_job = response.json()['jobId']
         outcome = wait_until_done(page, timeout=360)
+        assert outcome['jobId'] == resumed_job
         assert outcome['status'] == 'done', outcome.get('error')
         assert outcome['verifiedFrames'] == last-first and outcome['verifiedAudioSamples'] == (last-first)*800
         if camera_project:
