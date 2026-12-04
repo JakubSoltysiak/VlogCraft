@@ -106,6 +106,7 @@ class LateGapTests(unittest.TestCase):
         sched = attr['same_thread_video_scheduler_packets']
         self.assertEqual((sched['count'], sched['retired'], sched['dma_observed']), (1,1,0))
         self.assertEqual(sched['packets'][0]['residence_ms'], 18)
+        self.assertEqual(attr['same_thread_video_scheduler_packets_in_decoder_end_frame'], sched)
         returned['detail'] += 1
         unbound = report({'qpc_hz':1000}, rows, etw, 1645, 1732)['longest_active']['longest_decoder_hold_attribution']
         self.assertEqual(unbound['observation'], 'no_unique_containing_packet_send')

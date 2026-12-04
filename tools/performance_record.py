@@ -12,6 +12,7 @@ PROTOCOL_FILES=(
  'benchmarks/phase3b_late_gap.py','benchmarks/windows/late-picture-trace.patch',
  'benchmarks/phase3b_incident_history.py','benchmarks/windows/incident-history.patch',
  'benchmarks/windows_response_events.py','tests/test_desktop_recovery.py','tests/recovery_background.py',
+ 'tests/test_webview_response_adapter.py','tests/verify_bundle.py',
  'benchmarks/windows/camera-transfer-check.cpp',
  'experiments/render_phase2/camera_transfer.h',
  'benchmarks/windows/late-present-summary.patch',

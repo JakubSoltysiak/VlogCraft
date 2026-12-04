@@ -128,6 +128,7 @@ def hold_attribution(hold, timeline, index, left, right, hz, *, limit=12):
                   hold_ms=round(duration*1000/hz, 4),
                   incident_overlap_ms=round((min(right['qpc'], release)-max(left['qpc'], acquire))*1000/hz, 4),
                   packet_send=None, d3d11_video_api=None, same_thread_video_scheduler_packets=None,
+                  same_thread_video_scheduler_packets_in_decoder_end_frame=None,
                   hold_outside_observed_api_ms=round(duration*1000/hz, 4))
     send = containing_send(hold, timeline)
     if not send:
@@ -156,10 +157,15 @@ def hold_attribution(hold, timeline, index, left, right, hz, *, limit=12):
         dict(api=api, begin_ms=ms(start), return_ms=ms(stop),
              **({'buffer_type': thread_id(kind)} if kind is not None else {}))
         for api, start, stop, kind in sorted(longest, key=lambda span: span[1])])
-    packets = index.work_packets(hold['thread'], begin['qpc'], end['qpc'], ms, video=True)
-    result['same_thread_video_scheduler_packets'] = dict(
-        count=len(packets), retired=sum('retired_ms' in p for p in packets),
-        dma_observed=sum('dma_span_ms' in p for p in packets), packets=packets[:limit])
+    def scheduler_packets(start, stop):
+        packets = index.work_packets(hold['thread'], start, stop, ms, video=True)
+        return dict(count=len(packets), retired=sum('retired_ms' in p for p in packets),
+                    dma_observed=sum('dma_span_ms' in p for p in packets), packets=packets[:limit])
+
+    result['same_thread_video_scheduler_packets'] = scheduler_packets(begin['qpc'], end['qpc'])
+    end_frame = only((start, stop) for api, start, stop, _ in calls if api == 'DecoderEndFrame')
+    if end_frame:
+        result['same_thread_video_scheduler_packets_in_decoder_end_frame'] = scheduler_packets(*end_frame)
     result['observation'] = 'api_spans_observed' if calls else 'no_matching_d3d11_video_api_spans'
     return result
 
