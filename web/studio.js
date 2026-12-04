@@ -183,8 +183,13 @@ async function openExport(){
     choice.value=available[out.encoder]?out.encoder:'libx264';
     if(!choice.value)choice.selectedIndex=0;
     if(state.output.color?.output==='hdr10')choice.value='libx265';
-    $('startRender').disabled=!choice.value || jobs.export.status==='rendering';
-    if(jobs.export.status==='interrupted'||(jobs.export.resumable&&['cancelled','error'].includes(jobs.export.status)))paintExportJob(jobs.export);
+    const job=jobs.export,rendering=job.status==='rendering';
+    $('startRender').disabled=!choice.value||rendering;
+    $('cancelRender').hidden=!rendering;
+    if(rendering){
+      paintExportJob(job);
+      if(renderPoll===null)beginJobPoll('export');
+    }else if(job.status==='interrupted'||(job.resumable&&['cancelled','error'].includes(job.status)))paintExportJob(job);
   }catch(error){toast('Encoder check failed: '+error.message,true);}
   finally{updateExportWorkflow();}
 }

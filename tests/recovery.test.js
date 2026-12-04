@@ -81,3 +81,34 @@ test('recovery restores project inspector, snap and source controls consistently
  assert.equal(nodes.snapBtn.classList.active,false);assert.equal(nodes.snapBtn['aria-pressed'],'false');assert.equal(nodes.previewSource.value,'original');
  assert.equal(c.undoStack[0].name,'legacy');
 });
+
+test('opening Export after renderer recovery reconnects to an active checkpoint job',async()=>{
+ const nodes=new Map(),painted=[],polls=[];
+ const active={status:'rendering',stage:'checkpoint-verify',percent:45,resumable:true};
+ const stopped={status:'cancelled',resumable:true,jobId:'original-export'};
+ let job=active;
+ const node=id=>{
+  if(!nodes.has(id))nodes.set(id,{dataset:{},options:[],hidden:true,querySelector:()=>null,
+   add(option){this.options.push(option);},replaceChildren(...options){this.options=options;}});
+  return nodes.get(id);
+ };
+ const c=vm.createContext({$:node,localStorage:{getItem:()=>null},state:{output:{width:3840,height:2160,fps:60,encoder:'libx265'}},
+  openModal:()=>{},initColorControls:()=>{},resumeCheckpointExport:()=>{},duration:()=>3,rateOptions:()=>'',renderPoll:null,
+  Option:function(label,value){this.value=value;this.dataset={};},toast:message=>assert.fail(message),
+  request:async path=>path==='jobs'?{export:job}:path==='encoders'?{libx265:'HEVC'}:{available:true},
+  paintExportJob:record=>painted.push(record),beginJobPoll:which=>{polls.push(which);c.renderPoll=1;}});
+ vm.runInContext(fs.readFileSync('web/studio.js','utf8'),c);
+ c.updateExportWorkflow=()=>{};
+ await c.openExport();
+ assert.deepEqual(painted,[active]);
+ assert.deepEqual(polls,['export']);
+ assert.equal(node('cancelRender').hidden,false);
+ assert.equal(node('startRender').disabled,true);
+ await c.openExport();
+ assert.deepEqual(polls,['export']);
+ job=stopped;
+ await c.openExport();
+ assert.equal(painted.at(-1),stopped);
+ assert.equal(node('cancelRender').hidden,true);
+ assert.equal(node('startRender').disabled,false);
+});
