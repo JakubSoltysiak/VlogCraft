@@ -172,3 +172,18 @@ The separate 60-second run on worker `488d2c6d4b2b8c310429487c294fc10dbc1a88cf5d
 The optional drain diagnostic reported node-zero local usage of 1,562,419,200 bytes after GPU drain and 1,004,994,560 bytes after producer and texture-view release, against a 16,256,137,216-byte budget. Nonlocal usage and budget were both zero. Both segment queries succeeded. Those terminal samples give no budget or usage reading during the startup gap. The recorder also left at least 23 of each pool's 35 slices outside measured application references during the incident and had no visibility into codec-internal or driver references.
 
 The separate recorder-off reverse candidate recorded a 541.073 ms maximum gap. Fifty of its 53 skips and all 328 active source retries accumulated between sampled frames 1645 and 1732. The startup diagnostic cannot assign a cause to that later incident. Its two gaps establish consecutive missing prerequisites in the observed startup only. The first long DXGI call preceded the confirmed decoder owner. Later, an available compositor slot still lacked exact source coverage. The remaining measurement would correlate the frame-7 floor packets and graphics packet with GPU retirement and exact DXGI present events, then join the subsequent decoder transactions and waiter scheduling to that same clock. That would distinguish a pending GPU or display dependency at the initial call from later CPU or driver service delays. [Integrated playback comparisons](phase3-convergence-qualification.md)
+
+## Locating a startup submission stall
+
+The December 4 bounded observer follows each selection past the first missing successor, including its matching decode epoch, packet and guarded publication. It records unique D3D11 array slices, AVFrame holders, cached views, slot retirement and measured append cost. A 60-second run on the frozen three-layer workload captured a 53.060 ms shared-device hold inside decoder packet submission. The output buffer had already been acquired. The same run observed a 243.873 ms startup gap and no comparable recurrence in the archived late window. [Integrated measurements and scope](phase3-upstream-convergence.md#physical-measurements-on-december-4)
+
+Build once into a fresh directory with the pinned local Zig and FFmpeg SDK. Prepare an ordinary refill image for that worker with the established frozen hosts, verified package/media hashes and startup browser resource. Use separate result directories for the history-enabled arm and its diagnostic control.
+
+```powershell
+python benchmarks/phase3b_stall_campaign.py --results $WorkerDir refill-build --incident-trace
+python benchmarks/phase3b_broadcast_capture.py $Image $Recorded --ordinary --seconds 60 --incident record
+python benchmarks/phase3b_broadcast_capture.py $Image $Control --ordinary --seconds 60 --incident control
+python benchmarks/phase3b_late_gap.py "$Recorded/ordinary.private.csv" - $Summary --control $Control
+```
+
+The two drivers acquire the workstation serial lock themselves. The reducer checks the original supervisor and editor ownership receipts for each arm. The diagnostic uses the fixed 958 × 539 physical preview, three UHD60 sources, 120 Hz desktop, 60 seconds and both the first and late windows. To discriminate driver video calls inside a captured long submission, use the same record command in a fresh directory with `--with-etw`, then supply its `gpu.private.etl` as the reducer's second argument. Preserve collection losses and missing scheduler observations. The ordinary production forward/reverse gate uses the existing recorder-off handoff.
