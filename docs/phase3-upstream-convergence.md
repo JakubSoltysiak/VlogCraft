@@ -36,3 +36,45 @@ The 60-second three-layer observer recorded **59.523 FPS, 22 skips and a 243.873
 The same instrumented worker with history collection disabled recorded **59.479 FPS, one skip and a 51.967 ms maximum interval**. Both arms held focus, reached picture 3599 and 2,880,000 PCM frames with zero underruns, and drained both process scopes. Both original driver commands returned failure because they looked up process ownership in the progress journal. The corrected reducer reads both original ownership receipts. The 1645–1732 window peaked at 18.496 ms in the recorded arm. Production forward/reverse qualification remains open. [Observer comparison and original exits](benchmarks/convergence/ledger-007.json).
 
 Two 24-cycle tests used WebView2 158.0.4370.45, natural idle and a single identified renderer per session. From cycle 8 to 24 renderer private commit rose from 255.6 to 342.9 MiB with the response subscription and from 194.1 to 250.4 MiB with it omitted. Both sessions completed 48 PCM responses. Initial browser media requests differed, 40 versus six. That difference limits attribution to the subscription. App-owned queued readiness, navigation and controller-initialization callbacks now have lifetime checks. A recovered Export dialog reconnects to an ongoing job and restores its Cancel control. [Per-cycle heap, DOM, handles and route observations](benchmarks/convergence/ledger-007.json).
+
+## What held the graphics thread
+
+A second 60-second observer run added loss-checked DxgKrnl and D3D11 events. It reached frame 3599 and 2,880,000 PCM frames with zero underruns. It delivered 59.008 distinct FPS with nine skips. Between frames 94 and 95, the largest presentation interval was 71.623 ms. All three source intervals were ready. The graphics thread spent 51.979 ms waiting for the shared device. Lane 0 held that device for 65.762 ms within the packet send at PTS 2560, DTS 2048. Of that hold, 65.089 ms fell inside bitstream input buffer acquisition. The app observed at most 12 of 35 output slices in its references. The bitstream buffer and the output slices serve different purposes. [D3D11 video decoder buffer types](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ne-d3d11-d3d11_video_decoder_buffer_type)
+
+The lane queued its video scheduler packet inside `DecoderEndFrame`, after acquisition had returned. It retired 4.342 ms after enqueue. Its DMA execution time was unavailable. The next interval, frames 95 to 99, instead began with missing successors and included a separate 19.350 ms bitstream acquisition. The 64 MiB observer retained 459,505 app events with no loss. ETW reported zero lost buffers or events. The longest startup and historical late-window intervals here were 19.158 and 18.151 ms. The earlier 243.873 ms startup and 541.073 ms late incidents remain separate observations.
+
+The production player retains its shared-device contract and its queue bounds. The measured acquisition occurred inside a protected FFmpeg transaction. Releasing the mutex within that transaction or copying decoded output would require evidence about the awaited resource and a verified lifetime for it. The next production gate still requires both recorder-off orders to pass the established thresholds before the ten-run series and editing soak. [Executable playback handoff](phase3b-ordinary-dependency.md#locating-a-startup-submission-stall)
+
+## Cold export and restart
+
+The admitted overlap runs exactly one independent FFmpeg raster producer alongside one indexed encoder. It checks memory headroom before starting. Source-clock verification precedes both producers. Every picture's native feed must match the independent canonical raster before the existing decode, quality, repair and metadata checks can pass. On a raster error Studio stops the native worker and reports the raster failure. Resume remembers the job's choice. One encoder with two x265 pool workers and two frame threads remained fixed throughout this comparison. [Export controls, verification and restart commands](phase3a-checkpoint-export.md)
+
+| Original interval and processing mode | Cold publication | External verification | Total delivery | Peak tree private memory |
+|---|---:|---:|---:|---:|
+| Repair-heavy 127, frozen sequential | 648.982 s | 31.032 s | 680.014 s | 4.276 GiB |
+| Repair-heavy 127, overlap | 424.760 s | 29.687 s | 454.447 s | 5.807 GiB |
+| Repair-heavy 127, corrected renderer, reverse sequential control | 529.744 s | 30.406 s | 560.150 s | 4.290 GiB |
+| Repair-free 240, frozen sequential | 444.563 s | 54.781 s | 499.344 s | 4.402 GiB |
+| Repair-free 240, overlap | 234.880 s | 54.203 s | 289.083 s | 5.144 GiB |
+| Repair-free 240, corrected renderer, reverse sequential control | 332.908 s | 52.766 s | 385.674 s | 4.435 GiB |
+
+The order control matters. The 240-picture sequential repeat was faster than the frozen sequential run. Overlap still saved 98.028 s to publication compared with the corrected sequential control. Within the first 120-picture candidate slot the independent raster occupied 64.256 s of the 77.373 s combined stage. Adding these two durations would double-count the overlap. In the 127-picture comparison even the subsequent, sequential repair took different times across runs. Attribute only the overlapped stage directly to concurrency.
+
+Against the corrected reverse sequential control, overlap also saved 104.984 s to publication on the 127 pictures and 105.703 s through the external proof. Both reverse comparisons reproduced every original source clock, canonical picture, decoded hash, integer quality verdict, full MP4, original PCM and AAC. Each comparison is one observation per order. [Per-slot raster, encode and audit times, memory, final digests and complete verification receipts](benchmarks/convergence/ledger-008.json)
+
+On the default 120-picture grid, each original interval retained identical final bytes across execution strategies. The 127- and 240-picture masters were 11,687,833 and 1,369,690 bytes. The base rejections, bounded repairs, decoded picture hashes, integer errors and source clocks agreed across matched outputs. Both retained independent HDR10+ and audio proofs. Sampled scratch peaked at 3.001 and 2.987 GB for the overlapped runs. On the repair-heavy slot system-available RAM fell to 7.638 GB after admission. The higher peak and variable repair cost justify keeping the option explicit.
+
+On the identical 240 pictures a 600-picture planning grid produced one 240-picture slot, taking 224.959 s plus 54.156 s verification. All source PTS/DTS, canonical pixels and original audio matched the two-slot grid. Each grid passed its own reconstructed-picture and HDR10+ proofs. One slot used 5.974 GB of sampled scratch and changed the bitstream identity. Keep both recipes and the existing 120-picture default.
+
+Cancelling the next mixed delivery during its third slot preserved the two completed camera checkpoints. Cancelling again during final authoring preserved the newly completed still slot. A new process then reused all three and published 134 pictures in 34.312 s. Reassembling the 127 pictures from the two original checkpoints took 34.682 s. Reopening its existing verified output took 9.766 s and preserved the file identity and timestamp. The 360-picture camera extension reused two checkpoints and published in 139.103 s plus 78.860 s independent verification. Its 288,000 stereo sample positions per channel matched the original mix. The terminal range [78420, 78427) published in 10.882 s plus 2.843 s verification, ending exactly at sample 62,741,600 per channel.
+
+## WebView response delivery
+
+Two fresh source editors ran in reverse order, omitted then subscribed, with the same Runtime 158.0.4370.45 and SDK 1.0.3856.49. Each served 2,304 validated HTTP 206 responses, 18 MiB in total, with identical range bodies and headers, one stable renderer and zero extra media preloads. Each measured block was followed by three seconds of natural idle. V8/DOM observations were collected on both arms. No collection was forced.
+
+| Renderer private commit | After 256 warmup requests | After 1,024 further requests | After 2,048 further requests | After 15 s natural idle |
+|---|---:|---:|---:|---:|
+| Original response subscription | 50.42 MiB | 106.81 MiB | 163.73 MiB | 125.54 MiB |
+| Unused response subscription omitted | 49.38 MiB | 93.00 MiB | 136.70 MiB | 98.46 MiB |
+
+Omission reduced post-warmup growth by 25.99 MiB and the final idle measurement by 27.08 MiB. Both active renderers had 300 handles and 18 threads at the sampled blocks and both ended near 1.91 MiB of V8 used heap. The renderer still grew with the subscription omitted. The comparison identifies a cost of event delivery on this workload. Native allocation retaining paths, COM ownership and sustained growth over a full editing session remain unmeasured.

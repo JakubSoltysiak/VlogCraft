@@ -2,6 +2,8 @@
 
 | Integrated development capability | Current verification |
 |---|---|
+| Overlap camera encoding and the independent reference raster | Opt-in for eligible restartable HDR10+ exports with adequate memory. Verified identical 127- and 240-picture masters, independent HDR10+ and original audio. Unsupported slots retain the sequential route. [Measurements](docs/phase3-upstream-convergence.md) |
+| WebView recovery and response listeners | Obsolete ready/navigation callbacks are generation-checked. A recovered Export dialog can reconnect to the active job. Studio scopes response subscriptions to consumers and retains request interception. Sustained memory and physical device-loss qualification remain open. [Implementation and resource comparisons](docs/phase3-upstream-convergence.md) |
 | Restartable edited UHD60 HDR10+ master | The normal export job repaired and joined both original camera intervals, then reused their checkpoints across two cancellations and fresh server processes. Every final picture and its metadata passed. The full vlog remains unrendered. |
 | Checkpoint x265 pool | Implemented and physically tested at two and eight workers. Eight reduced cold 127-picture repair-heavy publication from 548.088 s to 424.391 s. For the 240-picture camera excerpt with zero repairs, two workers took 356.432 s and eight took 409.033 s. The default is two. |
 | Windows worker ownership | Partially qualified. Editor-owned preview, export, metadata, analysis and proxy processes use creation-time Job Objects. Finite release, abrupt parent exit and installed WebView recovery passed. Long-session stability and device-loss qualification remain open. |

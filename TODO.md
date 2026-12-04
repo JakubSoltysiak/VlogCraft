@@ -2,7 +2,7 @@
 
 **Canonical living document for the owner, ChatGPT, and Codex.**  
 **Project:** [JakubSoltysiak/VlogCraft](https://github.com/JakubSoltysiak/VlogCraft)  
-**Last consolidated:** 2026-12-03\
+**Last consolidated:** 2026-12-04\
 **Source of requirements:** discussions about VlogCraft Studio, the Kenya travel vlog, Samsung Galaxy footage, the 3.0–3.4 development history, and GitHub PR #1.  
 **Current development state:** `codex/studio-3.6.0-unified` on [draft #26](https://github.com/JakubSoltysiak/VlogCraft/pull/26) is the canonical 3.6 development baseline. Main retains the verified 3.3 foundation. Draft [#27](https://github.com/JakubSoltysiak/VlogCraft/pull/27) continues joint export, playback and recovery qualification. Full-project HDR10+, consistent three-layer playback and long-session reliability remain open. [Inclusion and installer](docs/DEVELOPMENT_3_6_BASELINE.md) · [History and sync policy](docs/DEVELOPMENT_3_6_AUDIT.md).
 
@@ -62,6 +62,12 @@
 ## Milestone roadmap
 
 The completed rows identify development checkpoints. Release readiness is assessed separately.
+
+**December 4 decisions on draft #27.** The daily editing build remains #26. The verified camera exporter can overlap one indexed encode and its independent raster on eligible Windows systems. Keep the option off by default and keep two internal x265 pool workers as the default. The fixed 240-picture trial, sustained 360-picture extension, mixed camera-to-still restart and terminal seven pictures have independent delivery receipts. Verify longer representative cold intervals and remaining original scenes before a complete master. [Current convergence report](docs/phase3-upstream-convergence.md)
+
+- **3B playback.** The GPU trace bound a 65.089 ms bitstream-buffer acquisition to one decoder submission while the renderer waited for the shared device. Determine what earlier work the driver was waiting for. A positive repeatable result in both ordinary orders is required before the protected playback series, endurance and scrub/edit gates.
+- **3C reliability.** Keep generation-safe recovery and the per-window response subscription correction. Matched offline responses show an avoidable renderer memory cost. Continue attribution of residual growth after natural idle, physical device recovery in an authorized environment and the integrated editing soak after its playback prerequisites.
+- **After convergence.** Qualify the 60-second mixed delivery, longer camera-dominant sections, final assembly, disk headroom and restart. Preserve the established paths for normal editing, exact VFR source selection, HDR fallback and original-timeline audio. The remaining color, audio, timeline, consent-based AI and future device milestones are tracked below.
 
 **Current Phase 3 development decision, 3 December 2026.** Continue development on draft #27 and use the qualified #26 MSI for daily editing. Eight x265 workers cut the 127-picture repair-heavy cold export from 548.088 s to 424.391 s. The 240-picture camera shot with zero repairs took 356.432 s at two workers and 409.033 s at eight. All four outputs passed independent decoded-picture, HDR10+ and original-audio checks. Keep eight workers opt-in and measure further effect and repair workloads. Repeatable three-layer UHD60 playback and long-session stability remain open. [Current integrated qualification](docs/phase3-late-convergence.md) · [Earlier accepted tests and failures](docs/phase3-convergence-qualification.md).
 
