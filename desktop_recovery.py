@@ -4,6 +4,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 import base64,gzip,hashlib,json,logging,threading,time,shutil
 import project_store
+from webview_response_adapter import SUBSCRIPTION_WITNESS
 
 
 def close_owned_resources(event, steps):
@@ -243,7 +244,9 @@ class WindowsRecovery:
             self.detach()
             raise
         self.control=control
-        self.event('controller_attached',token=token,runtime_version=str(core.Environment.BrowserVersionString))
+        browser=getattr(self.window.native,'browser',None)
+        self.event('controller_attached',token=token,runtime_version=str(core.Environment.BrowserVersionString),
+                   response_subscription=getattr(browser,SUBSCRIPTION_WITNESS,None))
 
     def detach(self):
         self.token+=1

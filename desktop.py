@@ -15,6 +15,7 @@ from pathlib import Path
 import webview
 from webview.dom import DOMEventHandler
 from app_version import DAILY_NAME, DEVELOPMENT_NAME, DEVELOPMENT_MARKER
+from webview_response_adapter import configure_window, source_edge_overlay
 
 BUNDLE = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
 DEV_BUILD = getattr(sys, 'frozen', False) and (BUNDLE / DEVELOPMENT_MARKER).is_file()
@@ -22,12 +23,19 @@ APP_NAME = DEVELOPMENT_NAME if DEV_BUILD else DAILY_NAME
 APP_DATA = Path(os.environ.get('VLOGCRAFT_PREFERENCES_DIR', Path(os.getenv('LOCALAPPDATA', Path.home())) / APP_NAME))
 
 
-def run(project, *, explicit=True):
+def run(project, *, explicit=True, observe_web_responses=False):
+    with source_edge_overlay() as response_adapter_fallback:
+        return run_window(project, explicit, observe_web_responses, response_adapter_fallback)
+
+
+def run_window(project, explicit, observe_web_responses, response_adapter_fallback):
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('VlogCraft.Studio.Development' if DEV_BUILD else 'VlogCraft.Studio')
     project = project.resolve()
     cache = project.parent / (project.name + '.data')
     cache.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(filename=cache / 'studio.log', encoding='utf8', level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s')
+    if response_adapter_fallback:
+        logging.warning('Using original pywebview response events because %s', response_adapter_fallback)
     lock_file = (cache / 'editor.lock').open('a+b')
     lock_file.seek(0)
     try:
@@ -58,6 +66,7 @@ def run(project, *, explicit=True):
     recovery_bridge=RecoveryBridge()
     window = webview.create_window(APP_NAME + ' • ' + project.stem, url, width=1480,
                                    height=900, min_size=(960, 640), background_color='#111924',js_api=recovery_bridge)
+    configure_window(window, observe_web_responses=observe_web_responses)
     webview.settings['ALLOW_DOWNLOADS'] = True
     webview.settings['ALLOW_FILE_URLS'] = False
 
@@ -248,9 +257,12 @@ def run(project, *, explicit=True):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--project', type=Path, default=None)
+    parser.add_argument('--observe-web-responses', action='store_true',
+                        help='Keep WebView HTTP response events enabled for listeners added after startup')
     try:
-        selected = parser.parse_args().project
-        run(selected or APP_DATA / 'Projects' / 'My film.vlogcraft', explicit=selected is not None)
+        args = parser.parse_args()
+        run(args.project or APP_DATA / 'Projects' / 'My film.vlogcraft', explicit=args.project is not None,
+            observe_web_responses=args.observe_web_responses)
     except Exception as error:
         logging.exception('Studio startup')
         ctypes.windll.user32.MessageBoxW(0, str(error), 'VlogCraft Studio', 0x10)

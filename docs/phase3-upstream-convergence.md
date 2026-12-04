@@ -18,6 +18,10 @@ The Gyan shared SDK identifies FFmpeg commit `946fcce07b6dcd0331c8cc609192aeff5e
 
 The 6.2.1 wheel, the upstream source at `2fc63cd`, and the compiled Edge Chromium Python module inside the previous development executable agree. The LF-normalized source SHA-256 is `f3f9168ecb39f7447566112fd14c5ec55830eddf02053eafef0d86fac509a3a4`. Its wildcard request filter, requested event and response event are separate operations. The Studio checkout has no consumer for the wrapper's response event. WebView2Feedback #5138 describes renderer growth on Runtime 133 over a day. That report supplied a testable precondition for this workstation. [Wrapper initialization](https://github.com/r0x0r/pywebview/blob/2fc63cd/webview/platforms/edgechromium.py) · [Microsoft WebView2Feedback issue 5138](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5138).
 
+Studio's version-checked adapter omits the HTTP response subscription for its editor windows when they have no response listeners. It preserves the wildcard request filter, request handler, and delivery to listeners registered before initialization. Launch a window with `--observe-web-responses` to support a consumer registering later. Windows created by other pywebview callers retain their normal subscription. Recovery-created controls use their editor window's same setting. The `controller_attached` lifecycle event records `response_subscription` for each control.
+
+Source launches overlay the verified Python module from a temporary directory. They use the original wrapper if its version or source differs, or if the backend was already loaded. PyInstaller builds use an isolated copy of the exact pinned package, and `tests/verify_bundle.py` compares the bundled Edge module against the result of the same adapter. The distribution keeps the upstream license notices.
+
 ## Physical measurements on December 4
 
 | Frozen two-worker control | Request through publication | External verification | Minimum PSNR | Verified HDR10+ records | Original stereo samples per channel | Repaired slots |

@@ -52,23 +52,28 @@ class RecoveryTests(unittest.TestCase):
             return view
 
         first,second=control(),control()
-        form=SimpleNamespace(webview=first)
+        form=SimpleNamespace(webview=first,browser=SimpleNamespace(**{r.SUBSCRIPTION_WITNESS:False}))
         host=r.WindowsRecovery(SimpleNamespace(native=form),self.backend,self.root,'http://127.0.0.1/')
         events=[]
-        host.event=lambda name,**details:events.append(name)
+        host.event=lambda name,**details:events.append((name,details))
         host.attach()
         completed,=first.CoreWebView2.NavigationCompleted.handlers
         host.detach()
         # CLR dispatch can already hold a delegate which has since been removed.
         completed(None,SimpleNamespace(IsSuccess=True,NavigationId=1,WebErrorStatus='Ok'))
-        self.assertEqual(events,['controller_attached'])
+        self.assertEqual([name for name,_ in events],['controller_attached'])
+        self.assertIs(events[0][1]['response_subscription'],False)
         form.webview=second
+        form.browser=SimpleNamespace(**{r.SUBSCRIPTION_WITNESS:True})
         host.wait_for_controller(second)
         pending,=second.CoreWebView2InitializationCompleted.handlers
         host.detach()
         pending(second,SimpleNamespace(IsSuccess=True))
-        self.assertEqual(events,['controller_attached'])
+        self.assertEqual(len(events),1)
         self.assertFalse(second.CoreWebView2InitializationCompleted.handlers)
+        host.attach()
+        self.assertEqual(events[-1][0],'controller_attached')
+        self.assertIs(events[-1][1]['response_subscription'],True)
 
     def test_failed_initialization_detaches_once_and_ignores_late_delivery(self):
         callbacks=[]

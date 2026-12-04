@@ -9,12 +9,14 @@ import sys
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app_version import VERSION, DAILY_NAME, DEVELOPMENT_NAME, DEVELOPMENT_MARKER
+from webview_response_adapter import stage_build_package
 
 BUILD = ROOT / 'build'
 RELEASE = ROOT / 'release'
@@ -74,16 +76,21 @@ def build(wix,experimental_native=False,experimental_project_export=False,develo
                     shutil.copy2(original,dest)
     shutil.copy2(Path(sys.base_prefix)/'LICENSE.txt',notices/'Python-LICENSE.txt')
     engine = Path(shutil.which('ffmpeg')).parent
-    subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--noupx',
-                    '--log-level', 'WARN', '--onedir', '--windowed', '--name', 'VlogCraftStudio',
-                    '--icon', str(icon), '--version-file', str(executable_version(product_name)),
-                    '--add-data', 'web;web', '--add-data',str(notices)+';notices',
-                    '--add-data', str(engine / 'ffmpeg.exe') + ';engine',
-                    '--add-data', str(engine / 'ffprobe.exe') + ';engine',
-                    '--add-data', str(engine.parent / 'LICENSE') + ';engine',
-                    '--collect-data', 'webview', '--exclude-module', 'playwright',
-                    '--exclude-module', 'sitecustomize', '--exclude-module', 'benchmarks',
-                    '--exclude-module', 'tkinter', 'desktop.py'], check=True)
+    with TemporaryDirectory(prefix='studio-webview-', dir=BUILD) as directory:
+        overlay = Path(directory)
+        stage_build_package(overlay)
+        import_paths = [directory, *filter(None, [os.environ.get('PYTHONPATH')])]
+        environment = dict(os.environ, PYTHONPATH=os.pathsep.join(import_paths))
+        subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--noupx',
+                        '--log-level', 'WARN', '--onedir', '--windowed', '--name', 'VlogCraftStudio',
+                        '--paths', directory, '--icon', str(icon), '--version-file', str(executable_version(product_name)),
+                        '--add-data', 'web;web', '--add-data',str(notices)+';notices',
+                        '--add-data', str(engine / 'ffmpeg.exe') + ';engine',
+                        '--add-data', str(engine / 'ffprobe.exe') + ';engine',
+                        '--add-data', str(engine.parent / 'LICENSE') + ';engine',
+                        '--collect-data', 'webview', '--exclude-module', 'playwright',
+                        '--exclude-module', 'sitecustomize', '--exclude-module', 'benchmarks',
+                        '--exclude-module', 'tkinter', 'desktop.py'], check=True, env=environment)
     bundle = ROOT / 'dist' / 'VlogCraftStudio'
     upgrade = DEV_UPGRADE_CODE if development_channel else UPGRADE_CODE
     app_id = 'VlogCraft.Studio.Development' if development_channel else 'VlogCraft.Studio'
