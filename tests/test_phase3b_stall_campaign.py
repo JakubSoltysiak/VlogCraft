@@ -138,6 +138,31 @@ class PollingCampaignTests(unittest.TestCase):
             frozen = summarize_refill_attempt(results, {"trial": "historical", "arm": "R", "supervisor_exit": 0}, image)
             self.assertNotIn("effective_picture_handoff", frozen["controls"])
 
+    def test_matched_startup_receipt_distinguishes_ready_from_bounded_fallback(self):
+        _, environment = refill_plan("ordinary", "D", False)
+        image = {"comparison": "ordinary", "candidate_poll_policy": "source_first", "startup_readiness": {
+                     "browser_resource_sha256": "browser"},
+                 "diagnostic_worker_sha256": "worker", "physical_preview_px": [958, 539],
+                 "diagnostic_host_baseline": "cand4", "packages": {"cand4": BASELINES["cand4"]},
+                 "arm_environment": environment}
+        with TemporaryDirectory() as folder:
+            results = Path(folder)
+            for arm, outcome, pin, valid, covered in (
+                ("R", "unreported", "browser", True, None),
+                ("F", "ready", "browser", True, True),
+                ("F", "ready", "modified", False, True),
+                ("F", "timeout", "browser", True, False),
+            ):
+                with self.subTest(arm=arm, outcome=outcome, pin=pin):
+                    trial = f"{arm}-{outcome}-{pin}"
+                    path = results / trial
+                    path.mkdir()
+                    save(results / f"{trial}-conditions.json", {"startup_browser_resource_sha256": pin})
+                    save(path / "native-playback.json", {"startup_observation": {"transport_readiness": {"outcome": outcome}}})
+                    receipt = summarize_refill_attempt(results, {"trial": trial, "arm": arm, "supervisor_exit": 0}, image)
+                    self.assertIs(receipt["controls"]["matched_startup_contract"], valid)
+                    self.assertIs(receipt["performance_screens"].get("verified_startup_coverage"), covered)
+
     def test_interrupted_pair_exports_the_observed_attempt_without_paths(self):
         order, environment = refill_plan("poll-order", "D", legacy_refill_supported=True)
         with TemporaryDirectory() as folder:

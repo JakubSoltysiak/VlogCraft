@@ -6,15 +6,79 @@
 #include <set>
 struct CompletionStamps {
  int64_t generation=-1,sequenceEnd=0,pictureDeadline=0,draw=0,gpu=0,eos=0,drained=0,joined=0;
+ static int64_t microseconds(int64_t ticks){
+  static const int64_t frequency=[] {LARGE_INTEGER value;QueryPerformanceFrequency(&value);return value.QuadPart;}();
+  return ticks/frequency*1000000+(ticks%frequency)*1000000/frequency;
+ }
  static int64_t now(){
-  LARGE_INTEGER ticks,frequency;QueryPerformanceCounter(&ticks);QueryPerformanceFrequency(&frequency);
-  return ticks.QuadPart/frequency.QuadPart*1000000+(ticks.QuadPart%frequency.QuadPart)*1000000/frequency.QuadPart;
+  LARGE_INTEGER ticks;QueryPerformanceCounter(&ticks);return microseconds(ticks.QuadPart);
  }
  void json(std::ostream& out)const{
   out<<",\"completion_stamps_us\":{\"generation\":"<<generation<<",\"sequence_end_deadline_qpc\":"<<sequenceEnd
      <<",\"last_picture_deadline_qpc\":"<<pictureDeadline<<",\"final_draw_return_qpc\":"<<draw
      <<",\"final_gpu_observed_qpc\":"<<gpu<<",\"first_clock_eos_qpc\":"<<eos<<",\"gpu_drained_qpc\":"<<drained
      <<",\"producer_join_qpc\":"<<joined<<",\"status_write_qpc\":"<<now()<<"}";
+ }
+};
+struct StartupPreparation {
+ struct Presentation {
+  int64_t frame=-1,returnedQpc=0,refreshQpc=0;
+  UINT id=0;
+  void submitted(NativeDisplay* display,int64_t sequenceFrame){
+   if(frame>=0||!display||!display->wasVisible)return;
+   frame=sequenceFrame;returnedQpc=CompletionStamps::now();
+   if(FAILED(display->swap->GetLastPresentCount(&id)))id=0;
+  }
+  void observe(const NativeDisplay* display){
+   if(!refreshQpc&&id&&display->displayed==id&&display->displayedRefreshQpc)
+    refreshQpc=CompletionStamps::microseconds(display->displayedRefreshQpc);
+  }
+  void json(std::ostream& out)const{
+   out<<"{\"frame\":"<<frame<<",\"present_id\":"<<id<<",\"present_return_qpc_us\":"<<returnedQpc
+      <<",\"refresh_qpc_us\":"<<refreshQpc<<"}";
+  }
+ } paused,firstActive;
+ int64_t generation=-1,frame=-1,through=-1,pausedQpc=0,readyQpc=0;
+ int64_t cut=-1,throughCutFrame=-1,throughCutQpc=0,lastActivePresentQpc=0,maxActiveGapUs=0;
+ uint64_t baseSkips=0,throughCutSkips=0;
+ const char* state="unsupported";
+ void json(std::ostream& out)const{
+  out<<",\"startup_preparation\":{\"generation\":"<<generation<<",\"frame\":"<<frame
+     <<",\"through\":"<<through<<",\"state\":\""<<state<<"\",\"paused_complete_qpc_us\":"<<pausedQpc
+     <<",\"ready_qpc_us\":"<<readyQpc<<",\"first_backward_cut\":"<<cut
+     <<",\"through_cut_submitted_frame\":"<<throughCutFrame<<",\"through_cut_present_return_qpc_us\":"<<throughCutQpc
+     <<",\"through_cut_skips\":"<<throughCutSkips
+     <<",\"through_cut_max_active_present_return_gap_us\":"<<maxActiveGapUs<<",\"paused_presentation\":";
+  paused.json(out);out<<",\"first_advancing_presentation\":";firstActive.json(out);out<<"}";
+ }
+};
+struct VideoMemorySample {
+ HRESULT adapterResult=E_NOINTERFACE;
+ std::array<HRESULT,2> result{E_NOINTERFACE,E_NOINTERFACE};
+ std::array<DXGI_QUERY_VIDEO_MEMORY_INFO,2> info{};
+ int64_t qpc=0;
+ explicit VideoMemorySample(ID3D11Device* device){
+  Com<IDXGIDevice> dxgi;Com<IDXGIAdapter> adapter;Com<IDXGIAdapter3> budget;
+  adapterResult=device->QueryInterface(__uuidof(IDXGIDevice),(void**)dxgi.out());
+  if(SUCCEEDED(adapterResult))adapterResult=dxgi->GetAdapter(adapter.out());
+  if(SUCCEEDED(adapterResult))adapterResult=adapter->QueryInterface(__uuidof(IDXGIAdapter3),(void**)budget.out());
+  if(SUCCEEDED(adapterResult)){
+   result[0]=budget->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_LOCAL,&info[0]);
+   result[1]=budget->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL,&info[1]);
+  }
+  qpc=CompletionStamps::now();
+ }
+ void json(std::ostream& out)const{
+  out<<"{\"qpc_us\":"<<qpc<<",\"node_index\":0,\"adapter_hresult\":"<<(uint32_t)adapterResult;
+  for(size_t n=0;n<result.size();++n){
+   out<<",\""<<(n?"nonlocal":"local")<<"\":{\"hresult\":"<<(uint32_t)result[n];
+   if(SUCCEEDED(result[n])){
+    out<<",\"budget_bytes\":"<<info[n].Budget<<",\"usage_bytes\":"<<info[n].CurrentUsage
+       <<",\"available_for_reservation_bytes\":"<<info[n].AvailableForReservation<<",\"reservation_bytes\":"<<info[n].CurrentReservation;
+   }
+   out<<"}";
+  }
+  out<<"}";
  }
 };
 struct Reader {
@@ -35,6 +99,7 @@ int main(int argc,char** argv){
   if(const char* path=std::getenv("VLOGCRAFT_STALL_CAPTURE"))if(*path)flight=std::make_unique<StallWatch>(path);
   WatchThread renderLane(flight?0:-1);
   const bool traceCompletion=std::getenv("VLOGCRAFT_COMPLETION_TRACE")!=nullptr;
+  const char* budgetTrace=std::getenv("VLOGCRAFT_DXGI_BUDGET_TRACE");
   const char* noRefillHold=std::getenv("VLOGCRAFT_DIAGNOSTIC_NO_REFILL_HOLD");
   const bool deferRefill=!flight||!noRefillHold||std::strcmp(noRefillHold,"1")!=0;
   const char* legacyRefillHold=std::getenv("VLOGCRAFT_DIAGNOSTIC_LEGACY_REFILL_HOLD");
@@ -43,6 +108,7 @@ int main(int argc,char** argv){
   const bool eagerPolling=flight&&pollOverride&&std::strcmp(pollOverride,"1")==0;
   uint64_t combinedPollOpportunities=0,sourceWaitPollBypasses=0;
   CompletionStamps completion;
+  StartupPreparation startup;
   const char* tracePath=std::getenv("VLOGCRAFT_NATIVE_TRACE_FILE");
   std::unique_ptr<SourceTrace> trace;if(tracePath){trace=std::make_unique<SourceTrace>();sourceTrace=trace.get();}
   auto launch=Clock::now();av_log_set_level(AV_LOG_QUIET);Plan plan(filename);Renderer renderer(plan,parent,offscreen);Input input;DeadlineWait deadline(input.changed);
@@ -95,8 +161,12 @@ int main(int argc,char** argv){
    peakStandbyBytes=std::max(peakStandbyBytes,payload);
    peakReservedBytes=std::max(peakReservedBytes,reserved);
   };
+  auto observeStartupPresentation=[&]{
+   if(renderer.display){startup.paused.observe(renderer.display.get());startup.firstActive.observe(renderer.display.get());}
+  };
   auto report=[&](const char* event,int64_t frame){
    WatchStage status("write_status");SourceStage timer("status_report");observeStandby();if(renderer.display)renderer.display->stats();
+   observeStartupPresentation();
    size_t fenceLanes=0;
    if(useHandoff)for(const auto& lane:handoff.lanes)if(lane&&lane->usingFence())++fenceLanes;
    std::cout<<"{\"event\":\""<<event<<"\",\"sequence_frame\":"<<frame<<",\"generation\":"<<generation
@@ -118,9 +188,12 @@ int main(int argc,char** argv){
    if(renderer.display){std::cout<<",\"present_call\":";renderer.display->presentTime.json();std::cout<<",\"present_call_interval\":";renderer.display->presentIntervals.json();std::cout<<",\"playback_present_interval\":";renderer.display->playIntervals.json();}
    std::cout<<",\"source_selection\":";selectTime.json();std::cout<<",\"wake_overshoot\":";deadline.overshoot.json();std::cout<<"},\"high_resolution_wait\":"<<(deadline.timer?"true":"false")<<",\"decoder_statistics\":[";bool dc=false;
    for(auto& entry:producers){auto& p=*entry.second;std::lock_guard<std::mutex> lock(p.guard);if(dc)std::cout<<",";dc=true;
-    std::cout<<"{\"decoded_frames\":"<<p.decoded<<",\"decode_wall_seconds\":"<<p.decodedSeconds<<",\"seeks\":"<<p.seeks<<",\"queued_frames\":"<<p.queue.size()<<",\"warm_cache_frames\":"<<p.warm.size()<<",\"warm_cache_hits\":"<<p.warmHits<<",\"deferred_refills\":"<<p.deferredRefills<<",\"early_rewinds\":"<<p.earlyRewinds<<",\"adopted_rewinds\":"<<p.adoptedRewinds<<",\"rewind_tail_hits\":"<<p.tailHits<<",\"peak_queue_plus_tail\":"<<p.peakCombinedQueue<<",\"warm_budget_frames\":"<<p.warmBudget<<",\"decoder_threads\":"<<p.codecThreads<<",\"active_thread_type\":"<<p.threadType<<",\"hardware_pool_frames\":"<<p.poolFrames<<"}";}
+    std::cout<<"{\"decoded_frames\":"<<p.decoded<<",\"decode_wall_seconds\":"<<p.decodedSeconds<<",\"seeks\":"<<p.seeks<<",\"queued_frames\":"<<p.queue.size()<<",\"warm_cache_frames\":"<<p.warm.size()<<",\"warm_cache_hits\":"<<p.warmHits<<",\"warm_rewind_hits\":"<<p.warmRewindHits<<",\"deferred_refills\":"<<p.deferredRefills<<",\"early_rewinds\":"<<p.earlyRewinds<<",\"adopted_rewinds\":"<<p.adoptedRewinds<<",\"rewind_tail_hits\":"<<p.tailHits<<",\"peak_queue_plus_tail\":"<<p.peakCombinedQueue<<",\"warm_budget_frames\":"<<p.warmBudget<<",\"decoder_threads\":"<<p.codecThreads<<",\"active_thread_type\":"<<p.threadType<<",\"hardware_pool_frames\":"<<p.poolFrames
+     <<",\"timer_refill_waits\":"<<p.timerRefillWaits<<",\"cv_refill_waits\":"<<p.cvRefillWaits<<",\"refill_expiry_delay\":";
+    p.refillExpiryDelay.json();std::cout<<"}";}
    std::cout<<"]";input.clockStats();std::cout<<",\"retained_surface_views\":"<<renderer.textures.views.size()<<",\"retained_texture_pools\":"<<renderer.textures.pools.size()<<",\"retained_texture_estimated_MiB\":"<<renderer.textures.estimatedBytes()/1048576.;
    if(traceCompletion&&(completion.draw||completion.eos))completion.json(std::cout);
+   startup.json(std::cout);
    std::cout<<"}"<<std::endl;
   };
   // Prepare unseen sources only after an exact paused picture has been
@@ -179,6 +252,34 @@ int main(int argc,char** argv){
     }
    }
   };
+  auto prepareStartup=[&](int64_t frame,int64_t epoch){
+   const bool newAnchor=startup.generation!=epoch||startup.frame!=frame;
+   if(newAnchor){
+    startup={};startup.generation=epoch;startup.frame=frame;startup.through=frame;
+   }
+   const bool firstCompletion=!startup.pausedQpc;
+   if(firstCompletion){
+    startup.pausedQpc=CompletionStamps::now();
+    if(limit||software||useHandoff||selected.size()<2)return true;
+    startup.through=std::min(frame+2,plan.end-1);
+    for(auto& c:plan.clips)if(c.position>frame)startup.through=std::min(startup.through,c.position-1);
+    for(auto& entry:selected)startup.through=std::min(startup.through,entry.first->end-1);
+    if(startup.through==frame)return true;
+    startup.state="pending";
+   }else if(std::strcmp(startup.state,"pending")!=0)return false;
+   bool pending=false;
+   for(auto& entry:selected){
+    const auto& c=*entry.first;
+    auto& p=*producers.at(c.asset);
+    const auto coverage=p.startupCoverage(c,plan.sourceTick(c,frame),plan.sourceTick(c,startup.through));
+    if(coverage==StartupCoverage::unavailable){startup.state="unavailable";return true;}
+    pending|=coverage==StartupCoverage::pending;
+   }
+   const auto now=CompletionStamps::now();
+   if(!pending){startup.state="ready";startup.readyQpc=now;return true;}
+   if(now-startup.pausedQpc>=100000){startup.state="expired";return true;}
+   return firstCompletion;
+  };
   while(!input.stop){
    double loopGap=seconds(lastLoop)*1000;lastLoop=Clock::now();
    {WatchStage stage("dispatch_messages");MSG message;while(PeekMessageW(&message,nullptr,0,0,PM_REMOVE)){TranslateMessage(&message);DispatchMessageW(&message);}}
@@ -213,8 +314,11 @@ int main(int argc,char** argv){
    // Publish the completed paused target once per generation. Playback keeps
    // its regular status cadence, and an older GPU submission cannot answer a seek.
    if(!playing&&ready&&drawnGeneration==epoch&&previous==frame&&
-      renderer.completedGeneration==epoch&&renderer.completedFrame==frame&&reportedPausedGeneration!=epoch){
-    report("status",frame);lastReport=Clock::now();reportedPausedGeneration=epoch;
+      renderer.completedGeneration==epoch&&renderer.completedFrame==frame&&input.stillPaused(epoch)){
+    const bool startupChanged=prepareStartup(frame,epoch);
+    if(reportedPausedGeneration!=epoch||startupChanged){
+     report("status",frame);lastReport=Clock::now();reportedPausedGeneration=epoch;
+    }
    }
    if(!limit&&!playing&&reportedPausedGeneration==epoch&&previous==frame)prepareWhilePaused(frame);
    if(playing&&drawnGeneration==epoch&&frame<previous){clockHolds++;frame=previous;}
@@ -333,7 +437,7 @@ int main(int argc,char** argv){
     auto index=watchIndex++;
     auto* picture=flight?observed.at(index):nullptr;
     try{SourceStage timer("select_picture");f=p.at(*c,frame,epoch,tick,available,coordinateRefill&&deferRefill,picture,
-          coordinateRefill&&!legacyRefill?&refillWindow:nullptr);}
+          coordinateRefill&&!legacyRefill?&refillWindow:nullptr,playing&&!software&&!useHandoff);}
     catch(const std::runtime_error&){
      if(!retryOnFailure.erase(c->asset))throw;
      if(picture)picture[12]=(int64_t)PictureReason::replaced;
@@ -381,6 +485,24 @@ int main(int argc,char** argv){
    if(flight&&retireWithDraw&&renderer.submitted!=renderer.completed)combinedPollOpportunities++;
    {SourceStage timer("draw_and_present");renderer.draw(*slot,plan,frame,generation,selected,playing,retireWithDraw,
       useHandoff?&handoff.pictures:nullptr);}
+   if(!limit&&!software&&!useHandoff&&renderer.display){
+    if(!playing&&(startup.generation!=epoch||startup.frame!=frame)){
+     startup={};startup.generation=epoch;startup.frame=startup.through=frame;
+     for(const auto& rewind:rewinds)if(rewind.second->position>frame&&
+       (startup.cut<0||rewind.second->position<startup.cut))startup.cut=rewind.second->position;
+     startup.paused.submitted(renderer.display.get(),frame);
+     startup.baseSkips=skipped;
+    }else if(playing&&startup.generation==epoch&&frame>startup.frame&&frame>previous){
+     startup.firstActive.submitted(renderer.display.get(),frame);
+     if(startup.cut>=0&&!startup.throughCutQpc){
+      const auto now=CompletionStamps::now();
+      if(startup.lastActivePresentQpc)startup.maxActiveGapUs=std::max(startup.maxActiveGapUs,now-startup.lastActivePresentQpc);
+      startup.lastActivePresentQpc=now;
+      if(frame>=startup.cut){startup.throughCutFrame=frame;startup.throughCutQpc=now;startup.throughCutSkips=skipped-startup.baseSkips;}
+     }
+    }
+    observeStartupPresentation();
+   }
    if(handoffTrace)handoffTrace->add("draw",0,-1,generation,frame);
    selectedForDrawnFrame=true;retrySharedPicture=false;
    if(useHandoff&&!selected.empty())++handoffDraws;
@@ -402,8 +524,16 @@ int main(int argc,char** argv){
     if(!completion.drained)completion.drained=CompletionStamps::now();
    }
   }
+  std::unique_ptr<VideoMemorySample> drainingBudget;
+  if(budgetTrace&&*budgetTrace)drainingBudget=std::make_unique<VideoMemorySample>(renderer.device);
   report("closed",previous);
   selected.clear();if(flight)watchSelected(selected);producers.clear();
+  if(drainingBudget){
+   handoff.trim({});renderer.textures.clear();
+   VideoMemorySample settled(renderer.device);
+   std::ofstream out(std::filesystem::u8path(budgetTrace));
+   if(out){out<<"{\"after_gpu_drain\":";drainingBudget->json(out);out<<",\"after_producer_join\":";settled.json(out);out<<"}\n";}
+  }
   if(traceCompletion&&completion.draw){
    completion.joined=CompletionStamps::now();
    std::cout<<"{\"event\":\"completion_diagnostic\",\"generation\":"<<completion.generation;

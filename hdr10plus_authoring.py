@@ -1,6 +1,7 @@
 """Whole-picture ST 2094-40 version-1 statistics for a decoded PQ master."""
 from contextlib import ExitStack, contextmanager
 import subprocess
+import worker_process
 import tempfile
 
 import numpy as np
@@ -89,7 +90,7 @@ def decoded_frames(path, width, height, cancelled, owns_process=lambda _:None, *
     with ExitStack() as stack:
         errors = stack.enter_context(tempfile.TemporaryFile())
         reader, writer = stack.enter_context(output_pipe()) if output_pipe else (None, subprocess.PIPE)
-        process = stack.enter_context(subprocess.Popen(
+        process = stack.enter_context(worker_process.popen(
             args, stdout=writer, stderr=errors, creationflags=CREATE_FLAGS))
         if reader is None:
             reader = process.stdout

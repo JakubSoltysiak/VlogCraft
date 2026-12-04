@@ -17,6 +17,13 @@ def prepare_still_command(command, state, start, end, work):
     count = last - first
     if count < 2 or not constant_still(flat, first, last, rate):
         return command
+    return hold_quantized_picture(command, count, rate, work)
+
+
+def hold_quantized_picture(command, count, rate, work):
+    """Repeat the completed managed picture using the caller's validated static interval."""
+    if count == 1:
+        return command
     index = command.index("-/filter_complex") + 1
     graph = Path(command[index])
     output = graph.read_text(encoding="utf-8").rstrip()
@@ -32,11 +39,17 @@ def prepare_still_command(command, state, start, end, work):
 
 
 def constant_still(flat, first, last, fps):
+    return constant_still_clip(flat, first, last, fps) is not None
+
+
+def constant_still_clip(flat, first, last, fps):
     active, _ = render_engine.active_clips(flat, float(first/fps), float(last/fps))
     if len(active) != 1 or timeline_transitions.present(flat):
-        return False
+        return None
     _, clip = active[0]
-    return (clip["kind"] == "image" and not hdr_layers.still_needs_frame_clock(clip)
+    if (clip["kind"] == "image" and not hdr_layers.still_needs_frame_clock(clip)
             and all(key=="volume" or not keys for key,keys in clip.get("keys",{}).items())
             and timing.frame_at(clip["position"],fps) <= first
-            and timing.frame_at(render_engine.clip_finish(clip),fps) >= last)
+            and timing.frame_at(render_engine.clip_finish(clip),fps) >= last):
+        return clip
+    return None

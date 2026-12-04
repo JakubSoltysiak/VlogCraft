@@ -1,0 +1,563 @@
+{
+  "ntfs-control": {
+    "check_passed": true,
+    "source_sha256": {
+      "preview_cache.py": "cb82f5c3cbc64b593aaa151d8b85d69eda433acfd1c5c1349397d676a47aa718",
+      "preview_dependencies.py": "b3a6ac8ac628229ed530eaaa64af76a4407a946751294ecdd7244f835111f4c4",
+      "server.py": "3ab0ef654fb100bd1f0f67fc74dcdb3dcfcf401b181b16707fa72cc26aa05603",
+      "render_engine.py": "df0b31c9ad435dec8d7107ade14abe282f5ea53d42425e35c2224f7b5b529586"
+    },
+    "mp4_publication_attempts": [
+      {
+        "temporary_chars": 226,
+        "final_chars": 268,
+        "temporary_directory_prefix": "range",
+        "destination_extended": false
+      }
+    ],
+    "owned_child_survivors": [],
+    "status": "error",
+    "remaining_cache_entries": []
+  },
+  "ntfs-candidate": {
+    "check_passed": true,
+    "source_sha256": {
+      "preview_cache.py": "18bbad70b958f58596b515301f8a6ff5809c1533f0d9d2f578a5a25be9b79641",
+      "preview_dependencies.py": "e86b28836b3d07de4caee6fbded82690b1ee31697b6bddbaae0ae0c8b6771eb7",
+      "server.py": "9c8d7f05e26af2f40b67e0867dec64bcbad3faf46a3491e0e197169b268f9ed1",
+      "render_engine.py": "6220d8cca4c86b0c9f6678ffd4313e034b3fb33ff8878f02f405eebac64846f8"
+    },
+    "mp4_publication_attempts": [
+      {
+        "temporary_chars": 228,
+        "final_chars": 268,
+        "temporary_directory_prefix": "publish",
+        "destination_extended": true
+      }
+    ],
+    "owned_child_survivors": [],
+    "status": "ready",
+    "loopback_reads": {
+      "full": 200,
+      "partial": 206,
+      "movie_bytes": 15260,
+      "movie_sha256": "d7d806e55143b76f90c0131c852ae42558084262f8ec7502ef527471ed1d8e87"
+    },
+    "disk_reopen": {
+      "hits": 1,
+      "misses": 0,
+      "diskHits": 1,
+      "invalidated": 0,
+      "evicted": 0
+    },
+    "media": {
+      "width": 320,
+      "height": 180,
+      "video_frames": 12,
+      "video_time_base": "1/120000",
+      "video_pts": [
+        0,
+        5000,
+        10000,
+        15000,
+        20000,
+        25000,
+        30000,
+        35000,
+        40000,
+        45000,
+        50000,
+        55000
+      ],
+      "audio_codec": "aac",
+      "audio_time_base": "1/48000",
+      "audio_duration_ts": 24000,
+      "audio_sample_rate": 48000,
+      "first_audio_pts": -1024,
+      "first_audio_side_data": [
+        {
+          "side_data_type": "Skip Samples",
+          "skip_samples": 1024,
+          "discard_padding": 0,
+          "skip_reason": 0,
+          "discard_reason": 0
+        }
+      ]
+    },
+    "remaining_cache_entries": [
+      ".json",
+      ".mp4"
+    ]
+  },
+  "ntfs-exact": {
+    "check_passed": true,
+    "source_sha256": {
+      "preview_cache.py": "18bbad70b958f58596b515301f8a6ff5809c1533f0d9d2f578a5a25be9b79641",
+      "preview_dependencies.py": "e86b28836b3d07de4caee6fbded82690b1ee31697b6bddbaae0ae0c8b6771eb7",
+      "server.py": "9c8d7f05e26af2f40b67e0867dec64bcbad3faf46a3491e0e197169b268f9ed1",
+      "render_engine.py": "6220d8cca4c86b0c9f6678ffd4313e034b3fb33ff8878f02f405eebac64846f8"
+    },
+    "mp4_publication_attempts": [
+      {
+        "temporary_chars": 226,
+        "final_chars": 268,
+        "temporary_directory_prefix": "range",
+        "destination_extended": true
+      }
+    ],
+    "owned_child_survivors": [],
+    "status": "ready",
+    "loopback_reads": {
+      "full": 200,
+      "partial": 206,
+      "movie_bytes": 15260,
+      "movie_sha256": "d7d806e55143b76f90c0131c852ae42558084262f8ec7502ef527471ed1d8e87"
+    },
+    "disk_reopen": {
+      "hits": 1,
+      "misses": 0,
+      "diskHits": 1,
+      "invalidated": 0,
+      "evicted": 0
+    },
+    "media": {
+      "width": 320,
+      "height": 180,
+      "video_frames": 12,
+      "video_time_base": "1/120000",
+      "video_pts": [
+        0,
+        5000,
+        10000,
+        15000,
+        20000,
+        25000,
+        30000,
+        35000,
+        40000,
+        45000,
+        50000,
+        55000
+      ],
+      "audio_codec": "aac",
+      "audio_time_base": "1/48000",
+      "audio_duration_ts": 24000,
+      "audio_sample_rate": 48000,
+      "first_audio_pts": -1024,
+      "first_audio_side_data": [
+        {
+          "side_data_type": "Skip Samples",
+          "skip_samples": 1024,
+          "discard_padding": 0,
+          "skip_reason": 0,
+          "discard_reason": 0
+        }
+      ]
+    },
+    "remaining_cache_entries": [
+      ".json",
+      ".mp4"
+    ]
+  },
+  "b2-editing/editing": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": []
+  },
+  "b2-editing/long-project": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": []
+  },
+  "b2-editing/reopen": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": []
+  },
+  "b2-ui-monitor/session": {
+    "at_original_cleanup_deadline": 2,
+    "survivors": 0,
+    "forced_roles": {
+      "msedgewebview2.exe": 2
+    },
+    "browser_shutdown": []
+  },
+  "b2-workspace/reopened": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": []
+  },
+  "b2-workspace/session": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": []
+  },
+  "close-control1/session": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": []
+  },
+  "close-dispose1/session": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "close-pcm1/session": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": []
+  },
+  "fallback-runtime/installed": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "final-edit-flow/editing": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "final-edit-flow/long-project": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "final-edit-flow/reopen": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      },
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "final-malta-visible/session": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "final-workspaces/reopened": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "final-workspaces/session": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "focus-fixed/host": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "focus-frozen-host/host": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": []
+  },
+  "focus-old/host": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "geometry": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "integration-fallback/installed": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "mix48/installed": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "mix48-runtime/installed": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "ordinary-1-edit-fix": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "ordinary-1-reference": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "ownership-memory": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "ownership-memory-focus": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "resume-after/host": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "resume-before/host": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  },
+  "webview": {
+    "at_original_cleanup_deadline": 0,
+    "survivors": 0,
+    "forced_roles": {},
+    "browser_shutdown": [
+      {
+        "event": "browser_exited",
+        "kind": "Normal",
+        "closing": true
+      },
+      {
+        "event": "webview_disposed_before_exit",
+        "browser_released": true
+      }
+    ]
+  }
+}

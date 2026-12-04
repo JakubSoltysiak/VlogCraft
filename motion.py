@@ -3,6 +3,7 @@ import math
 import subprocess
 import tempfile
 from pathlib import Path
+import worker_process
 
 import cv2
 import numpy as np
@@ -15,7 +16,7 @@ def sample_frames(asset, clip, fps, cancelled):
          '-t',str(clip['end']-clip['start']),'-an','-vf',f'fps={fps},scale={width}:{height},format=gray',
          '-f','rawvideo','-pix_fmt','gray','pipe:1']
     with tempfile.TemporaryFile() as errors:
-        with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=errors,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
+        with worker_process.popen(cmd,stdout=subprocess.PIPE,stderr=errors,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
             try:
                 while not cancelled():
                     data=proc.stdout.read(width*height)

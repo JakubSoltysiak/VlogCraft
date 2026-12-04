@@ -14,17 +14,28 @@ from pathlib import Path
 
 import webview
 from webview.dom import DOMEventHandler
+from app_version import DAILY_NAME, DEVELOPMENT_NAME, DEVELOPMENT_MARKER
+from webview_response_adapter import configure_window, source_edge_overlay
 
-APP_DATA = Path(os.environ.get('VLOGCRAFT_PREFERENCES_DIR', Path(os.getenv('LOCALAPPDATA', Path.home())) / 'VlogCraft Studio'))
 BUNDLE = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
+DEV_BUILD = getattr(sys, 'frozen', False) and (BUNDLE / DEVELOPMENT_MARKER).is_file()
+APP_NAME = DEVELOPMENT_NAME if DEV_BUILD else DAILY_NAME
+APP_DATA = Path(os.environ.get('VLOGCRAFT_PREFERENCES_DIR', Path(os.getenv('LOCALAPPDATA', Path.home())) / APP_NAME))
 
 
-def run(project, *, explicit=True):
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('VlogCraft.Studio')
+def run(project, *, explicit=True, observe_web_responses=False):
+    with source_edge_overlay() as response_adapter_fallback:
+        return run_window(project, explicit, observe_web_responses, response_adapter_fallback)
+
+
+def run_window(project, explicit, observe_web_responses, response_adapter_fallback):
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('VlogCraft.Studio.Development' if DEV_BUILD else 'VlogCraft.Studio')
     project = project.resolve()
     cache = project.parent / (project.name + '.data')
     cache.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(filename=cache / 'studio.log', encoding='utf8', level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s')
+    if response_adapter_fallback:
+        logging.warning('Using original pywebview response events because %s', response_adapter_fallback)
     lock_file = (cache / 'editor.lock').open('a+b')
     lock_file.seek(0)
     try:
@@ -53,8 +64,9 @@ def run(project, *, explicit=True):
     url = f'http://127.0.0.1:{http.server_port}/'
     from desktop_recovery import RecoveryBridge,WindowsRecovery
     recovery_bridge=RecoveryBridge()
-    window = webview.create_window('VlogCraft Studio • ' + project.stem, url, width=1480,
+    window = webview.create_window(APP_NAME + ' • ' + project.stem, url, width=1480,
                                    height=900, min_size=(960, 640), background_color='#111924',js_api=recovery_bridge)
+    configure_window(window, observe_web_responses=observe_web_responses)
     webview.settings['ALLOW_DOWNLOADS'] = True
     webview.settings['ALLOW_FILE_URLS'] = False
 
@@ -196,12 +208,12 @@ def run(project, *, explicit=True):
                 busy = any(job['status'] == 'rendering' for job in server.JOBS.values())
             if busy and not window.create_confirmation_dialog('Background work', 'Stop active jobs and close this project?'):
                 return
-            allow_close.set();recovery.model.closing=True
+            allow_close.set();recovery.release_view()
             window.destroy()
         except Exception:
             logging.exception('Closing project')
             if window.create_confirmation_dialog('Close project', 'The editor could not confirm its save. Close anyway?'):
-                allow_close.set();recovery.model.closing=True
+                allow_close.set();recovery.release_view()
                 window.destroy()
         finally:
             closing.release()
@@ -221,39 +233,36 @@ def run(project, *, explicit=True):
                       icon=str(BUNDLE / 'web/branding/vlogcraft-approved.ico'))
     finally:
         import audio_cache
-        recovery.close()
-        def close_step(owner,action):
-            recovery.event('cleanup_begin',owner=owner)
-            try:action()
-            except Exception as error:
-                recovery.event('cleanup_failed',owner=owner,exception_type=type(error).__name__);raise
-            recovery.event('cleanup_end',owner=owner)
-        close_step('native',server.NATIVE_PLAYBACK.close)
-        close_step('diagnostics',server.PERFORMANCE_DIAGNOSTICS.close)
-        close_step('audio_cache',audio_cache.cancel)
-        close_step('frame_index',server.FRAME_INDEX.close)
-        close_step('hdr10plus_index',server.HDR10PLUS_INDEX.close)
-        close_step('program_preview',server.PROGRAM_PREVIEW.close)
-        with server.JOB_LOCK:
-            server.PROXY_QUEUE.clear()
-            for key, process in server.CURRENT_PROCESS.items():
-                server.CANCEL[key].set()
-                if process and process.poll() is None:
-                    process.terminate()
-        if server.NATIVE_EXPORT_THREAD:
-            close_step('native_project_export',lambda:server.NATIVE_EXPORT_THREAD.join(timeout=10))
-        close_step('http_listener',http.shutdown)
-        close_step('http_connections',http.server_close)
-        close_step('cache_workers',lambda:server.CACHE_WORKERS.shutdown(wait=True,cancel_futures=True))
-        close_step('project_lock',lock_file.close)
+        from desktop_recovery import close_owned_resources
+        def release_project():
+            if server.EXPORT_THREAD and server.EXPORT_THREAD.is_alive():
+                # The OS also releases this lock if the entire host exits.
+                def release_after_export():
+                    server.EXPORT_THREAD.join()
+                    lock_file.close()
+                threading.Thread(target=release_after_export, daemon=True).start()
+                raise TimeoutError('Project lock retained for the draining export')
+            lock_file.close()
+        close_owned_resources(recovery.event, [
+            ('recovery', recovery.close), ('background_jobs', server.stop_background_jobs),
+            ('native', server.NATIVE_PLAYBACK.close), ('diagnostics', server.PERFORMANCE_DIAGNOSTICS.close),
+            ('audio_cache', audio_cache.cancel), ('frame_index', server.FRAME_INDEX.close),
+            ('hdr10plus_index', server.HDR10PLUS_INDEX.close), ('program_preview', server.PROGRAM_PREVIEW.close),
+            ('http_listener', http.shutdown), ('http_connections', http.server_close),
+            ('cache_workers', lambda: server.CACHE_WORKERS.shutdown(wait=True,cancel_futures=True)),
+            ('project_lock', release_project),
+        ])
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--project', type=Path, default=None)
+    parser.add_argument('--observe-web-responses', action='store_true',
+                        help='Keep WebView HTTP response events enabled for listeners added after startup')
     try:
-        selected = parser.parse_args().project
-        run(selected or APP_DATA / 'Projects' / 'My film.vlogcraft', explicit=selected is not None)
+        args = parser.parse_args()
+        run(args.project or APP_DATA / 'Projects' / 'My film.vlogcraft', explicit=args.project is not None,
+            observe_web_responses=args.observe_web_responses)
     except Exception as error:
         logging.exception('Studio startup')
         ctypes.windll.user32.MessageBoxW(0, str(error), 'VlogCraft Studio', 0x10)

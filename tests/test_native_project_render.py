@@ -21,6 +21,31 @@ from test_hdr_color import project
 from test_timeline_transitions import settings
 
 
+class NativeReceiptTests(unittest.TestCase):
+    def test_long_diagnostics_do_not_start_a_receipt_mid_line(self):
+        real = {'wall_ms': 16, 'samples': [{'work_ms': 10}, {'work_ms': 20}]}
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / 'native.log'
+            with log.open('wb') as stream:
+                stream.write(b'x' * (2 * 65536) + b'{"wall_ms":0,"samples":[]}\r\n')
+                stream.write(json.dumps(real, separators=(',', ':')).encode())
+            result = native.collect(log)
+            self.assertEqual(result, {'wall_ms': 16, 'frames': 2, 'work_ms': {
+                'median': 15.0, 'p95': 19.5, 'p99': 19.9, 'maximum': 20.0}})
+
+    def test_complete_native_receipts_can_exceed_a_diagnostic_read(self):
+        receipt = json.dumps({'wall_ms': 10, 'samples': [{'work_ms': 1}] * 8192},
+                             separators=(',', ':'))
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / 'native.log'
+            log.write_text(receipt + '\n', encoding='utf8')
+            self.assertEqual(native.collect(log)['frames'], 8192)
+            with log.open('a', encoding='utf8') as stream:
+                stream.write('warning\n' + receipt)
+            with self.assertRaises(native.NativeFailure):
+                native.collect(log)
+
+
 class ProjectRenderTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

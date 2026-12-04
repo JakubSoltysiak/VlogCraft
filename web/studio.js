@@ -122,6 +122,16 @@ async function openExport(){
   $('exportWorkflow').value='render';
   $('nativeProjectExport').hidden=true;
   $('useNativeProjectExport').checked=false;
+  $('checkpointExport').checked=false;
+  $('checkpointPool').value='2';
+  $('checkpointRasterOverlap').checked=false;
+  $('checkpointExport').onchange=updateExportWorkflow;
+  $('checkpointRange').checked=false;
+  $('checkpointRange').onchange=updateExportWorkflow;
+  $('checkpointFirst').value='0';
+  $('checkpointLast').value='';
+  $('resumeRender').hidden=true;
+  $('resumeRender').onclick=resumeCheckpointExport;
   $('nativeProjectPolicy').value='master';
   $('nativeProjectPolicy').onchange=updateExportWorkflow;
   $('comparisonMaster').value='';
@@ -174,8 +184,13 @@ async function openExport(){
     choice.value=available[out.encoder]?out.encoder:'libx264';
     if(!choice.value)choice.selectedIndex=0;
     if(state.output.color?.output==='hdr10')choice.value='libx265';
-    $('startRender').disabled=!choice.value || jobs.export.status==='rendering';
-    if(jobs.export.status==='interrupted')paintExportJob(jobs.export);
+    const job=jobs.export,rendering=job.status==='rendering';
+    $('startRender').disabled=!choice.value||rendering;
+    $('cancelRender').hidden=!rendering;
+    if(rendering){
+      paintExportJob(job);
+      if(renderPoll===null)beginJobPoll('export');
+    }else if(job.status==='interrupted'||(job.resumable&&['cancelled','error'].includes(job.status)))paintExportJob(job);
   }catch(error){toast('Encoder check failed: '+error.message,true);}
   finally{updateExportWorkflow();}
 }
@@ -188,7 +203,14 @@ function updateExportWorkflow(){
   $('exportRenderSettings').hidden=preserving;
   $('exportCopyRequirements').hidden=!preserving;
   $('exportMasterRequirements').hidden=!master;
-  $('nativeProjectExport').hidden=mode!=='hdr10plus-master'||!workflow.dataset.nativeProjectAvailable;
+  const checkpoint=mode==='hdr10plus-master'&&$('checkpointExport').checked;
+  $('checkpointExportRow').hidden=mode!=='hdr10plus-master';
+  $('checkpointExportNote').hidden=!checkpoint;
+  $('checkpointPoolRow').hidden=!checkpoint;
+  $('checkpointRasterOverlapRow').hidden=!checkpoint||!workflow.dataset.nativeProjectAvailable;
+  $('checkpointRangeOption').hidden=!checkpoint;
+  $('checkpointRangeFields').hidden=!checkpoint||!$('checkpointRange').checked;
+  $('nativeProjectExport').hidden=mode!=='hdr10plus-master'||checkpoint||!workflow.dataset.nativeProjectAvailable;
   const native=$('useNativeProjectExport').checked;
   const first=$('nativeProjectPolicy').value==='first';
   const mixed=$('nativeProjectPolicy').value==='mixed';

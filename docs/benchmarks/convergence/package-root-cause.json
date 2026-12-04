@@ -1,0 +1,364 @@
+{
+  "source_head": "5616257c1c1ea95eaf2833c8bf4a31ee476b5fe6",
+  "native_inputs": "90c2ed1d7d82dcf6e0306ba49e06427416db7513b8317570105fbd403368eb6e",
+  "seconds": 93.932,
+  "msi_sha256": "4fee9e62763b65a8b3f41986c25e5a8ef8360b24d32e29e93d467b9d8374f138",
+  "msi_bytes": 286417495,
+  "installed_exe_sha256": "b2f5b9bfb3bdca480b11941de51e9daf4451d853057bf6afcc07de9e6569481c",
+  "installed_playback_worker": "859252e3a671a72106d3fca1c5eb06c80a09cd6ff37f5174d3df72ace6324329",
+  "installed_project_worker": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+  "administrative_extraction": true,
+  "bundle_checks": {
+    "qa_modules_excluded": true,
+    "approved_brand_assets": true,
+    "approved_exe_icon": true,
+    "app_version": true,
+    "server": true,
+    "export_scratch": true,
+    "render_engine": true,
+    "color_management": true,
+    "hdr_render": true,
+    "hdr_layers": true,
+    "hdr10plus_index": true,
+    "hdr10plus_export": true,
+    "hdr10plus_bitstream": true,
+    "hdr10plus_authoring": true,
+    "hdr10plus_fast": true,
+    "hdr10plus_master": true,
+    "native_project_plan": true,
+    "native_project_render": true,
+    "native_project_verification": true,
+    "native_source_seek": true,
+    "export_jobs": true,
+    "proxy_clock": true,
+    "mixed_project_delivery": true,
+    "mixed_export": true,
+    "export_raster_options": true,
+    "main10_quality": true,
+    "original_timeline_audio": true,
+    "preview_cache": true,
+    "preview_dependencies": true,
+    "source_frames": true,
+    "timing": true,
+    "timeline_transitions": true,
+    "project_store": true,
+    "editor_preferences": true,
+    "project_history": true,
+    "desktop_projects": true,
+    "animation": true,
+    "sequences": true,
+    "video_effects": true,
+    "grading": true,
+    "audio_cache": true,
+    "audio_edit": true,
+    "waveform": true,
+    "motion": true,
+    "review_packet": true,
+    "timeline_proposal": true,
+    "ai_bridge": true,
+    "encoders": true,
+    "native_plan": true,
+    "native_playback": true,
+    "performance_profile": true,
+    "desktop_recovery": true,
+    "desktop": true,
+    "web": true,
+    "native_runtime": true,
+    "installed_native_runtime": true,
+    "installed_icon": true,
+    "installed_executable": true,
+    "installed_web": true
+  },
+  "development_only": true,
+  "frozen_control_worker": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+  "fixture_source_sha256": [
+    "f01cba9e1248df7233d7481068e1301cf596886d1e9e5fe1f9062b9a03c92c2c",
+    "ed5ece8d6004038652118a00df194effe8d9b3082fbd1ef028601d6907ac0020"
+  ],
+  "run_order": [
+    {
+      "label": "smoke",
+      "distinct_fps": 58.997440795638305,
+      "skips": 35,
+      "playback_intervals_ms": {
+        "count": 3563,
+        "mean_ms": 16.8307,
+        "p50_upper_ms": 16.7,
+        "p95_upper_ms": 17.8,
+        "p99_upper_ms": 18.7,
+        "max_ms": 430.212,
+        "overflow_100ms": 2
+      },
+      "final": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "working_set_MiB": 3986.4,
+      "surface_px": [
+        1562,
+        878
+      ],
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "conditions": {
+        "minimum_fps": false,
+        "skips_under_30": false,
+        "gap_at_most_100ms": false,
+        "clock_and_drain": true,
+        "zero_underruns": true,
+        "zero_frontend_errors": true,
+        "AC": true,
+        "visible": true,
+        "zero_processes": true,
+        "ordinary_worker": true
+      },
+      "passed": false,
+      "native_warm_hits": [
+        39,
+        39,
+        39
+      ],
+      "worker": "859252e3a671a72106d3fca1c5eb06c80a09cd6ff37f5174d3df72ace6324329",
+      "host": "b2f5b9bfb3bdca480b11941de51e9daf4451d853057bf6afcc07de9e6569481c",
+      "layers": 3,
+      "switch_sources": false,
+      "seconds": 60.0,
+      "status_skip_changes": [
+        {
+          "by_sequence_frame": 65,
+          "skipped_total": 35,
+          "source_wait_count": 424,
+          "gpu_wait_count": 0
+        }
+      ],
+      "raw_report_sha256": "f07269ab835bc9acc8337b369e011783bc9b348f153e100d04d1ba8e78320823",
+      "controlled_supervisor": {
+        "Windows_job": true,
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "unrelated_processes_targeted": 0,
+        "forced_member_roles": {},
+        "visible_terminal_windows_before": 0,
+        "owned_visible_terminal_windows_at_cleanup": 0,
+        "visible_terminal_windows_after": 0,
+        "new_visible_terminal_windows_after": 0,
+        "diagnostic_failure_type": null,
+        "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+      },
+      "fixture_hashes": [
+        "b9afde2760e3fdbcc551d0f15563e3cd2f88f5ea96d5484d91b39c7bfb5a8b8c",
+        "135a23fe7a9160719d52c0048b0da5c5023dddef1f965b3a9f79db34c8361d9f",
+        "9e5eb133025e13f751ff7094868d6cfca64611c7d6f65569c4f9c6de0fead75a"
+      ],
+      "fixed_small_layout": false,
+      "frontend_focused_samples": [
+        {
+          "seconds": 0.36069999999925495,
+          "focused": true
+        }
+      ],
+      "display_layout": {
+        "window_dpi": 168,
+        "native_client_width": 2880,
+        "native_client_height": 1676,
+        "method": "Measured native client and matching CDP DPR",
+        "device_pixel_ratio": 1.75,
+        "css_width": 1646,
+        "css_height": 958
+      }
+    },
+    {
+      "label": "frozen-layout",
+      "distinct_fps": 59.23537937507688,
+      "skips": 27,
+      "playback_intervals_ms": {
+        "count": 3571,
+        "mean_ms": 16.7928,
+        "p50_upper_ms": 16.7,
+        "p95_upper_ms": 17.8,
+        "p99_upper_ms": 19,
+        "max_ms": 273.17,
+        "overflow_100ms": 2
+      },
+      "final": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "working_set_MiB": 3979.3,
+      "surface_px": [
+        1562,
+        878
+      ],
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "conditions": {
+        "minimum_fps": false,
+        "skips_under_30": true,
+        "gap_at_most_100ms": false,
+        "clock_and_drain": true,
+        "zero_underruns": true,
+        "zero_frontend_errors": true,
+        "AC": true,
+        "visible": true,
+        "zero_processes": true,
+        "ordinary_worker": true
+      },
+      "passed": false,
+      "native_warm_hits": [
+        null,
+        null,
+        null
+      ],
+      "worker": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "host": "b2f5b9bfb3bdca480b11941de51e9daf4451d853057bf6afcc07de9e6569481c",
+      "layers": 3,
+      "switch_sources": false,
+      "seconds": 60.0,
+      "status_skip_changes": [
+        {
+          "by_sequence_frame": 58,
+          "skipped_total": 27,
+          "source_wait_count": 297,
+          "gpu_wait_count": 0
+        }
+      ],
+      "raw_report_sha256": "e81f6dccd3057f1c9de36840c845118d3045d8a03340ee69948cabcebb25cb97",
+      "controlled_supervisor": {
+        "Windows_job": true,
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "unrelated_processes_targeted": 0,
+        "forced_member_roles": {},
+        "visible_terminal_windows_before": 0,
+        "owned_visible_terminal_windows_at_cleanup": 0,
+        "visible_terminal_windows_after": 0,
+        "new_visible_terminal_windows_after": 0,
+        "diagnostic_failure_type": null,
+        "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+      },
+      "fixture_hashes": [
+        "b9afde2760e3fdbcc551d0f15563e3cd2f88f5ea96d5484d91b39c7bfb5a8b8c",
+        "135a23fe7a9160719d52c0048b0da5c5023dddef1f965b3a9f79db34c8361d9f",
+        "9e5eb133025e13f751ff7094868d6cfca64611c7d6f65569c4f9c6de0fead75a"
+      ],
+      "fixed_small_layout": false,
+      "frontend_focused_samples": [
+        {
+          "seconds": 0.08420000000018626,
+          "focused": true
+        }
+      ],
+      "display_layout": {
+        "window_dpi": 168,
+        "native_client_width": 2880,
+        "native_client_height": 1676,
+        "method": "Measured native client and matching CDP DPR",
+        "device_pixel_ratio": 1.75,
+        "css_width": 1646,
+        "css_height": 958
+      }
+    },
+    {
+      "label": "repeat-layout",
+      "distinct_fps": 59.569733674615,
+      "skips": 1,
+      "playback_intervals_ms": {
+        "count": 3597,
+        "mean_ms": 16.6728,
+        "p50_upper_ms": 16.7,
+        "p95_upper_ms": 17.9,
+        "p99_upper_ms": 19.1,
+        "max_ms": 39.4887,
+        "overflow_100ms": 0
+      },
+      "final": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "working_set_MiB": 3678.7,
+      "surface_px": [
+        1562,
+        878
+      ],
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "conditions": {
+        "minimum_fps": true,
+        "skips_under_30": true,
+        "gap_at_most_100ms": true,
+        "clock_and_drain": true,
+        "zero_underruns": true,
+        "zero_frontend_errors": true,
+        "AC": true,
+        "visible": true,
+        "zero_processes": true,
+        "ordinary_worker": true
+      },
+      "passed": true,
+      "native_warm_hits": [
+        37,
+        39,
+        39
+      ],
+      "worker": "859252e3a671a72106d3fca1c5eb06c80a09cd6ff37f5174d3df72ace6324329",
+      "host": "b2f5b9bfb3bdca480b11941de51e9daf4451d853057bf6afcc07de9e6569481c",
+      "layers": 3,
+      "switch_sources": false,
+      "seconds": 60.0,
+      "status_skip_changes": [
+        {
+          "by_sequence_frame": 871,
+          "skipped_total": 1,
+          "source_wait_count": 159,
+          "gpu_wait_count": 0
+        }
+      ],
+      "raw_report_sha256": "464039118c851f34b813322b8654de84c53be5c4b2c92e2864f12cfa2ab04bf1",
+      "controlled_supervisor": {
+        "Windows_job": true,
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "unrelated_processes_targeted": 0,
+        "forced_member_roles": {},
+        "visible_terminal_windows_before": 0,
+        "owned_visible_terminal_windows_at_cleanup": 0,
+        "visible_terminal_windows_after": 0,
+        "new_visible_terminal_windows_after": 0,
+        "diagnostic_failure_type": null,
+        "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+      },
+      "fixture_hashes": [
+        "b9afde2760e3fdbcc551d0f15563e3cd2f88f5ea96d5484d91b39c7bfb5a8b8c",
+        "135a23fe7a9160719d52c0048b0da5c5023dddef1f965b3a9f79db34c8361d9f",
+        "9e5eb133025e13f751ff7094868d6cfca64611c7d6f65569c4f9c6de0fead75a"
+      ],
+      "fixed_small_layout": false,
+      "frontend_focused_samples": [
+        {
+          "seconds": 0.20220000000018626,
+          "focused": true
+        }
+      ],
+      "display_layout": {
+        "window_dpi": 168,
+        "native_client_width": 2880,
+        "native_client_height": 1676,
+        "method": "Measured native client and matching CDP DPR",
+        "device_pixel_ratio": 1.75,
+        "css_width": 1646,
+        "css_height": 958
+      }
+    }
+  ],
+  "scope": "All trials used the same administratively extracted packaged host and protected synthetic UHD60 sources on AC with a visible preview. Frozen-layout substitutes only the earlier worker in a copy. Every attempted arm is retained. The protected short target uses a 356 by 200 physical preview. Actual-layout runs separately qualify their recorded physical geometry.",
+  "no_system_install_or_daily_msi_replacement": true
+}

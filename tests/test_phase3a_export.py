@@ -253,7 +253,7 @@ class ExportPolicyTests(unittest.TestCase):
             target=root/"received"
             video_command=["ffmpeg","-/filter_complex",str(root/"hdr_graph_clip.txt"),"-map","[finished]",
                            "-an","-frames:v","4","-c:v","libx265",str(target)]
-            spawn=subprocess.Popen
+            spawn=renderer.worker_process.popen
             reader=("import os,sys; data=b''\n"
                     "if os.name=='nt':\n"
                     " import msvcrt; msvcrt.setmode(0,os.O_BINARY)\n"
@@ -270,7 +270,7 @@ class ExportPolicyTests(unittest.TestCase):
                 return spawn(command,**kwargs)
 
             for trailing in (b"",b"x"):
-                with self.subTest(trailing=trailing),patch.object(renderer.subprocess,"Popen",side_effect=subprocess_for_test):
+                with self.subTest(trailing=trailing),patch.object(renderer.worker_process,"popen",side_effect=subprocess_for_test):
                     receipt={"wall_ms":1,"samples":[{}]*4}
                     child=(f"import sys; sys.stdout.buffer.write({payload+trailing!r}); "
                            f"sys.stderr.write({json.dumps(receipt)!r})")

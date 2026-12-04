@@ -1,0 +1,143 @@
+{
+  "preview_start": {
+    "fault": "Pause an earlier original-media plan compilation. Select the native engine, wait for the replacement picture and PCM queue, then release the paused start.",
+    "control_commit": "1f70613e11cbb41be4343bad4578618332c76931",
+    "change_commit": "df79f7be301cccde39e9750e2e172a9dc77c27c2",
+    "unit_before": {
+      "exit": 1,
+      "seconds": 0.54
+    },
+    "unit_after": {
+      "exit": 0,
+      "seconds": 0.395
+    },
+    "positive_controls_rejected": [
+      {
+        "reason": "642 was an unsupported width; the rejected preparation did not reach worker publication. Replaced with supported 640 and asserted the exact supersession response.",
+        "control": {
+          "controller_sha256": "f24b6ab033ad224f947cf28fee2be9e7f488755da48eef153e4953ca1f8327b2",
+          "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+          "delayed_start_accepted": false,
+          "front_end_generation": 3,
+          "backend_generation": 3,
+          "workers_after_overlap": 1,
+          "replacement": {
+            "frame": 34,
+            "picture_generation": 3,
+            "samples": 30848,
+            "audio_generation": 3,
+            "underruns": 0
+          },
+          "workers_after_stop": 0,
+          "frontend_errors": 0,
+          "exit": 0,
+          "owned_after_session": 0,
+          "seconds": 8.86
+        },
+        "candidate": {
+          "controller_sha256": "1b5ddd2a0b86223c63fc739fefdab96abd0084c3d36cc60efc8d03987d5357d9",
+          "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+          "delayed_start_accepted": false,
+          "front_end_generation": 3,
+          "backend_generation": 3,
+          "workers_after_overlap": 1,
+          "replacement": {
+            "frame": 30,
+            "picture_generation": 3,
+            "samples": 27264,
+            "audio_generation": 3,
+            "underruns": 0
+          },
+          "workers_after_stop": 0,
+          "frontend_errors": 0,
+          "exit": 0,
+          "owned_after_session": 0,
+          "seconds": 6.439
+        }
+      }
+    ],
+    "control": {
+      "controller_sha256": "f24b6ab033ad224f947cf28fee2be9e7f488755da48eef153e4953ca1f8327b2",
+      "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "delayed_start_accepted": true,
+      "obsolete_preparation": false,
+      "front_end_generation": 3,
+      "backend_generation": 4,
+      "workers_after_overlap": 2,
+      "workers_after_stop": 1,
+      "frontend_errors": 0,
+      "exit": 1,
+      "owned_after_session": 0,
+      "seconds": 5.637
+    },
+    "corrected": {
+      "controller_sha256": "1b5ddd2a0b86223c63fc739fefdab96abd0084c3d36cc60efc8d03987d5357d9",
+      "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "delayed_start_accepted": false,
+      "obsolete_preparation": true,
+      "front_end_generation": 3,
+      "backend_generation": 3,
+      "workers_after_overlap": 1,
+      "replacement": {
+        "frame": 34,
+        "picture_generation": 3,
+        "samples": 29824,
+        "audio_generation": 3,
+        "underruns": 0
+      },
+      "workers_after_stop": 0,
+      "frontend_errors": 0,
+      "exit": 0,
+      "owned_after_session": 0,
+      "seconds": 6.196
+    }
+  },
+  "export_child": {
+    "control_commit": "1f70613e11cbb41be4343bad4578618332c76931",
+    "change_commit": "d177ceaaf7d3cfa18a953d4599a7bb56dbc53b34",
+    "unit_before": {
+      "exit": 1,
+      "seconds": 1.352
+    },
+    "unit_after": {
+      "exit": 0,
+      "seconds": 0.438
+    },
+    "fault": "Launch a real child with a delayed file write; cancel in the ownership gap before Popen returns to ProjectVideo. Check for late side effects and an independent retry.",
+    "control": {
+      "module_sha256": "640c0af46b755185c69eb3201960c66aab8f03fcd67948e6e341e6fd16e6c10c",
+      "reported": "returned normally",
+      "late_side_effect": true,
+      "retry_ok": true,
+      "old_master_unchanged": true,
+      "owned_children": 1,
+      "still_alive_after_context": 0,
+      "seconds": 1.0597
+    },
+    "corrected": {
+      "module_sha256": "e5f8107a8fe6a74a01a1dd7305cb2936783cf8071420e8a4002f18db6db756e5",
+      "reported": "The native export was cancelled or timed out",
+      "late_side_effect": false,
+      "retry_ok": true,
+      "old_master_unchanged": true,
+      "owned_children": 1,
+      "still_alive_after_context": 0,
+      "seconds": 0.1128
+    },
+    "memory_method": "Single fresh Python parent per trial. A real child writes 512 64-KiB blocks to stderr. Tracemalloc instruments only parent allocations during ProjectVideo.run. Wall and heap do not represent total editor memory or endurance.",
+    "parent_heap_control": {
+      "stderr_bytes_written": 33554432,
+      "parent_traced_peak_bytes": 34625324,
+      "parent_traced_current_bytes": 1684,
+      "elapsed_seconds": 0.1085,
+      "reaped": true
+    },
+    "parent_heap_corrected": {
+      "stderr_bytes_written": 33554432,
+      "parent_traced_peak_bytes": 5730,
+      "parent_traced_current_bytes": 1620,
+      "elapsed_seconds": 0.0451,
+      "reaped": true
+    }
+  }
+}

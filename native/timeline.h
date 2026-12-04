@@ -1,5 +1,6 @@
 #pragma once
 #include "telemetry.h"
+#include "timing_wait.h"
 #include <algorithm>
 #include <atomic>
 #include <condition_variable>
@@ -81,12 +82,14 @@ struct RefillWindow {
  Clock::time_point observedAt;
  int64_t clockUs,frameDueUs,periodUs;
 };
+enum class StartupCoverage {pending, ready, unavailable};
 struct Producer {
  WatchLease watch;
  const int watchSourceId,watchDecoderId;
  SourceTrace::Context request;
  std::mutex guard;std::condition_variable changed;std::deque<Frame> queue;Frame current;
- std::vector<Frame> warm;size_t warmBudget=0;int64_t warmTarget=INT64_MIN;uint64_t warmHits=0;
+ std::vector<Frame> warm;size_t warmBudget=0;int64_t warmTarget=INT64_MIN;uint64_t warmHits=0;uint64_t warmRewindHits=0;
+ int64_t priorDecodedPTS=AV_NOPTS_VALUE;bool ambiguousWarmWindow=false;
  std::thread worker;std::atomic<bool> stop{false};bool eof=false;std::string failure;
  int64_t epoch=0,workerEpoch=-1,seekTick=0,wantedPTS=0;size_t peak=0;double decodedSeconds=0;uint64_t decoded=0,seeks=0;
  uint64_t surfacePoolBytes=0;int poolFrames=0,codecThreads=0,threadType=0;
@@ -96,6 +99,9 @@ struct Producer {
  uint64_t deferredRefills=0;
  WatchTuple<7>::Values refillEdge{};
  Clock::time_point refillDeadline=Clock::time_point::max();
+ RefillExpiryWait refillWait;
+ Distribution refillExpiryDelay;
+ uint64_t timerRefillWaits=0,cvRefillWaits=0;
  int64_t lastTimedRefillFrame=-1,lastTimedRefillGeneration=-1;
  ID3D11Texture2D* lastPool=nullptr;
  int64_t requestedTick=0;AVRational requestedBase{1,1};
@@ -130,7 +136,7 @@ struct Producer {
  void setRefillLocked(bool hold,int reason){
   if(hold==holdRefill)return;
   holdRefill=hold;
-  if(!hold)refillDeadline=Clock::time_point::max();
+  if(!hold){refillDeadline=Clock::time_point::max();refillWait.wake();}
   if(!stallWatch||watch.lane<0)return;
   auto now=stallWatch->now();
   if(hold)refillEdge={now,0,0,wantedPTS,queue.back()->best_effort_timestamp,epoch,refillEdge[6]+1};
@@ -153,7 +159,7 @@ struct Producer {
     auto* hd=static_cast<AVD3D11VADeviceContext*>(reinterpret_cast<AVHWDeviceContext*>(local.ref->data)->hwctx);
     hd->BindFlags|=D3D11_BIND_SHADER_RESOURCE;
    }
-   decoder=std::make_unique<Decoder>(clip->path,local.ref?local.ref:device,!software,extraHardwareFrames+(int)warmBudget,&reservation,cancel);
+   decoder=std::make_unique<Decoder>(clip->path,local.ref?local.ref:device,!software,extraHardwareFrames+(int)warmBudget,&reservation,cancel,warmBudget!=0);
    auto* stream=decoder->file->streams[decoder->stream];
    auto* parameters=stream->codecpar;
    auto* matrix=av_packet_side_data_get(parameters->coded_side_data,parameters->nb_coded_side_data,AV_PKT_DATA_DISPLAYMATRIX);
@@ -191,6 +197,8 @@ struct Producer {
  std::deque<Frame> cutTail;
  const Clip* cutOld=nullptr;
  const Clip* cutNext=nullptr;
+ const Clip* adoptedCut=nullptr;
+ int64_t adoptedGeneration=-1;
  int64_t cutGeneration=-1,tailFirstFrame=-1;
  int64_t tailWatchFirstFrame=-1;
  std::array<int64_t,maxRewindLead> tailWatchSuccessors{};
@@ -203,10 +211,11 @@ struct Producer {
  }
  void resetLocked(int64_t tick,AVRational sourceBase){
   setRefillLocked(false,3);lastTimedRefillFrame=lastTimedRefillGeneration=-1;
+  adoptedCut=nullptr;priorDecodedPTS=AV_NOPTS_VALUE;
   epoch++;requestedTick=tick;requestedBase=sourceBase;
   if(opened){
    seekTick=streamTick(tick,sourceBase);wantedPTS=seekTick+origin;
-   if(warmTarget!=seekTick){warm.clear();warmTarget=seekTick;}
+   if(warmTarget!=seekTick){warm.clear();warmTarget=seekTick;ambiguousWarmWindow=false;}
   }
   queue.clear();current.reset();eof=false;watchQueueLocked();changed.notify_all();
  }
@@ -268,7 +277,8 @@ struct Producer {
   WatchStage stage("adopt_rewind");
   std::lock_guard<std::mutex> lock(guard);
   if(cutNext!=&requested||cutGeneration!=transportGeneration)return false;
-  clearCutLocked();adoptedRewinds++;watchQueueLocked();changed.notify_one();return true;
+  clearCutLocked();adoptedCut=&requested;adoptedGeneration=transportGeneration;
+  adoptedRewinds++;watchQueueLocked();changed.notify_one();return true;
  }
  // Returns zero if retaining this decoder could overlap differently sized
  // pools or a currently running format negotiation. Its active budget is unchanged.
@@ -288,12 +298,20 @@ struct Producer {
      std::unique_lock<std::mutex> lock(guard,std::defer_lock);
      {WatchStage stage("producer_guard");lock.lock();}
      while(!stop&&workerEpoch==epoch){
-      if(holdRefill&&refillDeadline!=Clock::time_point::max()&&Clock::now()>=refillDeadline){
-       setRefillLocked(false,6);watchQueueLocked();
+      if(holdRefill&&refillDeadline!=Clock::time_point::max()){
+       const auto now=Clock::now();
+       if(now>=refillDeadline){
+        refillExpiryDelay.add(std::chrono::duration<double,std::milli>(now-refillDeadline).count());
+        setRefillLocked(false,6);watchQueueLocked();
+       }
       }
       if(!eof&&!holdRefill&&queue.size()+cutTail.size()<4)break;
       if(holdRefill&&refillDeadline!=Clock::time_point::max()){
-       WatchStage stage("refill_deferred");changed.wait_until(lock,refillDeadline);
+       WatchStage stage("refill_deferred");
+       if(refillWait.wait(lock,refillDeadline))++timerRefillWaits;
+       else if(!stop&&workerEpoch==epoch&&holdRefill&&refillDeadline!=Clock::time_point::max()){
+        ++cvRefillWaits;changed.wait_until(lock,refillDeadline);
+       }
       }else{
        WatchStage stage(eof?"producer_eof":queue.size()+cutTail.size()>=4?"queue_full":"refill_deferred");changed.wait(lock);
       }
@@ -315,6 +333,12 @@ struct Producer {
     if(!ok){eof=true;setRefillLocked(false,5);}
     else{
      if(frame->best_effort_timestamp==AV_NOPTS_VALUE)throw std::runtime_error("Missing source presentation timestamp");
+     const auto pts=frame->best_effort_timestamp;
+     // Two different pictures can occupy the same tick. The warm cache keeps
+     // increasing timestamps, while live selection consumes every tied floor.
+     if(pts==priorDecodedPTS&&!warm.empty()&&pts>=warm.front()->best_effort_timestamp&&
+        pts<=warm.back()->best_effort_timestamp)ambiguousWarmWindow=true;
+     priorDecodedPTS=pts;
      if(frame->format==AV_PIX_FMT_D3D11&&lastPool!=(ID3D11Texture2D*)frame->data[0]){
       if(lastPool)singlePool=false;lastPool=(ID3D11Texture2D*)frame->data[0];
       D3D11_TEXTURE2D_DESC desc{};
@@ -339,6 +363,25 @@ struct Producer {
   WatchStage stage("release_refill");
   std::lock_guard<std::mutex> lock(guard);
   if(holdRefill){setRefillLocked(false,2);watchQueueLocked();changed.notify_one();}
+ }
+ // Prove the existing paused floor and the contiguous source interval through
+ // the last requested tick. All pictures stay in presentation order and under
+ // the original budget. A full queue can lack enough proof at high source rates.
+ StartupCoverage startupCoverage(const Clip& clip,int64_t first,int64_t through){
+  std::lock_guard<std::mutex> lock(guard);
+  if(stop||!failure.empty()||cutNext)return StartupCoverage::unavailable;
+  if(!opened||epoch!=workerEpoch)return StartupCoverage::pending;
+  const auto start=streamTick(first,clip.timebase)+origin;
+  const auto end=streamTick(through,clip.timebase)+origin;
+  bool floor=current&&current->best_effort_timestamp<=start;
+  for(const auto& picture:queue){
+   const auto pts=picture->best_effort_timestamp;
+   if(pts<=start)floor=true;
+   if(pts>end&&floor)return StartupCoverage::ready;
+  }
+  if(eof&&floor)return StartupCoverage::ready;
+  if(eof||queue.size()+cutTail.size()>=4)return StartupCoverage::unavailable;
+  return StartupCoverage::pending;
  }
  // Snapshot existing decoded references without consuming a successor or
  // changing the producer's target, epoch, queue or refill deadline.
@@ -369,7 +412,7 @@ struct Producer {
  // Returns the source picture whose half-open PTS interval contains the target.
  // Selection paths in the recorder are unavailable, live, warm and outgoing.
  Frame at(const Clip& clip,int64_t frame,int64_t transportGeneration,int64_t tick,bool& ready,bool coordinateRefill,
-          int64_t* observation=nullptr,const RefillWindow* window=nullptr){
+          int64_t* observation=nullptr,const RefillWindow* window=nullptr,bool warmAtRewind=false){
   WatchStage stage("select_picture");
   auto sourceBase=clip.timebase;
   auto entered=observation?stallWatch->now():0;
@@ -437,11 +480,23 @@ struct Producer {
   // installing a finite deadline so it can switch to the timed CV wait.
   if(!holdRefill||notifyDeadline)changed.notify_one();
   watchQueueLocked();
-  if(!ready&&warm.size()>1){
+  const bool preferWarm=ready&&warmAtRewind&&adoptedCut==&clip&&adoptedGeneration==transportGeneration&&
+                        frame==clip.position&&epoch==workerEpoch&&singlePool&&!queue.empty();
+  if((!ready||preferWarm)&&!ambiguousWarmWindow&&warm.size()>1){
    for(size_t i=1;i<warm.size();i++)if(warm[i-1]->best_effort_timestamp<=target&&target<warm[i]->best_effort_timestamp){
+    // The existing cache owns the exact decoded key picture. Prefer that surface
+    // only at the adopted cut and only when both PTS bounds agree with live decode.
+    if(preferWarm){
+     const auto& floor=warm[i-1];const auto& successor=warm[i];
+     if(floor==current||floor->best_effort_timestamp!=current->best_effort_timestamp||
+        successor->best_effort_timestamp!=queue.front()->best_effort_timestamp||
+        !(floor->flags&AV_FRAME_FLAG_KEY)||!(current->flags&AV_FRAME_FLAG_KEY)||
+        floor->format!=AV_PIX_FMT_D3D11||current->format!=AV_PIX_FMT_D3D11||
+        !floor->data[0]||floor->data[0]!=current->data[0]||!KeySample::matches(floor.get(),current.get()))break;
+    }
     watchSelection(watch.lane,frame,transportGeneration,target,warm[i-1]->best_effort_timestamp,warm[i]->best_effort_timestamp,2);
     record(target,warm[i-1]->best_effort_timestamp,warm[i]->best_effort_timestamp,PictureReason::warm);
-    ready=true;warmHits++;return warm[i-1];
+    ready=true;warmHits++;if(preferWarm)warmRewindHits++;return warm[i-1];
    }
   }
   if(stallWatch&&watch.lane>=0){

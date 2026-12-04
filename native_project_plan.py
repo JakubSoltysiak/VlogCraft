@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import struct
 import subprocess
+import worker_process
 from time import monotonic
 
 import numpy as np
@@ -229,8 +230,8 @@ def write_plan(path,program):
 def run_capture(command,timeout=90,*,cancelled=lambda:False,cwd=None):
     args = [str(value) for value in command]
     deadline = monotonic()+timeout
-    with subprocess.Popen(args,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-                          cwd=cwd,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as process:
+    with worker_process.popen(args,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                              cwd=cwd,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0)) as process:
         try:
             while not cancelled() and monotonic()<deadline:
                 try:

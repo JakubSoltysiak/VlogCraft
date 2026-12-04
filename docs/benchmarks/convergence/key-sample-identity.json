@@ -1,0 +1,92 @@
+{
+  "before": {
+    "worker_build": "859252e3a671a72106d3fca1c5eb06c80a09cd6ff37f5174d3df72ace6324329",
+    "probe": "4cfa5a7ea6637f69965f11eb312ddb98c36c64adeac2fa55052f343c8499c182",
+    "generated_source": "61a31f2e5be4f3e23a5b64cec9d366f23bccea2386e107628ee44a61b07523c7",
+    "packet_positions": [
+      598,
+      5717
+    ],
+    "pts": [
+      0,
+      0
+    ],
+    "both_key": true,
+    "live_sha256": "c22aa2f90c5d11b23d575e87439c6446ec3b14993b7b39fd1f2b85f2e353cb28",
+    "selected_sha256": "905e717679af89ffbbd46ef2180b22a39a0cde9ff1aa7890f0e30f3074473116"
+  },
+  "revised_build": {
+    "head_at_build": "5616257c1c1ea95eaf2833c8bf4a31ee476b5fe6",
+    "native_build_inputs_sha256": "c079bf93ef78cb8c8f56fa7ecaca4fbd94080a480dee2dfabc6775dec8b93564",
+    "toolchain_archive_sha256": {
+      "zig": "b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e",
+      "ffmpeg-shared": "4d2060a8b34a940aa47d785142055bb92a63053781e55f2ace4546edd519a8f5"
+    },
+    "worker": {
+      "bytes": 1204736,
+      "sha256": "bbd0b29f9fd21fa8e57f0a27e86f45181630dfd0fd7918b5fbe003dfe889156a",
+      "machine": "AMD64"
+    }
+  },
+  "tests": {
+    "native_inputs": "c079bf93ef78cb8c8f56fa7ecaca4fbd94080a480dee2dfabc6775dec8b93564",
+    "candidate_patch_sha256": null,
+    "probe_sha256": "40848d537c6527ddd1dad42197cb68142e68177b222c0e38386e35fee1177a73",
+    "cases": [
+      {
+        "fixture": "nv12",
+        "format": "nv12",
+        "color": "SDR",
+        "source_sha256": "b9afde2760e3fdbcc551d0f15563e3cd2f88f5ea96d5484d91b39c7bfb5a8b8c",
+        "picture_sha256": "5fe2d73e48e5e2e6c2d45f043dddf88b6ad0113476d416c61c76f32fa135c94c",
+        "bytes": 460800,
+        "exact_warm_hit": true,
+        "different_successor_clip_and_generation_rejected": true
+      },
+      {
+        "fixture": "p010",
+        "format": "p010",
+        "color": "SDR",
+        "source_sha256": "ad72fab6c4e8bf6e94f00e9939b6c9a165ef903daebb3e73eff8984a229b2df6",
+        "picture_sha256": "c5e6480b6f81818a0af03ab8f4023ac94a169f2a8918356f5c9483ac93361c6c",
+        "bytes": 460800,
+        "exact_warm_hit": true,
+        "different_successor_clip_and_generation_rejected": true
+      },
+      {
+        "fixture": "duplicate",
+        "format": "nv12",
+        "color": "SDR",
+        "source_sha256": "b07df252abe18fd4d531260f7aa217652b237fcc771de834e17ca4dffc78f450",
+        "picture_sha256": "c22aa2f90c5d11b23d575e87439c6446ec3b14993b7b39fd1f2b85f2e353cb28",
+        "bytes": 460800,
+        "exact_warm_hit": false,
+        "different_successor_clip_and_generation_rejected": true
+      }
+    ]
+  },
+  "parity": [
+    {
+      "format": "nv12",
+      "color": "SDR",
+      "matched_draws": 6,
+      "bytes_per_draw": 460800,
+      "last_pts": 512,
+      "fallbacks": 0
+    },
+    {
+      "format": "p010",
+      "color": "SDR",
+      "matched_draws": 6,
+      "bytes_per_draw": 460800,
+      "last_pts": 1001,
+      "fallbacks": 0
+    }
+  ],
+  "matrix_wall": {
+    "exit": 0,
+    "seconds": 37.076
+  },
+  "package_before_revision": "package-root-cause.json",
+  "scope": "The historical worker, direct readback probe and generated key-picture collision show that two floors with one tick and the same successor can have different pixels. The two generated Matroska files have different container hashes. The independently decoded images and live FP16 truth are identical. In the revised MOV/MP4 path the retained and newly decoded progressive key frames must match source sample position, byte size, original PTS and DTS. An unproved packet identity leaves the live selected floor in use. A repeated timestamp in the cached window excludes that window from substitution."
+}

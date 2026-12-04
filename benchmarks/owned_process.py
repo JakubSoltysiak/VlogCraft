@@ -57,7 +57,10 @@ def hide_console_children():
     subprocess.Popen = HiddenPopen
 
 class ProcessScope:
-    def __init__(self):
+    def __init__(self, *, process_memory_bytes=None):
+        if process_memory_bytes is not None and (os.name != 'nt' or type(process_memory_bytes) is not int
+                                                or not 0 < process_memory_bytes <= ct.c_size_t(-1).value):
+            raise ValueError('A positive per-process commit limit requires a Windows job')
         self.processes = []
         self.closed = False
         self.report = None
@@ -86,6 +89,9 @@ class ProcessScope:
             self.job = k.CreateJobObjectW(None,None)
             if not self.job: raise ct.WinError(ct.get_last_error())
             info = Extended(); info.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if process_memory_bytes is not None:
+                info.basic.flags |= 0x100  # JOB_OBJECT_LIMIT_PROCESS_MEMORY
+                info.process_memory = process_memory_bytes
             if not k.SetInformationJobObject(self.job,9,ct.byref(info),ct.sizeof(info)):
                 error = ct.WinError(ct.get_last_error()); k.CloseHandle(self.job); self.job = None; raise error
 

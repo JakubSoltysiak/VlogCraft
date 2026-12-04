@@ -77,6 +77,19 @@
     <div class="export-settings"><label for="exportWorkflow">DELIVERY<select id="exportWorkflow"><option value="render">Standard SDR or HDR10</option><option value="hdr10plus-copy">HDR10+ — Preserve Original</option><option value="hdr10plus-master">HDR10+ — Edited Master</option><option value="samsung-hdr10plus">Samsung TV HDR10+ Master · 4K60</option><option value="youtube-hdr">YouTube 4K60 HDR</option></select></label></div>
     <p id="exportCopyRequirements" class="dialog-note" hidden>Copies one complete, unedited HDR10+ clip with its original audio. Match the sequence size and constant frame rate to the original. Unsupported pictures or metadata stop export. Choose Render timeline and HDR10 explicitly for an edited export.</p>
     <p id="exportMasterRequirements" class="dialog-note" hidden>Uses the HEVC CPU encoder and analyzes every final PQ picture. Enter your known mastering-display values in Advanced color settings. Supports managed video, sRGB and Display P3 PNG/JPEG, titles, motion, exposure, linear contrast, saturation and basic masks. SDR LUTs, chroma key and incompatible color profiles stop export.</p>
+    <div id="checkpointExportRow" hidden>
+      <label><input type="checkbox" id="checkpointExport"> Save verified checkpoints for resume</label>
+      <p class="dialog-note" id="checkpointExportNote" hidden>Requires UHD at 60 fps, Slow, CRF 20, 60 Mb/s and complete mastering metadata. Studio checks every picture and retries segments that fall below 50 dB.</p>
+      <label id="checkpointPoolRow" hidden>x265 worker pool
+        <select id="checkpointPool"><option value="2">2 workers (default)</option><option value="8">8 workers (higher CPU use)</option></select>
+      </label>
+      <label id="checkpointRasterOverlapRow" hidden><input type="checkbox" id="checkpointRasterOverlap"> Overlap camera encoding and verification raster · experimental</label>
+      <label id="checkpointRangeOption" hidden><input type="checkbox" id="checkpointRange"> Export a picture range</label>
+      <div class="export-settings" id="checkpointRangeFields" hidden>
+        <label>First picture (0-based)<input id="checkpointFirst" type="number" min="0" step="1"></label>
+        <label>Last picture (inclusive)<input id="checkpointLast" type="number" min="0" step="1"></label>
+      </div>
+    </div>
     <div id="nativeProjectExport" hidden>
       <label><input type="checkbox" id="useNativeProjectExport"> Experimental GPU rendering</label>
       <div class="export-settings" id="nativeProjectPolicyRow" hidden><label>VERIFICATION<select id="nativeProjectPolicy"><option value="master">Compare with an existing master</option><option value="first">First export · limited scope</option><option value="mixed-first">Mixed cameras and stills · verify first export</option><option value="mixed">Mixed cameras and stills · exact master</option></select></label></div>
@@ -97,7 +110,7 @@
     </div>
     <div class="render-progress" id="renderProgress" hidden><div class="progress-label"><span id="renderMessage">Preparing…</span><strong id="renderPercent">0%</strong></div><div class="progress"><div id="renderBar"></div></div><p id="renderDetails" class="dialog-note"></p><span id="renderResult"></span><button id="openExportFolder" class="button secondary" hidden>Open output folder</button></div>
 </div>
-  <div class="dialog-actions"><button id="cancelRender" class="button secondary" hidden>CANCEL RENDER</button><button class="button secondary" data-close="exportModal">CLOSE</button><button id="startRender" class="button primary"><svg><use href="#i-export"/></svg> START EXPORT</button></div></div></div>
+    <div class="dialog-actions"><button id="cancelRender" class="button secondary" hidden>CANCEL RENDER</button><button id="resumeRender" class="button secondary" hidden>RESUME EXPORT</button><button class="button secondary" data-close="exportModal">CLOSE</button><button id="startRender" class="button primary"><svg><use href="#i-export"/></svg> START EXPORT</button></div></div></div>
 <div class="modal-overlay" id="aiModal" hidden><div class="dialog ai-dialog"><div class="dialog-top"><div><div class="eyebrow purple">INTELLIGENT POST-PRODUCTION</div><h2>AI Editing Director <span class="alpha-pill">BETA</span></h2><p>Watch a review cut, get editing notes, and approve changes before they touch your timeline.</p></div><button class="icon-btn modal-close" data-close="aiModal"><svg><use href="#i-close"/></svg></button></div>
   <div class="dialog-body ai-body"><div class="ai-info"><svg><use href="#i-ai"/></svg><span><strong>You're in control.</strong> Review changes before approval. Track and clip IDs in the frame pack address every track, including nested sequences. Locked tracks stay protected. Ctrl+Z and Ctrl+Y undo and redo approved edits.</span></div>
    <div class="ai-columns"><div class="ai-section"><div class="section-kicker">OPTION 01 <span>FREE · THIS CHAT</span></div><h3>Get my eyes on your cut</h3><p>Export a compressed review video or frame pack. Upload it in this ChatGPT conversation for creative editing feedback.</p><div class="ai-actions"><button id="reviewVideoBtn" class="button secondary">RENDER REVIEW MP4</button><button id="reviewPackBtn" class="button secondary">FRAME PACK ZIP</button><label class="ai-detail"><input id="reviewCurrentFrame" type="checkbox"> Sample current program frame only</label></div><a id="reviewVideoLink" class="result-link" download hidden>↓ DOWNLOAD REVIEW VIDEO</a><a id="reviewPackLink" class="result-link" download hidden>↓ DOWNLOAD REVIEW PACK</a><span class="ai-detail" id="reviewStatus">Only what you upload here is shared with ChatGPT.</span><button id="openChat" class="text-button linkish">OPEN CHATGPT ↗</button></div>

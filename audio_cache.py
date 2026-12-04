@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import threading
 import uuid
+import worker_process
 
 guard=threading.Lock()
 processes=set()
@@ -20,8 +21,8 @@ def build(asset,dest):
     try:
         with guard:
             if stopped.is_set():return
-            process=subprocess.Popen(cmd,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
-                                     creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+            process=worker_process.popen(cmd,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
+                                         creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             processes.add(process)
         try:
             if process.wait()==0 and not stopped.is_set():os.replace(temp,dest)

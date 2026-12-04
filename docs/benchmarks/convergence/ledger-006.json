@@ -1,0 +1,6771 @@
+{
+  "series": "Phase 3 convergence",
+  "volume": 6,
+  "date": "2026-12-03",
+  "continues": {
+    "commit": "a18f73631f8e4e5f50521de78e11895ad1815ce3",
+    "path": "docs/benchmarks/convergence/ledger-005.json",
+    "git_blob_contents_sha256": "baea9c764d28dcb291eaf6adc562b45320068c34b13f419636a1f5049dbb244e"
+  },
+  "full_master_launched": false,
+  "scope": {
+    "platform": "Windows, Radeon 890M, AC power, serial hardware tests",
+    "daily_channel": "PR 26",
+    "development_channel": "draft PR 27",
+    "protected_surface_px": [
+      958,
+      539
+    ],
+    "source": "three separate UHD60 layers, original timestamps",
+    "full_project_pictures": 78427,
+    "full_project_active_assets": 24,
+    "legacy_unused_unlinked_library_entries": 9
+  },
+  "identities": {
+    "source_head": "7d6a0bfbfc3b27187455dfa37991a7de3b602697",
+    "msi_sha256": "7999be526f3d83ad1243f92a36b5fe13e5b01b8e53bc3693817e9b216487f262",
+    "msi_bytes": 286495514,
+    "worker_sha256": "488d2c6d4b2b8c310429487c294fc10dbc1a88cf5db6aaae0eb29e8063fd42a5",
+    "export_worker_sha256": "8631bf82f5ac0611ddcab5224df79770514cef04cbe9e88a6b3076c0296c4b04",
+    "daily": "94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d",
+    "worker_process_module_matches": true,
+    "installed_exe_sha256": "bb9b935aaba358fe67480453a4bbfae846e45afd3ff9bc10eeb1d00051efd12a",
+    "ordinary_trace_worker": {
+      "head_at_build": "a18f73631f8e4e5f50521de78e11895ad1815ce3",
+      "patch_sha256": "a44dc8ead2deb6be5bc83d5986e78e19868409337be590ad58b35d1666ad1e71",
+      "native_build_inputs_sha256": "3934454ff6bd56f546181d1bac942a4192324ed56cb87acfb36c257dd4456685",
+      "toolchain_archive_sha256": {
+        "zig": "b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e",
+        "ffmpeg-shared": "4d2060a8b34a940aa47d785142055bb92a63053781e55f2ace4546edd519a8f5"
+      },
+      "worker": {
+        "bytes": 1227776,
+        "sha256": "7904bb456a411dc55a3d341fcdd3c295f12fcb5c8d0ec3bdac6f838b47bd245b",
+        "machine": "AMD64"
+      }
+    },
+    "postmortem_worker": {
+      "head_at_build": "a18f73631f8e4e5f50521de78e11895ad1815ce3",
+      "present_summary_sha256": "fa78d2f36506c77ae6d0941c22c003a1ecb52f0ade4bfa6d0042957702c0dd65",
+      "native_build_inputs_sha256": "eb2fbd69f39657c4a51f3c69ea367731fb4cfbfb929a30fb549d8195dd91fb92",
+      "toolchain_archive_sha256": {
+        "zig": "b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e",
+        "ffmpeg-shared": "4d2060a8b34a940aa47d785142055bb92a63053781e55f2ace4546edd519a8f5"
+      },
+      "worker": {
+        "bytes": 1213440,
+        "sha256": "0953701bdda62afbeac48c8aa5561f452b21a57c1a39e15f7a3430bb89787c4b",
+        "machine": "AMD64"
+      }
+    }
+  },
+  "historical_recorder_off": {
+    "pair-1-1-r": {
+      "fps": 59.10788143860229,
+      "skips": 42,
+      "gap_ms": 502.762,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": true,
+      "focus_changes": [
+        {
+          "seconds": 0.3007000000178814,
+          "focused": true
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 24.6133,
+        "submit_cpu": 25.0955,
+        "completion_observation": 268.241,
+        "composition_gpu": 8.97176,
+        "present_call": 109.037,
+        "present_call_interval": 1828.97,
+        "playback_present_interval": 502.762,
+        "source_selection": 80.6588,
+        "wake_overshoot": 2.1861
+      }
+    },
+    "pair-1-2-f": {
+      "fps": 59.65032113028424,
+      "skips": 1,
+      "gap_ms": 34.1083,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": true,
+      "focus_changes": [
+        {
+          "seconds": 0.3424000000059605,
+          "focused": true
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 3.5568,
+        "submit_cpu": 36.4689,
+        "completion_observation": 68.7249,
+        "composition_gpu": 10.2578,
+        "present_call": 17.2651,
+        "present_call_interval": 1454.64,
+        "playback_present_interval": 34.1083,
+        "source_selection": 77.5017,
+        "wake_overshoot": 2.5205
+      }
+    },
+    "pair-2-1-f": {
+      "fps": 58.662766844435325,
+      "skips": 53,
+      "gap_ms": 541.073,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": true,
+      "focus_changes": [
+        {
+          "seconds": 0.7792000000178814,
+          "focused": true
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 27.5231,
+        "submit_cpu": 28.2149,
+        "completion_observation": 216.666,
+        "composition_gpu": 13.8845,
+        "present_call": 82.3373,
+        "present_call_interval": 1372.24,
+        "playback_present_interval": 541.073,
+        "source_selection": 74.7542,
+        "wake_overshoot": 2.0365
+      }
+    },
+    "pair-2-2-r": {
+      "fps": 59.0416082434784,
+      "skips": 3,
+      "gap_ms": 33.5988,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": false,
+      "focus_changes": [
+        {
+          "seconds": 0.23790000000596045,
+          "focused": true
+        },
+        {
+          "seconds": 42.23870000001788,
+          "focused": false
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 25.7316,
+        "submit_cpu": 26.5034,
+        "completion_observation": 74.2134,
+        "composition_gpu": 10.4552,
+        "present_call": 17.3317,
+        "present_call_interval": 1891.56,
+        "playback_present_interval": 33.5988,
+        "source_selection": 78.9287,
+        "wake_overshoot": 3.251
+      }
+    }
+  },
+  "historical_skip_windows": [
+    {
+      "frames": [
+        1621,
+        1645
+      ],
+      "worker_seconds": [
+        28.9432,
+        29.3536
+      ],
+      "present_calls": 23,
+      "completed_frames": 20,
+      "skipped_sequence_frames": 1,
+      "source_wait_iterations": 0,
+      "gpu_wait_iterations": 0,
+      "skipped_without_queue_wait": 1
+    },
+    {
+      "frames": [
+        1645,
+        1732
+      ],
+      "worker_seconds": [
+        29.3536,
+        30.8039
+      ],
+      "present_calls": 37,
+      "completed_frames": 39,
+      "skipped_sequence_frames": 50,
+      "source_wait_iterations": 328,
+      "gpu_wait_iterations": 0,
+      "skipped_without_queue_wait": 9
+    },
+    {
+      "frames": [
+        2327,
+        2383
+      ],
+      "worker_seconds": [
+        40.7187,
+        41.6462
+      ],
+      "present_calls": 55,
+      "completed_frames": 55,
+      "skipped_sequence_frames": 1,
+      "source_wait_iterations": 0,
+      "gpu_wait_iterations": 0,
+      "skipped_without_queue_wait": 1
+    }
+  ],
+  "instrumented": {
+    "capture": {
+      "fps": 59.49724331652681,
+      "skips": 13,
+      "gap_ms": 67.2956,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": true,
+      "focus_changes": [
+        {
+          "seconds": 0.20430000001192092,
+          "focused": true
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 62.932,
+        "submit_cpu": 63.392,
+        "completion_observation": 146.335,
+        "composition_gpu": 4.9192,
+        "present_call": 49.7032,
+        "present_call_interval": 2076.33,
+        "playback_present_interval": 67.2956,
+        "source_selection": 83.9393,
+        "wake_overshoot": 1.9297
+      }
+    },
+    "late-capture": {
+      "fps": 59.34742648580688,
+      "skips": 12,
+      "gap_ms": 95.4737,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": true,
+      "focus_changes": [
+        {
+          "seconds": 0.3177999999821186,
+          "focused": true
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 53.3193,
+        "submit_cpu": 84.3654,
+        "completion_observation": 137.161,
+        "composition_gpu": 8.04576,
+        "present_call": 15.3089,
+        "present_call_interval": 1306.91,
+        "playback_present_interval": 95.4737,
+        "source_selection": 106.254,
+        "wake_overshoot": 2.199
+      }
+    }
+  },
+  "gpu_teardown": {
+    "after_gpu_drain": {
+      "qpc_us": 257874849267,
+      "node_index": 0,
+      "adapter_hresult": 0,
+      "local": {
+        "hresult": 0,
+        "budget_bytes": 16256137216,
+        "usage_bytes": 1548820480,
+        "available_for_reservation_bytes": 8262286336,
+        "reservation_bytes": 0
+      },
+      "nonlocal": {
+        "hresult": 0,
+        "budget_bytes": 0,
+        "usage_bytes": 0,
+        "available_for_reservation_bytes": 0,
+        "reservation_bytes": 0
+      }
+    },
+    "after_producer_join": {
+      "qpc_us": 257874949800,
+      "node_index": 0,
+      "adapter_hresult": 0,
+      "local": {
+        "hresult": 0,
+        "budget_bytes": 16256137216,
+        "usage_bytes": 992706560,
+        "available_for_reservation_bytes": 8262286336,
+        "reservation_bytes": 0
+      },
+      "nonlocal": {
+        "hresult": 0,
+        "budget_bytes": 0,
+        "usage_bytes": 0,
+        "available_for_reservation_bytes": 0,
+        "reservation_bytes": 0
+      }
+    }
+  },
+  "post_session_diagnostic": {
+    "pair-1-1-r": {
+      "fps": 59.10716805125609,
+      "skips": 38,
+      "gap_ms": 428.056,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": true,
+      "focus_changes": [
+        {
+          "seconds": 0.4162000000178814,
+          "focused": true
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 20.7121,
+        "submit_cpu": 62.3189,
+        "completion_observation": 247.398,
+        "composition_gpu": 8.12332,
+        "present_call": 70.4017,
+        "present_call_interval": 2114.61,
+        "playback_present_interval": 428.056,
+        "source_selection": 97.0464,
+        "wake_overshoot": 1.7564
+      }
+    },
+    "pair-1-2-f": {
+      "fps": 59.54025917720441,
+      "skips": 1,
+      "gap_ms": 42.2122,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": true,
+      "focus_changes": [
+        {
+          "seconds": 0.4765999999940395,
+          "focused": true
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 2.8197,
+        "submit_cpu": 27.978,
+        "completion_observation": 76.0544,
+        "composition_gpu": 8.53648,
+        "present_call": 26.5827,
+        "present_call_interval": 1537.62,
+        "playback_present_interval": 42.2122,
+        "source_selection": 87.8368,
+        "wake_overshoot": 1.7631
+      },
+      "post_session_detail": {
+        "first_frame": 1353,
+        "last_frame": 1354,
+        "first_generation": 2,
+        "last_generation": 2,
+        "interval_ms": 42.2122,
+        "ending_present_ms": 26.5827,
+        "retained_misses": 1,
+        "misses_in_interval": []
+      },
+      "post_session_detail_valid": true
+    },
+    "pair-2-1-f": {
+      "fps": 59.08856143099514,
+      "skips": 41,
+      "gap_ms": 540.797,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": true,
+      "focus_changes": [
+        {
+          "seconds": 0.44659999999403954,
+          "focused": true
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 26.2712,
+        "submit_cpu": 25.907,
+        "completion_observation": 305.077,
+        "composition_gpu": 10.4755,
+        "present_call": 71.3455,
+        "present_call_interval": 1608.56,
+        "playback_present_interval": 540.797,
+        "source_selection": 76.7671,
+        "wake_overshoot": 1.5943
+      },
+      "post_session_detail": {
+        "first_frame": 7,
+        "last_frame": 43,
+        "first_generation": 2,
+        "last_generation": 2,
+        "interval_ms": 540.797,
+        "ending_present_ms": 0.3101,
+        "retained_misses": 4,
+        "misses_in_interval": [
+          {
+            "frame": 43,
+            "skips": 35,
+            "last_loop_ms": 2.3903,
+            "source_selection_ms": 0.0079,
+            "audio_clock_age_ms": 11.2517,
+            "audio_correction_us": 171,
+            "source_wait": 1,
+            "gpu_wait": 0
+          }
+        ]
+      },
+      "post_session_detail_valid": true
+    },
+    "pair-2-2-r": {
+      "fps": 59.63743620335388,
+      "skips": 0,
+      "gap_ms": 49.7719,
+      "final_frame": 3599,
+      "pcm": 2880000,
+      "underruns": 0,
+      "surface_px": [
+        958,
+        539
+      ],
+      "window_condition_held": true,
+      "focus_changes": [
+        {
+          "seconds": 0.6495,
+          "focused": true
+        }
+      ],
+      "dpi": 168,
+      "alignment_error_px": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "remaining_owned_processes": 0,
+      "timing_max_ms": {
+        "context_wait": 20.0319,
+        "submit_cpu": 39.7496,
+        "completion_observation": 84.0673,
+        "composition_gpu": 9.36884,
+        "present_call": 33.048,
+        "present_call_interval": 1633.55,
+        "playback_present_interval": 49.7719,
+        "source_selection": 74.9655,
+        "wake_overshoot": 2.1975
+      }
+    }
+  },
+  "post_session_skip_windows": {
+    "pair-1-1-r": [
+      {
+        "frames": [
+          8,
+          67
+        ],
+        "worker_seconds": [
+          3.19908,
+          4.0826
+        ],
+        "present_calls": 23,
+        "completed_frames": 24,
+        "skipped_sequence_frames": 36,
+        "source_wait_iterations": 263,
+        "gpu_wait_iterations": 0,
+        "skipped_without_queue_wait": 4
+      },
+      {
+        "frames": [
+          350,
+          400
+        ],
+        "worker_seconds": [
+          8.80864,
+          9.64271
+        ],
+        "present_calls": 49,
+        "completed_frames": 49,
+        "skipped_sequence_frames": 1,
+        "source_wait_iterations": 0,
+        "gpu_wait_iterations": 0,
+        "skipped_without_queue_wait": 1
+      }
+    ],
+    "pair-1-2-f": [
+      {
+        "frames": [
+          3203,
+          3246
+        ],
+        "worker_seconds": [
+          55.478,
+          56.1953
+        ],
+        "present_calls": 42,
+        "completed_frames": 42,
+        "skipped_sequence_frames": 1,
+        "source_wait_iterations": 0,
+        "gpu_wait_iterations": 0,
+        "skipped_without_queue_wait": 1
+      }
+    ],
+    "pair-2-1-f": [
+      {
+        "frames": [
+          18,
+          83
+        ],
+        "worker_seconds": [
+          2.48876,
+          3.54788
+        ],
+        "present_calls": 35,
+        "completed_frames": 36,
+        "skipped_sequence_frames": 41,
+        "source_wait_iterations": 268,
+        "gpu_wait_iterations": 0,
+        "skipped_without_queue_wait": 2
+      }
+    ],
+    "pair-2-2-r": []
+  },
+  "post_session_reviews": {
+    "pair-1-review": {
+      "pair": 1,
+      "measurement_class": "post-session diagnostic only",
+      "matching_display": true,
+      "comparison_valid": true,
+      "candidate_passed": true
+    },
+    "pair-2-review": {
+      "pair": 2,
+      "measurement_class": "post-session diagnostic only",
+      "matching_display": true,
+      "comparison_valid": true,
+      "candidate_passed": false
+    }
+  },
+  "ordinary_trace": {
+    "events": 156719,
+    "dropped": 0,
+    "etl_loss": {
+      "Buffers": 0,
+      "Events": 0
+    },
+    "window": [
+      1645,
+      1732
+    ],
+    "first_skipped": {
+      "frames": [
+        3,
+        6
+      ],
+      "gap_ms": 22.3721,
+      "request_count": 9,
+      "first_request": {
+        "ms": 0.3122,
+        "frame": 6,
+        "audio_us": 104545
+      },
+      "longest_device_wait": {
+        "source": 0,
+        "requested_ms": 11.7553,
+        "acquired_ms": 31.2656,
+        "released_ms": 31.5385
+      },
+      "longest_device_hold": {
+        "source": 1,
+        "requested_ms": -12.3671,
+        "acquired_ms": -0.4439,
+        "released_ms": 10.1679
+      },
+      "draws": [
+        {
+          "frame": 3,
+          "cpu_ms": {
+            "draw_begin": -54.3043,
+            "draw_acquired": -0.984,
+            "flush_begin": -0.8945,
+            "flush_return": -0.4634,
+            "present_begin": -0.4548,
+            "present_return": 0.0,
+            "query_complete": 20.5525
+          },
+          "composition_gpu_ms": 3.28972,
+          "dxgi_present_id": 5,
+          "layers_with_bound_packet": 3
+        },
+        {
+          "frame": 6,
+          "cpu_ms": {
+            "draw_begin": 11.3345,
+            "draw_acquired": 20.5419,
+            "flush_begin": 20.6551,
+            "flush_return": 21.6054,
+            "present_begin": 21.6162,
+            "present_return": 22.3721,
+            "query_complete": 31.8896
+          },
+          "composition_gpu_ms": 3.39548,
+          "dxgi_present_id": 6,
+          "layers_with_bound_packet": 3
+        }
+      ],
+      "first_unavailable": {
+        "ms": 0.3252,
+        "frame": 6,
+        "layers_ready": false,
+        "free_slot": true,
+        "layers": [
+          {
+            "source": 0,
+            "target": 1536,
+            "floor": 1536,
+            "successor": -9223372036854775808,
+            "reason": "missing_successor",
+            "successor_pts": 1792,
+            "successor_visible_ms": 10.8119,
+            "cpu_ms": {
+              "packet_begin": -70.8438,
+              "packet_return": -0.9857,
+              "decoder_output": 10.8112,
+              "queue_visible": 10.8119,
+              "surface_allocated": -70.7819
+            },
+            "get_decoder_buffer_max_ms": 0.012,
+            "submission_residence_ms": [
+              27.0315
+            ]
+          },
+          {
+            "source": 1,
+            "target": 1536,
+            "floor": 1536,
+            "successor": -9223372036854775808,
+            "reason": "missing_successor",
+            "successor_pts": 1792,
+            "successor_visible_ms": 10.203,
+            "cpu_ms": {
+              "packet_begin": -70.8661,
+              "packet_return": -12.7152,
+              "decoder_output": 10.2022,
+              "queue_visible": 10.203,
+              "surface_allocated": -70.8206
+            },
+            "get_decoder_buffer_max_ms": 57.8362,
+            "submission_residence_ms": [
+              17.0721
+            ]
+          },
+          {
+            "source": 2,
+            "target": 1536,
+            "floor": 1536,
+            "successor": -9223372036854775808,
+            "reason": "missing_successor",
+            "successor_pts": 1792,
+            "successor_visible_ms": 10.4969,
+            "cpu_ms": {
+              "packet_begin": -70.8616,
+              "packet_return": -1.2146,
+              "decoder_output": 10.4959,
+              "queue_visible": 10.4969,
+              "surface_allocated": -70.7966
+            },
+            "get_decoder_buffer_max_ms": 0.1003,
+            "submission_residence_ms": [
+              16.8305
+            ]
+          }
+        ]
+      }
+    },
+    "longest_active": {
+      "frames": [
+        10,
+        17
+      ],
+      "gap_ms": 95.4621,
+      "request_count": 58,
+      "first_request": {
+        "ms": 0.1819,
+        "frame": 12,
+        "audio_us": 215458
+      },
+      "longest_device_wait": {
+        "source": 0,
+        "requested_ms": -28.4761,
+        "acquired_ms": 33.6297,
+        "released_ms": 33.8686
+      },
+      "longest_device_hold": {
+        "source": 2,
+        "requested_ms": -28.7627,
+        "acquired_ms": -0.3875,
+        "released_ms": 33.6037
+      },
+      "draws": [
+        {
+          "frame": 10,
+          "cpu_ms": {
+            "draw_begin": -42.3122,
+            "draw_acquired": -28.137,
+            "flush_begin": -28.0607,
+            "flush_return": -0.3999,
+            "present_begin": -0.3902,
+            "present_return": 0.0,
+            "query_complete": 94.3581
+          },
+          "composition_gpu_ms": 3.55532,
+          "display": {
+            "statistics_observed_ms": 95.5497,
+            "refreshes_before_sync_sample": 0,
+            "sync_sample_ms": 61.1786
+          },
+          "dxgi_present_id": 10,
+          "layers_with_bound_packet": 3
+        },
+        {
+          "frame": 17,
+          "cpu_ms": {
+            "draw_begin": 83.1967,
+            "draw_acquired": 94.3412,
+            "flush_begin": 94.6748,
+            "flush_return": 95.0416,
+            "present_begin": 95.0541,
+            "present_return": 95.4621,
+            "query_complete": 168.7348
+          },
+          "composition_gpu_ms": 3.68236,
+          "dxgi_present_id": 11,
+          "layers_with_bound_packet": 3
+        }
+      ],
+      "first_unavailable": {
+        "ms": 0.2051,
+        "frame": 12,
+        "layers_ready": false,
+        "free_slot": true,
+        "layers": [
+          {
+            "source": 0,
+            "target": 3072,
+            "floor": 3072,
+            "successor": -9223372036854775808,
+            "reason": "missing_successor",
+            "successor_pts": 3328,
+            "successor_visible_ms": 33.9014,
+            "cpu_ms": {
+              "packet_begin": -28.5168,
+              "packet_return": 33.8907,
+              "decoder_output": 33.8994,
+              "queue_visible": 33.9014,
+              "surface_allocated": -28.492
+            },
+            "get_decoder_buffer_max_ms": 0.0199,
+            "submission_residence_ms": [
+              54.652
+            ]
+          },
+          {
+            "source": 1,
+            "target": 3072,
+            "floor": 3072,
+            "successor": 3328,
+            "reason": "live"
+          },
+          {
+            "source": 2,
+            "target": 3072,
+            "floor": 3072,
+            "successor": -9223372036854775808,
+            "reason": "missing_successor",
+            "successor_pts": 3328,
+            "successor_visible_ms": 33.6558,
+            "cpu_ms": {
+              "packet_begin": -28.8122,
+              "packet_return": 33.6414,
+              "decoder_output": 33.6525,
+              "queue_visible": 33.6558,
+              "surface_allocated": -28.7822
+            },
+            "get_decoder_buffer_max_ms": 32.9127,
+            "submission_residence_ms": [
+              51.5652
+            ]
+          }
+        ]
+      }
+    },
+    "longest_in_requested_window": {
+      "frames": [
+        1713,
+        1714
+      ],
+      "gap_ms": 25.3866,
+      "request_count": 1,
+      "first_request": {
+        "ms": 16.7243,
+        "frame": 1714,
+        "audio_us": 28566889
+      },
+      "longest_device_wait": {
+        "source": 1,
+        "requested_ms": 0.3264,
+        "acquired_ms": 0.4593,
+        "released_ms": 0.565
+      },
+      "longest_device_hold": {
+        "source": -1,
+        "requested_ms": 16.7742,
+        "acquired_ms": 16.7776,
+        "released_ms": 17.0552
+      },
+      "draws": [
+        {
+          "frame": 1713,
+          "cpu_ms": {
+            "draw_begin": -0.3891,
+            "draw_acquired": -0.385,
+            "flush_begin": -0.3487,
+            "flush_return": -0.1377,
+            "present_begin": -0.1338,
+            "present_return": 0.0,
+            "query_complete": 49.3742
+          },
+          "composition_gpu_ms": 3.28,
+          "display": {
+            "statistics_observed_ms": 49.9228,
+            "refreshes_before_sync_sample": 0,
+            "sync_sample_ms": 41.768
+          },
+          "dxgi_present_id": 1703,
+          "layers_with_bound_packet": 3
+        },
+        {
+          "frame": 1714,
+          "cpu_ms": {
+            "draw_begin": 16.7735,
+            "draw_acquired": 16.7779,
+            "flush_begin": 16.8336,
+            "flush_return": 17.0543,
+            "present_begin": 17.059,
+            "present_return": 25.3866,
+            "query_complete": 49.3886
+          },
+          "composition_gpu_ms": 2.9658,
+          "display": {
+            "statistics_observed_ms": 55.4492,
+            "refreshes_before_sync_sample": 0,
+            "sync_sample_ms": 50.138
+          },
+          "dxgi_present_id": 1704,
+          "layers_with_bound_packet": 3
+        }
+      ]
+    }
+  },
+  "cold_slots": {
+    "candidate8": [
+      {
+        "frames": [
+          57694,
+          57814
+        ],
+        "provider": "indexed-camera",
+        "raster_seconds": 122.072,
+        "raster_bytes": 2985984000,
+        "canonical_raster_sha256": "2ba2cf125365e1c01cd6ba11f48c0ec19b81b83ebdda022ace4d321cefee68c9",
+        "indexed": {
+          "encode_seconds": 134.18102089999593,
+          "encoder_feed_seconds": 134.14965589999338,
+          "encoder_cpu_seconds": 491.54699999999997,
+          "source_clock_seconds": 11.83836959998007,
+          "preparation_seconds": 0.6716693000053056,
+          "worker_seconds": 105.113,
+          "worker_write_ms": {
+            "maximum": 1344.82,
+            "median": 907.039,
+            "p95": 1222.206,
+            "p99": 1300.9436
+          },
+          "worker_readback_ms": {
+            "maximum": 201.057,
+            "median": 4.65575,
+            "p95": 9.315715,
+            "p99": 23.030614
+          },
+          "peak_worker_bytes": 297271296,
+          "peak_gpu_local_bytes": 108355584,
+          "peak_gpu_shared_bytes": 0
+        },
+        "decode_sources": [
+          {
+            "decode_wall_seconds": 0.178638,
+            "decoded_pictures": 96,
+            "decoder_reused": false,
+            "original_pts_verified": true,
+            "seek_wall_seconds": 0.0202413,
+            "selected_pictures": 61,
+            "source_cpu_transfer_bytes": 758937600
+          }
+        ],
+        "attempts": [
+          {
+            "state": "rejected",
+            "roi": null,
+            "verified_x265_pool": 8,
+            "encode_seconds": 134.18102089999593,
+            "encode_process_cpu_seconds": 491.54699999999997,
+            "verify_seconds": 13.386412099993322,
+            "packet_and_static_verify_seconds": 2.580568300007144,
+            "reconstruction_verify_seconds": 10.789600099989912,
+            "picture_count": 120,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 4057066,
+            "minimum_psnr_db": 48.55306743561337,
+            "pictures_below_floor": 68,
+            "quality_floor_db": 50
+          },
+          {
+            "state": "passed",
+            "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+            "verified_x265_pool": 8,
+            "encode_seconds": 70.01309759999276,
+            "encode_process_cpu_seconds": 548.25,
+            "verify_seconds": 14.270518400007859,
+            "packet_and_static_verify_seconds": 3.5214420999982394,
+            "reconstruction_verify_seconds": 10.745675699989079,
+            "picture_count": 120,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 10884729,
+            "minimum_psnr_db": 51.298282524483774,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      },
+      {
+        "frames": [
+          57814,
+          57821
+        ],
+        "provider": "indexed-camera",
+        "raster_seconds": 11.313,
+        "raster_bytes": 174182400,
+        "canonical_raster_sha256": "7cf14eb2034853a076d36b6d13d17550a7c45aabd39c5a22f875988756341edb",
+        "indexed": {
+          "encode_seconds": 9.147547100001248,
+          "encoder_feed_seconds": 9.118644100002712,
+          "encoder_cpu_seconds": 25.375,
+          "source_clock_seconds": 4.808057599992026,
+          "preparation_seconds": 0.5558986999967601,
+          "worker_seconds": 1.21626,
+          "worker_write_ms": {
+            "maximum": 885.363,
+            "median": 2.3199,
+            "p95": 621.6132,
+            "p99": 832.61304
+          },
+          "worker_readback_ms": {
+            "maximum": 188.154,
+            "median": 4.1357,
+            "p95": 133.09371,
+            "p99": 177.141942
+          },
+          "peak_worker_bytes": 230932480,
+          "peak_gpu_local_bytes": 93675520,
+          "peak_gpu_shared_bytes": 0
+        },
+        "decode_sources": [
+          {
+            "decode_wall_seconds": 0.0883718,
+            "decoded_pictures": 42,
+            "decoder_reused": false,
+            "original_pts_verified": true,
+            "seek_wall_seconds": 0.0133691,
+            "selected_pictures": 4,
+            "source_cpu_transfer_bytes": 49766400
+          }
+        ],
+        "attempts": [
+          {
+            "state": "rejected",
+            "roi": null,
+            "verified_x265_pool": 8,
+            "encode_seconds": 9.147547100001248,
+            "encode_process_cpu_seconds": 25.375,
+            "verify_seconds": 1.1957649999822024,
+            "packet_and_static_verify_seconds": 0.32357899998896755,
+            "reconstruction_verify_seconds": 0.8688480000128038,
+            "picture_count": 7,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 229886,
+            "minimum_psnr_db": 49.09690996758589,
+            "pictures_below_floor": 6,
+            "quality_floor_db": 50
+          },
+          {
+            "state": "passed",
+            "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+            "verified_x265_pool": 8,
+            "encode_seconds": 3.5392106999934185,
+            "encode_process_cpu_seconds": 25.797,
+            "verify_seconds": 1.1682357000245247,
+            "packet_and_static_verify_seconds": 0.3888091999979224,
+            "reconstruction_verify_seconds": 0.7792726999905426,
+            "picture_count": 7,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 715973,
+            "minimum_psnr_db": 52.167392803393554,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      },
+      {
+        "frames": [
+          57821,
+          57828
+        ],
+        "provider": "managed",
+        "raster_seconds": 2.414,
+        "raster_bytes": 174182400,
+        "canonical_raster_sha256": "f4c675acbfa29336cca5795cacb76efd7b885fe582e3cd76c1ff503212ae5378",
+        "indexed": {},
+        "decode_sources": [],
+        "attempts": [
+          {
+            "state": "passed",
+            "roi": null,
+            "verified_x265_pool": 8,
+            "encode_seconds": 1.23926709999796,
+            "encode_process_cpu_seconds": 7.031000000000001,
+            "verify_seconds": 1.0013547000125982,
+            "packet_and_static_verify_seconds": 0.2782002000021748,
+            "reconstruction_verify_seconds": 0.722852699982468,
+            "picture_count": 7,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 214051,
+            "minimum_psnr_db": 52.85688580367377,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      }
+    ],
+    "matched2": [
+      {
+        "frames": [
+          57694,
+          57814
+        ],
+        "provider": "indexed-camera",
+        "raster_seconds": 120.469,
+        "raster_bytes": 2985984000,
+        "canonical_raster_sha256": "2ba2cf125365e1c01cd6ba11f48c0ec19b81b83ebdda022ace4d321cefee68c9",
+        "indexed": {
+          "encode_seconds": 155.9312797000166,
+          "encoder_feed_seconds": 155.89970439998433,
+          "encoder_cpu_seconds": 375.422,
+          "source_clock_seconds": 9.292793000000529,
+          "preparation_seconds": 0.4703051999968011,
+          "worker_seconds": 102.071,
+          "worker_write_ms": {
+            "maximum": 2192.51,
+            "median": 885.123,
+            "p95": 1614.854,
+            "p99": 2020.5046
+          },
+          "worker_readback_ms": {
+            "maximum": 184.988,
+            "median": 3.84025,
+            "p95": 5.539585,
+            "p99": 28.408583
+          },
+          "peak_worker_bytes": 304533504,
+          "peak_gpu_local_bytes": 108355584,
+          "peak_gpu_shared_bytes": 0
+        },
+        "decode_sources": [
+          {
+            "decode_wall_seconds": 0.119969,
+            "decoded_pictures": 96,
+            "decoder_reused": false,
+            "original_pts_verified": true,
+            "seek_wall_seconds": 0.0135886,
+            "selected_pictures": 61,
+            "source_cpu_transfer_bytes": 758937600
+          }
+        ],
+        "attempts": [
+          {
+            "state": "rejected",
+            "roi": null,
+            "encode_seconds": 155.9312797000166,
+            "encode_process_cpu_seconds": 375.422,
+            "verify_seconds": 13.014197400014382,
+            "packet_and_static_verify_seconds": 2.6047418999951333,
+            "reconstruction_verify_seconds": 10.406210200017085,
+            "picture_count": 120,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 4063909,
+            "minimum_psnr_db": 48.545729110352326,
+            "pictures_below_floor": 65,
+            "quality_floor_db": 50
+          },
+          {
+            "state": "passed",
+            "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+            "encode_seconds": 170.680709200009,
+            "encode_process_cpu_seconds": 342.56300000000005,
+            "verify_seconds": 14.378068999998504,
+            "packet_and_static_verify_seconds": 3.7363008999964222,
+            "reconstruction_verify_seconds": 10.63553349999711,
+            "picture_count": 120,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 10914244,
+            "minimum_psnr_db": 51.28784215470844,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      },
+      {
+        "frames": [
+          57814,
+          57821
+        ],
+        "provider": "indexed-camera",
+        "raster_seconds": 10.815,
+        "raster_bytes": 174182400,
+        "canonical_raster_sha256": "7cf14eb2034853a076d36b6d13d17550a7c45aabd39c5a22f875988756341edb",
+        "indexed": {
+          "encode_seconds": 12.592174100020202,
+          "encoder_feed_seconds": 12.569837800023379,
+          "encoder_cpu_seconds": 18.858999999999998,
+          "source_clock_seconds": 4.500766699988162,
+          "preparation_seconds": 0.5176827999821398,
+          "worker_seconds": 1.24406,
+          "worker_write_ms": {
+            "maximum": 885.042,
+            "median": 2.5555,
+            "p95": 621.36414,
+            "p99": 832.306428
+          },
+          "worker_readback_ms": {
+            "maximum": 218.075,
+            "median": 4.5971,
+            "p95": 154.12277,
+            "p99": 205.284554
+          },
+          "peak_worker_bytes": 236257280,
+          "peak_gpu_local_bytes": 95825920,
+          "peak_gpu_shared_bytes": 0
+        },
+        "decode_sources": [
+          {
+            "decode_wall_seconds": 0.0856953,
+            "decoded_pictures": 42,
+            "decoder_reused": false,
+            "original_pts_verified": true,
+            "seek_wall_seconds": 0.0124026,
+            "selected_pictures": 4,
+            "source_cpu_transfer_bytes": 49766400
+          }
+        ],
+        "attempts": [
+          {
+            "state": "rejected",
+            "roi": null,
+            "encode_seconds": 12.592174100020202,
+            "encode_process_cpu_seconds": 18.858999999999998,
+            "verify_seconds": 1.169309599994449,
+            "packet_and_static_verify_seconds": 0.33573980000801384,
+            "reconstruction_verify_seconds": 0.8302900999842677,
+            "picture_count": 7,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 229886,
+            "minimum_psnr_db": 49.09690996758589,
+            "pictures_below_floor": 6,
+            "quality_floor_db": 50
+          },
+          {
+            "state": "passed",
+            "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+            "encode_seconds": 8.279561600007582,
+            "encode_process_cpu_seconds": 16.313000000000002,
+            "verify_seconds": 1.1635510000051,
+            "packet_and_static_verify_seconds": 0.3722090999945067,
+            "reconstruction_verify_seconds": 0.7854011000017636,
+            "picture_count": 7,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 715973,
+            "minimum_psnr_db": 52.167392803393554,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      }
+    ],
+    "sustained8": [
+      {
+        "frames": [
+          22201,
+          22321
+        ],
+        "provider": "indexed-camera",
+        "raster_seconds": 64.454,
+        "raster_bytes": 2985984000,
+        "canonical_raster_sha256": "a59963d18a2d5001a299d32998ba06dd097c9c11ebedd1ff37e43dd09a6b7128",
+        "indexed": {
+          "encode_seconds": 66.73796060000313,
+          "encoder_feed_seconds": 66.63415560001158,
+          "encoder_cpu_seconds": 231.62599999999998,
+          "source_clock_seconds": 8.853133299999172,
+          "preparation_seconds": 0.9707721000013407,
+          "worker_seconds": 54.225,
+          "worker_write_ms": {
+            "maximum": 629.483,
+            "median": 481.2785,
+            "p95": 562.2377,
+            "p99": 610.42478
+          },
+          "worker_readback_ms": {
+            "maximum": 55.7894,
+            "median": 15.5931,
+            "p95": 17.86108,
+            "p99": 20.746611
+          },
+          "peak_worker_bytes": 153767936,
+          "peak_gpu_local_bytes": 64315392,
+          "peak_gpu_shared_bytes": 0
+        },
+        "decode_sources": [
+          {
+            "decode_wall_seconds": 0.104117,
+            "decoded_pictures": 123,
+            "decoder_reused": false,
+            "original_pts_verified": true,
+            "seek_wall_seconds": 0.0212356,
+            "selected_pictures": 120,
+            "source_cpu_transfer_bytes": 1492992000
+          }
+        ],
+        "attempts": [
+          {
+            "state": "passed",
+            "roi": null,
+            "verified_x265_pool": 8,
+            "encode_seconds": 66.73796060000313,
+            "encode_process_cpu_seconds": 231.62599999999998,
+            "verify_seconds": 20.124342199997045,
+            "packet_and_static_verify_seconds": 1.9312402999785263,
+            "reconstruction_verify_seconds": 18.17941090001841,
+            "picture_count": 120,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 714261,
+            "minimum_psnr_db": 54.01226237857309,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      },
+      {
+        "frames": [
+          22321,
+          22441
+        ],
+        "provider": "indexed-camera",
+        "raster_seconds": 75.714,
+        "raster_bytes": 2985984000,
+        "canonical_raster_sha256": "21de35b3b44ba8be88b2d22e35b59046dca3b47ce7c5ed474e3e7794cd4b27a4",
+        "indexed": {
+          "encode_seconds": 98.95060579999699,
+          "encoder_feed_seconds": 98.92132039999706,
+          "encoder_cpu_seconds": 318.016,
+          "source_clock_seconds": 10.175022699986584,
+          "preparation_seconds": 2.1634839000180364,
+          "worker_seconds": 80.594,
+          "worker_write_ms": {
+            "maximum": 1119.23,
+            "median": 715.8865,
+            "p95": 901.1032,
+            "p99": 1060.0642
+          },
+          "worker_readback_ms": {
+            "maximum": 26.5449,
+            "median": 15.3816,
+            "p95": 20.233265,
+            "p99": 24.227919
+          },
+          "peak_worker_bytes": 159064064,
+          "peak_gpu_local_bytes": 100806656,
+          "peak_gpu_shared_bytes": 0
+        },
+        "decode_sources": [
+          {
+            "decode_wall_seconds": 0.108937,
+            "decoded_pictures": 123,
+            "decoder_reused": false,
+            "original_pts_verified": true,
+            "seek_wall_seconds": 0.0168805,
+            "selected_pictures": 120,
+            "source_cpu_transfer_bytes": 1492992000
+          }
+        ],
+        "attempts": [
+          {
+            "state": "passed",
+            "roi": null,
+            "verified_x265_pool": 8,
+            "encode_seconds": 98.95060579999699,
+            "encode_process_cpu_seconds": 318.016,
+            "verify_seconds": 14.580835500004468,
+            "packet_and_static_verify_seconds": 2.1505803000181913,
+            "reconstruction_verify_seconds": 12.426649300003191,
+            "picture_count": 120,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 532442,
+            "minimum_psnr_db": 55.101077080847595,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      }
+    ],
+    "sustained2": [
+      {
+        "frames": [
+          22201,
+          22321
+        ],
+        "provider": "indexed-camera",
+        "raster_seconds": 61.343,
+        "raster_bytes": 2985984000,
+        "canonical_raster_sha256": "a59963d18a2d5001a299d32998ba06dd097c9c11ebedd1ff37e43dd09a6b7128",
+        "indexed": {
+          "encode_seconds": 76.90474299999187,
+          "encoder_feed_seconds": 76.85722750000423,
+          "encoder_cpu_seconds": 187.39000000000001,
+          "source_clock_seconds": 8.441131600004155,
+          "preparation_seconds": 1.050534299982246,
+          "worker_seconds": 54.6494,
+          "worker_write_ms": {
+            "maximum": 640.659,
+            "median": 472.436,
+            "p95": 586.2318,
+            "p99": 629.59186
+          },
+          "worker_readback_ms": {
+            "maximum": 46.2463,
+            "median": 15.3153,
+            "p95": 17.066055,
+            "p99": 18.605042
+          },
+          "peak_worker_bytes": 156168192,
+          "peak_gpu_local_bytes": 64315392,
+          "peak_gpu_shared_bytes": 0
+        },
+        "decode_sources": [
+          {
+            "decode_wall_seconds": 0.103565,
+            "decoded_pictures": 123,
+            "decoder_reused": false,
+            "original_pts_verified": true,
+            "seek_wall_seconds": 0.0216663,
+            "selected_pictures": 120,
+            "source_cpu_transfer_bytes": 1492992000
+          }
+        ],
+        "attempts": [
+          {
+            "state": "passed",
+            "roi": null,
+            "encode_seconds": 76.90474299999187,
+            "encode_process_cpu_seconds": 187.39000000000001,
+            "verify_seconds": 12.217155200021807,
+            "packet_and_static_verify_seconds": 1.8671218000235967,
+            "reconstruction_verify_seconds": 10.347114299976965,
+            "picture_count": 120,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 734294,
+            "minimum_psnr_db": 53.8643352915753,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      },
+      {
+        "frames": [
+          22321,
+          22441
+        ],
+        "provider": "indexed-camera",
+        "raster_seconds": 60.068,
+        "raster_bytes": 2985984000,
+        "canonical_raster_sha256": "21de35b3b44ba8be88b2d22e35b59046dca3b47ce7c5ed474e3e7794cd4b27a4",
+        "indexed": {
+          "encode_seconds": 75.83361820000573,
+          "encoder_feed_seconds": 75.8075515999808,
+          "encoder_cpu_seconds": 178.891,
+          "source_clock_seconds": 8.412720799999079,
+          "preparation_seconds": 1.1844668999838177,
+          "worker_seconds": 52.9861,
+          "worker_write_ms": {
+            "maximum": 647.209,
+            "median": 467.8475,
+            "p95": 537.37875,
+            "p99": 607.93405
+          },
+          "worker_readback_ms": {
+            "maximum": 31.3071,
+            "median": 14.21615,
+            "p95": 16.209815,
+            "p99": 20.684456
+          },
+          "peak_worker_bytes": 156504064,
+          "peak_gpu_local_bytes": 100806656,
+          "peak_gpu_shared_bytes": 0
+        },
+        "decode_sources": [
+          {
+            "decode_wall_seconds": 0.0949575,
+            "decoded_pictures": 123,
+            "decoder_reused": false,
+            "original_pts_verified": true,
+            "seek_wall_seconds": 0.0129701,
+            "selected_pictures": 120,
+            "source_cpu_transfer_bytes": 1492992000
+          }
+        ],
+        "attempts": [
+          {
+            "state": "passed",
+            "roi": null,
+            "encode_seconds": 75.83361820000573,
+            "encode_process_cpu_seconds": 178.891,
+            "verify_seconds": 12.393223399994895,
+            "packet_and_static_verify_seconds": 1.6399203000182752,
+            "reconstruction_verify_seconds": 10.738170600001467,
+            "picture_count": 120,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 524644,
+            "minimum_psnr_db": 55.10560135831163,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      }
+    ],
+    "photo8": [
+      {
+        "frames": [
+          7195,
+          7201
+        ],
+        "provider": "managed",
+        "raster_seconds": 2.895,
+        "raster_bytes": 149299200,
+        "canonical_raster_sha256": "7729390097a605d1e7dfaaf82fef8edadfe35069435798c0b0aba0a0f294179e",
+        "indexed": {},
+        "decode_sources": [],
+        "attempts": [
+          {
+            "state": "passed",
+            "roi": null,
+            "verified_x265_pool": 8,
+            "encode_seconds": 1.0782240999978967,
+            "encode_process_cpu_seconds": 6.11,
+            "verify_seconds": 0.9202039999945555,
+            "packet_and_static_verify_seconds": 0.27339000001666136,
+            "reconstruction_verify_seconds": 0.6465798999997787,
+            "picture_count": 6,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 92977,
+            "minimum_psnr_db": 55.397727939632645,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      },
+      {
+        "frames": [
+          7201,
+          7208
+        ],
+        "provider": "indexed-camera",
+        "raster_seconds": 4.49,
+        "raster_bytes": 174182400,
+        "canonical_raster_sha256": "4514f545e7287e7ffa5e3b250f5506f4d6662906baaa772c288655b09d575f0e",
+        "indexed": {
+          "encode_seconds": 4.6428274999780115,
+          "encoder_feed_seconds": 4.606274300022051,
+          "encoder_cpu_seconds": 9.609,
+          "source_clock_seconds": 0.6101100000087172,
+          "preparation_seconds": 0.12258190001011826,
+          "worker_seconds": 0.687038,
+          "worker_write_ms": {
+            "maximum": 592.041,
+            "median": 2.693,
+            "p95": 416.00373,
+            "p99": 556.833546
+          },
+          "worker_readback_ms": {
+            "maximum": 19.5964,
+            "median": 0.0,
+            "p95": 18.91156,
+            "p99": 19.459432
+          },
+          "peak_worker_bytes": 163930112,
+          "peak_gpu_local_bytes": 64315392,
+          "peak_gpu_shared_bytes": 0
+        },
+        "decode_sources": [
+          {
+            "decode_wall_seconds": 0.0179534,
+            "decoded_pictures": 3,
+            "decoder_reused": false,
+            "original_pts_verified": true,
+            "seek_wall_seconds": 0,
+            "selected_pictures": 3,
+            "source_cpu_transfer_bytes": 37324800
+          }
+        ],
+        "attempts": [
+          {
+            "state": "passed",
+            "roi": null,
+            "verified_x265_pool": 8,
+            "encode_seconds": 4.6428274999780115,
+            "encode_process_cpu_seconds": 9.609,
+            "verify_seconds": 0.9785269999993034,
+            "packet_and_static_verify_seconds": 0.2655735000153072,
+            "reconstruction_verify_seconds": 0.7102072999987286,
+            "picture_count": 7,
+            "closed_idr": true,
+            "exact_video_pts": true,
+            "static_hdr_matches": true,
+            "bytes": 75576,
+            "minimum_psnr_db": 54.233925833144724,
+            "pictures_below_floor": 0,
+            "quality_floor_db": 50
+          }
+        ]
+      }
+    ]
+  },
+  "jobs": {
+    "candidate8": {
+      "author": {
+        "status": "cancelled",
+        "frames": 127,
+        "peak_private_bytes": 3530620928,
+        "peak_children": 4,
+        "stages": [
+          [
+            0.347,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            6.115,
+            "checkpoint-encode",
+            3,
+            "rendering"
+          ],
+          [
+            9.675,
+            "checkpoint-verify",
+            3,
+            "rendering"
+          ],
+          [
+            10.764,
+            "checkpoint-audio",
+            3,
+            "rendering"
+          ],
+          [
+            11.633,
+            "checkpoint-mux",
+            3,
+            "rendering"
+          ],
+          [
+            11.889,
+            "checkpoint-author",
+            3,
+            "rendering"
+          ],
+          [
+            12.191,
+            "checkpoint-author",
+            3,
+            "cancelled"
+          ]
+        ],
+        "committed_slots": 3,
+        "cancel_stage": [
+          "checkpoint-author",
+          3
+        ],
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "cold": {
+        "status": "done",
+        "frames": 127,
+        "verifiedFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "verifiedHdr10PlusFrames": 127,
+        "minimumRawPsnrDb": 51.298282524483774,
+        "checkpointX265Pool": 8,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 2,
+        "peak_private_bytes": 4733218816,
+        "peak_children": 6,
+        "stages": [
+          [
+            2.011,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            8.489,
+            "checkpoint-encode",
+            1,
+            "rendering"
+          ],
+          [
+            277.431,
+            "checkpoint-verify",
+            1,
+            "rendering"
+          ],
+          [
+            290.76,
+            "checkpoint-repair",
+            1,
+            "rendering"
+          ],
+          [
+            360.803,
+            "checkpoint-verify",
+            1,
+            "rendering"
+          ],
+          [
+            375.306,
+            "checkpoint-encode",
+            2,
+            "rendering"
+          ],
+          [
+            401.2,
+            "checkpoint-verify",
+            2,
+            "rendering"
+          ],
+          [
+            402.293,
+            "checkpoint-repair",
+            2,
+            "rendering"
+          ],
+          [
+            405.843,
+            "checkpoint-verify",
+            2,
+            "rendering"
+          ],
+          [
+            407.17,
+            "checkpoint-audio",
+            2,
+            "rendering"
+          ],
+          [
+            407.697,
+            "checkpoint-mux",
+            2,
+            "rendering"
+          ],
+          [
+            407.983,
+            "checkpoint-author",
+            2,
+            "rendering"
+          ],
+          [
+            412.242,
+            "checkpoint-final-verify",
+            2,
+            "rendering"
+          ],
+          [
+            424.391,
+            "checkpoint-publish",
+            2,
+            "done"
+          ]
+        ],
+        "committed_slots": 2,
+        "cancel_stage": null,
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "reopen128": {
+        "status": "done",
+        "frames": 127,
+        "verifiedFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "verifiedHdr10PlusFrames": 127,
+        "minimumRawPsnrDb": 51.298282524483774,
+        "checkpointX265Pool": 8,
+        "reusedCheckpoints": 2,
+        "repairedCheckpoints": 2,
+        "peak_private_bytes": 849330176,
+        "peak_children": 2,
+        "stages": [
+          [
+            1.466,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            6.985,
+            "checkpoint-preparing",
+            null,
+            "done"
+          ]
+        ],
+        "committed_slots": 3,
+        "cancel_stage": null,
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "resume": {
+        "status": "done",
+        "frames": 134,
+        "verifiedFrames": 134,
+        "verifiedAudioSamples": 107200,
+        "verifiedHdr10PlusFrames": 134,
+        "minimumRawPsnrDb": 51.298282524483774,
+        "checkpointX265Pool": 8,
+        "reusedCheckpoints": 3,
+        "repairedCheckpoints": 2,
+        "peak_private_bytes": 2049339392,
+        "peak_children": 6,
+        "stages": [
+          [
+            0.377,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            6.033,
+            "checkpoint-audio",
+            3,
+            "rendering"
+          ],
+          [
+            6.593,
+            "checkpoint-mux",
+            3,
+            "rendering"
+          ],
+          [
+            7.139,
+            "checkpoint-author",
+            3,
+            "rendering"
+          ],
+          [
+            11.317,
+            "checkpoint-final-verify",
+            3,
+            "rendering"
+          ],
+          [
+            23.488,
+            "checkpoint-publish",
+            3,
+            "rendering"
+          ],
+          [
+            23.751,
+            "checkpoint-publish",
+            3,
+            "done"
+          ]
+        ],
+        "committed_slots": 3,
+        "cancel_stage": null,
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "tail": {
+        "status": "cancelled",
+        "frames": 127,
+        "peak_private_bytes": 1132969984,
+        "peak_children": 4,
+        "stages": [
+          [
+            1.551,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            7.245,
+            "checkpoint-encode",
+            1,
+            "rendering"
+          ],
+          [
+            7.512,
+            "checkpoint-encode",
+            3,
+            "rendering"
+          ],
+          [
+            7.833,
+            "checkpoint-encode",
+            3,
+            "cancelled"
+          ]
+        ],
+        "committed_slots": 2,
+        "cancel_stage": [
+          "checkpoint-encode",
+          3
+        ],
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "warm128": {
+        "status": "done",
+        "frames": 127,
+        "verifiedFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "verifiedHdr10PlusFrames": 127,
+        "minimumRawPsnrDb": 51.298282524483774,
+        "checkpointX265Pool": 8,
+        "reusedCheckpoints": 2,
+        "repairedCheckpoints": 2,
+        "peak_private_bytes": 2050187264,
+        "peak_children": 5,
+        "stages": [
+          [
+            1.58,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            7.344,
+            "checkpoint-audio",
+            2,
+            "rendering"
+          ],
+          [
+            7.905,
+            "checkpoint-mux",
+            2,
+            "rendering"
+          ],
+          [
+            8.191,
+            "checkpoint-author",
+            2,
+            "rendering"
+          ],
+          [
+            13.228,
+            "checkpoint-final-verify",
+            2,
+            "rendering"
+          ],
+          [
+            25.043,
+            "checkpoint-publish",
+            2,
+            "rendering"
+          ],
+          [
+            25.308,
+            "checkpoint-publish",
+            2,
+            "done"
+          ]
+        ],
+        "committed_slots": 3,
+        "cancel_stage": null,
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "extended-independent": {
+        "state": "verified",
+        "sha256": "64f49f9eeab206d7df2256da74b80dbd3417c5fd570d9931a68105c2ce2f2aef",
+        "picture_range": [
+          57694,
+          57828
+        ],
+        "hdr10plus_metadata_matches_decoded": 134,
+        "compared_archived_original_pcm": true,
+        "compared_independent_aac": true,
+        "verificationPolicy": "main10-all-pictures-roi-v1",
+        "deliveredBackend": "verified-checkpoints",
+        "checkpointX265Pool": 8,
+        "frames": 134,
+        "verifiedFrames": 134,
+        "verifiedHdr10PlusFrames": 134,
+        "verifiedAudioSamples": 107200,
+        "minimumRawPsnrDb": 51.298282524483774,
+        "reusedCheckpoints": 3,
+        "repairedCheckpoints": 2,
+        "seconds": 31.828,
+        "independent_aac": {
+          "aac_packet_sha256": "f4addc0d843ecee01cb5d0eecff92a5398ef2dc29879dfea533df7176628c629",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 107200,
+          "decoded_including_aac_tail_samples": 107200,
+          "decoded_pcm_sha256": "2022342ca762d38ad20bcb554ef53689754d5d77dae44f27d7d3cc67743c3c57"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46155200,
+            46262400
+          ],
+          "pcm_sha256": "eddc33627d53ba89e7fae1501c24a8f99de16896c745f6f2fd2ccf8c76534818",
+          "samples_per_channel": 107200
+        }
+      },
+      "verified-independent": {
+        "state": "verified",
+        "sha256": "4038306956530009166a5dfc20accee5bd46e7310d771eb956abfea5e4ccb2c0",
+        "picture_range": [
+          57694,
+          57821
+        ],
+        "hdr10plus_metadata_matches_decoded": 127,
+        "compared_archived_original_pcm": true,
+        "compared_independent_aac": true,
+        "verificationPolicy": "main10-all-pictures-roi-v1",
+        "deliveredBackend": "verified-checkpoints",
+        "checkpointX265Pool": 8,
+        "frames": 127,
+        "verifiedFrames": 127,
+        "verifiedHdr10PlusFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "minimumRawPsnrDb": 51.298282524483774,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 2,
+        "seconds": 31.359,
+        "independent_aac": {
+          "aac_packet_sha256": "7fb43a185336bc38bfc8cc214d660d849b2182c7bf47c7406eaf23e85210087c",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 101600,
+          "decoded_including_aac_tail_samples": 101600,
+          "decoded_pcm_sha256": "c69c23e32ce95d21e0ad4621141ea7ed50f3179d98ba9d9a5058cc3686607db2"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46155200,
+            46256800
+          ],
+          "pcm_sha256": "d94c95114218b30f0ce3fc960fa397bfd1aace439bc966a735df211b3360987f",
+          "samples_per_channel": 101600
+        }
+      }
+    },
+    "matched2": {
+      "cold": {
+        "status": "done",
+        "frames": 127,
+        "verifiedFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "verifiedHdr10PlusFrames": 127,
+        "minimumRawPsnrDb": 51.28784215470844,
+        "checkpointX265Pool": 2,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 2,
+        "peak_private_bytes": 4594233344,
+        "peak_children": 6,
+        "stages": [
+          [
+            1.559,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            7.192,
+            "checkpoint-encode",
+            1,
+            "rendering"
+          ],
+          [
+            293.581,
+            "checkpoint-verify",
+            1,
+            "rendering"
+          ],
+          [
+            306.362,
+            "checkpoint-repair",
+            1,
+            "rendering"
+          ],
+          [
+            477.323,
+            "checkpoint-verify",
+            1,
+            "rendering"
+          ],
+          [
+            491.992,
+            "checkpoint-encode",
+            2,
+            "rendering"
+          ],
+          [
+            520.538,
+            "checkpoint-verify",
+            2,
+            "rendering"
+          ],
+          [
+            521.671,
+            "checkpoint-repair",
+            2,
+            "rendering"
+          ],
+          [
+            529.859,
+            "checkpoint-verify",
+            2,
+            "rendering"
+          ],
+          [
+            531.232,
+            "checkpoint-audio",
+            2,
+            "rendering"
+          ],
+          [
+            531.515,
+            "checkpoint-mux",
+            2,
+            "rendering"
+          ],
+          [
+            531.777,
+            "checkpoint-author",
+            2,
+            "rendering"
+          ],
+          [
+            536.305,
+            "checkpoint-final-verify",
+            2,
+            "rendering"
+          ],
+          [
+            548.088,
+            "checkpoint-publish",
+            2,
+            "done"
+          ]
+        ],
+        "committed_slots": 2,
+        "cancel_stage": null,
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "verified-independent": {
+        "state": "verified",
+        "sha256": "94d7dad91e2381f96f07887c9e101213c42f3730ad7c1e658ea4fafecc25aec3",
+        "picture_range": [
+          57694,
+          57821
+        ],
+        "hdr10plus_metadata_matches_decoded": 127,
+        "compared_archived_original_pcm": true,
+        "compared_independent_aac": true,
+        "verificationPolicy": "main10-all-pictures-roi-v1",
+        "deliveredBackend": "verified-checkpoints",
+        "checkpointX265Pool": 2,
+        "frames": 127,
+        "verifiedFrames": 127,
+        "verifiedHdr10PlusFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "minimumRawPsnrDb": 51.28784215470844,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 2,
+        "seconds": 29.468,
+        "independent_aac": {
+          "aac_packet_sha256": "7fb43a185336bc38bfc8cc214d660d849b2182c7bf47c7406eaf23e85210087c",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 101600,
+          "decoded_including_aac_tail_samples": 101600,
+          "decoded_pcm_sha256": "c69c23e32ce95d21e0ad4621141ea7ed50f3179d98ba9d9a5058cc3686607db2"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46155200,
+            46256800
+          ],
+          "pcm_sha256": "d94c95114218b30f0ce3fc960fa397bfd1aace439bc966a735df211b3360987f",
+          "samples_per_channel": 101600
+        }
+      }
+    },
+    "sustained8": {
+      "cold": {
+        "status": "done",
+        "frames": 240,
+        "verifiedFrames": 240,
+        "verifiedAudioSamples": 192000,
+        "verifiedHdr10PlusFrames": 240,
+        "minimumRawPsnrDb": 54.01226237857309,
+        "checkpointX265Pool": 8,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 0,
+        "peak_private_bytes": 4930535424,
+        "peak_children": 6,
+        "stages": [
+          [
+            1.659,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            10.687,
+            "checkpoint-encode",
+            1,
+            "rendering"
+          ],
+          [
+            151.773,
+            "checkpoint-verify",
+            1,
+            "rendering"
+          ],
+          [
+            172.51,
+            "checkpoint-encode",
+            2,
+            "rendering"
+          ],
+          [
+            359.727,
+            "checkpoint-verify",
+            2,
+            "rendering"
+          ],
+          [
+            374.652,
+            "checkpoint-audio",
+            2,
+            "rendering"
+          ],
+          [
+            376.867,
+            "checkpoint-mux",
+            2,
+            "rendering"
+          ],
+          [
+            377.453,
+            "checkpoint-author",
+            2,
+            "rendering"
+          ],
+          [
+            387.555,
+            "checkpoint-final-verify",
+            2,
+            "rendering"
+          ],
+          [
+            409.033,
+            "checkpoint-publish",
+            2,
+            "done"
+          ]
+        ],
+        "committed_slots": 2,
+        "cancel_stage": null,
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "verified-independent": {
+        "state": "verified",
+        "sha256": "338e6868c67201d55b6eaba6884352c37ecb0c119ee409aaf88db7a9d24d1926",
+        "picture_range": [
+          22201,
+          22441
+        ],
+        "hdr10plus_metadata_matches_decoded": 240,
+        "compared_archived_original_pcm": true,
+        "compared_independent_aac": true,
+        "verificationPolicy": "main10-all-pictures-roi-v1",
+        "deliveredBackend": "verified-checkpoints",
+        "checkpointX265Pool": 8,
+        "frames": 240,
+        "verifiedFrames": 240,
+        "verifiedHdr10PlusFrames": 240,
+        "verifiedAudioSamples": 192000,
+        "minimumRawPsnrDb": 54.01226237857309,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 0,
+        "seconds": 63.719,
+        "independent_aac": {
+          "aac_packet_sha256": "0e760ffd41553dd08b395335d50d1477ed9d1ab6a879ba620361b58fec413922",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 192000,
+          "decoded_including_aac_tail_samples": 192000,
+          "decoded_pcm_sha256": "294ef353e3dea542ba37bdf718dbbb29a4fc071638b3cd17d36d3ec413f7bc3a"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            17760800,
+            17952800
+          ],
+          "pcm_sha256": "fdd381c4e6094cd41d52731684531a04c720a4da4d89c2fabe9106c8b06556df",
+          "samples_per_channel": 192000
+        }
+      }
+    },
+    "sustained2": {
+      "cold": {
+        "status": "done",
+        "frames": 240,
+        "verifiedFrames": 240,
+        "verifiedAudioSamples": 192000,
+        "verifiedHdr10PlusFrames": 240,
+        "minimumRawPsnrDb": 53.8643352915753,
+        "checkpointX265Pool": 2,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 0,
+        "peak_private_bytes": 4729335808,
+        "peak_children": 6,
+        "stages": [
+          [
+            1.734,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            10.21,
+            "checkpoint-encode",
+            1,
+            "rendering"
+          ],
+          [
+            157.76,
+            "checkpoint-verify",
+            1,
+            "rendering"
+          ],
+          [
+            170.434,
+            "checkpoint-encode",
+            2,
+            "rendering"
+          ],
+          [
+            315.808,
+            "checkpoint-verify",
+            2,
+            "rendering"
+          ],
+          [
+            328.58,
+            "checkpoint-audio",
+            2,
+            "rendering"
+          ],
+          [
+            330.238,
+            "checkpoint-mux",
+            2,
+            "rendering"
+          ],
+          [
+            330.508,
+            "checkpoint-author",
+            2,
+            "rendering"
+          ],
+          [
+            337.153,
+            "checkpoint-final-verify",
+            2,
+            "rendering"
+          ],
+          [
+            356.432,
+            "checkpoint-publish",
+            2,
+            "done"
+          ]
+        ],
+        "committed_slots": 2,
+        "cancel_stage": null,
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "verified-independent": {
+        "state": "verified",
+        "sha256": "bacb08e53a031eede9a33a9c9a2930183fb99df8ea0b2ebcf4f0a89d746d7784",
+        "picture_range": [
+          22201,
+          22441
+        ],
+        "hdr10plus_metadata_matches_decoded": 240,
+        "compared_archived_original_pcm": true,
+        "compared_independent_aac": true,
+        "verificationPolicy": "main10-all-pictures-roi-v1",
+        "deliveredBackend": "verified-checkpoints",
+        "checkpointX265Pool": 2,
+        "frames": 240,
+        "verifiedFrames": 240,
+        "verifiedHdr10PlusFrames": 240,
+        "verifiedAudioSamples": 192000,
+        "minimumRawPsnrDb": 53.8643352915753,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 0,
+        "seconds": 56.203,
+        "independent_aac": {
+          "aac_packet_sha256": "0e760ffd41553dd08b395335d50d1477ed9d1ab6a879ba620361b58fec413922",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 192000,
+          "decoded_including_aac_tail_samples": 192000,
+          "decoded_pcm_sha256": "294ef353e3dea542ba37bdf718dbbb29a4fc071638b3cd17d36d3ec413f7bc3a"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            17760800,
+            17952800
+          ],
+          "pcm_sha256": "fdd381c4e6094cd41d52731684531a04c720a4da4d89c2fabe9106c8b06556df",
+          "samples_per_channel": 192000
+        }
+      }
+    },
+    "photo8": {
+      "cold": {
+        "status": "done",
+        "frames": 13,
+        "verifiedFrames": 13,
+        "verifiedAudioSamples": 10400,
+        "verifiedHdr10PlusFrames": 13,
+        "minimumRawPsnrDb": 54.233925833144724,
+        "checkpointX265Pool": 8,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 0,
+        "peak_private_bytes": 3724775424,
+        "peak_children": 6,
+        "stages": [
+          [
+            1.342,
+            "checkpoint-preparing",
+            null,
+            "rendering"
+          ],
+          [
+            9.033,
+            "checkpoint-encode",
+            1,
+            "rendering"
+          ],
+          [
+            12.736,
+            "checkpoint-verify",
+            1,
+            "rendering"
+          ],
+          [
+            13.835,
+            "checkpoint-encode",
+            2,
+            "rendering"
+          ],
+          [
+            23.693,
+            "checkpoint-verify",
+            2,
+            "rendering"
+          ],
+          [
+            24.796,
+            "checkpoint-audio",
+            2,
+            "rendering"
+          ],
+          [
+            26.198,
+            "checkpoint-mux",
+            2,
+            "rendering"
+          ],
+          [
+            26.467,
+            "checkpoint-author",
+            2,
+            "rendering"
+          ],
+          [
+            27.357,
+            "checkpoint-final-verify",
+            2,
+            "rendering"
+          ],
+          [
+            35.383,
+            "checkpoint-publish",
+            2,
+            "done"
+          ]
+        ],
+        "committed_slots": 2,
+        "cancel_stage": null,
+        "live_roles_before_host_close": [
+          "conhost.exe",
+          "python.exe"
+        ],
+        "descendants_before_terminating_harness": 2
+      },
+      "verified-independent": {
+        "state": "verified",
+        "sha256": "691a0b44dbc282ad7dbf0795d6c88c6612be5cceb2521b7dc839f48b8d48b144",
+        "picture_range": [
+          7195,
+          7208
+        ],
+        "hdr10plus_metadata_matches_decoded": 13,
+        "compared_archived_original_pcm": true,
+        "compared_independent_aac": true,
+        "verificationPolicy": "main10-all-pictures-roi-v1",
+        "deliveredBackend": "verified-checkpoints",
+        "checkpointX265Pool": 8,
+        "frames": 13,
+        "verifiedFrames": 13,
+        "verifiedHdr10PlusFrames": 13,
+        "verifiedAudioSamples": 10400,
+        "minimumRawPsnrDb": 54.233925833144724,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 0,
+        "seconds": 4.75,
+        "independent_aac": {
+          "aac_packet_sha256": "4005b2781bbc757eb353b483c4bbf9e4d6f686b19e21ba25a987aff515ed2cf7",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 10400,
+          "decoded_including_aac_tail_samples": 10400,
+          "decoded_pcm_sha256": "2e915f9448ffefe381638f5069dd9431a498c78b134216944b028d8d3cd5e33a"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            5756000,
+            5766400
+          ],
+          "pcm_sha256": "9b642eee45d1e9800de7425ffca31944591c4d5fcc4249fa2a0e5b31481c77b2",
+          "samples_per_channel": 10400
+        }
+      }
+    }
+  },
+  "matched_inputs": {
+    "repair_cohort": {
+      "range": [
+        57694,
+        57821
+      ],
+      "slots": 2,
+      "all_canonical_picture_hashes_equal": true,
+      "all_source_clocks_equal": true,
+      "original_pcm_and_independent_aac_equal": true
+    },
+    "long_shot": {
+      "range": [
+        22201,
+        22441
+      ],
+      "slots": 2,
+      "all_canonical_picture_hashes_equal": true,
+      "all_source_clocks_equal": true,
+      "original_pcm_and_independent_aac_equal": true
+    }
+  },
+  "local_stage_exits": {
+    "candidate8-independent": {
+      "exit": 0,
+      "seconds": 31.702
+    },
+    "candidate8": {
+      "exit": 0,
+      "seconds": 428.597
+    },
+    "cycles12": {
+      "exit": 0,
+      "seconds": 54.0
+    },
+    "cycles24": {
+      "exit": 0,
+      "seconds": 131.468
+    },
+    "extended-independent": {
+      "exit": 0,
+      "seconds": 32.093
+    },
+    "frontend": {
+      "exit": 0,
+      "seconds": 0.36
+    },
+    "integrated-1": {
+      "exit": 0,
+      "seconds": 52.071
+    },
+    "late-build": {
+      "exit": 0,
+      "seconds": 13.906
+    },
+    "late-capture": {
+      "exit": 0,
+      "seconds": 77.875
+    },
+    "late-reduce": {
+      "exit": 0,
+      "seconds": 56.813
+    },
+    "matched2-independent": {
+      "exit": 0,
+      "seconds": 29.792
+    },
+    "matched2": {
+      "exit": 0,
+      "seconds": 552.252
+    },
+    "matrix2": {
+      "exit": 0,
+      "seconds": 49.735
+    },
+    "mixed-author": {
+      "exit": 0,
+      "seconds": 16.315
+    },
+    "mixed-resume": {
+      "exit": 0,
+      "seconds": 27.874
+    },
+    "mixed-tail": {
+      "exit": 0,
+      "seconds": 12.064
+    },
+    "offline": {
+      "exit": 0,
+      "seconds": 138.39
+    },
+    "package-background": {
+      "exit": 0,
+      "seconds": 40.734
+    },
+    "package-build": {
+      "exit": 0,
+      "seconds": 141.796
+    },
+    "package-camera": {
+      "exit": 0,
+      "seconds": 79.703
+    },
+    "package-check": {
+      "exit": 0,
+      "seconds": 1.906
+    },
+    "package-commands": {
+      "exit": 0,
+      "seconds": 30.203
+    },
+    "package-editing": {
+      "exit": 0,
+      "seconds": 33.297
+    },
+    "package-editor": {
+      "exit": 0,
+      "seconds": 52.36
+    },
+    "package-fault": {
+      "exit": 0,
+      "seconds": 25.141
+    },
+    "package-history": {
+      "exit": 0,
+      "seconds": 30.359
+    },
+    "package-install": {
+      "exit": 0,
+      "seconds": 13.813
+    },
+    "package-recovery": {
+      "exit": 0,
+      "seconds": 6.39
+    },
+    "package-switch": {
+      "exit": 0,
+      "seconds": 31.047
+    },
+    "package-uninstall": {
+      "exit": 0,
+      "seconds": 6.218
+    },
+    "package-verify": {
+      "exit": 0,
+      "seconds": 4.156
+    },
+    "package-workspace": {
+      "exit": 0,
+      "seconds": 24.438
+    },
+    "photo8-independent": {
+      "exit": 0,
+      "seconds": 5.034
+    },
+    "photo8": {
+      "exit": 0,
+      "seconds": 39.526
+    },
+    "postmortem-1": {
+      "trial_exit": 0,
+      "review_exit": 0,
+      "diagnostic_only": true
+    },
+    "postmortem-2": {
+      "trial_exit": 0,
+      "review_exit": 1,
+      "diagnostic_only": true
+    },
+    "reopen-8": {
+      "exit": 0,
+      "seconds": 11.157
+    },
+    "sustained-independent": {
+      "exit": 0,
+      "seconds": 64.266
+    },
+    "sustained2-independent": {
+      "exit": 0,
+      "seconds": 56.562
+    },
+    "sustained2": {
+      "exit": 0,
+      "seconds": 360.688
+    },
+    "sustained8": {
+      "exit": 0,
+      "seconds": 413.328
+    },
+    "ui-independent": {
+      "exit": 0,
+      "seconds": 29.266
+    },
+    "ui-pool8": {
+      "exit": 0,
+      "seconds": 483.125
+    },
+    "warm-8": {
+      "exit": 0,
+      "seconds": 29.453
+    }
+  },
+  "completion_order": [
+    "integrated-1",
+    "candidate8",
+    "candidate8-independent",
+    "matched2",
+    "matched2-independent",
+    "mixed-tail",
+    "mixed-author",
+    "mixed-resume",
+    "extended-independent",
+    "photo8",
+    "photo8-independent",
+    "late-build",
+    "late-capture",
+    "late-reduce",
+    "sustained8",
+    "sustained-independent",
+    "package-build",
+    "package-install",
+    "package-check",
+    "package-verify",
+    "package-editor",
+    "package-editing",
+    "package-recovery",
+    "package-fault",
+    "package-history",
+    "package-background",
+    "package-switch",
+    "package-workspace",
+    "package-commands",
+    "package-camera",
+    "cycles12",
+    "ui-pool8",
+    "ui-independent",
+    "package-uninstall",
+    "matrix2",
+    "offline",
+    "frontend",
+    "sustained2",
+    "sustained2-independent",
+    "warm-8",
+    "reopen-8",
+    "postmortem-1",
+    "postmortem-2",
+    "cycles24"
+  ],
+  "packaged_checks": {
+    "build": {
+      "exit": 0,
+      "seconds": 136.878
+    },
+    "check": {
+      "exit": 0,
+      "seconds": 1.131
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 13.063
+    },
+    "ui-background": {
+      "exit": 0,
+      "seconds": 39.982
+    },
+    "ui-camera": {
+      "exit": 0,
+      "seconds": 75.282
+    },
+    "ui-checkpoint": {
+      "exit": 0,
+      "seconds": 51.506
+    },
+    "ui-commands": {
+      "exit": 0,
+      "seconds": 12.595
+    },
+    "ui-editing": {
+      "exit": 0,
+      "seconds": 32.312
+    },
+    "ui-fault": {
+      "exit": 0,
+      "seconds": 24.385
+    },
+    "ui-history": {
+      "exit": 0,
+      "seconds": 29.487
+    },
+    "ui-recovery": {
+      "exit": 0,
+      "seconds": 5.686
+    },
+    "ui-resources": {
+      "exit": 0,
+      "seconds": 16.86
+    },
+    "ui-switch": {
+      "exit": 0,
+      "seconds": 30.36
+    },
+    "ui-workspace": {
+      "exit": 0,
+      "seconds": 23.74
+    },
+    "uninstall": {
+      "exit": 0,
+      "seconds": 5.423
+    },
+    "verify-bundle": {
+      "exit": 0,
+      "seconds": 3.092
+    }
+  },
+  "packaged_bundle_checks": 61,
+  "physical_resources": {
+    "baseline": {
+      "private_commit_bytes": 1348300800,
+      "available_system_commit_bytes": 13717426176,
+      "handles": 4546,
+      "threads": 211,
+      "children": 10,
+      "media_children": 0,
+      "scratch_free_bytes": 118379577344
+    },
+    "requested_cycles": 12,
+    "play_before_stop": true,
+    "cycles": [
+      {
+        "cycle": 1,
+        "audio": {
+          "samples": 24576,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4468953088,
+          "available_system_commit_bytes": 10891952128,
+          "handles": 7590,
+          "threads": 350,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118378758144
+        },
+        "stop_ms": 500.0,
+        "settled": {
+          "private_commit_bytes": 1580851200,
+          "available_system_commit_bytes": 13846867968,
+          "handles": 5783,
+          "threads": 268,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118378758144
+        }
+      },
+      {
+        "cycle": 2,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4064796672,
+          "available_system_commit_bytes": 11302920192,
+          "handles": 7026,
+          "threads": 308,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118378754048
+        },
+        "stop_ms": 313.0,
+        "settled": {
+          "private_commit_bytes": 1500635136,
+          "available_system_commit_bytes": 13955055616,
+          "handles": 5785,
+          "threads": 270,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118378889216
+        }
+      },
+      {
+        "cycle": 3,
+        "audio": {
+          "samples": 24576,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4175163392,
+          "available_system_commit_bytes": 11142189056,
+          "handles": 7040,
+          "threads": 308,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118378881024
+        },
+        "stop_ms": 438.0,
+        "settled": {
+          "private_commit_bytes": 1476526080,
+          "available_system_commit_bytes": 13954654208,
+          "handles": 5813,
+          "threads": 271,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118378803200
+        }
+      },
+      {
+        "cycle": 4,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4180148224,
+          "available_system_commit_bytes": 11195834368,
+          "handles": 7032,
+          "threads": 307,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118378786816
+        },
+        "stop_ms": 312.0,
+        "settled": {
+          "private_commit_bytes": 1484357632,
+          "available_system_commit_bytes": 13966548992,
+          "handles": 5798,
+          "threads": 270,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118378786816
+        }
+      },
+      {
+        "cycle": 5,
+        "audio": {
+          "samples": 24576,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4074917888,
+          "available_system_commit_bytes": 11383005184,
+          "handles": 7055,
+          "threads": 307,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118378786816
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1523605504,
+          "available_system_commit_bytes": 14006087680,
+          "handles": 5829,
+          "threads": 270,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118370099200
+        }
+      },
+      {
+        "cycle": 6,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4203724800,
+          "available_system_commit_bytes": 11267026944,
+          "handles": 7048,
+          "threads": 307,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118370091008
+        },
+        "stop_ms": 328.0,
+        "settled": {
+          "private_commit_bytes": 1530490880,
+          "available_system_commit_bytes": 13995806720,
+          "handles": 5822,
+          "threads": 270,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118370152448
+        }
+      },
+      {
+        "cycle": 7,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4203233280,
+          "available_system_commit_bytes": 11091181568,
+          "handles": 7048,
+          "threads": 307,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118370140160
+        },
+        "stop_ms": 359.0,
+        "settled": {
+          "private_commit_bytes": 1541885952,
+          "available_system_commit_bytes": 13836382208,
+          "handles": 5887,
+          "threads": 273,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118370107392
+        }
+      },
+      {
+        "cycle": 8,
+        "audio": {
+          "samples": 24960,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4200714240,
+          "available_system_commit_bytes": 11135795200,
+          "handles": 7132,
+          "threads": 310,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118370107392
+        },
+        "stop_ms": 375.0,
+        "settled": {
+          "private_commit_bytes": 1511182336,
+          "available_system_commit_bytes": 14007435264,
+          "handles": 5902,
+          "threads": 273,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118370107392
+        }
+      },
+      {
+        "cycle": 9,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4055183360,
+          "available_system_commit_bytes": 11421323264,
+          "handles": 7116,
+          "threads": 310,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118370041856
+        },
+        "stop_ms": 328.0,
+        "settled": {
+          "private_commit_bytes": 1517670400,
+          "available_system_commit_bytes": 14043009024,
+          "handles": 5889,
+          "threads": 273,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118370041856
+        }
+      },
+      {
+        "cycle": 10,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4220116992,
+          "available_system_commit_bytes": 11310137344,
+          "handles": 7143,
+          "threads": 311,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118370041856
+        },
+        "stop_ms": 312.0,
+        "settled": {
+          "private_commit_bytes": 1558245376,
+          "available_system_commit_bytes": 14014373888,
+          "handles": 5915,
+          "threads": 274,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118370037760
+        }
+      },
+      {
+        "cycle": 11,
+        "audio": {
+          "samples": 24960,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4234326016,
+          "available_system_commit_bytes": 11289767936,
+          "handles": 7130,
+          "threads": 310,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118370037760
+        },
+        "stop_ms": 312.0,
+        "settled": {
+          "private_commit_bytes": 1533382656,
+          "available_system_commit_bytes": 14063341568,
+          "handles": 5895,
+          "threads": 273,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118370107392
+        }
+      },
+      {
+        "cycle": 12,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4212019200,
+          "available_system_commit_bytes": 11315109888,
+          "handles": 7164,
+          "threads": 311,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 118370107392
+        },
+        "stop_ms": 297.0,
+        "settled": {
+          "private_commit_bytes": 1573380096,
+          "available_system_commit_bytes": 14025474048,
+          "handles": 5909,
+          "threads": 274,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 118370107392
+        }
+      }
+    ],
+    "complete": true,
+    "remaining_owned_processes": 0
+  },
+  "isolated_launcher_trends": {
+    "standard": {
+      "launcher": "standard",
+      "cycles": 24,
+      "normal_exits": 24,
+      "cancellations": 24,
+      "baseline": {
+        "handles": 174,
+        "threads": 4,
+        "children": 0
+      },
+      "settled": {
+        "handles": 174,
+        "threads": 4,
+        "children": 0
+      },
+      "samples": [
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        }
+      ],
+      "returned_to_baseline": true
+    },
+    "owned": {
+      "launcher": "owned",
+      "cycles": 24,
+      "normal_exits": 24,
+      "cancellations": 24,
+      "baseline": {
+        "handles": 174,
+        "threads": 4,
+        "children": 0
+      },
+      "settled": {
+        "handles": 174,
+        "threads": 4,
+        "children": 0
+      },
+      "samples": [
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 177,
+          "threads": 5,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 177,
+          "threads": 5,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 184,
+          "threads": 5,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 174,
+          "threads": 4,
+          "children": 0
+        },
+        {
+          "handles": 184,
+          "threads": 5,
+          "children": 0
+        }
+      ],
+      "returned_to_baseline": true
+    }
+  },
+  "resource_role_trends": {
+    "baseline": {
+      "private_commit_bytes": 1932582912,
+      "available_system_commit_bytes": 14184202240,
+      "handles": 5859,
+      "threads": 373,
+      "children": 10,
+      "media_children": 2,
+      "scratch_free_bytes": 121557848064,
+      "roles": {
+        "host": {
+          "processes": 1,
+          "handles": 769,
+          "threads": 52,
+          "private_commit_bytes": 872824832
+        },
+        "webview_browser": {
+          "processes": 1,
+          "handles": 1137,
+          "threads": 52,
+          "private_commit_bytes": 35360768
+        },
+        "ffmpeg.exe": {
+          "processes": 2,
+          "handles": 1086,
+          "threads": 152,
+          "private_commit_bytes": 581869568
+        },
+        "conhost.exe": {
+          "processes": 2,
+          "handles": 198,
+          "threads": 6,
+          "private_commit_bytes": 2609152
+        },
+        "webview_other": {
+          "processes": 1,
+          "handles": 160,
+          "threads": 11,
+          "private_commit_bytes": 2912256
+        },
+        "webview_gpu-process": {
+          "processes": 1,
+          "handles": 1593,
+          "threads": 43,
+          "private_commit_bytes": 319311872
+        },
+        "webview_utility": {
+          "processes": 2,
+          "handles": 593,
+          "threads": 38,
+          "private_commit_bytes": 23683072
+        },
+        "webview_renderer": {
+          "processes": 1,
+          "handles": 323,
+          "threads": 19,
+          "private_commit_bytes": 94011392
+        }
+      }
+    },
+    "requested_cycles": 24,
+    "play_before_stop": true,
+    "cycles": [
+      {
+        "cycle": 1,
+        "audio": {
+          "samples": 24832,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4121088000,
+          "available_system_commit_bytes": 11526770688,
+          "handles": 6239,
+          "threads": 263,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121556430848,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 711,
+              "threads": 46,
+              "private_commit_bytes": 874168320
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1305,
+              "threads": 55,
+              "private_commit_bytes": 40202240
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2693394432
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1298432
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1598,
+              "threads": 43,
+              "private_commit_bytes": 315281408
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 863,
+              "threads": 51,
+              "private_commit_bytes": 32518144
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 366,
+              "threads": 22,
+              "private_commit_bytes": 161312768
+            }
+          }
+        },
+        "stop_ms": 484.0,
+        "settled": {
+          "private_commit_bytes": 1459081216,
+          "available_system_commit_bytes": 14281089024,
+          "handles": 5000,
+          "threads": 228,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121554952192,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 707,
+              "threads": 44,
+              "private_commit_bytes": 874106880
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1300,
+              "threads": 55,
+              "private_commit_bytes": 40210432
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 347807744
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 862,
+              "threads": 51,
+              "private_commit_bytes": 32514048
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 365,
+              "threads": 22,
+              "private_commit_bytes": 161529856
+            }
+          }
+        }
+      },
+      {
+        "cycle": 2,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4093419520,
+          "available_system_commit_bytes": 11533651968,
+          "handles": 6237,
+          "threads": 264,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121552084992,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 716,
+              "threads": 45,
+              "private_commit_bytes": 875642880
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1301,
+              "threads": 55,
+              "private_commit_bytes": 40374272
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2701389824
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1314816
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 262168576
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 859,
+              "threads": 51,
+              "private_commit_bytes": 32522240
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 366,
+              "threads": 22,
+              "private_commit_bytes": 177094656
+            }
+          }
+        },
+        "stop_ms": 406.0,
+        "settled": {
+          "private_commit_bytes": 1375358976,
+          "available_system_commit_bytes": 14370197504,
+          "handles": 4981,
+          "threads": 227,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121537585152,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 691,
+              "threads": 43,
+              "private_commit_bytes": 874692608
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1300,
+              "threads": 55,
+              "private_commit_bytes": 40443904
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 246992896
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 859,
+              "threads": 51,
+              "private_commit_bytes": 32530432
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 365,
+              "threads": 22,
+              "private_commit_bytes": 177786880
+            }
+          }
+        }
+      },
+      {
+        "cycle": 3,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4089450496,
+          "available_system_commit_bytes": 11570589696,
+          "handles": 6223,
+          "threads": 263,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121537572864,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 707,
+              "threads": 44,
+              "private_commit_bytes": 874766336
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1301,
+              "threads": 55,
+              "private_commit_bytes": 40624128
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1128,
+              "threads": 32,
+              "private_commit_bytes": 2698887168
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1310720
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 246960128
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 32710656
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 366,
+              "threads": 22,
+              "private_commit_bytes": 191279104
+            }
+          }
+        },
+        "stop_ms": 297.0,
+        "settled": {
+          "private_commit_bytes": 1423347712,
+          "available_system_commit_bytes": 14320128000,
+          "handles": 4991,
+          "threads": 226,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121537572864,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 703,
+              "threads": 42,
+              "private_commit_bytes": 874680320
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1300,
+              "threads": 55,
+              "private_commit_bytes": 40624128
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 280563712
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 32714752
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 366,
+              "threads": 22,
+              "private_commit_bytes": 191852544
+            }
+          }
+        }
+      },
+      {
+        "cycle": 4,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4085862400,
+          "available_system_commit_bytes": 11585761280,
+          "handles": 6208,
+          "threads": 263,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121537568768,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 692,
+              "threads": 44,
+              "private_commit_bytes": 874958848
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1301,
+              "threads": 55,
+              "private_commit_bytes": 40632320
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1128,
+              "threads": 32,
+              "private_commit_bytes": 2679193600
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1318912
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 248528896
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 32727040
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 366,
+              "threads": 22,
+              "private_commit_bytes": 205590528
+            }
+          }
+        },
+        "stop_ms": 297.0,
+        "settled": {
+          "private_commit_bytes": 1439625216,
+          "available_system_commit_bytes": 14301065216,
+          "handles": 4983,
+          "threads": 226,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121537568768,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 695,
+              "threads": 42,
+              "private_commit_bytes": 874868736
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1300,
+              "threads": 55,
+              "private_commit_bytes": 40632320
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 282144768
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 32727040
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 366,
+              "threads": 22,
+              "private_commit_bytes": 206340096
+            }
+          }
+        }
+      },
+      {
+        "cycle": 5,
+        "audio": {
+          "samples": 24960,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4087627776,
+          "available_system_commit_bytes": 11629543424,
+          "handles": 6240,
+          "threads": 263,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121537548288,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 717,
+              "threads": 44,
+              "private_commit_bytes": 874987520
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1306,
+              "threads": 55,
+              "private_commit_bytes": 40681472
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2665361408
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1310720
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 248877056
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 32743424
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 366,
+              "threads": 22,
+              "private_commit_bytes": 220753920
+            }
+          }
+        },
+        "stop_ms": 297.0,
+        "settled": {
+          "private_commit_bytes": 1454731264,
+          "available_system_commit_bytes": 14332727296,
+          "handles": 5005,
+          "threads": 226,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121537544192,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 713,
+              "threads": 42,
+              "private_commit_bytes": 874897408
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1305,
+              "threads": 55,
+              "private_commit_bytes": 40632320
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 282505216
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 32743424
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 365,
+              "threads": 22,
+              "private_commit_bytes": 221040640
+            }
+          }
+        }
+      },
+      {
+        "cycle": 6,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4139593728,
+          "available_system_commit_bytes": 11603763200,
+          "handles": 6228,
+          "threads": 263,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121537605632,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 698,
+              "threads": 44,
+              "private_commit_bytes": 875384832
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1313,
+              "threads": 55,
+              "private_commit_bytes": 40992768
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2702577664
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1302528
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 248852480
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 33083392
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 366,
+              "threads": 22,
+              "private_commit_bytes": 234487808
+            }
+          }
+        },
+        "stop_ms": 282.0,
+        "settled": {
+          "private_commit_bytes": 1436155904,
+          "available_system_commit_bytes": 14356197376,
+          "handles": 5001,
+          "threads": 226,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121537581056,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 701,
+              "threads": 42,
+              "private_commit_bytes": 875294720
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1313,
+              "threads": 55,
+              "private_commit_bytes": 40992768
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 248848384
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 33079296
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 365,
+              "threads": 22,
+              "private_commit_bytes": 235028480
+            }
+          }
+        }
+      },
+      {
+        "cycle": 7,
+        "audio": {
+          "samples": 24576,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4056825856,
+          "available_system_commit_bytes": 11661467648,
+          "handles": 6255,
+          "threads": 263,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121537576960,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 723,
+              "threads": 44,
+              "private_commit_bytes": 875397120
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1313,
+              "threads": 55,
+              "private_commit_bytes": 40992768
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2606157824
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1310720
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 167,
+              "threads": 11,
+              "private_commit_bytes": 2912256
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 247017472
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 33095680
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 368,
+              "threads": 22,
+              "private_commit_bytes": 249942016
+            }
+          }
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1473609728,
+          "available_system_commit_bytes": 14282014720,
+          "handles": 5079,
+          "threads": 227,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121537572864,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 719,
+              "threads": 42,
+              "private_commit_bytes": 875429888
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1312,
+              "threads": 55,
+              "private_commit_bytes": 41017344
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3801088
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1599,
+              "threads": 45,
+              "private_commit_bytes": 270200832
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 856,
+              "threads": 51,
+              "private_commit_bytes": 33095680
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 366,
+              "threads": 22,
+              "private_commit_bytes": 250064896
+            }
+          }
+        }
+      },
+      {
+        "cycle": 8,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 3989057536,
+          "available_system_commit_bytes": 11769446400,
+          "handles": 6373,
+          "threads": 282,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121537531904,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 711,
+              "threads": 44,
+              "private_commit_bytes": 875405312
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 40931328
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2620227584
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1302528
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248696832
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 853,
+              "threads": 51,
+              "private_commit_bytes": 33017856
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 434,
+              "threads": 38,
+              "private_commit_bytes": 165679104
+            }
+          }
+        },
+        "stop_ms": 359.0,
+        "settled": {
+          "private_commit_bytes": 1389260800,
+          "available_system_commit_bytes": 14368305152,
+          "handles": 5136,
+          "threads": 245,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121537531904,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 707,
+              "threads": 42,
+              "private_commit_bytes": 875307008
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1318,
+              "threads": 56,
+              "private_commit_bytes": 40935424
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 275791872
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 32997376
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 434,
+              "threads": 38,
+              "private_commit_bytes": 160432128
+            }
+          }
+        }
+      },
+      {
+        "cycle": 9,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 3904147456,
+          "available_system_commit_bytes": 11850915840,
+          "handles": 6369,
+          "threads": 282,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121537527808,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 710,
+              "threads": 44,
+              "private_commit_bytes": 875536384
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 40935424
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2534522880
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1302528
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248795136
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 33009664
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 434,
+              "threads": 38,
+              "private_commit_bytes": 166248448
+            }
+          }
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1395589120,
+          "available_system_commit_bytes": 14406709248,
+          "handles": 5134,
+          "threads": 245,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121537527808,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 705,
+              "threads": 42,
+              "private_commit_bytes": 875438080
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 40935424
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 276164608
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 33009664
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 433,
+              "threads": 38,
+              "private_commit_bytes": 166244352
+            }
+          }
+        }
+      },
+      {
+        "cycle": 10,
+        "audio": {
+          "samples": 24576,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4076654592,
+          "available_system_commit_bytes": 11664789504,
+          "handles": 6389,
+          "threads": 284,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121531777024,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 720,
+              "threads": 44,
+              "private_commit_bytes": 875532288
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 40935424
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2700636160
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1310720
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248844288
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 33038336
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 172560384
+            }
+          }
+        },
+        "stop_ms": 312.0,
+        "settled": {
+          "private_commit_bytes": 1408200704,
+          "available_system_commit_bytes": 14395547648,
+          "handles": 5155,
+          "threads": 247,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121519939584,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 716,
+              "threads": 42,
+              "private_commit_bytes": 875446272
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 40935424
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 282402816
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 33034240
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 443,
+              "threads": 40,
+              "private_commit_bytes": 172584960
+            }
+          }
+        }
+      },
+      {
+        "cycle": 11,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4065099776,
+          "available_system_commit_bytes": 11662475264,
+          "handles": 6388,
+          "threads": 284,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121519935488,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 719,
+              "threads": 44,
+              "private_commit_bytes": 875663360
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 40935424
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2684268544
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1314816
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248819712
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 33050624
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 177250304
+            }
+          }
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1413177344,
+          "available_system_commit_bytes": 14368751616,
+          "handles": 5154,
+          "threads": 247,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121519935488,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 715,
+              "threads": 42,
+              "private_commit_bytes": 875565056
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1318,
+              "threads": 56,
+              "private_commit_bytes": 40935424
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 282501120
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 33050624
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 177328128
+            }
+          }
+        }
+      },
+      {
+        "cycle": 12,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 3937300480,
+          "available_system_commit_bytes": 11714838528,
+          "handles": 6408,
+          "threads": 284,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121519931392,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 737,
+              "threads": 44,
+              "private_commit_bytes": 875638784
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 40935424
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2549886976
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1318912
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 250683392
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 852,
+              "threads": 51,
+              "private_commit_bytes": 33161216
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 181878784
+            }
+          }
+        },
+        "stop_ms": 313.0,
+        "settled": {
+          "private_commit_bytes": 1414004736,
+          "available_system_commit_bytes": 14365286400,
+          "handles": 5172,
+          "threads": 247,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121519882240,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 733,
+              "threads": 42,
+              "private_commit_bytes": 875552768
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1318,
+              "threads": 56,
+              "private_commit_bytes": 41590784
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 277942272
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 33153024
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 181968896
+            }
+          }
+        }
+      },
+      {
+        "cycle": 13,
+        "audio": {
+          "samples": 24576,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4089958400,
+          "available_system_commit_bytes": 11631423488,
+          "handles": 6395,
+          "threads": 284,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121519882240,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 726,
+              "threads": 44,
+              "private_commit_bytes": 875819008
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 41594880
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2698354688
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1318912
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 247001088
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 32940032
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 189132800
+            }
+          }
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1413349376,
+          "available_system_commit_bytes": 14379438080,
+          "handles": 5161,
+          "threads": 247,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121519882240,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 722,
+              "threads": 42,
+              "private_commit_bytes": 875720704
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1318,
+              "threads": 56,
+              "private_commit_bytes": 41594880
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 270147584
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 32940032
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 189149184
+            }
+          }
+        }
+      },
+      {
+        "cycle": 14,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4099547136,
+          "available_system_commit_bytes": 11636428800,
+          "handles": 6406,
+          "threads": 284,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121519878144,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 737,
+              "threads": 44,
+              "private_commit_bytes": 875917312
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 41603072
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2699149312
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1306624
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248578048
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 32948224
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 196247552
+            }
+          }
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1398460416,
+          "available_system_commit_bytes": 14377811968,
+          "handles": 5180,
+          "threads": 247,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121518759936,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 740,
+              "threads": 42,
+              "private_commit_bytes": 875835392
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1319,
+              "threads": 56,
+              "private_commit_bytes": 41603072
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248573952
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 850,
+              "threads": 51,
+              "private_commit_bytes": 32948224
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 195702784
+            }
+          }
+        }
+      },
+      {
+        "cycle": 15,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4067463168,
+          "available_system_commit_bytes": 11709456384,
+          "handles": 6414,
+          "threads": 282,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121518690304,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 741,
+              "threads": 42,
+              "private_commit_bytes": 875814912
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1320,
+              "threads": 56,
+              "private_commit_bytes": 41607168
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2665177088
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1302528
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 227,
+              "threads": 12,
+              "private_commit_bytes": 3796992
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 246956032
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 853,
+              "threads": 51,
+              "private_commit_bytes": 32960512
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 199847936
+            }
+          }
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1423011840,
+          "available_system_commit_bytes": 14414716928,
+          "handles": 5157,
+          "threads": 240,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121518686208,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 737,
+              "threads": 40,
+              "private_commit_bytes": 875716608
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1323,
+              "threads": 55,
+              "private_commit_bytes": 40701952
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3530752
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 270118912
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 853,
+              "threads": 48,
+              "private_commit_bytes": 32874496
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 443,
+              "threads": 40,
+              "private_commit_bytes": 200069120
+            }
+          }
+        }
+      },
+      {
+        "cycle": 16,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4096729088,
+          "available_system_commit_bytes": 11677253632,
+          "handles": 6397,
+          "threads": 276,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121518616576,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 753,
+              "threads": 41,
+              "private_commit_bytes": 875814912
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1323,
+              "threads": 55,
+              "private_commit_bytes": 41766912
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1128,
+              "threads": 32,
+              "private_commit_bytes": 2693611520
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1310720
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248270848
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32550912
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 444,
+              "threads": 40,
+              "private_commit_bytes": 199946240
+            }
+          }
+        },
+        "stop_ms": 282.0,
+        "settled": {
+          "private_commit_bytes": 1427431424,
+          "available_system_commit_bytes": 14425563136,
+          "handles": 5152,
+          "threads": 240,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121518616576,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 729,
+              "threads": 39,
+              "private_commit_bytes": 875794432
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1324,
+              "threads": 55,
+              "private_commit_bytes": 41959424
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 275603456
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32530432
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 449,
+              "threads": 41,
+              "private_commit_bytes": 198086656
+            }
+          }
+        }
+      },
+      {
+        "cycle": 17,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4104310784,
+          "available_system_commit_bytes": 11676110848,
+          "handles": 6408,
+          "threads": 278,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121518612480,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 750,
+              "threads": 42,
+              "private_commit_bytes": 876048384
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 40009728
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2698661888
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1314816
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248537088
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 853,
+              "threads": 48,
+              "private_commit_bytes": 32190464
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 204091392
+            }
+          }
+        },
+        "stop_ms": 265.0,
+        "settled": {
+          "private_commit_bytes": 1404600320,
+          "available_system_commit_bytes": 14452703232,
+          "handles": 5181,
+          "threads": 241,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121518612480,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 753,
+              "threads": 40,
+              "private_commit_bytes": 875958272
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 40030208
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248532992
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 852,
+              "threads": 48,
+              "private_commit_bytes": 32190464
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 204431360
+            }
+          }
+        }
+      },
+      {
+        "cycle": 18,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4099547136,
+          "available_system_commit_bytes": 11657105408,
+          "handles": 6394,
+          "threads": 277,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121514606592,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 740,
+              "threads": 41,
+              "private_commit_bytes": 876146688
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 39870464
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2689015808
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1298432
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248532992
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32190464
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 209035264
+            }
+          }
+        },
+        "stop_ms": 344.0,
+        "settled": {
+          "private_commit_bytes": 1409814528,
+          "available_system_commit_bytes": 14375755776,
+          "handles": 5158,
+          "threads": 240,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121501106176,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 734,
+              "threads": 39,
+              "private_commit_bytes": 876052480
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1324,
+              "threads": 55,
+              "private_commit_bytes": 40038400
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248516608
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32194560
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 209555456
+            }
+          }
+        }
+      },
+      {
+        "cycle": 19,
+        "audio": {
+          "samples": 24576,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4099780608,
+          "available_system_commit_bytes": 11653283840,
+          "handles": 6417,
+          "threads": 278,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121501102080,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 762,
+              "threads": 42,
+              "private_commit_bytes": 876130304
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 39866368
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1128,
+              "threads": 32,
+              "private_commit_bytes": 2682650624
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1306624
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248315904
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 852,
+              "threads": 48,
+              "private_commit_bytes": 32178176
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 215875584
+            }
+          }
+        },
+        "stop_ms": 437.0,
+        "settled": {
+          "private_commit_bytes": 1449918464,
+          "available_system_commit_bytes": 14369214464,
+          "handles": 5192,
+          "threads": 241,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121501102080,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 765,
+              "threads": 40,
+              "private_commit_bytes": 876044288
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1324,
+              "threads": 55,
+              "private_commit_bytes": 39895040
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 282132480
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 852,
+              "threads": 48,
+              "private_commit_bytes": 32182272
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 216207360
+            }
+          }
+        }
+      },
+      {
+        "cycle": 20,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4122066944,
+          "available_system_commit_bytes": 11600617472,
+          "handles": 6395,
+          "threads": 277,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121501093888,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 743,
+              "threads": 41,
+              "private_commit_bytes": 876097536
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 39809024
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1128,
+              "threads": 32,
+              "private_commit_bytes": 2696089600
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1314816
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248512512
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32206848
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 224579584
+            }
+          }
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1455669248,
+          "available_system_commit_bytes": 14355406848,
+          "handles": 5164,
+          "threads": 240,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121501093888,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 739,
+              "threads": 39,
+              "private_commit_bytes": 875999232
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 39890944
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 281133056
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32202752
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 222986240
+            }
+          }
+        }
+      },
+      {
+        "cycle": 21,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4133085184,
+          "available_system_commit_bytes": 11613097984,
+          "handles": 6410,
+          "threads": 277,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121501089792,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 754,
+              "threads": 41,
+              "private_commit_bytes": 876130304
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 39804928
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1130,
+              "threads": 32,
+              "private_commit_bytes": 2702139392
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1306624
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248500224
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 851,
+              "threads": 48,
+              "private_commit_bytes": 32210944
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 229535744
+            }
+          }
+        },
+        "stop_ms": 266.0,
+        "settled": {
+          "private_commit_bytes": 1457242112,
+          "available_system_commit_bytes": 14380056576,
+          "handles": 5174,
+          "threads": 240,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121501089792,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 750,
+              "threads": 39,
+              "private_commit_bytes": 876040192
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 39890944
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 276140032
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32215040
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 449,
+              "threads": 41,
+              "private_commit_bytes": 229498880
+            }
+          }
+        }
+      },
+      {
+        "cycle": 22,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4136493056,
+          "available_system_commit_bytes": 11634855936,
+          "handles": 6400,
+          "threads": 277,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121501085696,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 748,
+              "threads": 41,
+              "private_commit_bytes": 876158976
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 39804928
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1128,
+              "threads": 32,
+              "private_commit_bytes": 2696884224
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1318912
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248348672
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32542720
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 237977600
+            }
+          }
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1433694208,
+          "available_system_commit_bytes": 14414467072,
+          "handles": 5168,
+          "threads": 240,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121501085696,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 744,
+              "threads": 39,
+              "private_commit_bytes": 876060672
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 39886848
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248246272
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32215040
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 449,
+              "threads": 41,
+              "private_commit_bytes": 233828352
+            }
+          }
+        }
+      },
+      {
+        "cycle": 23,
+        "audio": {
+          "samples": 24320,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4141318144,
+          "available_system_commit_bytes": 11653574656,
+          "handles": 6427,
+          "threads": 278,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121501085696,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 772,
+              "threads": 42,
+              "private_commit_bytes": 876208128
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1325,
+              "threads": 55,
+              "private_commit_bytes": 41156608
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1128,
+              "threads": 32,
+              "private_commit_bytes": 2694135808
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1306624
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248344576
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 852,
+              "threads": 48,
+              "private_commit_bytes": 32555008
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 244154368
+            }
+          }
+        },
+        "stop_ms": 282.0,
+        "settled": {
+          "private_commit_bytes": 1439653888,
+          "available_system_commit_bytes": 14396481536,
+          "handles": 5200,
+          "threads": 241,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121499246592,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 775,
+              "threads": 40,
+              "private_commit_bytes": 876118016
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1323,
+              "threads": 55,
+              "private_commit_bytes": 39821312
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 247463936
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 852,
+              "threads": 48,
+              "private_commit_bytes": 32231424
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 449,
+              "threads": 41,
+              "private_commit_bytes": 240562176
+            }
+          }
+        }
+      },
+      {
+        "cycle": 24,
+        "audio": {
+          "samples": 24448,
+          "underruns": 0
+        },
+        "active": {
+          "private_commit_bytes": 4047527936,
+          "available_system_commit_bytes": 11706470400,
+          "handles": 6349,
+          "threads": 277,
+          "children": 9,
+          "media_children": 1,
+          "scratch_free_bytes": 121499242496,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 699,
+              "threads": 41,
+              "private_commit_bytes": 875814912
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1323,
+              "threads": 55,
+              "private_commit_bytes": 41078784
+            },
+            "vlogcraftnative.exe": {
+              "processes": 1,
+              "handles": 1128,
+              "threads": 32,
+              "private_commit_bytes": 2593824768
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "handles": 99,
+              "threads": 3,
+              "private_commit_bytes": 1314816
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 248262656
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32559104
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 450,
+              "threads": 41,
+              "private_commit_bytes": 251215872
+            }
+          }
+        },
+        "stop_ms": 281.0,
+        "settled": {
+          "private_commit_bytes": 1462734848,
+          "available_system_commit_bytes": 14375669760,
+          "handles": 5116,
+          "threads": 240,
+          "children": 7,
+          "media_children": 0,
+          "scratch_free_bytes": 121499242496,
+          "roles": {
+            "host": {
+              "processes": 1,
+              "handles": 695,
+              "threads": 39,
+              "private_commit_bytes": 875720704
+            },
+            "webview_browser": {
+              "processes": 1,
+              "handles": 1322,
+              "threads": 55,
+              "private_commit_bytes": 39866368
+            },
+            "webview_other": {
+              "processes": 1,
+              "handles": 201,
+              "threads": 11,
+              "private_commit_bytes": 3457024
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "handles": 1600,
+              "threads": 46,
+              "private_commit_bytes": 260653056
+            },
+            "webview_utility": {
+              "processes": 3,
+              "handles": 849,
+              "threads": 48,
+              "private_commit_bytes": 32227328
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "handles": 449,
+              "threads": 41,
+              "private_commit_bytes": 250810368
+            }
+          }
+        }
+      }
+    ],
+    "complete": true,
+    "idle_after_cycles": [
+      {
+        "seconds": 0.078,
+        "private_commit_bytes": 1462734848,
+        "available_system_commit_bytes": 14374318080,
+        "handles": 5116,
+        "threads": 240,
+        "children": 7,
+        "media_children": 0,
+        "scratch_free_bytes": 121499238400,
+        "roles": {
+          "host": {
+            "processes": 1,
+            "handles": 695,
+            "threads": 39,
+            "private_commit_bytes": 875720704
+          },
+          "webview_browser": {
+            "processes": 1,
+            "handles": 1322,
+            "threads": 55,
+            "private_commit_bytes": 39866368
+          },
+          "webview_other": {
+            "processes": 1,
+            "handles": 201,
+            "threads": 11,
+            "private_commit_bytes": 3457024
+          },
+          "webview_gpu-process": {
+            "processes": 1,
+            "handles": 1600,
+            "threads": 46,
+            "private_commit_bytes": 260653056
+          },
+          "webview_utility": {
+            "processes": 3,
+            "handles": 849,
+            "threads": 48,
+            "private_commit_bytes": 32227328
+          },
+          "webview_renderer": {
+            "processes": 1,
+            "handles": 449,
+            "threads": 41,
+            "private_commit_bytes": 250810368
+          }
+        }
+      },
+      {
+        "seconds": 15.078,
+        "private_commit_bytes": 1470971904,
+        "available_system_commit_bytes": 14352076800,
+        "handles": 5111,
+        "threads": 239,
+        "children": 7,
+        "media_children": 0,
+        "scratch_free_bytes": 121481748480,
+        "roles": {
+          "host": {
+            "processes": 1,
+            "handles": 695,
+            "threads": 39,
+            "private_commit_bytes": 875724800
+          },
+          "webview_browser": {
+            "processes": 1,
+            "handles": 1317,
+            "threads": 54,
+            "private_commit_bytes": 39636992
+          },
+          "webview_other": {
+            "processes": 1,
+            "handles": 201,
+            "threads": 11,
+            "private_commit_bytes": 3457024
+          },
+          "webview_gpu-process": {
+            "processes": 1,
+            "handles": 1600,
+            "threads": 46,
+            "private_commit_bytes": 279506944
+          },
+          "webview_utility": {
+            "processes": 3,
+            "handles": 849,
+            "threads": 48,
+            "private_commit_bytes": 32227328
+          },
+          "webview_renderer": {
+            "processes": 1,
+            "handles": 449,
+            "threads": 41,
+            "private_commit_bytes": 240418816
+          }
+        }
+      },
+      {
+        "seconds": 30.094,
+        "private_commit_bytes": 1469886464,
+        "available_system_commit_bytes": 14399922176,
+        "handles": 5107,
+        "threads": 237,
+        "children": 7,
+        "media_children": 0,
+        "scratch_free_bytes": 121481490432,
+        "roles": {
+          "host": {
+            "processes": 1,
+            "handles": 693,
+            "threads": 38,
+            "private_commit_bytes": 875692032
+          },
+          "webview_browser": {
+            "processes": 1,
+            "handles": 1317,
+            "threads": 54,
+            "private_commit_bytes": 40390656
+          },
+          "webview_other": {
+            "processes": 1,
+            "handles": 201,
+            "threads": 11,
+            "private_commit_bytes": 3457024
+          },
+          "webview_gpu-process": {
+            "processes": 1,
+            "handles": 1600,
+            "threads": 46,
+            "private_commit_bytes": 277839872
+          },
+          "webview_utility": {
+            "processes": 3,
+            "handles": 847,
+            "threads": 47,
+            "private_commit_bytes": 32182272
+          },
+          "webview_renderer": {
+            "processes": 1,
+            "handles": 449,
+            "threads": 41,
+            "private_commit_bytes": 240324608
+          }
+        }
+      }
+    ],
+    "remaining_owned_processes": 0
+  },
+  "checkpoint_reuse": {
+    "new_destination_master_sha256": "4038306956530009166a5dfc20accee5bd46e7310d771eb956abfea5e4ccb2c0",
+    "cold_master_sha256": "4038306956530009166a5dfc20accee5bd46e7310d771eb956abfea5e4ccb2c0",
+    "unchanged_reopen_preserved_file_id_mtime_and_hash": true
+  },
+  "matrix": {
+    "matrix1": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 21.109,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.505,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 9.389,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "limited-commit-recovery",
+        "exit": 0,
+        "seconds": 0.535,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 16.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.448,
+        "roles_at_command_exit": [],
+        "drain_ms": 0.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 11.248,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.758,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 1.073,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      }
+    ],
+    "matrix2": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 21.382,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 32.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.58,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 8.902,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "limited-commit-recovery",
+        "exit": 0,
+        "seconds": 0.479,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 16.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.33,
+        "roles_at_command_exit": [],
+        "drain_ms": 0.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 10.147,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.584,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.96,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      }
+    ]
+  },
+  "integrity": {
+    "matched": 34,
+    "daily": "94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d"
+  },
+  "tests": {
+    "python_offline": 394,
+    "frontend": 42,
+    "python_skipped": 0,
+    "frontend_skipped": 0,
+    "focused_worker_lifetime": 23,
+    "physical_history_entries_each": 80,
+    "physical_background_export_pictures": 720
+  },
+  "installed_editor": {
+    "function": "installed UI cancel, fresh-process resume and verified export",
+    "range": [
+      57694,
+      57821
+    ],
+    "samples_per_channel": 101600,
+    "sha256": "4038306956530009166a5dfc20accee5bd46e7310d771eb956abfea5e4ccb2c0",
+    "minimum_psnr_db": 51.298282524483774,
+    "reused": 1,
+    "repaired": 2,
+    "original_unchanged": true,
+    "x265_pool": 8
+  },
+  "installed_independent": {
+    "state": "verified",
+    "sha256": "4038306956530009166a5dfc20accee5bd46e7310d771eb956abfea5e4ccb2c0",
+    "picture_range": [
+      57694,
+      57821
+    ],
+    "hdr10plus_metadata_matches_decoded": 127,
+    "compared_archived_original_pcm": true,
+    "compared_independent_aac": true,
+    "verificationPolicy": "main10-all-pictures-roi-v1",
+    "deliveredBackend": "verified-checkpoints",
+    "checkpointX265Pool": 8,
+    "frames": 127,
+    "verifiedFrames": 127,
+    "verifiedHdr10PlusFrames": 127,
+    "verifiedAudioSamples": 101600,
+    "minimumRawPsnrDb": 51.298282524483774,
+    "reusedCheckpoints": 1,
+    "repairedCheckpoints": 2
+  },
+  "rejected_and_open": [
+    "Original reverse timer trial failed 58.663 FPS / 53 skips / 541.073 ms.",
+    "Two single-session instrumented replays did not reproduce the archived late incident.",
+    "Diagnostic post-session forward timer passed 59.540 FPS / 1 skip / 42.212 ms. Reverse timer failed 59.089 FPS / 41 skips / 540.797 ms at pictures 7 to 43. The ending Present took 0.310 ms.",
+    "A larger x265 pool shortened repair-heavy publication but increased the matched repair-free camera publication from 356.432 s to 409.033 s. The two-worker default is retained.",
+    "Initial Windows Store Python 3.13 alias launch returned WinError 1920 before child execution in two focused tests.",
+    "Protected MSI performance qualification, 600-second playback, 30-minute editing, physical device loss, network storage and complete master remain open."
+  ]
+}

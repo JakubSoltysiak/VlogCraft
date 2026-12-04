@@ -8,6 +8,7 @@ from contextlib import contextmanager
 import json
 import re
 import subprocess
+import worker_process
 import tempfile
 
 
@@ -144,7 +145,7 @@ def sample_metadata(source, position, length, length_width):
 
 
 def probe_streams(path):
-    result = subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-show_data',
+    result = worker_process.run(['ffprobe','-v','error','-show_streams','-show_format','-show_data',
                              '-of','json',str(path)],capture_output=True,check=True,timeout=30,
                             creationflags=CREATE_FLAGS)
     return json.loads(result.stdout)
@@ -173,7 +174,7 @@ def packet_records(path, stream, *, hashes=False, input_options=()):
     if hashes:
         command[1:1] = ['-show_data_hash','sha256']
     with tempfile.TemporaryFile() as errors:
-        with subprocess.Popen(command,stdout=subprocess.PIPE,stderr=errors,creationflags=CREATE_FLAGS) as process:
+        with worker_process.popen(command,stdout=subprocess.PIPE,stderr=errors,creationflags=CREATE_FLAGS) as process:
             def rows():
                 for line in process.stdout:
                     if line.startswith(b'pts='):

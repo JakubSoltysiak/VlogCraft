@@ -10,6 +10,7 @@ import tempfile
 import threading
 
 import timing
+import worker_process
 
 TICK=struct.Struct('<q')
 CREATE_FLAGS=getattr(subprocess,'CREATE_NO_WINDOW',0)
@@ -72,7 +73,7 @@ class FrameIndex:
                      '-show_entries','frame=best_effort_timestamp','-of','compact=p=0:nk=0',asset['path']]
                 with self.guard:
                     if task['cancel'].is_set():raise ValueError('Frame indexing cancelled')
-                    process=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=CREATE_FLAGS)
+                    process=worker_process.popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=CREATE_FLAGS)
                     task['process']=process
                 with process as p:
                     try:
@@ -123,6 +124,6 @@ def preview(asset,frame):
     seek=max(0,int(frame['start']*1e6)/1e6)
     cmd=['ffmpeg','-v','error','-nostdin','-ss',f'{seek:.6f}','-i',asset['path'],'-map','0:v:0',
          '-frames:v','1','-vf','scale=640:-2','-c:v','mjpeg','-f','image2pipe','pipe:1']
-    r=subprocess.run(cmd,capture_output=True,timeout=60,creationflags=CREATE_FLAGS)
+    r=worker_process.run(cmd,capture_output=True,timeout=60,creationflags=CREATE_FLAGS)
     if r.returncode or not r.stdout:raise ValueError('Unable to decode the requested original frame')
     return 'data:image/jpeg;base64,'+base64.b64encode(r.stdout).decode('ascii')

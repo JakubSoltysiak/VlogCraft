@@ -103,6 +103,29 @@ os._exit(30)
         status = json.loads((self.folder(active) / 'status.json').read_bytes())['status']
         self.assertEqual(status['status'], 'interrupted')
 
+    def test_interrupted_legacy_checkpoint_uses_the_durable_outer_job_id(self):
+        destination = self.work/'film.mp4'
+        options = {'checkpoint_export': True, 'frame_range': [0, 3], 'grid': 120}
+        status = dict(self.status, resumable=True, resumeDestination=str(destination))
+        older = export_jobs.start(self.work, self.snapshot, destination, options, dict(status,status='cancelled'))
+        older_receipt = self.folder(older)/'status.json'
+        older_bytes = older_receipt.read_bytes()
+        orphan = export_jobs.start(self.work, self.snapshot, destination, options, status)
+        path = self.folder(orphan)/'status.json'
+        frozen = (path.parent/'project.json').read_bytes()
+
+        legacy = json.loads(path.read_bytes())
+        del legacy['status']['jobId']
+        path.write_text(json.dumps(legacy),encoding='utf8')
+        with patch.object(export_jobs, '_owner_exited', return_value=True):
+            recovered = export_jobs.reconcile(self.work)
+
+        self.assertEqual((recovered['status'], recovered['jobId']), ('interrupted', orphan['job_id']))
+        self.assertEqual(recovered['resumeDestination'], str(destination))
+        self.assertEqual(json.loads(path.read_bytes())['status'], recovered)
+        self.assertEqual((path.parent/'project.json').read_bytes(), frozen)
+        self.assertEqual(older_receipt.read_bytes(), older_bytes)
+
     def test_terminal_publish_between_first_read_and_owner_exit_survives_reconciliation(self):
         record = self.start()
         receipt = self.folder(record) / 'status.json'

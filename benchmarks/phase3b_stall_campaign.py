@@ -4,6 +4,7 @@ import argparse
 from contextlib import contextmanager
 import ctypes
 import hashlib
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -13,12 +14,14 @@ import subprocess
 import sys
 import tempfile
 import time
+from zipfile import ZipFile
 
 import psutil
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = Path("Programs/VlogCraft Studio/VlogCraftStudio.exe")
 WORKER = Path("_internal/engine/native/VlogCraftNative.exe")
+STARTUP_UI = Path("_internal/web/native_preview.js")
 IMAGE = "campaign-image.private.json"
 CAPTURE_KEY = "VLOGCRAFT_STALL_CAPTURE"
 COMPLETION_KEY = "VLOGCRAFT_COMPLETION_TRACE"
@@ -28,8 +31,16 @@ LEGACY_POLL_KEY = "VLOGCRAFT_DIAGNOSTIC_LEGACY_POLL_ORDER"
 DIAGNOSTIC_KEYS = (REFILL_KEY, LEGACY_REFILL_KEY, LEGACY_POLL_KEY)
 WORKER_OVERRIDE_KEY = "VLOGCRAFT_NATIVE_BINARY"
 PICTURE_HANDOFF_KEY = "VLOGCRAFT_EXPERIMENTAL_PICTURE_HANDOFF"
+ORDINARY_TRACE_KEY = "VLOGCRAFT_ORDINARY_PICTURE_TRACE"
+ORDINARY_TRACE_BASE = "1f70613e11cbb41be4343bad4578618332c76931"
+ORDINARY_TRACE_PATCH = ROOT / "benchmarks/windows/ordinary-picture-trace.patch"
+LATE_TRACE_BASE = "a18f73631f8e4e5f50521de78e11895ad1815ce3"
+LATE_TRACE_PATCH = ROOT / "benchmarks/windows/late-picture-trace.patch"
+INCIDENT_TRACE_PATCH = ROOT / "benchmarks/windows/incident-history.patch"
+WARM_REWIND_PATCH = ROOT / "benchmarks/windows/warm-rewind-picture.patch"
+PRESENT_SUMMARY_PATCH = ROOT / "benchmarks/windows/late-present-summary.patch"
 CONTROLLED_ENV_KEYS = (CAPTURE_KEY, COMPLETION_KEY, "VLOGCRAFT_NATIVE_TRACE_FILE", "VLOGCRAFT_HANDOFF_TRACE_FILE", WORKER_OVERRIDE_KEY,
-                       *DIAGNOSTIC_KEYS, PICTURE_HANDOFF_KEY)
+                       *DIAGNOSTIC_KEYS, PICTURE_HANDOFF_KEY, ORDINARY_TRACE_KEY, "VLOGCRAFT_DXGI_BUDGET_TRACE")
 REFILL_IMAGE = "refill-image.private.json"
 EDITOR_PREVIEW = [958, 539]
 PROTECTED_FIXTURE_SHA256 = [
@@ -141,18 +152,18 @@ def image_workspace():
     return Path(tempfile.mkdtemp(prefix="vc3b-", dir=Path(os.environ["LOCALAPPDATA"]) / "Temp"))
 
 
-def native_build_digest():
-    files = [ROOT / "tools/setup_architecture_lab.py"]
+def native_build_digest(source_root=ROOT):
+    files = [source_root / "tools/setup_architecture_lab.py"]
     for folder in ("native", "experiments/native_d3d11", "experiments/render_phase2"):
-        files.extend(path for path in (ROOT / folder).rglob("*") if path.suffix in (".cpp", ".h"))
+        files.extend(path for path in (source_root / folder).rglob("*") if path.suffix in (".cpp", ".h"))
     source = hashlib.sha256()
     for path in sorted(files):
-        source.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
+        source.update(path.relative_to(source_root).as_posix().encode() + b"\0")
         source.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
     return source.hexdigest()
 
 
-def build_refill_worker(results):
+def build_refill_worker(results, *, source_root=ROOT, identity=None):
     sys.path.insert(0, str(ROOT))
     from tools.setup_architecture_lab import SPECS
 
@@ -165,16 +176,17 @@ def build_refill_worker(results):
         raise ValueError("The native compiler and SDK must match the pinned lab toolchain")
     results.mkdir(parents=True)
     executable = results / "VlogCraftNative.exe"
-    source = native_build_digest()
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    source = native_build_digest(source_root)
+    if identity is None:
+        identity = {"head_at_build": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()}
     subprocess.run([
         sys.executable, "benchmarks/run_qa.py", "--results", str(results / "build-diagnostic-supervisor"),
         "--status", str(results / "build-diagnostic-status.json"), "--timeout", "1200", "--",
         str(zig), "c++", "-std=c++17", "-O2", "-target", "x86_64-windows-gnu",
-        str(ROOT / "native/player.cpp"), "-I" + str(sdk / "include"), "-L" + str(sdk / "lib"),
+        str(source_root / "native/player.cpp"), "-I" + str(sdk / "include"), "-L" + str(sdk / "lib"),
         "-lavformat", "-lavcodec", "-lavutil", "-lswscale", "-ld3d11", "-ldxgi", "-o", str(executable),
     ], check=True, cwd=ROOT)
-    if source != native_build_digest():
+    if source != native_build_digest(source_root):
         raise ValueError("Native inputs changed during compilation")
     with executable.open("rb") as stream:
         if stream.read(2) != b"MZ":
@@ -184,9 +196,40 @@ def build_refill_worker(results):
         if stream.read(6) != b"PE\0\0\x64\x86":
             raise ValueError("The diagnostic worker is not AMD64")
     save(results / "build-diagnostic.json", {
-        "head_at_build": head, "native_build_inputs_sha256": source, "toolchain_archive_sha256": archives,
+        **identity, "native_build_inputs_sha256": source, "toolchain_archive_sha256": archives,
         "worker": {"bytes": executable.stat().st_size, "sha256": digest(executable), "machine": "AMD64"},
     })
+
+
+@contextmanager
+def isolated_native_source(*patches, base=ORDINARY_TRACE_BASE):
+    # Pin the checkout representation used by the measured Windows patch.
+    archive = subprocess.check_output([
+        "git", "-c", "core.autocrlf=" + ("false" if base == LATE_TRACE_BASE else "true"),
+        "archive", "--format=zip", base, "--", "native",
+        "experiments/native_d3d11", "experiments/render_phase2", "tools/setup_architecture_lab.py",
+    ], cwd=ROOT)
+    with tempfile.TemporaryDirectory(prefix="vc3b-ordinary-") as temp, ZipFile(BytesIO(archive)) as source:
+        source_root = Path(temp)
+        source.extractall(source_root)
+        for patch in patches:
+            subprocess.run(["git", "apply", "--no-index", "-"], input=patch, cwd=source_root, check=True)
+        yield source_root
+
+
+def build_ordinary_trace(results, *, recorder=True, warm_rewind=False, late=False, incident=False):
+    base = LATE_TRACE_BASE if late else ORDINARY_TRACE_BASE
+    identity = {"head_at_build": base}
+    patches = []
+    for selected, path, key in ((recorder, LATE_TRACE_PATCH if late else ORDINARY_TRACE_PATCH, "patch_sha256"),
+                               (incident, INCIDENT_TRACE_PATCH, "incident_patch_sha256"),
+                               (warm_rewind, WARM_REWIND_PATCH, "warm_rewind_patch_sha256")):
+        if selected:
+            patch = path.read_bytes()
+            identity[key] = hashlib.sha256(patch).hexdigest()
+            patches.append(patch)
+    with isolated_native_source(*patches, base=base) as source_root:
+        build_refill_worker(results, source_root=source_root, identity=identity)
 
 
 def prepare(results, msi, worker, media, baseline):
@@ -253,7 +296,7 @@ def refill_baselines(comparison, hold_arm):
 
 
 def prepare_refill(results, worker, media, packages, *, comparison="refill", hold_arm="B",
-                   candidate_poll_policy="source_first", candidate_picture_handoff=False):
+                   candidate_poll_policy="source_first", candidate_picture_handoff=False, startup_readiness=False):
     results.mkdir(parents=True, exist_ok=True)
     if (results / REFILL_IMAGE).exists():
         raise FileExistsError("Use a fresh refill campaign name")
@@ -267,6 +310,9 @@ def prepare_refill(results, worker, media, packages, *, comparison="refill", hol
             raise ValueError("The picture-handoff comparison requires source-first polling")
         if PICTURE_HANDOFF_KEY.encode() not in worker_bytes:
             raise ValueError("Supply a candidate worker with support for picture handoff")
+    if startup_readiness and (comparison != "ordinary" or candidate_picture_handoff or
+                              b"startup_preparation" not in worker_bytes):
+        raise ValueError("Startup readiness requires an ordinary shared-device candidate that reports preparation")
     required = {"refill": REFILL_KEY, "bounded": LEGACY_REFILL_KEY, "poll-order": LEGACY_POLL_KEY}
     if comparison in required and required[comparison].encode() not in worker_bytes:
         raise ValueError(f"Supply an instrumented worker with support for the {comparison} comparison")
@@ -306,6 +352,20 @@ def prepare_refill(results, worker, media, packages, *, comparison="refill", hol
     verify(exe, latest["host_sha256"], latest["worker_sha256"])
     shutil.copyfile(worker, exe.parent / WORKER)
     verify(exe, latest["host_sha256"], worker_sha)
+    startup = {}
+    if startup_readiness:
+        control = workspace / "startup-control"
+        shutil.copytree(Path(latest["executable"]).parents[2], control)
+        control_exe = control / HOST
+        verify(control_exe, latest["host_sha256"], latest["worker_sha256"])
+        production_ui = (ROOT / 'web/native_preview.js').read_bytes()
+        for app in (control_exe, exe):
+            resource = app.parent / STARTUP_UI
+            if not resource.is_file():
+                raise ValueError("The matched host lacks the native preview resource")
+            resource.write_bytes(production_ui)
+        startup = {"startup_readiness": {"control_executable": str(control_exe),
+                                         "browser_resource_sha256": hashlib.sha256(production_ui).hexdigest()}}
     rule_key = "bounded poll" if comparison == "poll-order" and hold_arm == "D" else comparison
     save(results / REFILL_IMAGE, {
         "packages": package_receipts,
@@ -316,6 +376,7 @@ def prepare_refill(results, worker, media, packages, *, comparison="refill", hol
         "comparison": comparison, "reference_hold_arm": "D" if comparison == "ordinary" else hold_arm,
         "candidate_poll_policy": candidate_poll_policy if comparison == "ordinary" else None,
         **({"candidate_picture_handoff": True} if candidate_picture_handoff else {}),
+        **startup,
         "order": order, "arm_environment": arm_environment,
         "reverse_review_required": review_candidate,
         "stopping_rule": PAIR_STOPPING_RULES.get(rule_key, "Stop after the single declared pair. Retain both attempts."),
@@ -389,10 +450,16 @@ def run_refill_trial(results, image, label, slot, position, arm):
     baseline = BASELINES[baseline_label]
     recording = image["comparison"] != "ordinary"
     original_worker = not recording and arm == "R"
-    exe = Path(image["packages"][baseline_label]["executable"] if original_worker else image["diagnostic_executable"])
+    startup = image.get("startup_readiness")
+    control = startup["control_executable"] if startup else image["packages"][baseline_label]["executable"]
+    exe = Path(control if original_worker else image["diagnostic_executable"])
     worker_sha = baseline["worker_sha256"] if original_worker else image["diagnostic_worker_sha256"]
     media = Path(image["media"])
-    verify(exe, baseline["host_sha256"], worker_sha)
+    def verify_arm():
+        verify(exe, baseline["host_sha256"], worker_sha)
+        if startup and digest(exe.parent / STARTUP_UI) != startup["browser_resource_sha256"]:
+            raise ValueError("Startup browser resource differs from the matched campaign receipt")
+    verify_arm()
     if media_stats(media) != image["media_stats"]:
         raise ValueError("Generated fixture media changed after campaign preparation")
     condition = conditions()
@@ -410,6 +477,8 @@ def run_refill_trial(results, image, label, slot, position, arm):
     env.update({key: value for key, value in requested_env.items() if value is not None})
     options = ["--seconds", "60", "--width", "3840", "--rate", "60/1", "--cut", ".5", "--layers", "3",
                "--window-mode", "visible", "--trace", "--actual-display"]
+    if startup:
+        options.append("--startup-observation")
     save(results / (label + "-conditions.json"), {
         "case": "composition", "pair": slot, "position": position, "arm": arm,
         "surface_requested": "editor", "physical_preview_required_px": EDITOR_PREVIEW,
@@ -419,6 +488,7 @@ def run_refill_trial(results, image, label, slot, position, arm):
         "executable_sha256": baseline["host_sha256"], "native_worker_sha256": worker_sha,
         "diagnostic_flag": {key: env.get(key) for key in requested_env},
         "conditions": condition, "benchmark_options": options,
+        **({"startup_browser_resource_sha256": startup["browser_resource_sha256"]} if startup else {}),
     })
     returncode = subprocess.run(
         [sys.executable, "benchmarks/run_qa.py", "--results", str(results / (label + "-supervisor")),
@@ -426,7 +496,7 @@ def run_refill_trial(results, image, label, slot, position, arm):
          sys.executable, "benchmarks/native_playback.py", str(exe), str(media), str(results / label), *options],
         cwd=ROOT, env=env,
     ).returncode
-    verify(exe, baseline["host_sha256"], worker_sha)
+    verify_arm()
     if media_stats(media) != image["media_stats"]:
         raise ValueError("Generated fixture media changed during the trial")
     return {"trial": label, "arm": arm, "supervisor_exit": returncode,
@@ -578,6 +648,8 @@ def summarize_refill_attempt(results, attempt, image):
     original_worker = ordinary and attempt["arm"] == "R"
     expected_worker = image["packages"][baseline]["worker_sha256"] if original_worker else image["diagnostic_worker_sha256"]
     policy = effective_policy(raw)
+    startup = image.get("startup_readiness")
+    observed_startup = raw.get("startup_observation", {})
     correct_hold_counters = len(deferred) == 3 and all(type(count) is int and count >= 0 for count in deferred)
     if not image.get("reverse_review_required"):
         correct_hold_counters = correct_hold_counters and (not any(deferred) if requested[REFILL_KEY] == "1" else any(deferred))
@@ -620,6 +692,12 @@ def summarize_refill_attempt(results, attempt, image):
             controls["effective_picture_handoff"] = (
                 handoff["enabled"] is True and handoff["consistent_through_drain"] and (handoff["active_draws"] or 0) > 0
             )
+        if startup:
+            outcome = (observed_startup.get("transport_readiness") or {}).get("outcome")
+            controls["matched_startup_contract"] = (
+                receipt.get("startup_browser_resource_sha256") == startup["browser_resource_sha256"] and
+                outcome in ({"unreported"} if original_worker else {"ready", "expired", "timeout", "unavailable"})
+            )
     else:
         controls["instrumented_capture_complete"] = kept == capture and "pacing_schema" in recorded and reduced_capture is not None
     display = display_settings(receipt.get("conditions", {}))
@@ -642,6 +720,15 @@ def summarize_refill_attempt(results, attempt, image):
     frame_keys = ("distinct_sequence_submissions", "skipped_sequence_frames", "source_wait_iterations", "gpu_wait_iterations",
                   "skipped_after_source_wait", "skipped_after_gpu_wait", "skipped_without_queue_wait")
     frame_delta = {key: last[key] - start[key] if key in last and key in start else None for key in frame_keys}
+    summary_build = (image.get("diagnostic_build") or {}).get("present_summary_sha256")
+    summary = None
+    if summary_build and not original_worker:
+        from phase3b_late_gap import post_session_gap
+        try:
+            summary = post_session_gap(drained if drained.get("late_present_summary") else last)
+        except (KeyError, TypeError, ValueError):
+            pass
+        controls["post_session_gap_bound"] = summary is not None and summary_build == digest(PRESENT_SUMMARY_PATCH)
     active_intervals = last.get("timings", {}).get("playback_present_interval", {})
     active_gap = active_intervals.get("max_ms") if active_intervals.get("count", 0) > 0 else None
     fps = raw.get("distinct_sequence_fps")
@@ -649,6 +736,8 @@ def summarize_refill_attempt(results, attempt, image):
     screens = {"at_least_59_5_fps": fps >= 59.5 if fps is not None else None,
                "under_30_skips": skips < 30 if skips is not None else None,
                "at_most_100ms_gap": active_gap <= 100 if active_gap is not None else None}
+    if startup and not original_worker:
+        screens["verified_startup_coverage"] = outcome == "ready"
     return {
         **{key: attempt[key] for key in ("trial", "arm", "supervisor_exit", "launcher_error", "display_after") if key in attempt},
         "controls": controls, "valid_comparison_arm": all(controls.values()),
@@ -661,8 +750,13 @@ def summarize_refill_attempt(results, attempt, image):
         "frames": {**{key: last.get(key) for key in frame_keys},
                    **{key: last.get(key) for key in ("peak_source_queue_frames", "peak_inflight_gpu_frames")}},
         "active_frame_delta": frame_delta,
+        **({"post_session_gap":summary} if summary_build and not original_worker else {}),
         "performance_screens": screens,
         "timings": {key: last.get("timings", {}).get(key) for key in ("playback_present_interval", "present_call")},
+        **({"producer_refill_waits": [{key: row.get(key) for key in (
+            "timer_refill_waits", "cv_refill_waits", "refill_expiry_delay")}
+            for row in last.get("decoder_statistics", [])]} if startup and not original_worker else {}),
+        **({"startup_observation": observed_startup} if startup else {}),
         "deferred_refills_by_decoder": deferred,
         "completed_sequence_frame": completed_frame,
         "samples": raw.get("samples"), "expected_samples": raw.get("expected_samples"), "underruns": raw.get("underruns"),
@@ -692,6 +786,8 @@ def collect_refill_pair(results, image, slot):
         matching_display = arms[0]["display_before"] == first["attempts"][0]["display_before"]
     pair_valid = valid == order and (matching_display or not image.get("reverse_review_required"))
     result = {"pair": slot, "attempts": arms, "matching_display": matching_display, "comparison_valid": pair_valid}
+    if (image.get("diagnostic_build") or {}).get("present_summary_sha256"):
+        result["measurement_class"] = "post-session diagnostic only"
     if image["comparison"] == "ordinary":
         result["candidate_passed"] = pair_valid and all(next(arm for arm in arms if arm["arm"] == "F")["performance_screens"].values())
     return result
@@ -710,7 +806,7 @@ def review_refill_pair(results, slot):
         **({"candidate_passed": report["candidate_passed"]} if "candidate_passed" in report else {}),
         "attempts": [{key: arm.get(key) for key in (
             "trial", "arm", "controls", "effective_policy", "measured_seconds", "distinct_sequence_fps", "frames",
-            "active_frame_delta", "timings", "deferred_refills_by_decoder", "performance_screens"
+            "active_frame_delta", "timings", "startup_observation", "producer_refill_waits", "deferred_refills_by_decoder", "performance_screens"
         )} for arm in report["attempts"]],
     }, indent=2))
     return int(not report["comparison_valid"] or report.get("candidate_passed") is False)
@@ -741,6 +837,8 @@ def export_refill(results, output):
     save(output, {
         "comparison": image["comparison"], "reference_hold_arm": image["reference_hold_arm"],
         "candidate_poll_policy": image.get("candidate_poll_policy"),
+        **({"startup_browser_resource_sha256": image["startup_readiness"]["browser_resource_sha256"]}
+           if image.get("startup_readiness") else {}),
         **({"candidate_picture_handoff": True} if image.get("candidate_picture_handoff") else {}),
         "diagnostic_host_baseline": image["diagnostic_host_baseline"],
         "diagnostic_worker_sha256": image["diagnostic_worker_sha256"], "diagnostic_build": diagnostic_build,
@@ -765,7 +863,12 @@ def main():
     trial.add_argument("arm", choices=("frozen", "off", "on"))
     trial.add_argument("--slot", type=int, choices=range(1, MAX_ON + 1), default=1)
     trial.add_argument("--capture", action="store_true", help="Enable the recorder for a frozen trial")
-    commands.add_parser("refill-build", help="Build and identify one worker using the pinned local SDK")
+    build = commands.add_parser("refill-build", help="Build and identify one worker using the pinned local SDK")
+    build.add_argument("--ordinary-trace", action="store_true", help="Build the isolated ordinary picture trace worker")
+    build.add_argument("--late-trace", action="store_true", help="Build the retained 60-second observer")
+    build.add_argument("--incident-trace", action="store_true", help="Build the bounded 60-second incident observer")
+    build.add_argument("--present-summary", action="store_true", help="Identify the worst active interval without a live recorder")
+    build.add_argument("--warm-rewind", action="store_true", help="Build the isolated warm picture rewind candidate")
     commands.add_parser("decoder-attribution", help="Capture one source-first workload with bounded local GPU/API ETW")
     refill = commands.add_parser("refill-prepare", help="Prepare the pinned editor-size refill comparison")
     refill.add_argument("--latest-msi", type=Path, required=True)
@@ -778,6 +881,8 @@ def main():
                         help="Expected default in the ordinary candidate's native status")
     refill.add_argument("--candidate-picture-handoff", action="store_true",
                         help="Enable experimental picture handoff only in the ordinary candidate arm")
+    refill.add_argument("--startup-readiness", action="store_true",
+                        help="Use the identical current native-preview resource with both workers and observe startup milestones")
     pair = commands.add_parser("refill-pair", help="Run one declared matched pair at 958 × 539")
     pair.add_argument("--slot", type=int, choices=(1, 2), required=True)
     pair.add_argument("--reverse-reviewed", action="store_true", help="Confirm the first pair's causal review supports reversal")
@@ -793,7 +898,22 @@ def main():
         if args.command == "decoder-attribution":
             return decoder_attribution(results)
         if args.command == "refill-build":
-            build_refill_worker(results)
+            if sum((args.present_summary, args.late_trace, args.incident_trace)) > 1 or (
+                    (args.present_summary or args.late_trace or args.incident_trace)
+                    and (args.ordinary_trace or args.warm_rewind)):
+                parser.error("The selected full-session diagnostic already specifies the packet-correct timer source")
+            if args.present_summary:
+                patch = PRESENT_SUMMARY_PATCH.read_bytes()
+                with isolated_native_source(patch, base=LATE_TRACE_BASE) as source:
+                    build_refill_worker(results, source_root=source, identity={
+                        "head_at_build":LATE_TRACE_BASE, "present_summary_sha256":hashlib.sha256(patch).hexdigest()})
+                return 0
+            if args.ordinary_trace or args.warm_rewind or args.late_trace or args.incident_trace:
+                full = args.late_trace or args.incident_trace
+                build_ordinary_trace(results, recorder=args.ordinary_trace or full,
+                                     warm_rewind=args.warm_rewind, late=full, incident=args.incident_trace)
+            else:
+                build_refill_worker(results)
             return 0
         if args.command == "prepare":
             prepare(results, args.frozen_msi.resolve(), args.diagnostic_worker.resolve(), args.media.resolve(), args.baseline)
@@ -803,7 +923,7 @@ def main():
             prepare_refill(results, args.diagnostic_worker.resolve(), args.media.resolve(), {
                 latest: (args.latest_msi.resolve(), None), prior: (args.prior_msi.resolve(), None),
             }, comparison=args.comparison, hold_arm=args.hold_arm, candidate_poll_policy=args.candidate_poll_policy,
-                candidate_picture_handoff=args.candidate_picture_handoff)
+                candidate_picture_handoff=args.candidate_picture_handoff, startup_readiness=args.startup_readiness)
             return 0
         if args.command == "refill-pair":
             return run_refill_pair(results, args.slot, args.reverse_reviewed)

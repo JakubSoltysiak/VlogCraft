@@ -1,4 +1,5 @@
 """Use the qualified mixed raster for independently restartable, original picture spans."""
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager, suppress
 from fractions import Fraction
 from hashlib import sha256
@@ -109,8 +110,8 @@ def encode(state, span, command, work, worker, runtime, timeout, cancelled, *, q
         **({"source_clock": source_clock(program,clocks,cancelled), "native": result} if qualified_only else {})}
 
 
-def audit_original(state, span, candidate, work, timeout, cancelled, *, clock=None):
-    """Stream original managed pixels beside an independent decode, keeping two frames in RAM."""
+def audit_original(state, span, candidate, work, timeout, cancelled, *, clock=None, parallel=False):
+    """Independently verify the original raster and every reconstructed picture."""
     output = state['output']
     width,height = output['width'],output['height']
     input_hashes = None
@@ -119,23 +120,60 @@ def audit_original(state, span, candidate, work, timeout, cancelled, *, clock=No
         origin = span.first-clock['independent_prefix_frames']
         seek = Fraction(clock['independent_seek'])
         input_hashes = read_raster_hashes(work/'raster-0.sha256',span.pictures)
-    opaque_camera = bool(clock and clock['source_orientation']
-                         and clock['source_dimensions'][0]*height != clock['source_dimensions'][1]*width)
-    raw = canonical_command(state,span.first,span.last,span.rate,work,origin=origin,seek=seek,
-                            opaque_camera=opaque_camera)
+    letterboxed_camera = bool(clock and clock['source_orientation']
+                              and clock['source_dimensions'][0]*height != clock['source_dimensions'][1]*width)
+    upright_camera = bool(clock and not clock['source_orientation'])
+    opaque_camera = letterboxed_camera or upright_camera
+    split = span.pictures//2
+    # The second window must start on a real selected picture, since an
+    # exhausted source can only be held if its last picture was decoded.
+    # The serial UHD audit used about 1.5 GiB and we keep spare memory for two.
+    two_windows = (parallel and letterboxed_camera and span.pictures >= 120
+                   and clock['independent_prefix_frames'] <= split
+                   and clock['source_pts'][split] != clock['source_pts'][split-1]
+                   and psutil.virtual_memory().available >= 4*1024**3)
+    started = perf_counter()
     deadline = monotonic()+timeout
+    peer_stop = Event()
 
     def stopping():
-        return cancelled() or monotonic()>=deadline
+        return cancelled() or peer_stop.is_set() or monotonic()>=deadline
 
-    started = perf_counter()
-    with (raw_stream(raw,work,stopping) as original,
-          raw_stream(decode_command(candidate),work,stopping) as decoded):
-        errors, hashes = main10_errors(original,decoded,width,height,span.pictures,None,
-                                       input_hashes=input_hashes,cancelled=stopping)
+    def compare(first,last):
+        # Both windows retain the original independent source seek and fps
+        # origin. Only their trim on that timeline changes.
+        raw = canonical_command(state,span.first+first,span.first+last,span.rate,work,
+                                origin=origin,seek=seek,opaque_camera=opaque_camera)
+        decode = decode_command(candidate)
+        if first or last != span.pictures:
+            trim = f'trim=start_frame={first}'
+            if last != span.pictures:
+                trim += f':end_frame={last}'
+            insert = decode.index('-fps_mode')
+            decode[insert:insert] = ['-vf',trim]
+        expected = input_hashes[first:last] if input_hashes is not None else None
+        with (raw_stream(raw,work,stopping) as original,
+              raw_stream(decode,work,stopping) as decoded):
+            return main10_errors(original,decoded,width,height,last-first,None,
+                                 input_hashes=expected,cancelled=stopping)
+
+    if two_windows:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            try:
+                jobs = [pool.submit(compare,first,last) for first,last in ((0,split),(split,span.pictures))]
+                for job in as_completed(jobs):
+                    job.result()
+            finally:
+                peer_stop.set()
+        (early_errors, early_hashes), (late_errors, late_hashes) = [job.result() for job in jobs]
+        errors, hashes = early_errors+late_errors, early_hashes+late_hashes
+    else:
+        errors, hashes = compare(0,span.pictures)
     quality = quality_report(errors,width,height,[(0,span.pictures)])
     quality['raster_and_decode_audit_seconds'] = perf_counter()-started
-    quality['canonical_raster'] = 'opaque-camera' if opaque_camera else 'full-graph'
+    quality['canonical_raster'] = ('opaque-upright-camera' if upright_camera else
+                                   'opaque-camera' if letterboxed_camera else 'full-graph')
+    quality['canonical_audit_windows'] = 2 if two_windows else 1
     quality['minimum_absolute_frame'] = span.first+quality['minimum_psnr_frame']
     quality['encoder_input_hashes_checked'] = len(input_hashes or ())
     if input_hashes:

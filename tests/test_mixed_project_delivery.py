@@ -82,7 +82,7 @@ class MixedExportEndpointTests(unittest.TestCase):
         handler.json_response = Mock()
         with (patch.object(server, "STATE", state), patch.dict(server.JOBS, export={"status": "idle"}),
               patch.object(server, "NATIVE_PROJECT_RUNTIME", root if available else None),
-              patch.object(server, "NATIVE_EXPORT_THREAD"),
+              patch.object(server, "EXPORT_THREAD"),
               patch.object(server, "remember_export_folder"),
               patch.object(server.CANCEL["export"], "clear"),
               patch.object(server.threading, "Thread") as thread,

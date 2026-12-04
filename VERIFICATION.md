@@ -1,5 +1,73 @@
 # VlogCraft Studio development qualification
 
+## December 4 upstream fixes and cross-phase qualification
+
+Two independent UHD60 camera comparisons preserved final MP4 bytes, source PTS/DTS, canonical pixels, rejected and accepted quality receipts, HDR10+ and original audio. A fresh owner extended the camera excerpt to 360 pictures. Another verified the last seven pictures of the saved vlog through its final sample. The matched WebView test delivered 2,304 validated HTTP range responses per arm. Physical playback remains below the repeatability gate. [Run results, installer scope and remaining qualifications](docs/phase3-upstream-convergence.md)
+
+The corrected development MSI passed installed managed-effect and original-camera cancellation, fresh-process resume, legacy interrupted-receipt recovery and original-audio verification. A separate cold cancellation visibility failure remains recorded along with the successful reproduction controls. The final eight-stage physical matrix passed with zero survivors at every stage. All 34 protected file hashes matched. [Final installed qualification receipts](docs/benchmarks/convergence/ledger-009.json)
+
+## Cold x265 export, late presentation stalls and Windows worker ownership
+
+Matched cold exports of the same original 127 pictures published in 548.088 s with two x265 workers and 424.391 s with eight. A separate 240-picture camera interval required no repair and published in 356.432 s with two workers and 409.033 s with eight. All source-clock and canonical picture hashes matched within each pair. The independent verifier confirmed the final dynamic metadata, original PCM and encoded audio in all four outputs. The two-worker default is retained.
+
+The archived reverse failure had 328 source retries and zero GPU-slot retries in its main loss window. At least 458.736 ms of the 541.073 ms interval occurred outside the ending Present call. A new loss-free 156,719-event trace resolved a different startup miss through packet, decoder, shared-device, GPU and present timing. It did not reproduce the archived late stall. Twelve installed play/seek/stop cycles drained every media worker with zero audio underruns. The two-order playback and dependent endurance gates remain open. [Detailed measurements, controls and candidate identities](docs/phase3-late-convergence.md).
+
+The separate post-session diagnostic passed the first visible order at 59.540 FPS, one skip and a 42.212 ms maximum. It failed the valid reverse order at 59.089 FPS, 41 skips and 540.797 ms. That maximum spanned startup pictures 7–43. Only 0.310 ms was inside the ending Present. All four arms completed picture 3599 and 2,880,000 PCM frames with zero underruns and zero surviving owned processes. [Both physical orders and timing attribution](docs/phase3-late-convergence.md#measuring-the-worst-interval-without-a-live-trace).
+
+Twenty-four additional play/seek/stop cycles on the packaged executable left zero audio underruns and zero media children at every stop. Most of the handle increase occurred in the WebView renderer. Standard and job-aware launchers returned to identical handle and thread baselines over 24 normal exits and 24 cancellations in separate processes. All 33 protected original files and the daily installer retained their SHA-256 digests. The complete local offline suite passed 394 Python and 42 frontend tests. [Resource measurements and full regression scope](docs/phase3-late-convergence.md#windows-process-ownership).
+
+Hosted Windows also exposed an 8.3 temporary-path alias in the checkpoint resume fixture. A local junction reproduced failures for both eight-worker and legacy two-worker jobs. Checking the resolved destination restored both assertions. [Failed runs and reproduction](docs/phase3-late-convergence.md#automated-qualification).
+
+## Phase 3 convergence
+
+### Integrated fixes and Windows qualification, 3 December 2026
+
+The normal editor job delivered the original 127-picture repair and a restartable 134-picture camera-to-photograph extension. The indexed and prepared routes matched every original camera timestamp, canonical picture, integer quality error, coded packet, decoded picture and final master byte. The independent AAC encode matched both the packet digest and the presented stereo samples. On the recorder-off playback workload the timer candidate passed its first order at 59.650 FPS, one skip and a 34.108 ms gap. The valid reverse candidate failed at 58.663 FPS, 53 skips and 541.073 ms. The two-order gate and dependent endurance tests remain open. [Trials, faults, commands and package scope](docs/phase3-convergence-qualification.md).
+
+The physically installed development MSI from `4f6ea0b` passed 61 bundle checks and produced the identical original 127-picture master after UI cancellation and fresh-process resume. Installed renderer/browser fault tests restored the draft and 80 history entries. A renderer failure during an authorized export preserved all 720 UHD60 output frames. Side-by-side install and uninstall preserved the daily editor. The final offline run passed all 382 Python and 42 frontend tests with zero skips. Three eight-stage matrices passed, the last with both packaged workers. All 33 protected original projects/media and the daily installer retained their hashes. [Package, faults and measured resource release](docs/phase3-convergence-qualification.md#installed-windows-editing-recovery-and-resources) · [Sanitized results](docs/benchmarks/convergence/ledger-005.json).
+
+### Root-cause campaign, 1 December 2026
+
+The original camera ranges `[57694, 57814)` and `[57814, 57821)` each reproduced their rejected accelerated output through independent managed Main10 reconstruction and matched closed-GOP encoding. All 127 input, coded and decoded picture identities and the integer picture errors matched their controls. On the seven-frame range, the full managed composition and encoder invocation also reproduced the original video file hash. These failures arise during lossy x265 encoding. [Matched source and encoder evidence](docs/phase3a-quality-context.md).
+
+| Original pictures | Baseline minimum | Explicit repaired minimum | Pictures below 50 dB before / after | Video bytes before / after |
+|---|---:|---:|---:|---:|
+| 120 | 48.546 dB | 51.288 dB | 65 / 0 | 4,063,909 / 10,914,244 |
+| 7 | 49.097 dB | 52.167 dB | 6 / 0 | 229,886 / 715,973 |
+
+The repair kept the saved Slow preset, CRF 20 and complete HEVC configuration. It applied an explicit block quantization offset only to the rejected intervals. The contiguous standalone output passed independent checks of all 127 final Main10 pictures, 127 picture-associated HDR10+ records and 101,600 original stereo sample positions per channel with the original AAC packet clock. The ordinary checkpoint grid still requires a separately verified repair admission and restart policy. [Repair and verification procedure](docs/phase3a-quality-context.md).
+
+On the existing original grid, the study encoded only `[7217, 7233)` and joined it to the verified `[6901, 7217)` camera/photograph delivery. All 332 final Main10 pictures, 332 HDR10+ records and 265,600 original sample positions per channel passed. The entire previous decoded prefix matched. The 16 new pictures scored at least 54.916 dB and the combined minimum remained 52.457 dB. The current checkout reopened the verified output in 16.961 s with identical bytes. [Source intervals and checkpoint reuse](docs/phase3a-quality-context.md).
+
+The default-policy playback diagnostic matched 42 decoder floor/successor pictures across seven backward cuts and another 66 across eleven cuts. At cut 90 in the second capture, three same-picture decoder packets retired 19.727, 54.194 and 92.759 ms after the boundary. The compositor submitted those surfaces and the CPU returned from `Present` within 0.684 ms. The graphics packet retired at 103.001 ms, measured GPU composition took 2.562 ms, and DXGI identified display at 105.828 ms. The trace establishes late GPU readiness on the ordinary path. The exact kernel wait edge and per-picture video decode execution duration remain unobserved. [Instrumented and historical results](docs/phase3b-ordinary-dependency.md).
+
+The first development worker in this comparison preferred an existing key picture only at the first picture of an adopted backward cut when clip, transport generation, decoder pool, floor PTS and successor PTS match. Direct readback gave byte-identical NV12 and P010 compositor outputs for the two surfaces. The diagnostic replay displayed all eleven cuts within 6.088–13.262 ms of their boundaries. Fresh decode work still finished later. There was no additional retained frame allocation. [Implementation and physical evidence](docs/phase3b-ordinary-dependency.md).
+
+| Recorder-off 958 × 539, three UHD60 layers | Distinct FPS | Skips | Maximum active gap |
+|---|---:|---:|---:|
+| Forward, frozen | 59.304 | 35 | 412.825 ms |
+| Forward, corrected | 59.752 | 0 | 34.423 ms |
+| Reverse, corrected | 59.554 | 0 | 47.217 ms |
+| Reverse, frozen | 59.679 | 0 | 31.387 ms |
+
+All four trials reached frame 3599 with 2,880,000 PCM frames, zero underruns and zero surviving processes. This first warm-surface worker passed both comparison orders. A subsequent repeated-timestamp fixture exposed a picture mismatch, addressed in the packet-bound revision below. The frozen forward run accumulated all 35 skips before the first backward cut. The separate instrumented evidence establishes the improvement at the cuts. [Worker, host, timing protocol and per-attempt diagnostics](docs/phase3b-ordinary-dependency.md).
+
+The Windows source host reproduced the superseded-start leak on the frozen controller. Its correction left exactly one current worker and zero workers after Stop. The export control completed a late write after cancellation. The corrected export reaped the child before that write, preserved the existing master and completed the retry. [Unit and Windows fault controls](docs/benchmarks/convergence/windows-worker-lifetime.json).
+
+**Final corrected worker.** The first candidate could reuse the wrong key picture when two different pictures shared a timestamp. The revised player requires an original source-sample match and bypasses a cached window containing duplicate timestamps. The Radeon returned the correct 460,800 FP16 bytes for that regression and exact NV12/P010 readbacks for eligible files. At 958 × 539 the revised forward arm delivered 59.686 FPS, 10 skips and a 120.952 ms maximum active gap. The frozen arm delivered 59.768 FPS, two skips and a 49.941 ms gap. Both reached frame 3599 with 2,880,000 PCM frames and zero underruns or survivors. The gap withheld reversal and release qualification for the revised binary. The earlier two-order pass and larger-layout MSI measurements remain in the record. [Picture evidence, measured MSI and startup investigation](docs/phase3b-ordinary-dependency.md#picture-identity-after-an-ambiguous-rewind).
+
+**Combined Windows regressions.** Eight cross-phase cycles passed. The final cycle used newly rebuilt playback and export workers, took 37.311 s, and left zero owned processes. The final offline discovery passed all 356 Python tests in 110.619 s. All 41 frontend tests passed. Terminating the WebView renderer and then browser independently restored the exact unsaved edit, all 80 history entries, undo/redo and paused picture with zero pixels of alignment error. The final worker's fault-through-verification intervals were 6.737 and 6.721 s. The protected MSI, both projects and all 31 linked originals retained their hashes. Phase 3C remains partially qualified. [Complete matrix, fault receipts and integrity checks](docs/benchmarks/convergence/ledger-004.json).
+
+A clean Git for Windows extraction exposed a source-identity mismatch when reopening the verified 316-picture master. Pinning the join coordinator's checkout line endings restored exact receipt reuse in 18.000 s. All 12 protected files retained their bytes, file IDs and modification times. The eight-stage integrated matrix was repeated with the checkout regression fixture. [Matched Windows checkout results](docs/benchmarks/convergence/ledger-003.json).
+
+The continuation of draft #27 passed the full local offline Windows suite (335 Python tests in 117.363 s, zero skips) and all 41 JavaScript tests. The final cross-phase matrix passed all eight stages, including actual native rewind and source-timebase checks, WARP device-loss fallback and a process-limited allocation failure. Each stage left zero owned processes. Two original projects and their 31 linked files matched the retained SHA-256 manifest. The local daily-editing MSI still matches the #26 artifact. [Continuation matrix and exact binaries](docs/benchmarks/convergence/continuation-matrices.json) · [Chronological ledger](docs/benchmarks/convergence/ledger-002.json).
+
+On the original mixed project, cancellation and restart produced 316 independently verified UHD60 Main10 pictures, 316 HDR10+ records and 252,800 original sample positions per channel. Separate late-camera slots failed the unchanged 50 dB floor. The instrumented playback captures attributed the late experimental fence to the video-codec queue. A graphics-scoped completion event gave no useful lead. The three-layer ordinary timing, full master and sustained reliability gates remain open. [Physical measurements, failures and next gates](docs/PHASE_3_CONVERGENCE.md#continuation-from-63340d3).
+
+The source candidate combines bounded HDR10+ audit, PCM disconnect, export scratch, Windows cache and WebView shutdown fixes. It keeps the original playback worker. The reverse-order native timing trial failed. The protected #26 package remains the daily-editing baseline. [Combined results, gates and identities](docs/PHASE_3_CONVERGENCE.md) · [Per-stage source and worker receipts](docs/benchmarks/convergence/matrices.json).
+
+On the integrated export code, a fresh process joined 240 real camera pictures, 240 HDR10+ records and 192,000 original samples per channel. On the final preview code, the physical paused-seek/edit comparison moved from fallback to picture and PCM generation 5. The 180-second ownership test observed 0 underruns over 18 edits. Both short native timing failures and the incomplete endurances remain visible. [Physical integration and failures](docs/PHASE_3_CONVERGENCE.md#combined-source-host-qualification).
+
 ## Canonical 3.6 development baseline
 
 [Replacement MSI identity, regression and physical acceptance](docs/DEVELOPMENT_3_6_BASELINE.md) · [Branch audit and promotion gates](docs/DEVELOPMENT_3_6_AUDIT.md). The records below describe earlier package revisions.

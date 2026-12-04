@@ -4,6 +4,20 @@ from datetime import datetime,timezone
 from pathlib import Path
 import base64,gzip,hashlib,json,logging,threading,time,shutil
 import project_store
+from webview_response_adapter import SUBSCRIPTION_WITNESS
+
+
+def close_owned_resources(event, steps):
+    """Attempt independent releases even if one component cannot drain."""
+    for owner, action in steps:
+        event('cleanup_begin', owner=owner)
+        try:
+            action()
+        except Exception as error:
+            logging.exception('Closing %s', owner)
+            event('cleanup_failed', owner=owner, exception_type=type(error).__name__)
+        else:
+            event('cleanup_end', owner=owner)
 
 
 class Journal:
@@ -146,18 +160,21 @@ class Recovery:
         with self.guard:return {'epoch':self.epoch,'phase':self.phase,'restore':deepcopy(self.restore),'warning':self.journal.warning}
 
     def ready(self,epoch):
-        self.check_epoch(epoch)
-        with self.guard:self.phase='ready';self.restore=None
-        self.event('view_ready',epoch=self.epoch)
+        with self.guard:
+            self.check_epoch(epoch)
+            self.phase='ready';self.restore=None
+        self.event('view_ready',epoch=epoch)
 
 
 class WindowsRecovery:
     """UI-thread hooks plus bounded recovery workers. No heartbeat/polling thread."""
     def __init__(self,window,server,cache,url):
         self.window=window;self.server=server;self.cache=Path(cache);self.url=url;self.started=time.perf_counter()
-        self.log_guard=threading.Lock();self.control=None;self.handlers=[];self.token=0;self.allowed_navigation=0
+        self.log_guard=threading.Lock();self.control=None;self.pending_control=None
+        self.handlers=[];self.token=0;self.allowed_navigation=0
         self.timer=None;self.worker=None;self.attempts=[];self.overlay=None;self.last_failure_browser=False
         self.initial_ready=threading.Event()
+        self.browser_released=threading.Event()
         self.model=Recovery(server,cache,self.event);self.model.phase='loading'
 
     def event(self,name,**data):
@@ -180,13 +197,27 @@ class WindowsRecovery:
         except Exception:
             if not self.model.closing:raise
 
+    def bind(self,target,name,handler):
+        getattr(target,name).__iadd__(handler)
+        self.handlers.append((target,name,handler))
+
+    def wait_for_controller(self,control):
+        self.pending_control=control
+        token=self.token
+        def initialized(sender,args):
+            if token!=self.token or self.model.closing:return
+            # Unsubscribe before acting, including on failed initialization.
+            self.detach()
+            if args.IsSuccess:self.attach()
+            else:self.timeout()
+        self.bind(control,'CoreWebView2InitializationCompleted',initialized)
+
     def attach(self):
         if self.model.closing:return
         control=self.window.native.webview
         if self.control is not None and self.control.Equals(control):return
-        self.detach();self.control=control;self.token+=1;token=self.token;core=control.CoreWebView2
-        def bind(target,name,handler):
-            getattr(target,name).__iadd__(handler);self.handlers.append((target,name,handler))
+        self.detach();token=self.token;core=control.CoreWebView2
+        self.browser_released.clear()
         def failed(sender,args):
             if token!=self.token:return
             kind=str(args.ProcessFailedKind)
@@ -195,6 +226,7 @@ class WindowsRecovery:
         def browser_exited(sender,args):
             if token!=self.token:return
             kind=str(args.BrowserProcessExitKind);self.event('browser_exited',kind=kind,closing=self.model.closing)
+            if self.model.closing:self.browser_released.set()
             if not self.model.closing and kind!='Normal':self.recover(True)
         def navigating(sender,args):
             if token!=self.token:return
@@ -203,15 +235,27 @@ class WindowsRecovery:
             else:args.Cancel=True
             self.event('navigation_start',authorized=authorized,blocked=not authorized,navigation_id=int(args.NavigationId))
         def navigated(sender,args):
+            if token!=self.token or self.model.closing:return
             self.event('navigation_completed',success=bool(args.IsSuccess),navigation_id=int(args.NavigationId),status=str(args.WebErrorStatus))
-        bind(core,'ProcessFailed',failed);bind(core.Environment,'BrowserProcessExited',browser_exited)
-        bind(core,'NavigationStarting',navigating);bind(core,'NavigationCompleted',navigated)
-        self.event('controller_attached',token=token,runtime_version=str(core.Environment.BrowserVersionString))
+        try:
+            self.bind(core,'ProcessFailed',failed);self.bind(core.Environment,'BrowserProcessExited',browser_exited)
+            self.bind(core,'NavigationStarting',navigating);self.bind(core,'NavigationCompleted',navigated)
+        except Exception:
+            self.detach()
+            raise
+        self.control=control
+        browser=getattr(self.window.native,'browser',None)
+        self.event('controller_attached',token=token,runtime_version=str(core.Environment.BrowserVersionString),
+                   response_subscription=getattr(browser,SUBSCRIPTION_WITNESS,None))
 
     def detach(self):
+        self.token+=1
+        self.control=None
+        self.pending_control=None
         for target,name,handler in self.handlers:
             try:getattr(target,name).__isub__(handler)
-            except Exception:pass
+            except Exception as error:
+                self.event('controller_detach_failed',binding=name,exception_type=type(error).__name__)
         self.handlers=[]
 
     def show(self,text,retry=False):
@@ -243,14 +287,18 @@ class WindowsRecovery:
                         self.allowed_navigation+=1
                         if browser:
                             from webview.platforms.edgechromium import EdgeChrome
-                            self.detach();self.token+=1;old_control=self.control;self.control=None
+                            old_control=self.window.native.webview
+                            self.detach()
                             self.window.native.Controls.Remove(old_control);old_control.Dispose();self.event('controller_disposed')
                             form=self.window.native;form.browser=EdgeChrome(form,self.window,str(self.cache/'webview'));form.webview=form.browser.webview
-                            def initialized(sender,args):
-                                if args.IsSuccess:self.attach()
-                            form.webview.CoreWebView2InitializationCompleted+=initialized
+                            if form.webview.CoreWebView2 is None:self.wait_for_controller(form.webview)
+                            else:self.attach()
                         else:self.control.CoreWebView2.Reload()
-                        self.timer=threading.Timer(20,lambda:self.dispatch(self.timeout));self.timer.daemon=True;self.timer.start()
+                        if self.timer:self.timer.cancel()
+                        epoch=self.model.epoch
+                        def timed_out():
+                            if self.model.epoch==epoch:self.timeout()
+                        self.timer=threading.Timer(20,lambda:self.dispatch(timed_out));self.timer.daemon=True;self.timer.start()
                     except Exception:self.timeout()
                 self.dispatch(reload_view)
             except Exception:
@@ -265,12 +313,32 @@ class WindowsRecovery:
     def ready(self,epoch):
         if self.model.closing:return
         self.model.ready(epoch)
-        if self.timer:self.timer.cancel();self.timer=None
-        self.dispatch(lambda:self.hide())
+        def finish_ready():
+            if self.model.epoch!=epoch or self.model.phase!='ready':return
+            if self.timer:self.timer.cancel();self.timer=None
+            self.hide()
+        self.dispatch(finish_ready)
         self.initial_ready.set()
 
     def hide(self):
         if self.overlay:self.overlay[0].Visible=False
+
+    def release_view(self):
+        # Called from the close worker only after save and active-job approval.
+        # Keep the WinForms message pump running to receive BrowserProcessExited.
+        from System import Action
+        self.model.closing=True
+        control=self.control or self.pending_control
+        if control is None:return
+        form=self.window.native
+        try:
+            def dispose():
+                if not control.IsDisposed:
+                    control.Dispose()
+            form.Invoke(Action(dispose))
+            self.event('webview_disposed_before_exit',browser_released=self.browser_released.wait(3))
+        except Exception as error:
+            self.event('webview_shutdown_failed',exception_type=type(error).__name__)
 
     def close(self):
         self.model.closing=True

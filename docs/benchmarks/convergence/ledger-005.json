@@ -1,0 +1,3939 @@
+{
+  "series": "Phase 3 convergence",
+  "volume": 5,
+  "date": "2026-12-03",
+  "continues": {
+    "commit": "e1e0a0c5aee841aac1b78af4c8252ff85d178c92",
+    "path": "docs/benchmarks/convergence/ledger-004.json",
+    "git_blob_contents_sha256": "3688cd0160364e493567117490282d5641e2d35c07475dc18096fbdc20f04ead"
+  },
+  "full_master_launched": false,
+  "plans": [
+    {
+      "state": "planned",
+      "pictures": 78427,
+      "pcm_samples_per_channel": 62741600,
+      "referenced_files": 24,
+      "grid": 120,
+      "slots": 667,
+      "largest_canonical_raster_bytes": 2985984000
+    },
+    {
+      "state": "planned",
+      "pictures": 78427,
+      "pcm_samples_per_channel": 62741600,
+      "referenced_files": 24,
+      "grid": 600,
+      "slots": 145,
+      "largest_canonical_raster_bytes": 14929920000
+    }
+  ],
+  "ordinary_playback": "integrated-startup.json",
+  "diagnostic": {
+    "worker_sha256": "488d2c6d4b2b8c310429487c294fc10dbc1a88cf5db6aaae0eb29e8063fd42a5",
+    "host_sha256": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+    "fps": 59.11968496086935,
+    "skips": 41,
+    "samples": 2880000,
+    "underruns": 0,
+    "present_intervals": {
+      "count": 3557,
+      "mean_ms": 16.859,
+      "p50_upper_ms": 16.7,
+      "p95_upper_ms": 17.9,
+      "p99_upper_ms": 20.7,
+      "max_ms": 464.17,
+      "overflow_100ms": 2
+    },
+    "startup": {
+      "browser_qpc_calibration_bound_ms": 1.542,
+      "relative_to_transport_request_ms": {
+        "project_ready_observed": -6946.382,
+        "native_preview_open_requested": -3229.351,
+        "paused_picture_gpu_complete": -2041.618,
+        "source_interval_ready": -2041.611,
+        "paused_picture_display_refresh": null,
+        "audio_start_requested": 0.1,
+        "audio_first_output_estimated": 48.571,
+        "first_advancing_present_return": 69.499,
+        "first_advancing_display_refresh": 90.806,
+        "first_backward_cut_present_return": 1554.349,
+        "terminal_observer_sample": 60183.3
+      },
+      "transport_request_wall_fps": 59.11939,
+      "transport_readiness": {
+        "outcome": "ready",
+        "wait_ms": 0,
+        "preparation": {
+          "generation": 2,
+          "frame": 0,
+          "through": 2,
+          "state": "ready",
+          "paused_complete_qpc_us": 180542681542,
+          "ready_qpc_us": 180542681549,
+          "first_backward_cut": 90,
+          "through_cut_submitted_frame": -1,
+          "through_cut_present_return_qpc_us": 0,
+          "through_cut_skips": 0,
+          "through_cut_max_active_present_return_gap_us": 0,
+          "paused_presentation": {
+            "frame": -1,
+            "present_id": 0,
+            "present_return_qpc_us": 0,
+            "refresh_qpc_us": 0
+          },
+          "first_advancing_presentation": {
+            "frame": -1,
+            "present_id": 0,
+            "present_return_qpc_us": 0,
+            "refresh_qpc_us": 0
+          }
+        }
+      },
+      "paused_sequence_frame": 0,
+      "first_advancing_sequence_frame": 1,
+      "first_advance_is_next_frame": true,
+      "first_backward_cut": 90,
+      "through_cut_submitted_frame": 90,
+      "through_cut_skips": 37,
+      "through_cut_max_active_present_return_gap_us": 464167
+    },
+    "visibility_held": true,
+    "ac_power_all_samples": true,
+    "recorder": {
+      "polls": 4146,
+      "max_poll_gap_us": 17060,
+      "torn_samples": 0,
+      "trigger_count": 2,
+      "live_write_failures": 0
+    },
+    "budget": {
+      "after_gpu_drain": {
+        "qpc_us": 180606519590,
+        "node_index": 0,
+        "adapter_hresult": 0,
+        "local": {
+          "hresult": 0,
+          "budget_bytes": 16256137216,
+          "usage_bytes": 1562419200,
+          "available_for_reservation_bytes": 8262286336,
+          "reservation_bytes": 0
+        },
+        "nonlocal": {
+          "hresult": 0,
+          "budget_bytes": 0,
+          "usage_bytes": 0,
+          "available_for_reservation_bytes": 0,
+          "reservation_bytes": 0
+        }
+      },
+      "after_producer_join": {
+        "qpc_us": 180606651476,
+        "node_index": 0,
+        "adapter_hresult": 0,
+        "local": {
+          "hresult": 0,
+          "budget_bytes": 16256137216,
+          "usage_bytes": 1004994560,
+          "available_for_reservation_bytes": 8262286336,
+          "reservation_bytes": 0
+        },
+        "nonlocal": {
+          "hresult": 0,
+          "budget_bytes": 0,
+          "usage_bytes": 0,
+          "available_for_reservation_bytes": 0,
+          "reservation_bytes": 0
+        }
+      }
+    },
+    "survivors": 0
+  },
+  "export_trials": [
+    {
+      "case": "real1",
+      "trial": "cold",
+      "request_wall_s": 580.437,
+      "peak_process_tree_private_bytes": 4595625984,
+      "peak_child_count": 6,
+      "terminal_roles": null,
+      "terminal": {
+        "status": "error",
+        "stage": "checkpoint-verify",
+        "segment": 1,
+        "segments": 2
+      },
+      "stage_trace": [
+        [
+          1.594,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          8.89,
+          "checkpoint-encode",
+          1,
+          "rendering"
+        ],
+        [
+          333.53,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          347.922,
+          "checkpoint-repair",
+          1,
+          "rendering"
+        ],
+        [
+          563.95,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          580.437,
+          "checkpoint-verify",
+          1,
+          "error"
+        ]
+      ]
+    },
+    {
+      "case": "fast7",
+      "trial": "cold",
+      "request_wall_s": 73.434,
+      "peak_process_tree_private_bytes": 2240884736,
+      "peak_child_count": 4,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "done",
+        "stage": "checkpoint-publish",
+        "segment": 1,
+        "segments": 1,
+        "verifiedFrames": 7,
+        "verifiedHdr10PlusFrames": 7,
+        "verifiedAudioSamples": 5600,
+        "minimumRawPsnrDb": 52.167392803393554,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 1
+      },
+      "stage_trace": [
+        [
+          2.149,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          9.555,
+          "checkpoint-encode",
+          1,
+          "rendering"
+        ],
+        [
+          41.963,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          43.869,
+          "checkpoint-repair",
+          1,
+          "rendering"
+        ],
+        [
+          59.617,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          61.874,
+          "checkpoint-audio",
+          1,
+          "rendering"
+        ],
+        [
+          62.485,
+          "checkpoint-mux",
+          1,
+          "rendering"
+        ],
+        [
+          63.167,
+          "checkpoint-author",
+          1,
+          "rendering"
+        ],
+        [
+          64.475,
+          "checkpoint-final-verify",
+          1,
+          "rendering"
+        ],
+        [
+          73.163,
+          "checkpoint-publish",
+          1,
+          "rendering"
+        ],
+        [
+          73.434,
+          "checkpoint-publish",
+          1,
+          "done"
+        ]
+      ],
+      "output": {
+        "aac": {
+          "aac_packet_sha256": "e941b590fd328147eee40025966e69465bc2571b6049201c0960260dd3332a43",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 5600,
+          "decoded_including_aac_tail_samples": 5600,
+          "decoded_pcm_sha256": "fb8b3d90b13f13c8366ceae854d1471b6be944517b96230e9bb6f5bc6731c140"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46251200,
+            46256800
+          ],
+          "pcm_sha256": "dd99c8f6921a4b1cc9e3491828bb238287a53e39373696d5647f88ed4a7bf0bd",
+          "samples_per_channel": 5600
+        },
+        "output_bytes": 720125,
+        "output_sha256": "78e73253e5bf37162e420009c1c5f46ffd1e762baabacbb9bcb148d89bc8f319",
+        "verified_pictures": 7,
+        "hdr10plus_pictures": 7,
+        "continuous_decode_pictures": 7,
+        "input_pin_seconds": 7.019095900002867,
+        "input_recheck_seconds": 7.607215500000166,
+        "pcm_seconds": 0.5074709000182338,
+        "aac_encode_seconds": 0.13576699999975972,
+        "mux_and_packet_verify_seconds": 0.4335826000024099,
+        "author_and_verify_seconds": 1.393827699997928,
+        "final_audit_seconds": 1.2932123999926262,
+        "total_seconds": 70.96238159999484
+      },
+      "slots": [
+        {
+          "original_range": [
+            57814,
+            57821
+          ],
+          "provider": "prepared-camera",
+          "raster_seconds": 14.36961359999259,
+          "canonical_raster_sha256": "7cf14eb2034853a076d36b6d13d17550a7c45aabd39c5a22f875988756341edb",
+          "prepared_stages": {
+            "preparation_seconds": 0.6837961999990512,
+            "source_clock_seconds": 6.272936399996979
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 11.389095100021223,
+              "verify_seconds": 1.8734432999917772,
+              "bytes": 229886,
+              "sha256": "6bc6f26b94e77dd0769eef66a6a712b8da05d1cc761cbf82f0ae8fb7e6b317dc",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 6,
+              "minimum_psnr_db": 49.09690996758589,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 15.812748700001976,
+              "verify_seconds": 1.9983514999912586,
+              "bytes": 715973,
+              "sha256": "2ff192605ddc595b133dc5277ae2161953a3ef5e12b3d6e309fe0ba34ada8074",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 52.167392803393554,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "prepared127",
+      "trial": "cold",
+      "request_wall_s": 620.308,
+      "peak_process_tree_private_bytes": 4176244736,
+      "peak_child_count": 4,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "done",
+        "stage": "checkpoint-publish",
+        "segment": 2,
+        "segments": 2,
+        "verifiedFrames": 127,
+        "verifiedHdr10PlusFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "minimumRawPsnrDb": 51.28784215470844,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 2
+      },
+      "stage_trace": [
+        [
+          1.603,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          7.567,
+          "checkpoint-encode",
+          1,
+          "rendering"
+        ],
+        [
+          333.741,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          347.658,
+          "checkpoint-repair",
+          1,
+          "rendering"
+        ],
+        [
+          547.348,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          563.128,
+          "checkpoint-encode",
+          2,
+          "rendering"
+        ],
+        [
+          588.942,
+          "checkpoint-verify",
+          2,
+          "rendering"
+        ],
+        [
+          590.125,
+          "checkpoint-repair",
+          2,
+          "rendering"
+        ],
+        [
+          600.524,
+          "checkpoint-verify",
+          2,
+          "rendering"
+        ],
+        [
+          601.97,
+          "checkpoint-audio",
+          2,
+          "rendering"
+        ],
+        [
+          602.251,
+          "checkpoint-mux",
+          2,
+          "rendering"
+        ],
+        [
+          602.584,
+          "checkpoint-author",
+          2,
+          "rendering"
+        ],
+        [
+          607.35,
+          "checkpoint-final-verify",
+          2,
+          "rendering"
+        ],
+        [
+          620.308,
+          "checkpoint-publish",
+          2,
+          "done"
+        ]
+      ],
+      "output": {
+        "aac": {
+          "aac_packet_sha256": "7fb43a185336bc38bfc8cc214d660d849b2182c7bf47c7406eaf23e85210087c",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 101600,
+          "decoded_including_aac_tail_samples": 101600,
+          "decoded_pcm_sha256": "c69c23e32ce95d21e0ad4621141ea7ed50f3179d98ba9d9a5058cc3686607db2"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46155200,
+            46256800
+          ],
+          "pcm_sha256": "d94c95114218b30f0ce3fc960fa397bfd1aace439bc966a735df211b3360987f",
+          "samples_per_channel": 101600
+        },
+        "output_bytes": 11687833,
+        "output_sha256": "94d7dad91e2381f96f07887c9e101213c42f3730ad7c1e658ea4fafecc25aec3",
+        "verified_pictures": 127,
+        "hdr10plus_pictures": 127,
+        "continuous_decode_pictures": 127,
+        "input_pin_seconds": 5.680601899977773,
+        "input_recheck_seconds": 5.451847999996971,
+        "pcm_seconds": 0.3440767000138294,
+        "aac_encode_seconds": 0.15285620000213385,
+        "mux_and_packet_verify_seconds": 0.2966997000039555,
+        "author_and_verify_seconds": 4.807483000011416,
+        "final_audit_seconds": 7.391206600004807,
+        "total_seconds": 618.5446147999901
+      },
+      "slots": [
+        {
+          "original_range": [
+            57694,
+            57814
+          ],
+          "provider": "prepared-camera",
+          "raster_seconds": 147.17152979999082,
+          "canonical_raster_sha256": "2ba2cf125365e1c01cd6ba11f48c0ec19b81b83ebdda022ace4d321cefee68c9",
+          "prepared_stages": {
+            "preparation_seconds": 0.619148799974937,
+            "source_clock_seconds": 12.551162200019462
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 166.0487398999976,
+              "verify_seconds": 13.92794180000783,
+              "bytes": 4063909,
+              "sha256": "a7a9ee87ecbfebef2d9b650c2f6755d7ca239bc8f3a0d6de58a7e446840ea12d",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 120,
+              "pictures_below_floor": 65,
+              "minimum_psnr_db": 48.545729110352326,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                13,
+                14,
+                17,
+                18,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                41,
+                42,
+                43,
+                44,
+                73,
+                74,
+                79,
+                80,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                110,
+                114,
+                115,
+                116,
+                117,
+                118,
+                119
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 199.7160946999793,
+              "verify_seconds": 15.325112100021215,
+              "bytes": 10914244,
+              "sha256": "e53ad6b77e4020ea38deec6d7357aae8688c47a1d19a4cc829f4a60239b71a89",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 120,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 51.28784215470844,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        },
+        {
+          "original_range": [
+            57814,
+            57821
+          ],
+          "provider": "prepared-camera",
+          "raster_seconds": 12.47743930001161,
+          "canonical_raster_sha256": "7cf14eb2034853a076d36b6d13d17550a7c45aabd39c5a22f875988756341edb",
+          "prepared_stages": {
+            "preparation_seconds": 0.47760260000359267,
+            "source_clock_seconds": 5.434333199984394
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 7.309004900016589,
+              "verify_seconds": 1.0902619999833405,
+              "bytes": 229886,
+              "sha256": "6bc6f26b94e77dd0769eef66a6a712b8da05d1cc761cbf82f0ae8fb7e6b317dc",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 6,
+              "minimum_psnr_db": 49.09690996758589,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 10.498438299982809,
+              "verify_seconds": 1.2666832999966573,
+              "bytes": 715973,
+              "sha256": "2ff192605ddc595b133dc5277ae2161953a3ef5e12b3d6e309fe0ba34ada8074",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 52.167392803393554,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "index7",
+      "trial": "indexed",
+      "request_wall_s": 62.59,
+      "peak_process_tree_private_bytes": 2241789952,
+      "peak_child_count": 6,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "done",
+        "stage": "checkpoint-publish",
+        "segment": 1,
+        "segments": 1,
+        "verifiedFrames": 7,
+        "verifiedHdr10PlusFrames": 7,
+        "verifiedAudioSamples": 5600,
+        "minimumRawPsnrDb": 52.167392803393554,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 1
+      },
+      "stage_trace": [
+        [
+          1.501,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          7.657,
+          "checkpoint-encode",
+          1,
+          "rendering"
+        ],
+        [
+          41.708,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          43.191,
+          "checkpoint-repair",
+          1,
+          "rendering"
+        ],
+        [
+          53.183,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          54.611,
+          "checkpoint-audio",
+          1,
+          "rendering"
+        ],
+        [
+          55.199,
+          "checkpoint-mux",
+          1,
+          "rendering"
+        ],
+        [
+          55.515,
+          "checkpoint-author",
+          1,
+          "rendering"
+        ],
+        [
+          56.101,
+          "checkpoint-final-verify",
+          1,
+          "rendering"
+        ],
+        [
+          62.59,
+          "checkpoint-publish",
+          1,
+          "done"
+        ]
+      ],
+      "stage_at_cancel": null,
+      "committed_slot_count": 1,
+      "output": {
+        "aac": {
+          "aac_packet_sha256": "e941b590fd328147eee40025966e69465bc2571b6049201c0960260dd3332a43",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 5600,
+          "decoded_including_aac_tail_samples": 5600,
+          "decoded_pcm_sha256": "fb8b3d90b13f13c8366ceae854d1471b6be944517b96230e9bb6f5bc6731c140"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46251200,
+            46256800
+          ],
+          "pcm_sha256": "dd99c8f6921a4b1cc9e3491828bb238287a53e39373696d5647f88ed4a7bf0bd",
+          "samples_per_channel": 5600
+        },
+        "output_bytes": 720125,
+        "output_sha256": "78e73253e5bf37162e420009c1c5f46ffd1e762baabacbb9bcb148d89bc8f319",
+        "verified_pictures": 7,
+        "hdr10plus_pictures": 7,
+        "continuous_decode_pictures": 7,
+        "input_pin_seconds": 5.984375400003046,
+        "input_recheck_seconds": 5.515161299990723,
+        "pcm_seconds": 0.34263100000680424,
+        "aac_encode_seconds": 0.08062599998083897,
+        "mux_and_packet_verify_seconds": 0.24172879999969155,
+        "author_and_verify_seconds": 0.8707984000211582,
+        "final_audit_seconds": 0.9624768000212498,
+        "total_seconds": 61.05386470002122
+      },
+      "slots": [
+        {
+          "original_range": [
+            57814,
+            57821
+          ],
+          "provider": "indexed-camera",
+          "raster_seconds": 12.944874000007985,
+          "canonical_raster_sha256": "7cf14eb2034853a076d36b6d13d17550a7c45aabd39c5a22f875988756341edb",
+          "indexed_stages": {
+            "encode_seconds": 15.350036600022577,
+            "encoder_cpu_seconds": 22.843999999999998,
+            "encoder_feed_seconds": 15.236873299989384,
+            "peak_gpu_local_bytes": 93675520,
+            "peak_gpu_shared_bytes": 0,
+            "peak_worker_bytes": 240394240,
+            "preparation_seconds": 0.5983805999858305,
+            "source_clock_seconds": 5.1992409999947995
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 15.350036600022577,
+              "verify_seconds": 1.3806780999875627,
+              "bytes": 229886,
+              "sha256": "6bc6f26b94e77dd0769eef66a6a712b8da05d1cc761cbf82f0ae8fb7e6b317dc",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 6,
+              "minimum_psnr_db": 49.09690996758589,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 10.175498299999163,
+              "verify_seconds": 1.287379699992016,
+              "bytes": 715973,
+              "sha256": "2ff192605ddc595b133dc5277ae2161953a3ef5e12b3d6e309fe0ba34ada8074",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 52.167392803393554,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "prepared127",
+      "trial": "tail-cancel",
+      "request_wall_s": 7.656,
+      "peak_process_tree_private_bytes": 1033437184,
+      "peak_child_count": 4,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "cancelled",
+        "stage": "checkpoint-encode",
+        "segment": 3,
+        "segments": 3
+      },
+      "stage_trace": [
+        [
+          1.443,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          7.347,
+          "checkpoint-encode",
+          3,
+          "rendering"
+        ],
+        [
+          7.656,
+          "checkpoint-encode",
+          3,
+          "cancelled"
+        ]
+      ],
+      "stage_at_cancel": [
+        "checkpoint-encode",
+        3
+      ],
+      "committed_slot_count": 2
+    },
+    {
+      "case": "prepared127",
+      "trial": "audio-cancel",
+      "request_wall_s": 17.692,
+      "peak_process_tree_private_bytes": 3406012416,
+      "peak_child_count": 4,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "cancelled",
+        "stage": "checkpoint-author",
+        "segment": 3,
+        "segments": 3
+      },
+      "stage_trace": [
+        [
+          0.473,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          6.877,
+          "checkpoint-encode",
+          3,
+          "rendering"
+        ],
+        [
+          15.237,
+          "checkpoint-verify",
+          3,
+          "rendering"
+        ],
+        [
+          16.122,
+          "checkpoint-audio",
+          3,
+          "rendering"
+        ],
+        [
+          16.8,
+          "checkpoint-mux",
+          3,
+          "rendering"
+        ],
+        [
+          17.367,
+          "checkpoint-author",
+          3,
+          "rendering"
+        ],
+        [
+          17.692,
+          "checkpoint-author",
+          3,
+          "cancelled"
+        ]
+      ],
+      "stage_at_cancel": [
+        "checkpoint-author",
+        3
+      ],
+      "committed_slot_count": 3
+    },
+    {
+      "case": "prepared127",
+      "trial": "final-resume",
+      "request_wall_s": 25.817,
+      "peak_process_tree_private_bytes": 2071699456,
+      "peak_child_count": 4,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "done",
+        "stage": "checkpoint-publish",
+        "segment": 3,
+        "segments": 3,
+        "verifiedFrames": 134,
+        "verifiedHdr10PlusFrames": 134,
+        "verifiedAudioSamples": 107200,
+        "minimumRawPsnrDb": 51.28784215470844,
+        "reusedCheckpoints": 3,
+        "repairedCheckpoints": 2
+      },
+      "stage_trace": [
+        [
+          0.471,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          6.087,
+          "checkpoint-audio",
+          3,
+          "rendering"
+        ],
+        [
+          6.676,
+          "checkpoint-mux",
+          3,
+          "rendering"
+        ],
+        [
+          7.241,
+          "checkpoint-author",
+          3,
+          "rendering"
+        ],
+        [
+          11.627,
+          "checkpoint-final-verify",
+          3,
+          "rendering"
+        ],
+        [
+          25.817,
+          "checkpoint-publish",
+          3,
+          "done"
+        ]
+      ],
+      "stage_at_cancel": null,
+      "committed_slot_count": 3,
+      "output": {
+        "aac": {
+          "aac_packet_sha256": "f4addc0d843ecee01cb5d0eecff92a5398ef2dc29879dfea533df7176628c629",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 107200,
+          "decoded_including_aac_tail_samples": 107200,
+          "decoded_pcm_sha256": "2022342ca762d38ad20bcb554ef53689754d5d77dae44f27d7d3cc67743c3c57"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46155200,
+            46262400
+          ],
+          "pcm_sha256": "eddc33627d53ba89e7fae1501c24a8f99de16896c745f6f2fd2ccf8c76534818",
+          "samples_per_channel": 107200
+        },
+        "output_bytes": 11901860,
+        "output_sha256": "291953afc6ccbe3bdc1ec4b3f5ce87f67c140e7572758239362c572f68930e17",
+        "verified_pictures": 134,
+        "hdr10plus_pictures": 134,
+        "continuous_decode_pictures": 134,
+        "input_pin_seconds": 5.54361439999775,
+        "input_recheck_seconds": 5.99655719997827,
+        "pcm_seconds": 0.42085819999920204,
+        "aac_encode_seconds": 0.15399170000455342,
+        "mux_and_packet_verify_seconds": 0.28037890000268817,
+        "author_and_verify_seconds": 4.684301300003426,
+        "final_audit_seconds": 8.024571500020102,
+        "total_seconds": 25.202122500020778
+      },
+      "slots": [
+        {
+          "original_range": [
+            57694,
+            57814
+          ],
+          "provider": "prepared-camera",
+          "raster_seconds": 147.17152979999082,
+          "canonical_raster_sha256": "2ba2cf125365e1c01cd6ba11f48c0ec19b81b83ebdda022ace4d321cefee68c9",
+          "prepared_stages": {
+            "preparation_seconds": 0.619148799974937,
+            "source_clock_seconds": 12.551162200019462
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 166.0487398999976,
+              "verify_seconds": 13.92794180000783,
+              "bytes": 4063909,
+              "sha256": "a7a9ee87ecbfebef2d9b650c2f6755d7ca239bc8f3a0d6de58a7e446840ea12d",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 120,
+              "pictures_below_floor": 65,
+              "minimum_psnr_db": 48.545729110352326,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                13,
+                14,
+                17,
+                18,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                41,
+                42,
+                43,
+                44,
+                73,
+                74,
+                79,
+                80,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                110,
+                114,
+                115,
+                116,
+                117,
+                118,
+                119
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 199.7160946999793,
+              "verify_seconds": 15.325112100021215,
+              "bytes": 10914244,
+              "sha256": "e53ad6b77e4020ea38deec6d7357aae8688c47a1d19a4cc829f4a60239b71a89",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 120,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 51.28784215470844,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        },
+        {
+          "original_range": [
+            57814,
+            57821
+          ],
+          "provider": "prepared-camera",
+          "raster_seconds": 12.47743930001161,
+          "canonical_raster_sha256": "7cf14eb2034853a076d36b6d13d17550a7c45aabd39c5a22f875988756341edb",
+          "prepared_stages": {
+            "preparation_seconds": 0.47760260000359267,
+            "source_clock_seconds": 5.434333199984394
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 7.309004900016589,
+              "verify_seconds": 1.0902619999833405,
+              "bytes": 229886,
+              "sha256": "6bc6f26b94e77dd0769eef66a6a712b8da05d1cc761cbf82f0ae8fb7e6b317dc",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 6,
+              "minimum_psnr_db": 49.09690996758589,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 10.498438299982809,
+              "verify_seconds": 1.2666832999966573,
+              "bytes": 715973,
+              "sha256": "2ff192605ddc595b133dc5277ae2161953a3ef5e12b3d6e309fe0ba34ada8074",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 52.167392803393554,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        },
+        {
+          "original_range": [
+            57821,
+            57828
+          ],
+          "provider": "managed",
+          "raster_seconds": 5.435604999976931,
+          "canonical_raster_sha256": "f4c675acbfa29336cca5795cacb76efd7b885fe582e3cd76c1ff503212ae5378",
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 2.8829362000105903,
+              "verify_seconds": 1.0392983999918215,
+              "bytes": 214051,
+              "sha256": "c5883b360c81e24efcb3bf1210f96a046c578ff14901389ba0c5aaf74744e370",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 52.85688580367377,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "prepared127",
+      "trial": "reopen",
+      "request_wall_s": 7.428,
+      "peak_process_tree_private_bytes": 848662528,
+      "peak_child_count": 2,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "done",
+        "stage": "checkpoint-preparing",
+        "verifiedFrames": 127,
+        "verifiedHdr10PlusFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "minimumRawPsnrDb": 51.28784215470844,
+        "reusedCheckpoints": 2,
+        "repairedCheckpoints": 2
+      },
+      "stage_trace": [
+        [
+          1.684,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          7.428,
+          "checkpoint-preparing",
+          null,
+          "done"
+        ]
+      ],
+      "stage_at_cancel": null,
+      "committed_slot_count": 3
+    },
+    {
+      "case": "prepared127",
+      "trial": "warm",
+      "request_wall_s": 25.301,
+      "peak_process_tree_private_bytes": 2071744512,
+      "peak_child_count": 4,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "done",
+        "stage": "checkpoint-publish",
+        "segment": 2,
+        "segments": 2,
+        "verifiedFrames": 127,
+        "verifiedHdr10PlusFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "minimumRawPsnrDb": 51.28784215470844,
+        "reusedCheckpoints": 2,
+        "repairedCheckpoints": 2
+      },
+      "stage_trace": [
+        [
+          1.461,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          7.349,
+          "checkpoint-audio",
+          2,
+          "rendering"
+        ],
+        [
+          7.908,
+          "checkpoint-mux",
+          2,
+          "rendering"
+        ],
+        [
+          8.192,
+          "checkpoint-author",
+          2,
+          "rendering"
+        ],
+        [
+          12.208,
+          "checkpoint-final-verify",
+          2,
+          "rendering"
+        ],
+        [
+          25.301,
+          "checkpoint-publish",
+          2,
+          "done"
+        ]
+      ],
+      "stage_at_cancel": null,
+      "committed_slot_count": 3,
+      "output": {
+        "aac": {
+          "aac_packet_sha256": "7fb43a185336bc38bfc8cc214d660d849b2182c7bf47c7406eaf23e85210087c",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 101600,
+          "decoded_including_aac_tail_samples": 101600,
+          "decoded_pcm_sha256": "c69c23e32ce95d21e0ad4621141ea7ed50f3179d98ba9d9a5058cc3686607db2"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46155200,
+            46256800
+          ],
+          "pcm_sha256": "d94c95114218b30f0ce3fc960fa397bfd1aace439bc966a735df211b3360987f",
+          "samples_per_channel": 101600
+        },
+        "output_bytes": 11687833,
+        "output_sha256": "94d7dad91e2381f96f07887c9e101213c42f3730ad7c1e658ea4fafecc25aec3",
+        "verified_pictures": 127,
+        "hdr10plus_pictures": 127,
+        "continuous_decode_pictures": 127,
+        "input_pin_seconds": 5.672612599999411,
+        "input_recheck_seconds": 5.463464999978896,
+        "pcm_seconds": 0.33483750000596046,
+        "aac_encode_seconds": 0.14881859999150038,
+        "mux_and_packet_verify_seconds": 0.27181299999938346,
+        "author_and_verify_seconds": 4.255533200019272,
+        "final_audit_seconds": 7.596193300007144,
+        "total_seconds": 23.818836599995848
+      },
+      "slots": [
+        {
+          "original_range": [
+            57694,
+            57814
+          ],
+          "provider": "prepared-camera",
+          "raster_seconds": 147.17152979999082,
+          "canonical_raster_sha256": "2ba2cf125365e1c01cd6ba11f48c0ec19b81b83ebdda022ace4d321cefee68c9",
+          "prepared_stages": {
+            "preparation_seconds": 0.619148799974937,
+            "source_clock_seconds": 12.551162200019462
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 166.0487398999976,
+              "verify_seconds": 13.92794180000783,
+              "bytes": 4063909,
+              "sha256": "a7a9ee87ecbfebef2d9b650c2f6755d7ca239bc8f3a0d6de58a7e446840ea12d",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 120,
+              "pictures_below_floor": 65,
+              "minimum_psnr_db": 48.545729110352326,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                13,
+                14,
+                17,
+                18,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                41,
+                42,
+                43,
+                44,
+                73,
+                74,
+                79,
+                80,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                110,
+                114,
+                115,
+                116,
+                117,
+                118,
+                119
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 199.7160946999793,
+              "verify_seconds": 15.325112100021215,
+              "bytes": 10914244,
+              "sha256": "e53ad6b77e4020ea38deec6d7357aae8688c47a1d19a4cc829f4a60239b71a89",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 120,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 51.28784215470844,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        },
+        {
+          "original_range": [
+            57814,
+            57821
+          ],
+          "provider": "prepared-camera",
+          "raster_seconds": 12.47743930001161,
+          "canonical_raster_sha256": "7cf14eb2034853a076d36b6d13d17550a7c45aabd39c5a22f875988756341edb",
+          "prepared_stages": {
+            "preparation_seconds": 0.47760260000359267,
+            "source_clock_seconds": 5.434333199984394
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 7.309004900016589,
+              "verify_seconds": 1.0902619999833405,
+              "bytes": 229886,
+              "sha256": "6bc6f26b94e77dd0769eef66a6a712b8da05d1cc761cbf82f0ae8fb7e6b317dc",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 6,
+              "minimum_psnr_db": 49.09690996758589,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 10.498438299982809,
+              "verify_seconds": 1.2666832999966573,
+              "bytes": 715973,
+              "sha256": "2ff192605ddc595b133dc5277ae2161953a3ef5e12b3d6e309fe0ba34ada8074",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 52.167392803393554,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "mixed",
+      "trial": "mixed",
+      "request_wall_s": 176.073,
+      "peak_process_tree_private_bytes": 3572637696,
+      "peak_child_count": 6,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "done",
+        "stage": "checkpoint-publish",
+        "segment": 2,
+        "segments": 2,
+        "verifiedFrames": 13,
+        "verifiedHdr10PlusFrames": 13,
+        "verifiedAudioSamples": 10400,
+        "minimumRawPsnrDb": 54.233925833144724,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 0
+      },
+      "stage_trace": [
+        [
+          1.814,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          10.077,
+          "checkpoint-encode",
+          1,
+          "rendering"
+        ],
+        [
+          155.2,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          156.067,
+          "checkpoint-encode",
+          2,
+          "rendering"
+        ],
+        [
+          163.573,
+          "checkpoint-verify",
+          2,
+          "rendering"
+        ],
+        [
+          164.406,
+          "checkpoint-audio",
+          2,
+          "rendering"
+        ],
+        [
+          166.151,
+          "checkpoint-mux",
+          2,
+          "rendering"
+        ],
+        [
+          166.451,
+          "checkpoint-author",
+          2,
+          "rendering"
+        ],
+        [
+          167.349,
+          "checkpoint-final-verify",
+          2,
+          "rendering"
+        ],
+        [
+          176.073,
+          "checkpoint-publish",
+          2,
+          "done"
+        ]
+      ],
+      "stage_at_cancel": null,
+      "committed_slot_count": 2,
+      "output": {
+        "aac": {
+          "aac_packet_sha256": "4005b2781bbc757eb353b483c4bbf9e4d6f686b19e21ba25a987aff515ed2cf7",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 10400,
+          "decoded_including_aac_tail_samples": 10400,
+          "decoded_pcm_sha256": "2e915f9448ffefe381638f5069dd9431a498c78b134216944b028d8d3cd5e33a"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            5756000,
+            5766400
+          ],
+          "pcm_sha256": "9b642eee45d1e9800de7425ffca31944591c4d5fcc4249fa2a0e5b31481c77b2",
+          "samples_per_channel": 10400
+        },
+        "output_bytes": 169599,
+        "output_sha256": "39bdd12d9a9961ee10305706e1c36c636185a062b5e19587372bf8d1bccb89a0",
+        "verified_pictures": 13,
+        "hdr10plus_pictures": 13,
+        "continuous_decode_pictures": 13,
+        "input_pin_seconds": 8.19129509999766,
+        "input_recheck_seconds": 7.71813199997996,
+        "pcm_seconds": 1.4354738999973051,
+        "aac_encode_seconds": 0.09241139999357983,
+        "mux_and_packet_verify_seconds": 0.25722979998681694,
+        "author_and_verify_seconds": 0.9454651999985799,
+        "final_audit_seconds": 1.0062383000040427,
+        "total_seconds": 174.07678989999113
+      },
+      "slots": [
+        {
+          "original_range": [
+            7195,
+            7201
+          ],
+          "provider": "managed",
+          "raster_seconds": 142.68805769999744,
+          "canonical_raster_sha256": "7729390097a605d1e7dfaaf82fef8edadfe35069435798c0b0aba0a0f294179e",
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 2.2930030999996234,
+              "verify_seconds": 0.9572178999951575,
+              "bytes": 92977,
+              "sha256": "812884cff6d09809370366417b027ee7573f1c73ec581d2a42d12c6b47f39244",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 6,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 55.397727939632645,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        },
+        {
+          "original_range": [
+            7201,
+            7208
+          ],
+          "provider": "prepared-camera",
+          "raster_seconds": 4.034055800002534,
+          "canonical_raster_sha256": "4514f545e7287e7ffa5e3b250f5506f4d6662906baaa772c288655b09d575f0e",
+          "prepared_stages": {
+            "preparation_seconds": 0.14511479999055155,
+            "source_clock_seconds": 0.6124264000100084
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 2.551231099991128,
+              "verify_seconds": 0.9759985000127926,
+              "bytes": 75576,
+              "sha256": "1d6e91b2ad7300f21a2ca8ef5878a978aade39f462d2c4e9fff4729536bfdd78",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 54.233925833144724,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "real1",
+      "trial": "resumed-indexed",
+      "request_wall_s": 574.118,
+      "peak_process_tree_private_bytes": 4592910336,
+      "peak_child_count": 6,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "done",
+        "stage": "checkpoint-publish",
+        "segment": 2,
+        "segments": 2,
+        "verifiedFrames": 127,
+        "verifiedHdr10PlusFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "minimumRawPsnrDb": 51.28784215470844,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 2
+      },
+      "stage_trace": [
+        [
+          0.455,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          6.082,
+          "checkpoint-encode",
+          1,
+          "rendering"
+        ],
+        [
+          307.292,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          320.75,
+          "checkpoint-repair",
+          1,
+          "rendering"
+        ],
+        [
+          500.808,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          515.67,
+          "checkpoint-encode",
+          2,
+          "rendering"
+        ],
+        [
+          545.476,
+          "checkpoint-verify",
+          2,
+          "rendering"
+        ],
+        [
+          546.695,
+          "checkpoint-repair",
+          2,
+          "rendering"
+        ],
+        [
+          555.428,
+          "checkpoint-verify",
+          2,
+          "rendering"
+        ],
+        [
+          556.562,
+          "checkpoint-audio",
+          2,
+          "rendering"
+        ],
+        [
+          557.149,
+          "checkpoint-mux",
+          2,
+          "rendering"
+        ],
+        [
+          557.449,
+          "checkpoint-author",
+          2,
+          "rendering"
+        ],
+        [
+          562.062,
+          "checkpoint-final-verify",
+          2,
+          "rendering"
+        ],
+        [
+          574.118,
+          "checkpoint-publish",
+          2,
+          "done"
+        ]
+      ],
+      "stage_at_cancel": null,
+      "committed_slot_count": 2,
+      "output": {
+        "aac": {
+          "aac_packet_sha256": "7fb43a185336bc38bfc8cc214d660d849b2182c7bf47c7406eaf23e85210087c",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 101600,
+          "decoded_including_aac_tail_samples": 101600,
+          "decoded_pcm_sha256": "c69c23e32ce95d21e0ad4621141ea7ed50f3179d98ba9d9a5058cc3686607db2"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46155200,
+            46256800
+          ],
+          "pcm_sha256": "d94c95114218b30f0ce3fc960fa397bfd1aace439bc966a735df211b3360987f",
+          "samples_per_channel": 101600
+        },
+        "output_bytes": 11687833,
+        "output_sha256": "94d7dad91e2381f96f07887c9e101213c42f3730ad7c1e658ea4fafecc25aec3",
+        "verified_pictures": 127,
+        "hdr10plus_pictures": 127,
+        "continuous_decode_pictures": 127,
+        "input_pin_seconds": 5.56736240000464,
+        "input_recheck_seconds": 5.379526199976681,
+        "pcm_seconds": 0.4262970999989193,
+        "aac_encode_seconds": 0.15157800001907162,
+        "mux_and_packet_verify_seconds": 0.3129620999970939,
+        "author_and_verify_seconds": 4.450565100007225,
+        "final_audit_seconds": 6.762750900001265,
+        "total_seconds": 573.4893220000085
+      },
+      "slots": [
+        {
+          "original_range": [
+            57694,
+            57814
+          ],
+          "provider": "indexed-camera",
+          "raster_seconds": 126.08849530000589,
+          "canonical_raster_sha256": "2ba2cf125365e1c01cd6ba11f48c0ec19b81b83ebdda022ace4d321cefee68c9",
+          "indexed_stages": {
+            "encode_seconds": 165.08791459997883,
+            "encoder_cpu_seconds": 396.188,
+            "encoder_feed_seconds": 165.04838679998647,
+            "peak_gpu_local_bytes": 108355584,
+            "peak_gpu_shared_bytes": 0,
+            "peak_worker_bytes": 313384960,
+            "preparation_seconds": 0.5258284000155982,
+            "source_clock_seconds": 9.545106200006558
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 165.08791459997883,
+              "verify_seconds": 13.449695799994515,
+              "bytes": 4063909,
+              "sha256": "a7a9ee87ecbfebef2d9b650c2f6755d7ca239bc8f3a0d6de58a7e446840ea12d",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 120,
+              "pictures_below_floor": 65,
+              "minimum_psnr_db": 48.545729110352326,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                13,
+                14,
+                17,
+                18,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                41,
+                42,
+                43,
+                44,
+                73,
+                74,
+                79,
+                80,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                110,
+                114,
+                115,
+                116,
+                117,
+                118,
+                119
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 179.92062469999655,
+              "verify_seconds": 14.558091899991268,
+              "bytes": 10914244,
+              "sha256": "e53ad6b77e4020ea38deec6d7357aae8688c47a1d19a4cc829f4a60239b71a89",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 120,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 51.28784215470844,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        },
+        {
+          "original_range": [
+            57814,
+            57821
+          ],
+          "provider": "indexed-camera",
+          "raster_seconds": 11.133425399981206,
+          "canonical_raster_sha256": "7cf14eb2034853a076d36b6d13d17550a7c45aabd39c5a22f875988756341edb",
+          "indexed_stages": {
+            "encode_seconds": 13.200306699989596,
+            "encoder_cpu_seconds": 19.811999999999998,
+            "encoder_feed_seconds": 13.178504999988945,
+            "peak_gpu_local_bytes": 93675520,
+            "peak_gpu_shared_bytes": 0,
+            "peak_worker_bytes": 241553408,
+            "preparation_seconds": 0.506988100009039,
+            "source_clock_seconds": 4.929703800007701
+          },
+          "executed_video_code_sha256": "40ca7836e97752dbfa482610d8f26da15f3658069d069fe9264ea85f12e1b231",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 13.200306699989596,
+              "verify_seconds": 1.2395648999954574,
+              "bytes": 229886,
+              "sha256": "6bc6f26b94e77dd0769eef66a6a712b8da05d1cc761cbf82f0ae8fb7e6b317dc",
+              "state": "rejected",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 6,
+              "minimum_psnr_db": 49.09690996758589,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "roi": "addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1",
+              "encode_seconds": 8.552406800008612,
+              "verify_seconds": 1.1899904999881983,
+              "bytes": 715973,
+              "sha256": "2ff192605ddc595b133dc5277ae2161953a3ef5e12b3d6e309fe0ba34ada8074",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "roi_effective": true,
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 52.167392803393554,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "mixed-fast",
+      "trial": "cold",
+      "request_wall_s": 36.494,
+      "peak_process_tree_private_bytes": 3673391104,
+      "peak_child_count": 4,
+      "terminal_roles": [
+        "conhost.exe",
+        "python.exe"
+      ],
+      "terminal": {
+        "status": "done",
+        "stage": "checkpoint-publish",
+        "segment": 2,
+        "segments": 2,
+        "verifiedFrames": 13,
+        "verifiedHdr10PlusFrames": 13,
+        "verifiedAudioSamples": 10400,
+        "minimumRawPsnrDb": 54.233925833144724,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 0
+      },
+      "stage_trace": [
+        [
+          1.692,
+          "checkpoint-preparing",
+          null,
+          "rendering"
+        ],
+        [
+          9.837,
+          "checkpoint-encode",
+          1,
+          "rendering"
+        ],
+        [
+          15.051,
+          "checkpoint-verify",
+          1,
+          "rendering"
+        ],
+        [
+          16.348,
+          "checkpoint-encode",
+          2,
+          "rendering"
+        ],
+        [
+          24.008,
+          "checkpoint-verify",
+          2,
+          "rendering"
+        ],
+        [
+          24.858,
+          "checkpoint-audio",
+          2,
+          "rendering"
+        ],
+        [
+          26.314,
+          "checkpoint-mux",
+          2,
+          "rendering"
+        ],
+        [
+          26.586,
+          "checkpoint-author",
+          2,
+          "rendering"
+        ],
+        [
+          27.479,
+          "checkpoint-final-verify",
+          2,
+          "rendering"
+        ],
+        [
+          36.494,
+          "checkpoint-publish",
+          2,
+          "done"
+        ]
+      ],
+      "stage_at_cancel": null,
+      "committed_slot_count": 2,
+      "output": {
+        "aac": {
+          "aac_packet_sha256": "4005b2781bbc757eb353b483c4bbf9e4d6f686b19e21ba25a987aff515ed2cf7",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 10400,
+          "decoded_including_aac_tail_samples": 10400,
+          "decoded_pcm_sha256": "2e915f9448ffefe381638f5069dd9431a498c78b134216944b028d8d3cd5e33a"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            5756000,
+            5766400
+          ],
+          "pcm_sha256": "9b642eee45d1e9800de7425ffca31944591c4d5fcc4249fa2a0e5b31481c77b2",
+          "samples_per_channel": 10400
+        },
+        "output_bytes": 169599,
+        "output_sha256": "39bdd12d9a9961ee10305706e1c36c636185a062b5e19587372bf8d1bccb89a0",
+        "verified_pictures": 13,
+        "hdr10plus_pictures": 13,
+        "continuous_decode_pictures": 13,
+        "input_pin_seconds": 7.859570000000531,
+        "input_recheck_seconds": 7.82133590002195,
+        "pcm_seconds": 1.3310155999788549,
+        "aac_encode_seconds": 0.09016970000811853,
+        "mux_and_packet_verify_seconds": 0.24084169999696314,
+        "author_and_verify_seconds": 0.9094324999896344,
+        "final_audit_seconds": 1.0210409999999683,
+        "total_seconds": 34.62792659999104
+      },
+      "slots": [
+        {
+          "original_range": [
+            7195,
+            7201
+          ],
+          "provider": "managed",
+          "raster_seconds": 3.034019200014882,
+          "canonical_raster_sha256": "7729390097a605d1e7dfaaf82fef8edadfe35069435798c0b0aba0a0f294179e",
+          "executed_video_code_sha256": "33aaa2a1f1dffe60cdda7527b4cbd51316ea00e7c5684eb93faad71d7ff18c5f",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 2.4285781999933533,
+              "verify_seconds": 1.1185780000232626,
+              "bytes": 92977,
+              "sha256": "812884cff6d09809370366417b027ee7573f1c73ec581d2a42d12c6b47f39244",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 6,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 55.397727939632645,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        },
+        {
+          "original_range": [
+            7201,
+            7208
+          ],
+          "provider": "prepared-camera",
+          "raster_seconds": 4.359917299996596,
+          "canonical_raster_sha256": "4514f545e7287e7ffa5e3b250f5506f4d6662906baaa772c288655b09d575f0e",
+          "prepared_stages": {
+            "preparation_seconds": 0.16813849998288788,
+            "source_clock_seconds": 0.6281846000056248
+          },
+          "executed_video_code_sha256": "33aaa2a1f1dffe60cdda7527b4cbd51316ea00e7c5684eb93faad71d7ff18c5f",
+          "attempts": [
+            {
+              "roi": null,
+              "encode_seconds": 2.481109500018647,
+              "verify_seconds": 0.9909584999841172,
+              "bytes": 75576,
+              "sha256": "1d6e91b2ad7300f21a2ca8ef5878a978aade39f462d2c4e9fff4729536bfdd78",
+              "state": "passed",
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "closed_idr": true,
+              "static_hdr_matches": true,
+              "frames": 7,
+              "pictures_below_floor": 0,
+              "minimum_psnr_db": 54.233925833144724,
+              "samples_per_picture": 12441600,
+              "quality_floor_db": 50,
+              "sample_peak": 1023,
+              "frames_below_floor": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "independent": [
+    {
+      "exit": 0,
+      "seconds": 4.559
+    },
+    {
+      "state": "verified",
+      "sha256": "39bdd12d9a9961ee10305706e1c36c636185a062b5e19587372bf8d1bccb89a0",
+      "picture_range": [
+        7195,
+        7208
+      ],
+      "hdr10plus_metadata_matches_decoded": 13,
+      "compared_archived_original_pcm": true,
+      "compared_independent_aac": true,
+      "verificationPolicy": "main10-all-pictures-roi-v1",
+      "deliveredBackend": "verified-checkpoints",
+      "frames": 13,
+      "verifiedFrames": 13,
+      "verifiedHdr10PlusFrames": 13,
+      "verifiedAudioSamples": 10400,
+      "minimumRawPsnrDb": 54.233925833144724,
+      "reusedCheckpoints": 0,
+      "repairedCheckpoints": 0,
+      "seconds": 4.282,
+      "independent_aac": {
+        "aac_packet_sha256": "4005b2781bbc757eb353b483c4bbf9e4d6f686b19e21ba25a987aff515ed2cf7",
+        "aac_priming_samples": 1024,
+        "audio_endpoint_samples": 10400,
+        "decoded_including_aac_tail_samples": 10400,
+        "decoded_pcm_sha256": "2e915f9448ffefe381638f5069dd9431a498c78b134216944b028d8d3cd5e33a"
+      },
+      "original_pcm": {
+        "original_sample_range": [
+          5756000,
+          5766400
+        ],
+        "pcm_sha256": "9b642eee45d1e9800de7425ffca31944591c4d5fcc4249fa2a0e5b31481c77b2",
+        "samples_per_channel": 10400
+      }
+    },
+    {
+      "state": "verified",
+      "sha256": "39bdd12d9a9961ee10305706e1c36c636185a062b5e19587372bf8d1bccb89a0",
+      "picture_range": [
+        7195,
+        7208
+      ],
+      "hdr10plus_metadata_matches_decoded": 13,
+      "compared_archived_original_pcm": true,
+      "compared_independent_aac": true,
+      "verificationPolicy": "main10-all-pictures-roi-v1",
+      "deliveredBackend": "verified-checkpoints",
+      "frames": 13,
+      "verifiedFrames": 13,
+      "verifiedHdr10PlusFrames": 13,
+      "verifiedAudioSamples": 10400,
+      "minimumRawPsnrDb": 54.233925833144724,
+      "reusedCheckpoints": 0,
+      "repairedCheckpoints": 0,
+      "seconds": 4.281,
+      "independent_aac": {
+        "aac_packet_sha256": "4005b2781bbc757eb353b483c4bbf9e4d6f686b19e21ba25a987aff515ed2cf7",
+        "aac_priming_samples": 1024,
+        "audio_endpoint_samples": 10400,
+        "decoded_including_aac_tail_samples": 10400,
+        "decoded_pcm_sha256": "2e915f9448ffefe381638f5069dd9431a498c78b134216944b028d8d3cd5e33a"
+      },
+      "original_pcm": {
+        "original_sample_range": [
+          5756000,
+          5766400
+        ],
+        "pcm_sha256": "9b642eee45d1e9800de7425ffca31944591c4d5fcc4249fa2a0e5b31481c77b2",
+        "samples_per_channel": 10400
+      }
+    },
+    {
+      "state": "verified",
+      "sha256": "291953afc6ccbe3bdc1ec4b3f5ce87f67c140e7572758239362c572f68930e17",
+      "picture_range": [
+        57694,
+        57828
+      ],
+      "hdr10plus_metadata_matches_decoded": 134,
+      "compared_archived_original_pcm": true,
+      "compared_independent_aac": true,
+      "verificationPolicy": "main10-all-pictures-roi-v1",
+      "deliveredBackend": "verified-checkpoints",
+      "frames": 134,
+      "verifiedFrames": 134,
+      "verifiedHdr10PlusFrames": 134,
+      "verifiedAudioSamples": 107200,
+      "minimumRawPsnrDb": 51.28784215470844,
+      "reusedCheckpoints": 3,
+      "repairedCheckpoints": 2,
+      "seconds": 32.64,
+      "independent_aac": {
+        "aac_packet_sha256": "f4addc0d843ecee01cb5d0eecff92a5398ef2dc29879dfea533df7176628c629",
+        "aac_priming_samples": 1024,
+        "audio_endpoint_samples": 107200,
+        "decoded_including_aac_tail_samples": 107200,
+        "decoded_pcm_sha256": "2022342ca762d38ad20bcb554ef53689754d5d77dae44f27d7d3cc67743c3c57"
+      },
+      "original_pcm": {
+        "original_sample_range": [
+          46155200,
+          46262400
+        ],
+        "pcm_sha256": "eddc33627d53ba89e7fae1501c24a8f99de16896c745f6f2fd2ccf8c76534818",
+        "samples_per_channel": 107200
+      }
+    },
+    {
+      "state": "verified",
+      "sha256": "94d7dad91e2381f96f07887c9e101213c42f3730ad7c1e658ea4fafecc25aec3",
+      "picture_range": [
+        57694,
+        57821
+      ],
+      "hdr10plus_metadata_matches_decoded": 127,
+      "compared_archived_original_pcm": true,
+      "compared_independent_aac": true,
+      "verificationPolicy": "main10-all-pictures-roi-v1",
+      "deliveredBackend": "verified-checkpoints",
+      "frames": 127,
+      "verifiedFrames": 127,
+      "verifiedHdr10PlusFrames": 127,
+      "verifiedAudioSamples": 101600,
+      "minimumRawPsnrDb": 51.28784215470844,
+      "reusedCheckpoints": 0,
+      "repairedCheckpoints": 2,
+      "seconds": 32.344,
+      "independent_aac": {
+        "aac_packet_sha256": "7fb43a185336bc38bfc8cc214d660d849b2182c7bf47c7406eaf23e85210087c",
+        "aac_priming_samples": 1024,
+        "audio_endpoint_samples": 101600,
+        "decoded_including_aac_tail_samples": 101600,
+        "decoded_pcm_sha256": "c69c23e32ce95d21e0ad4621141ea7ed50f3179d98ba9d9a5058cc3686607db2"
+      },
+      "original_pcm": {
+        "original_sample_range": [
+          46155200,
+          46256800
+        ],
+        "pcm_sha256": "d94c95114218b30f0ce3fc960fa397bfd1aace439bc966a735df211b3360987f",
+        "samples_per_channel": 101600
+      }
+    }
+  ],
+  "equivalence": {
+    "long-camera-equivalence": {
+      "slots": [
+        {
+          "range": [
+            57694,
+            57814
+          ],
+          "canonical_all_pictures": true,
+          "raster": true,
+          "source_clock": true,
+          "packet_bytes": true,
+          "all_decoded_pictures": true,
+          "codec_configuration": true,
+          "all_integer_errors": true
+        },
+        {
+          "range": [
+            57814,
+            57821
+          ],
+          "canonical_all_pictures": true,
+          "raster": true,
+          "source_clock": true,
+          "packet_bytes": true,
+          "all_decoded_pictures": true,
+          "codec_configuration": true,
+          "all_integer_errors": true
+        }
+      ],
+      "final_bytes_identical": true,
+      "original_pcm_and_aac_match": true,
+      "final_records": [
+        127,
+        127
+      ]
+    },
+    "short-camera-equivalence": {
+      "slots": [
+        {
+          "range": [
+            57814,
+            57821
+          ],
+          "canonical_all_pictures": true,
+          "raster": true,
+          "source_clock": true,
+          "packet_bytes": true,
+          "all_decoded_pictures": true,
+          "codec_configuration": true,
+          "all_integer_errors": true
+        }
+      ],
+      "final_bytes_identical": true,
+      "original_pcm_and_aac_match": true,
+      "final_records": [
+        7,
+        7
+      ]
+    },
+    "still-equivalence": {
+      "slots": [
+        {
+          "range": [
+            7195,
+            7201
+          ],
+          "canonical_all_pictures": true,
+          "raster": true,
+          "source_clock": true,
+          "packet_bytes": true,
+          "all_decoded_pictures": true,
+          "codec_configuration": true,
+          "all_integer_errors": true
+        },
+        {
+          "range": [
+            7201,
+            7208
+          ],
+          "canonical_all_pictures": true,
+          "raster": true,
+          "source_clock": true,
+          "packet_bytes": true,
+          "all_decoded_pictures": true,
+          "codec_configuration": true,
+          "all_integer_errors": true
+        }
+      ],
+      "final_bytes_identical": true,
+      "original_pcm_and_aac_match": true,
+      "final_records": [
+        13,
+        13
+      ]
+    }
+  },
+  "matrices": {
+    "cycle1": {
+      "commit": "e1e0a0c5aee841aac1b78af4c8252ff85d178c92",
+      "source_diff_sha256": "e99a9c37ddce0163ef2ebba13006023f5ebbd0ecb5e709fccaff7ddc19d3053f",
+      "application_fingerprint": "089ae71688f9f5b7f5a861060702404e03a47f9a5f86e69b4820b7d3f50429a9",
+      "python": "3.11.9",
+      "worker_sha256": "bbd0b29f9fd21fa8e57f0a27e86f45181630dfd0fd7918b5fbe003dfe889156a",
+      "harness_sha256": "1835d16b2972c7c254a4aed35bbc9104961f2557aaf819de75d7ee7c29642e5c",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 21.235,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.628,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 5.699,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.593,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.431,
+          "roles_at_command_exit": [
+            "already exited"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 10.66,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 32.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.807,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 1.024,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        }
+      ],
+      "export_worker_sha256": "8631bf82f5ac0611ddcab5224df79770514cef04cbe9e88a6b3076c0296c4b04"
+    },
+    "cycle2": {
+      "commit": "f7e22edab36b7ac308ed72febfa489ac1ab1471d",
+      "source_diff_sha256": "9c86874004d2f1cf1d1b99d48fe3f1fca819ad183c1c8da0c9944907a384a61b",
+      "application_fingerprint": "87f619a517256d05bb83e5b194e4389b10041c4065e746c37e4d9b77b3f16ed1",
+      "python": "3.11.9",
+      "worker_sha256": "488d2c6d4b2b8c310429487c294fc10dbc1a88cf5db6aaae0eb29e8063fd42a5",
+      "harness_sha256": "bd2e0429c9b4bdb1cd86fc3787a5b204b4a80cffc6587a9711412d4f174e9f16",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 26.269,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 3.26,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 32.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 8.593,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.74,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.517,
+          "roles_at_command_exit": [],
+          "drain_ms": 0.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 13.505,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.745,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 1.34,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        }
+      ],
+      "export_worker_sha256": "8631bf82f5ac0611ddcab5224df79770514cef04cbe9e88a6b3076c0296c4b04"
+    },
+    "cycle3": {
+      "commit": "4f6ea0b2182af7187ee30e91fdc8e1d423a4c778",
+      "source_diff_sha256": "b8a47b7de046281bce93bcf3add6cf3243e0407c1d87ca4de8f80ed663fc4c50",
+      "application_fingerprint": "a776f477b692c2c46f21d132467f15c8050950bf3d3c1ec95ea8670ffcdb6808",
+      "python": "3.11.9",
+      "worker_sha256": "488d2c6d4b2b8c310429487c294fc10dbc1a88cf5db6aaae0eb29e8063fd42a5",
+      "harness_sha256": "b2ab92ad255b54ed7d9bb07740488ac38baf8fd546902df6b6cf7a19a20e45db",
+      "stages": [
+        {
+          "name": "export",
+          "exit": 0,
+          "seconds": 23.16,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "playback",
+          "exit": 0,
+          "seconds": 2.638,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "recovery",
+          "exit": 0,
+          "seconds": 5.749,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 31.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "limited-commit-recovery",
+          "exit": 0,
+          "seconds": 0.523,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "transport-and-ui",
+          "exit": 0,
+          "seconds": 0.404,
+          "roles_at_command_exit": [],
+          "drain_ms": 0.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "warp-export-device-loss",
+          "exit": 0,
+          "seconds": 10.89,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 15.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "native_source_rewind",
+          "exit": 0,
+          "seconds": 4.935,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 16.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        },
+        {
+          "name": "native_source_timebase",
+          "exit": 0,
+          "seconds": 1.206,
+          "roles_at_command_exit": [
+            "conhost.exe"
+          ],
+          "drain_ms": 32.0,
+          "children_at_cleanup": 0,
+          "survivors": 0
+        }
+      ],
+      "export_worker_sha256": "8631bf82f5ac0611ddcab5224df79770514cef04cbe9e88a6b3076c0296c4b04"
+    }
+  },
+  "packages": {
+    "development-final": {
+      "source_head": "4f6ea0b2182af7187ee30e91fdc8e1d423a4c778",
+      "msi_sha256": "3b9c7326b0fa6e6e99526a23dffd8e6b5771557547bc492a1c321eb616cb07cb",
+      "msi_bytes": 286495514,
+      "worker_sha256": "488d2c6d4b2b8c310429487c294fc10dbc1a88cf5db6aaae0eb29e8063fd42a5",
+      "export_worker_sha256": "8631bf82f5ac0611ddcab5224df79770514cef04cbe9e88a6b3076c0296c4b04",
+      "daily": "94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d",
+      "product": {
+        "ProductName": "VlogCraft Studio Development",
+        "ProductCode": "{6CA53CB5-9D61-421B-B85C-3CABE09A3634}",
+        "UpgradeCode": "{FE8621DD-B297-4852-8AA1-4DB04A690106}"
+      },
+      "checks": {
+        "build": {
+          "exit": 0,
+          "seconds": 102.495
+        },
+        "check": {
+          "exit": 0,
+          "seconds": 1.052
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 11.718
+        },
+        "mixed-fast": {
+          "exit": 0,
+          "seconds": 40.784
+        },
+        "mixed-independent": {
+          "exit": 0,
+          "seconds": 4.559
+        },
+        "mixed-parity": {
+          "exit": 0,
+          "seconds": 0.357
+        },
+        "ui-background": {
+          "exit": 0,
+          "seconds": 38.935
+        },
+        "ui-camera-aac-r2": {
+          "exit": 0,
+          "seconds": 29.572
+        },
+        "ui-camera-repair-r2": {
+          "exit": 0,
+          "seconds": 631.743
+        },
+        "ui-camera": {
+          "exit": 0,
+          "seconds": 75.796
+        },
+        "ui-checkpoint": {
+          "exit": 0,
+          "seconds": 38.669
+        },
+        "ui-commands": {
+          "exit": 0,
+          "seconds": 12.874
+        },
+        "ui-editing": {
+          "exit": 0,
+          "seconds": 25.793
+        },
+        "ui-fault": {
+          "exit": 0,
+          "seconds": 23.258
+        },
+        "ui-history": {
+          "exit": 0,
+          "seconds": 29.574
+        },
+        "ui-original-checkpoint": {
+          "exit": 1,
+          "seconds": 10.813
+        },
+        "ui-recovery": {
+          "exit": 0,
+          "seconds": 5.124
+        },
+        "ui-resources": {
+          "exit": 0,
+          "seconds": 17.081
+        },
+        "ui-switch": {
+          "exit": 0,
+          "seconds": 31.774
+        },
+        "ui-workspace": {
+          "exit": 0,
+          "seconds": 23.388
+        },
+        "uninstall": {
+          "exit": 0,
+          "seconds": 5.651
+        },
+        "verify-bundle": {
+          "exit": 0,
+          "seconds": 2.923
+        }
+      },
+      "installed_bundle_checks_passed": 61,
+      "ui-checkpoint": {
+        "function": "installed UI cancel, fresh-process resume and verified export",
+        "range": [
+          0,
+          12
+        ],
+        "samples_per_channel": 9600,
+        "sha256": "30df7bc37d4ce257e0616126f81895bf8e66d695aff40c08bee9b8a70d09373b",
+        "minimum_psnr_db": 66.56646651872612,
+        "reused": 0,
+        "repaired": 0,
+        "original_unchanged": true
+      },
+      "real-r2": {
+        "function": "installed UI cancel, fresh-process resume and verified export",
+        "range": [
+          57694,
+          57821
+        ],
+        "samples_per_channel": 101600,
+        "sha256": "94d7dad91e2381f96f07887c9e101213c42f3730ad7c1e658ea4fafecc25aec3",
+        "minimum_psnr_db": 51.28784215470844,
+        "reused": 1,
+        "repaired": 2,
+        "original_unchanged": true
+      },
+      "resources": {
+        "baseline": {
+          "private_commit_bytes": 1397223424,
+          "available_system_commit_bytes": 10501894144,
+          "handles": 4721,
+          "threads": 208,
+          "children": 8,
+          "media_children": 0,
+          "scratch_free_bytes": 126458912768
+        },
+        "cycles": [
+          {
+            "cycle": 1,
+            "active": {
+              "private_commit_bytes": 4342337536,
+              "available_system_commit_bytes": 7101464576,
+              "handles": 7038,
+              "threads": 305,
+              "children": 11,
+              "media_children": 1,
+              "scratch_free_bytes": 126458257408
+            },
+            "stop_ms": 641.0,
+            "settled": {
+              "private_commit_bytes": 1546731520,
+              "available_system_commit_bytes": 10607775744,
+              "handles": 5772,
+              "threads": 270,
+              "children": 7,
+              "media_children": 0,
+              "scratch_free_bytes": 126458257408
+            }
+          },
+          {
+            "cycle": 2,
+            "active": {
+              "private_commit_bytes": 4185169920,
+              "available_system_commit_bytes": 7837945856,
+              "handles": 7018,
+              "threads": 307,
+              "children": 11,
+              "media_children": 1,
+              "scratch_free_bytes": 126458257408
+            },
+            "stop_ms": 265.0,
+            "settled": {
+              "private_commit_bytes": 1462300672,
+              "available_system_commit_bytes": 10687676416,
+              "handles": 5792,
+              "threads": 271,
+              "children": 7,
+              "media_children": 0,
+              "scratch_free_bytes": 126458257408
+            }
+          },
+          {
+            "cycle": 3,
+            "active": {
+              "private_commit_bytes": 4160507904,
+              "available_system_commit_bytes": 7882260480,
+              "handles": 7043,
+              "threads": 307,
+              "children": 11,
+              "media_children": 1,
+              "scratch_free_bytes": 126458380288
+            },
+            "stop_ms": 266.0,
+            "settled": {
+              "private_commit_bytes": 1464193024,
+              "available_system_commit_bytes": 10721353728,
+              "handles": 5777,
+              "threads": 270,
+              "children": 7,
+              "media_children": 0,
+              "scratch_free_bytes": 126458380288
+            }
+          }
+        ],
+        "remaining_owned_processes": 0
+      },
+      "history": [
+        {
+          "injected": "renderer",
+          "seconds": 7.167413900024258,
+          "restored_undo_entries": 80,
+          "exact_all_history_content": true,
+          "project_tracks_output_exact": true,
+          "unsaved_draft": true,
+          "undo_redo_exact": true,
+          "paused_position": true,
+          "physical_alignment_error_pixels": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "injected": "browser",
+          "seconds": 8.104924399987794,
+          "restored_undo_entries": 80,
+          "exact_all_history_content": true,
+          "project_tracks_output_exact": true,
+          "unsaved_draft": true,
+          "undo_redo_exact": true,
+          "paused_position": true,
+          "physical_alignment_error_pixels": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "owned_sessions": [
+        {
+          "scope": "background",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "camera",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "camera",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "camera",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "camera",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "camera",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "camera",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "commands",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "editing",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "editing",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "editing",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "fault",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "history",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "real",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "real-r2",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "real-r2",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "recovery",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "resources",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "switch",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "switch",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "ui-checkpoint",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "ui-checkpoint",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "workspace",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "workspace",
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "new_visible_terminal_windows_after": 0
+        }
+      ],
+      "switcher_acceptance_count": 6,
+      "background_export": {
+        "renderer_recovered": true,
+        "draft_preserved": true,
+        "authorized_export_completed": true,
+        "video_frames": 720,
+        "resolution": [
+          3840,
+          2160
+        ],
+        "rate": "60/1",
+        "fully_decoded": true,
+        "browser_errors": []
+      },
+      "private_camera_recovery": [
+        {
+          "alias": "CameraA",
+          "underruns": 0,
+          "renderer_recovered": true,
+          "draft_and_position_preserved": true,
+          "color_contract_preserved": true,
+          "HDR_linear": true,
+          "post_recovery_samples": 288000,
+          "native_released": true,
+          "new_host_reopen_and_playback": true
+        },
+        {
+          "alias": "CameraB",
+          "underruns": 0,
+          "renderer_recovered": true,
+          "draft_and_position_preserved": true,
+          "color_contract_preserved": true,
+          "HDR_linear": true,
+          "post_recovery_samples": 288000,
+          "native_released": true,
+          "new_host_reopen_and_playback": true
+        },
+        {
+          "alias": "CameraC",
+          "underruns": 0,
+          "renderer_recovered": true,
+          "draft_and_position_preserved": true,
+          "color_contract_preserved": true,
+          "HDR_linear": false,
+          "post_recovery_samples": 288000,
+          "native_released": true,
+          "new_host_reopen_and_playback": true
+        }
+      ],
+      "installed_original_independent_verify": {
+        "state": "verified",
+        "sha256": "94d7dad91e2381f96f07887c9e101213c42f3730ad7c1e658ea4fafecc25aec3",
+        "picture_range": [
+          57694,
+          57821
+        ],
+        "hdr10plus_metadata_matches_decoded": 127,
+        "compared_archived_original_pcm": true,
+        "compared_independent_aac": true,
+        "verificationPolicy": "main10-all-pictures-roi-v1",
+        "deliveredBackend": "verified-checkpoints",
+        "frames": 127,
+        "verifiedFrames": 127,
+        "verifiedHdr10PlusFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "minimumRawPsnrDb": 51.28784215470844,
+        "reusedCheckpoints": 1,
+        "repairedCheckpoints": 2
+      }
+    },
+    "development-msi": {
+      "source_head": "88a824853dcafeec658d50c154727e55f4202d30",
+      "msi_sha256": "4cc5cfe66e314e80a4a9e55d2190857c9bd811ae6adc5e1880c5edbc432243e3",
+      "msi_bytes": 286487322,
+      "worker_sha256": "488d2c6d4b2b8c310429487c294fc10dbc1a88cf5db6aaae0eb29e8063fd42a5",
+      "export_worker_sha256": "8631bf82f5ac0611ddcab5224df79770514cef04cbe9e88a6b3076c0296c4b04",
+      "daily": "94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d",
+      "product": {
+        "ProductName": "VlogCraft Studio Development",
+        "ProductCode": "{6D26B7DA-B181-4211-9C5C-486031F33E56}",
+        "UpgradeCode": "{FE8621DD-B297-4852-8AA1-4DB04A690106}"
+      },
+      "checks": {
+        "build": {
+          "exit": 0,
+          "seconds": 110.469
+        },
+        "check": {
+          "exit": 0,
+          "seconds": 1.112
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 13.804
+        },
+        "ui-checkpoint": {
+          "exit": 1,
+          "seconds": 25.571
+        },
+        "ui-editing": {
+          "exit": 1,
+          "seconds": 23.502
+        },
+        "ui-recovery": {
+          "exit": 1,
+          "seconds": 24.133
+        },
+        "uninstall": {
+          "exit": 0,
+          "seconds": 5.925
+        },
+        "verify-bundle": {
+          "exit": 0,
+          "seconds": 3.008
+        }
+      },
+      "installed_bundle_checks_passed": 61,
+      "owned_sessions": [
+        {
+          "scope": "editing",
+          "job_members_at_cleanup": 7,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {
+            "vlogcraftstudio.exe": 1,
+            "msedgewebview2.exe": 6
+          },
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "recovery",
+          "job_members_at_cleanup": 7,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {
+            "vlogcraftstudio.exe": 1,
+            "msedgewebview2.exe": 6
+          },
+          "new_visible_terminal_windows_after": 0
+        },
+        {
+          "scope": "ui-checkpoint",
+          "job_members_at_cleanup": 8,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {
+            "vlogcraftstudio.exe": 1,
+            "msedgewebview2.exe": 7
+          },
+          "new_visible_terminal_windows_after": 0
+        }
+      ]
+    }
+  },
+  "implementation": {
+    "before_static_still": {
+      "commit": "af03c6c",
+      "checkpoint_export_git_blob": "13b5728e7e287429a1e50aaba1bfe607511597cc"
+    },
+    "after_static_still": {
+      "commit": "bafc91b",
+      "checkpoint_export_git_blob": "36115750258d798741f49c635ccc4e3b475b09fd",
+      "static_raster_git_blob": "62f7451d3aeb01d2dcc48bbd43fab4f1af3a3f06"
+    },
+    "packaged_candidate": "4f6ea0b2182af7187ee30e91fdc8e1d423a4c778",
+    "candidate_native_source_git_blob": "45946d5b2732719cf01ddef7979ba4da85c93fef"
+  },
+  "first_cold_and_warm_transport": {
+    "control": {
+      "exit": 0,
+      "seconds": 21.645,
+      "host_sha256": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+      "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "conditions": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168
+      },
+      "starts": [
+        {
+          "start": "first-open",
+          "samples": 192000,
+          "underruns": 0,
+          "first_advancing_status_observed_ms": 198.2,
+          "audio_and_display": {
+            "project_ready_observed": -4680.338,
+            "native_preview_open_requested": -2342.271,
+            "paused_picture_gpu_complete": null,
+            "source_interval_ready": null,
+            "paused_picture_display_refresh": null,
+            "audio_start_requested": 0.4,
+            "audio_first_output_estimated": 45.562,
+            "first_advancing_present_return": null,
+            "first_advancing_display_refresh": null,
+            "first_backward_cut_present_return": null,
+            "terminal_observer_sample": null
+          },
+          "first_advancing_sequence_frame": null,
+          "first_advance_is_next_frame": null,
+          "through_first_backward_cut_skips": null,
+          "readiness_wait_ms": 0,
+          "calibration_bound_ms": 1.51
+        },
+        {
+          "start": "replay-after-end",
+          "samples": 192000,
+          "underruns": 0,
+          "first_advancing_status_observed_ms": 469.0,
+          "audio_and_display": {
+            "project_ready_observed": -8782.501,
+            "native_preview_open_requested": -6444.434,
+            "paused_picture_gpu_complete": null,
+            "source_interval_ready": null,
+            "paused_picture_display_refresh": null,
+            "audio_start_requested": 271.8,
+            "audio_first_output_estimated": 323.94,
+            "first_advancing_present_return": null,
+            "first_advancing_display_refresh": null,
+            "first_backward_cut_present_return": null,
+            "terminal_observer_sample": null
+          },
+          "first_advancing_sequence_frame": null,
+          "first_advance_is_next_frame": null,
+          "through_first_backward_cut_skips": null,
+          "readiness_wait_ms": 0,
+          "calibration_bound_ms": 0.849
+        }
+      ],
+      "display_and_power": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168,
+        "ac": true
+      },
+      "native_surface_px": [
+        958,
+        539
+      ],
+      "dpi": 168,
+      "visible": true,
+      "survivors": 0
+    },
+    "timer": {
+      "exit": 0,
+      "seconds": 18.58,
+      "host_sha256": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+      "worker_sha256": "488d2c6d4b2b8c310429487c294fc10dbc1a88cf5db6aaae0eb29e8063fd42a5",
+      "conditions": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168
+      },
+      "starts": [
+        {
+          "start": "first-open",
+          "samples": 192000,
+          "underruns": 0,
+          "first_advancing_status_observed_ms": 141.4,
+          "audio_and_display": {
+            "project_ready_observed": -3653.019,
+            "native_preview_open_requested": -1411.906,
+            "paused_picture_gpu_complete": -127.224,
+            "source_interval_ready": -127.217,
+            "paused_picture_display_refresh": null,
+            "audio_start_requested": 0.2,
+            "audio_first_output_estimated": 47.547,
+            "first_advancing_present_return": 68.904,
+            "first_advancing_display_refresh": 98.246,
+            "first_backward_cut_present_return": 1551.571,
+            "terminal_observer_sample": null
+          },
+          "first_advancing_sequence_frame": 1,
+          "first_advance_is_next_frame": true,
+          "through_first_backward_cut_skips": 0,
+          "readiness_wait_ms": 0,
+          "calibration_bound_ms": 1.601
+        },
+        {
+          "start": "replay-after-end",
+          "samples": 192000,
+          "underruns": 0,
+          "first_advancing_status_observed_ms": 387.6,
+          "audio_and_display": {
+            "project_ready_observed": -7724.746,
+            "native_preview_open_requested": -5483.633,
+            "paused_picture_gpu_complete": 4342.517,
+            "source_interval_ready": null,
+            "paused_picture_display_refresh": null,
+            "audio_start_requested": 284.7,
+            "audio_first_output_estimated": 336.045,
+            "first_advancing_present_return": null,
+            "first_advancing_display_refresh": null,
+            "first_backward_cut_present_return": null,
+            "terminal_observer_sample": null
+          },
+          "first_advancing_sequence_frame": -1,
+          "first_advance_is_next_frame": false,
+          "through_first_backward_cut_skips": 0,
+          "readiness_wait_ms": 0,
+          "calibration_bound_ms": 0.99
+        }
+      ],
+      "display_and_power": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168,
+        "ac": true
+      },
+      "native_surface_px": [
+        958,
+        539
+      ],
+      "dpi": 168,
+      "visible": true,
+      "survivors": 0
+    }
+  },
+  "independent_cold_and_warm_transport": {
+    "control": {
+      "exit": 0,
+      "seconds": 16.144,
+      "host_sha256": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+      "worker_sha256": "152866b9a0ba6d9b4722e7e567ad1299d8a10a2cba6cd7b3160117c1178452f3",
+      "conditions": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168
+      },
+      "starts": [
+        {
+          "start": "first-open",
+          "samples": 192000,
+          "underruns": 0,
+          "first_advancing_status_observed_ms": 203.6,
+          "audio_and_display": {
+            "project_ready_observed": -3024.944,
+            "native_preview_open_requested": -1394.2,
+            "paused_picture_gpu_complete": null,
+            "source_interval_ready": null,
+            "paused_picture_display_refresh": null,
+            "audio_start_requested": 0.2,
+            "audio_first_output_estimated": 49.249,
+            "first_advancing_present_return": null,
+            "first_advancing_display_refresh": null,
+            "first_backward_cut_present_return": null,
+            "terminal_observer_sample": null
+          },
+          "first_advancing_sequence_frame": null,
+          "first_advance_is_next_frame": null,
+          "through_first_backward_cut_skips": null,
+          "readiness_wait_ms": 0,
+          "calibration_bound_ms": 1.582
+        },
+        {
+          "start": "replay-after-end",
+          "samples": 192000,
+          "underruns": 0,
+          "first_advancing_status_observed_ms": 380.8,
+          "audio_and_display": {
+            "project_ready_observed": -7106.936,
+            "native_preview_open_requested": -5476.191,
+            "paused_picture_gpu_complete": null,
+            "source_interval_ready": null,
+            "paused_picture_display_refresh": null,
+            "audio_start_requested": 274.6,
+            "audio_first_output_estimated": 326.888,
+            "first_advancing_present_return": null,
+            "first_advancing_display_refresh": null,
+            "first_backward_cut_present_return": null,
+            "terminal_observer_sample": null
+          },
+          "first_advancing_sequence_frame": null,
+          "first_advance_is_next_frame": null,
+          "through_first_backward_cut_skips": null,
+          "readiness_wait_ms": 0,
+          "calibration_bound_ms": 0.86
+        }
+      ],
+      "display_and_power": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168,
+        "ac": true
+      },
+      "native_surface_px": [
+        958,
+        539
+      ],
+      "dpi": 168,
+      "visible": true,
+      "survivors": 0
+    },
+    "timer": {
+      "exit": 0,
+      "seconds": 16.612,
+      "host_sha256": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+      "worker_sha256": "488d2c6d4b2b8c310429487c294fc10dbc1a88cf5db6aaae0eb29e8063fd42a5",
+      "conditions": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168
+      },
+      "starts": [
+        {
+          "start": "first-open",
+          "samples": 192000,
+          "underruns": 0,
+          "first_advancing_status_observed_ms": 155.4,
+          "audio_and_display": {
+            "project_ready_observed": -2935.717,
+            "native_preview_open_requested": -1230.883,
+            "paused_picture_gpu_complete": -163.769,
+            "source_interval_ready": -143.024,
+            "paused_picture_display_refresh": null,
+            "audio_start_requested": 0.2,
+            "audio_first_output_estimated": 47.892,
+            "first_advancing_present_return": 61.88,
+            "first_advancing_display_refresh": 85.386,
+            "first_backward_cut_present_return": 1552.809,
+            "terminal_observer_sample": null
+          },
+          "first_advancing_sequence_frame": 1,
+          "first_advance_is_next_frame": true,
+          "through_first_backward_cut_skips": 0,
+          "readiness_wait_ms": 0,
+          "calibration_bound_ms": 1.95
+        },
+        {
+          "start": "replay-after-end",
+          "samples": 192000,
+          "underruns": 0,
+          "first_advancing_status_observed_ms": 391.8,
+          "audio_and_display": {
+            "project_ready_observed": -7029.418,
+            "native_preview_open_requested": -5324.584,
+            "paused_picture_gpu_complete": 24.521,
+            "source_interval_ready": 24.528,
+            "paused_picture_display_refresh": 9.275,
+            "audio_start_requested": 289.3,
+            "audio_first_output_estimated": 335.178,
+            "first_advancing_present_return": 315.873,
+            "first_advancing_display_refresh": 335.724,
+            "first_backward_cut_present_return": 1839.749,
+            "terminal_observer_sample": null
+          },
+          "first_advancing_sequence_frame": 1,
+          "first_advance_is_next_frame": true,
+          "through_first_backward_cut_skips": 0,
+          "readiness_wait_ms": 0,
+          "calibration_bound_ms": 0.925
+        }
+      ],
+      "display_and_power": {
+        "physical_desktop_px": [
+          2880,
+          1800
+        ],
+        "desktop_hz": 120,
+        "system_dpi": 168,
+        "ac": true
+      },
+      "native_surface_px": [
+        958,
+        539
+      ],
+      "dpi": 168,
+      "visible": true,
+      "survivors": 0
+    }
+  },
+  "focused_checks": {
+    "cycle1": {
+      "exit": 0,
+      "seconds": 48.165
+    },
+    "cycle2": {
+      "exit": 0,
+      "seconds": 59.525
+    },
+    "cycle3": {
+      "exit": 0,
+      "seconds": 50.46
+    },
+    "final-js": {
+      "exit": 0,
+      "seconds": 0.408,
+      "tests": 42,
+      "pass": 42,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "final-offline": {
+      "exit": 0,
+      "seconds": 142.496,
+      "discovered": 381,
+      "skipped": 0
+    },
+    "freeze-offline": {
+      "exit": 0,
+      "seconds": 141.544,
+      "discovered": 382,
+      "skipped": 0
+    },
+    "js-start": {
+      "exit": 0,
+      "seconds": 0.271
+    },
+    "native-build": {
+      "exit": 0,
+      "seconds": 14.174
+    },
+    "picture-handoff": {
+      "exit": 0,
+      "seconds": 8.286
+    },
+    "project-long-fix": {
+      "exit": 0,
+      "seconds": 1.407
+    },
+    "project-long-red": {
+      "exit": 1,
+      "seconds": 0.363
+    },
+    "readiness-tests": {
+      "exit": 0,
+      "seconds": 3.642
+    },
+    "shutdown-cli": {
+      "exit": 0,
+      "seconds": 0.603
+    },
+    "still-slice-r2": {
+      "exit": 0,
+      "seconds": 1.537
+    },
+    "still-slice": {
+      "exit": 1,
+      "seconds": 1.466
+    },
+    "storage-ci": {
+      "exit": 0,
+      "seconds": 1.882
+    },
+    "timer-build-r2": {
+      "exit": 0,
+      "seconds": 16.223
+    },
+    "timer-build": {
+      "exit": 1,
+      "seconds": 0.323
+    },
+    "timer-handoff": {
+      "exit": 0,
+      "seconds": 8.387
+    },
+    "timer-readiness": {
+      "exit": 0,
+      "seconds": 3.969
+    },
+    "timer-warm": {
+      "exit": 0,
+      "seconds": 6.131
+    },
+    "v127": {
+      "exit": 0,
+      "seconds": 32.816
+    },
+    "vextended": {
+      "exit": 0,
+      "seconds": 33.722
+    },
+    "vmixed": {
+      "exit": 0,
+      "seconds": 4.642
+    },
+    "warm-rewind": {
+      "exit": 0,
+      "seconds": 6.077
+    },
+    "warm-starts-r2": {
+      "exit": 0
+    },
+    "warm-starts": {
+      "exit": 0
+    }
+  },
+  "scope_and_controls": {
+    "hardware": "Radeon 890M integrated GPU; Windows build 26300; 2880 x 1800 at 120 Hz, 168 DPI; AC; no physical reset",
+    "recorder_off": "Frozen packaged host and worker combinations are identified per run in integrated-startup.json. Additional recorded diagnostic captured only the timer worker.",
+    "export_host": "Fresh offline 3.11.9 loopback server and pinned FFmpeg shared 9.0.2. Indexed project worker 8631bf82f5ac0611ddcab5224df79770514cef04cbe9e88a6b3076c0296c4b04. Prepared and indexed trials ran serially. Two brief low-resolution correctness fixtures overlapped part of the indexed repair.",
+    "protected_job": "Cold totals include original input pins through publication. The resumed indexed job had no previously committed slot. Reopen checks the existing inode, mtime and digest."
+  },
+  "failures_retained": [
+    "Readiness-only foreground candidate missed FPS and gap thresholds.",
+    "High-resolution timer passed forward but failed reverse; reverse control lost foreground.",
+    "Separate recorder captured two startup stalls; it did not reproduce the distinct reverse-order gap.",
+    "First timer build stopped before compilation because the Git configuration environment was incomplete.",
+    "First 120-picture repair reached quality but receipt publication hit an unprefixed 262-character path.",
+    "Windows CI save/crash injections initially compared distinct spellings of the same destination.",
+    "Before correction, long ordinary project reads returned no project after a valid write and missed the backup.",
+    "An animated QA fixture omitted its interpolation mode before correction.",
+    "Three first-package observers looked for the daily window title and could not acquire the development window.",
+    "First installed original-range observer exited before the intended second-slot cancellation; the job was cancelled in preparation.",
+    "The first replay observer could replace the start-frame GPU timestamp with a paused EOS timestamp from the same generation. That candidate replay does not establish a display-refresh time. One matched four-second pair repeated with both frame and generation correlation."
+  ],
+  "integrity": {
+    "exit": 0,
+    "hashed_original_projects_and_media": 33,
+    "included_protected_msi": true
+  }
+}

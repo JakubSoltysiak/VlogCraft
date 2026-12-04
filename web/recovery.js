@@ -75,6 +75,10 @@ async function recoveryInitialize(){
   if([...$('playbackEngine').options].some(o=>o.value===ui.engine&&!o.disabled))$('playbackEngine').value=ui.engine;
   redraw();playhead=clamp(Number(ui.playhead)||0,0,duration());nativeQualityOptions();positionPlayhead();syncPreview(true);
  }
+ // The HTTP project can load before WebView2 has injected the checkpoint API.
+ if(!window.pywebview?.api?.checkpoint){
+  await new Promise(resolve=>window.addEventListener('pywebviewready',resolve,{once:true}));
+ }
  recoveryCheckpoint(!historyWarning);await recoverySettled();await request('desktop/recovery/ready','POST',{epoch:recoveryEpoch});
  if(historyWarning)toast(historyWarning,true);else if(data.warning)toast(data.warning,true);else if(ui)toast('Editor view recovered. Your project is restored; playback is paused.');
 }

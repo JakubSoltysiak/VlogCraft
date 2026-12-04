@@ -2,7 +2,7 @@ import json,tempfile,threading,unittest
 from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import desktop_recovery as r
 import project_store
 
@@ -22,6 +22,73 @@ class RecoveryTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.backend=Backend(self.root)
     def tearDown(self):self.tmp.cleanup()
+
+    def test_queued_ready_cannot_hide_a_later_recovery(self):
+        host=r.WindowsRecovery(SimpleNamespace(),self.backend,self.root,'http://127.0.0.1/')
+        posted=[]
+        host.dispatch=posted.append
+        host.hide=Mock()
+        host.ready(host.model.epoch)
+        host.model.begin()
+        timer=Mock()
+        host.timer=timer
+        for callback in posted:callback()
+        host.hide.assert_not_called()
+        timer.cancel.assert_not_called()
+        self.assertEqual(host.model.phase,'recovering')
+
+    def test_replaced_controller_cannot_attach_or_report_from_a_queued_callback(self):
+        class Event:
+            def __init__(self):self.handlers=[]
+            def __iadd__(self, handler):self.handlers.append(handler);return self
+            def __isub__(self, handler):self.handlers.remove(handler);return self
+
+        def control():
+            env=SimpleNamespace(BrowserProcessExited=Event(), BrowserVersionString='fixture')
+            core=SimpleNamespace(Environment=env,ProcessFailed=Event(),NavigationStarting=Event(),
+                                 NavigationCompleted=Event())
+            view=SimpleNamespace(CoreWebView2=core, CoreWebView2InitializationCompleted=Event())
+            view.Equals=lambda other:view is other
+            return view
+
+        first,second=control(),control()
+        form=SimpleNamespace(webview=first,browser=SimpleNamespace(**{r.SUBSCRIPTION_WITNESS:False}))
+        host=r.WindowsRecovery(SimpleNamespace(native=form),self.backend,self.root,'http://127.0.0.1/')
+        events=[]
+        host.event=lambda name,**details:events.append((name,details))
+        host.attach()
+        completed,=first.CoreWebView2.NavigationCompleted.handlers
+        host.detach()
+        # CLR dispatch can already hold a delegate which has since been removed.
+        completed(None,SimpleNamespace(IsSuccess=True,NavigationId=1,WebErrorStatus='Ok'))
+        self.assertEqual([name for name,_ in events],['controller_attached'])
+        self.assertIs(events[0][1]['response_subscription'],False)
+        form.webview=second
+        form.browser=SimpleNamespace(**{r.SUBSCRIPTION_WITNESS:True})
+        host.wait_for_controller(second)
+        pending,=second.CoreWebView2InitializationCompleted.handlers
+        host.detach()
+        pending(second,SimpleNamespace(IsSuccess=True))
+        self.assertEqual(len(events),1)
+        self.assertFalse(second.CoreWebView2InitializationCompleted.handlers)
+        host.attach()
+        self.assertEqual(events[-1][0],'controller_attached')
+        self.assertIs(events[-1][1]['response_subscription'],True)
+
+    def test_failed_initialization_detaches_once_and_ignores_late_delivery(self):
+        callbacks=[]
+        class Event:
+            def __iadd__(self, callback):callbacks.append(callback);return self
+            def __isub__(self, callback):callbacks.remove(callback);return self
+        view=SimpleNamespace(CoreWebView2InitializationCompleted=Event())
+        host=r.WindowsRecovery(SimpleNamespace(native=SimpleNamespace(webview=view)),self.backend,self.root,'')
+        host.timeout=Mock()
+        host.wait_for_controller(view)
+        ready,=callbacks
+        ready(view,SimpleNamespace(IsSuccess=False))
+        ready(view,SimpleNamespace(IsSuccess=True))
+        self.assertFalse(callbacks)
+        host.timeout.assert_called_once_with()
     def checkpoint(self,model,name='draft',revision=2,sequence=1):
         return model.checkpoint({'epoch':model.epoch,'sequence':sequence,'revision':revision,
            'document':{'name':name,'tracks':[],'output':{},'apiKey':'must not be retained'},
@@ -53,6 +120,25 @@ class RecoveryTests(unittest.TestCase):
         host=r.WindowsRecovery.__new__(r.WindowsRecovery)
         host.cache=self.root/'unavailable';host.started=__import__('time').perf_counter();host.log_guard=threading.Lock()
         with self.assertLogs(level='ERROR'):host.event('process_failed',exit_code=1)
+    def test_close_releases_control_on_ui_thread_before_waiting_for_its_browser(self):
+        for acknowledged in (True,False):
+            with self.subTest(acknowledged=acknowledged):
+                host=r.WindowsRecovery.__new__(r.WindowsRecovery)
+                host.model=SimpleNamespace(closing=False)
+                calls=[]
+                def invoke(fn):
+                    self.assertTrue(host.model.closing)
+                    calls.append('ui');fn()
+                def wait(seconds):
+                    self.assertEqual(calls,['ui','dispose']);self.assertEqual(seconds,3)
+                    return acknowledged
+                host.browser_released=SimpleNamespace(wait=wait)
+                host.control=SimpleNamespace(IsDisposed=False,Dispose=lambda:calls.append('dispose'))
+                host.window=SimpleNamespace(native=SimpleNamespace(Invoke=invoke))
+                host.event=lambda name,**fields:calls.append((name,fields))
+                with patch.dict('sys.modules',{'System':SimpleNamespace(Action=lambda fn:fn)}):
+                    host.release_view()
+                self.assertEqual(calls[-1],('webview_disposed_before_exit',{'browser_released':acknowledged}))
     def test_queued_ui_callback_is_ignored_after_close(self):
         host=r.WindowsRecovery.__new__(r.WindowsRecovery);host.model=SimpleNamespace(closing=False)
         queued=[];called=[]

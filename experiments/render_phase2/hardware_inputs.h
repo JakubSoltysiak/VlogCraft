@@ -2,6 +2,7 @@
 
 #include "normalize_surface.h"
 #include "../../native/media.h"
+#include "camera_transfer.h"
 #include <climits>
 #include <functional>
 
@@ -12,6 +13,7 @@ class HardwareInputs {
         AVBufferRef* ref=nullptr;
         ~AvDevice(){ av_buffer_unref(&ref); }
     } avDevice;
+    CameraTransferLock cameraTransfer;
 
     struct Description {
         std::uint32_t pathBytes,codedWidth,codedHeight,fittedWidth,fittedHeight;
@@ -215,7 +217,7 @@ class HardwareInputs {
         source.decodeSeconds+=decoder.decode_s-decodeAtStart;
     }
 
-    void open_device() {
+    void open_device(bool rawCamera) {
         avDevice.ref=av_hwdevice_ctx_alloc(AV_HWDEVICE_TYPE_D3D11VA);
         if(!avDevice.ref) throw std::runtime_error("D3D11VA hardware context unavailable");
         auto* context=reinterpret_cast<AVHWDeviceContext*>(avDevice.ref->data);
@@ -224,6 +226,7 @@ class HardwareInputs {
         d3d->device->AddRef();
         d3d->BindFlags=D3D11_BIND_SHADER_RESOURCE;
         avcheck(av_hwdevice_ctx_init(avDevice.ref),"Open shared D3D11VA device");
+        if(rawCamera) cameraTransfer.attach(*d3d);
     }
 
 public:
@@ -244,7 +247,7 @@ public:
         }
         if((rawCamera&&(!indexed||stills))||videos>(rawCamera?8u:4u)||stills>slots||videos+stills!=slots)
             throw std::runtime_error("Resident source budget exceeded");
-        if(videos) open_device();
+        if(videos) open_device(rawCamera);
         sources.resize(videos);
         unsigned assigned=0;
         const auto slot_for=[&](unsigned fallback) {
@@ -327,7 +330,10 @@ public:
         if(src.index!=index||!host->data[0]) {
             advance(src,index);
             const auto* picture=dec.frame;
+            const auto* frames=picture->hw_frames_ctx
+                ? reinterpret_cast<const AVHWFramesContext*>(picture->hw_frames_ctx->data) : nullptr;
             if(picture->format!=AV_PIX_FMT_D3D11||picture->width!=int(d.codedWidth)||
+               !frames||frames->device_ctx!=reinterpret_cast<const AVHWDeviceContext*>(avDevice.ref->data)||
                picture->height!=int(d.codedHeight)||picture->chroma_location!=AVCHROMA_LOC_LEFT||
                picture->color_range!=AVCOL_RANGE_MPEG||
                picture->color_primaries!=(d.pq?AVCOL_PRI_BT2020:AVCOL_PRI_BT709)||
@@ -336,7 +342,8 @@ public:
                 throw std::runtime_error("Unexpected opaque camera surface");
             auto began=Clock::now();
             av_frame_unref(host);
-            avcheck(av_hwframe_transfer_data(host,picture,0),"Read exact coded camera planes");
+            avcheck(cameraTransfer.run([&] { return av_hwframe_transfer_data(host,picture,0); }),
+                    "Read exact coded camera planes");
             if(host->format!=(d.pq?AV_PIX_FMT_P010LE:AV_PIX_FMT_NV12)||
                host->width<int(d.codedWidth)||host->height<int(d.codedHeight))
                 throw std::runtime_error("Unexpected camera download layout");

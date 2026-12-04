@@ -6,10 +6,10 @@ from pathlib import Path
 import re
 import shutil
 import stat
-import tempfile
 import uuid
 
 import psutil
+from project_store import io_path
 
 REPARSE=getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',0x400)
 TOKEN=re.compile('[0-9a-f]{32}')
@@ -18,7 +18,10 @@ ARTIFACT=re.compile(
     r'(?:hdr_)?graph_segment_\d{5,}_video\.txt|graph_segment_\d{5,}_audio\.txt|'
     r'title_\d+\.txt|hdr-title-[0-9a-f]{64}\.png|alpha_\d+\.cmd|'
     r'grade_[0-9a-f]{24}\.cube|segoeui\.ttf|arial\.ttf|georgia\.ttf|concat\.txt|pictures\.bin|'
-    r'fragments\.mp4|authored\.mp4|delivery\.partial\.mp4|master\.partial\.mp4|preserved\.mp4)')
+    r'fragments\.mp4|authored\.mp4|delivery\.partial\.mp4|master\.partial\.mp4|preserved\.mp4|'
+    r'checkpoint-(?:base|repaired|static|candidate|\d+)\.mp4|checkpoint\.yuv|checkpoint-audio\.m4a|'
+    r'checkpoint-(?:pcm|decoded)\.wav|(?:hdr_graph_|graph_)(?:checkpoint-base|original-(?:audio-)?\d+)\.txt|'
+    r'original-audio-\d+\.wav|(?:plan|sources)\.bin|encoder-0\.log|native\.log|raster-0\.sha256)')
 
 
 def plain(path):
@@ -54,16 +57,23 @@ def lease(path):
 
 
 def catalog(work):
-    root=Path(work).resolve()/'export-ownership'
+    root=io_path(work).resolve()/'export-ownership'
     root.mkdir(parents=True,exist_ok=True)
     if not plain(root):
         raise ValueError('The export scratch catalog must be a local VlogCraft folder')
     return root
 
 
-def read_entry(entry):
+def _identity(info):
+    return [info.st_dev,info.st_ino]
+
+
+def _read_entry(entry):
     token=entry.stem
-    if not TOKEN.fullmatch(token) or not plain(entry) or entry.stat().st_size>16384:
+    if not TOKEN.fullmatch(token) or not plain(entry):
+        return None
+    info=entry.stat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_size>16384:
         return None
     record=json.loads(entry.read_bytes())
     parent=Path(record['parent'])
@@ -71,13 +81,63 @@ def read_entry(entry):
     if (not parent.is_absolute() or path.resolve()!=path or not plain(path) or
         path.resolve().parent!=parent or not path.is_dir()):
         return None
+    directory=path.stat()
+    if _identity(directory)!=record['identity']:
+        return None
     marker=path/'.vlogcraft-owner'
-    if not plain(marker) or marker.stat().st_size!=len(token) or marker.read_text('ascii')!=token:
+    pending=entry.suffix=='.tmp'
+    owner=record.get('marker')
+    if pending and (not isinstance(owner,list) or len(owner)!=2):
         return None
-    identity=path.stat()
-    if [identity.st_dev,identity.st_ino]!=record['identity']:
+    try:
+        info=marker.lstat()
+    except FileNotFoundError:
+        return (path,directory,None) if pending else None
+    if (not plain(marker) or not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or
+        (owner is not None and _identity(info)!=owner) or info.st_size!=len(token) or
+        marker.read_text('ascii')!=token):
         return None
-    return path
+    return path,directory,info
+
+
+def read_entry(entry):
+    observed=_read_entry(entry)
+    return observed[0] if observed else None
+
+
+def _discard_unregistered(scratch, directory, marker, owner):
+    if not plain(scratch) or not os.path.samestat(scratch.stat(), directory):
+        return False
+    if owner is not None and plain(marker):
+        info=marker.stat()
+        if info.st_nlink==1 and os.path.samestat(info,owner):
+            marker.unlink()
+    # An unregistered directory never belongs to the recursive cleaner.
+    # Removing it only when empty preserves any files added by another actor.
+    scratch.rmdir()
+    return True
+
+
+def _write_entry(entry, record):
+    # A complete, synced draft is also a recovery record if the worker dies
+    # before the rename. Its token ties it to the same lease as the final entry.
+    staging=entry.with_suffix('.tmp')
+    identity=None
+    try:
+        with staging.open('xb') as pending:
+            identity=os.fstat(pending.fileno())
+            pending.write(json.dumps(record).encode())
+            pending.flush()
+            os.fsync(pending.fileno())
+        staging.replace(entry)
+    finally:
+        if identity is not None:
+            try:
+                info=staging.lstat()
+                if plain(staging) and info.st_nlink==1 and os.path.samestat(info,identity):
+                    staging.unlink()
+            except FileNotFoundError:
+                pass
 
 
 @contextmanager
@@ -88,22 +148,29 @@ def create(work, destination):
     scratch=parent/('.vlogcraft_'+token)
     entry=root/(token+'.json')
     lock=root/(token+'.lock')
-    scratch.mkdir()
+    marker=scratch/'.vlogcraft-owner'
     try:
         with lease(lock) as owned:
             if not owned:raise RuntimeError('Could not lease export scratch')
-            (scratch/'.vlogcraft-owner').write_text(token,encoding='ascii')
+            scratch.mkdir()
             info=scratch.stat()
-            with tempfile.NamedTemporaryFile(dir=root,delete=False) as pending:
-                pending.write(json.dumps({'parent':str(parent),'identity':[info.st_dev,info.st_ino]}).encode())
-            Path(pending.name).replace(entry)
+            owner=None
+            registered=False
             try:
+                with marker.open('x',encoding='ascii') as handle:
+                    owner=marker.lstat() if os.name=='nt' else os.fstat(handle.fileno())
+                    handle.write(token)
+                record={'parent':str(parent),'identity':_identity(info),'marker':_identity(owner)}
+                _write_entry(entry,record)
+                registered=True
                 yield scratch
             finally:
                 # Use the same recorded identity for normal shutdown, including
                 # cancellation. Files inserted or linked into scratch are retained.
                 try:
-                    if read_entry(entry)==scratch and owned_files(scratch):
+                    if not registered:
+                        _discard_unregistered(scratch,info,marker,owner)
+                    elif read_entry(entry)==scratch and owned_files(scratch):
                         shutil.rmtree(scratch)
                 except OSError:
                     # A file held by a process can be reviewed from Storage later.
@@ -122,7 +189,7 @@ def owned_files(folder):
 
 def media_worker_uses(folder):
     for process in psutil.process_iter(['name']):
-        if (process.info['name'] or '').lower() not in ('ffmpeg','ffmpeg.exe','ffprobe','ffprobe.exe'):
+        if (process.info['name'] or '').lower() not in ('ffmpeg','ffmpeg.exe','ffprobe','ffprobe.exe','vlogcraftproject.exe'):
             continue
         try:
             cwd=Path(process.cwd()).resolve()
@@ -150,17 +217,33 @@ def usage(work):
 def clear(work, required):
     protected=[Path(path).resolve() for path in required]
     count=0
-    for entry in catalog(work).glob('*.json'):
+    for entry in catalog(work).iterdir():
+        if entry.suffix not in ('.json','.tmp') or not TOKEN.fullmatch(entry.stem):
+            continue
         try:
-            folder=read_entry(entry)
             lock=entry.with_suffix('.lock')
-            if not folder or not lock.is_file() or not plain(lock):
+            if not plain(lock) or not lock.is_file() or lock.stat().st_nlink!=1:
                 continue
             with lease(lock) as owned:
-                if (not owned or read_entry(entry)!=folder or not owned_files(folder)
-                    or any(path.is_relative_to(folder) for path in protected) or media_worker_uses(folder)):
+                if not owned:
                     continue
-                shutil.rmtree(folder)
+                observed=_read_entry(entry)
+                if observed is None:
+                    continue
+                folder,directory,owner=observed
+                if any(path.is_relative_to(folder) for path in protected) or media_worker_uses(folder):
+                    continue
+                if entry.suffix=='.tmp':
+                    # The worker cannot render before publication. Even an
+                    # export-shaped name here could belong to someone else.
+                    marker=folder/'.vlogcraft-owner'
+                    if (any(path!=marker for path in folder.iterdir()) or
+                        not _discard_unregistered(folder,directory,marker,owner)):
+                        continue
+                elif owned_files(folder) and read_entry(entry)==folder:
+                    shutil.rmtree(folder)
+                else:
+                    continue
                 entry.unlink()
                 count+=1
             lock.unlink(missing_ok=True)

@@ -31,7 +31,7 @@ class PersistenceTests(unittest.TestCase):
             project_store.save(p,b,server.validate_document)
             original_replace=os.replace
             def disk_full(src,dst):
-                if Path(dst)==p:raise OSError(errno.ENOSPC,'injected disk full')
+                if project_store.io_path(dst)==project_store.io_path(p):raise OSError(errno.ENOSPC,'injected disk full')
                 original_replace(src,dst)
             with mock.patch.object(os,'replace',side_effect=disk_full):
                 with self.assertRaises(OSError):project_store.save(p,{**a,'name':'Third'},server.validate_document)

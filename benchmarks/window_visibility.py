@@ -35,7 +35,12 @@ def restore_window(token):
 def surface_visibility(process,hwnd=None):
     hwnd=hwnd or owned_window(process);u=ct.windll.user32
     u.GetForegroundWindow.restype=ct.c_void_p
-    foreground=ct.c_ulong();u.GetWindowThreadProcessId(ct.c_void_p(u.GetForegroundWindow()),ct.byref(foreground))
+    # A source-host venv launcher can own a child interpreter with the WinForms HWND.
+    # Preserve the packaged same-process test, using the PID of the verified editor window.
+    foreground_hwnd=u.GetForegroundWindow()
+    foreground=ct.c_ulong();editor=ct.c_ulong()
+    u.GetWindowThreadProcessId(ct.c_void_p(foreground_hwnd),ct.byref(foreground))
+    u.GetWindowThreadProcessId(ct.c_void_p(hwnd),ct.byref(editor))
     # The top-level client center is sufficient before native preparation. Once
     # prepared, use the native child's center so a partially covered app fails.
     from window_geometry import CALLBACK
@@ -68,7 +73,9 @@ def surface_visibility(process,hwnd=None):
             'minimized':bool(u.IsIconic(ct.c_void_p(hwnd))),
             'editor_topmost':bool(u.GetWindowLongW(ct.c_void_p(hwnd),-20)&8),
             'preview_center_unobscured':root==hwnd,
-            'foreground_owned':foreground.value==process.pid}
+            'foreground_owned':bool(editor.value and foreground.value==editor.value),
+            'foreground_is_editor_window':foreground_hwnd==hwnd,
+            'editor_is_launcher':editor.value==process.pid}
 
 def cover_bounds(process,whole_editor):
     hwnd=owned_window(process);u=ct.windll.user32

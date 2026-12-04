@@ -1,6 +1,7 @@
 """Audio analysis reads fixed-duration PCM blocks from the original streams."""
 import math
 import subprocess
+import worker_process
 
 import numpy as np
 
@@ -23,8 +24,8 @@ def filters(clip):
 def blocks(path,start,end,rate,channels,block_samples):
     args=['ffmpeg','-nostdin','-v','error','-ss',str(start),'-i',str(path),'-t',str(end-start),
           '-map','0:a:0','-vn','-ar',str(rate),'-ac',str(channels),'-f','f32le','pipe:1']
-    with subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
-                          creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
+    with worker_process.popen(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                              creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
         try:
             while data:=proc.stdout.read(4*block_samples*channels):
                 yield np.frombuffer(data,dtype='<f4')

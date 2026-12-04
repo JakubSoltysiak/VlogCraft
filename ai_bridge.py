@@ -17,6 +17,7 @@ import zipfile
 from copy import deepcopy
 from pathlib import Path
 from urllib import request, error
+import worker_process
 
 MAX_REVIEW_SHOTS = 24
 MAX_API_SHOTS = 8
@@ -64,7 +65,8 @@ def sample_frames(state, max_shots=MAX_REVIEW_SHOTS):
               '-vf','scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2:black',
               '-frames:v','1','-q:v','7','-f','image2pipe','-vcodec','mjpeg','pipe:1']
         try:
-            p = subprocess.run(args, capture_output=True,timeout=30)
+            p = worker_process.run(args, capture_output=True,timeout=30,
+                                   creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             if p.returncode==0 and p.stdout.startswith(b'\xff\xd8'):
                 images.append((f'{i:03d}_{c["id"][:8]}.jpg',p.stdout))
         except (OSError,subprocess.TimeoutExpired):

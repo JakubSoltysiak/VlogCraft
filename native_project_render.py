@@ -22,6 +22,7 @@ import hdr_layers
 import hdr_render
 import render_engine
 import sequences
+import worker_process
 
 
 CREATE_FLAGS = getattr(subprocess,"CREATE_NO_WINDOW",0)
@@ -79,11 +80,22 @@ def parallel_camera_x265(command):
 
 
 def collect(path):
-    lines = path.read_text(encoding="utf8",errors="replace").splitlines()
-    receipts = [line for line in lines if line.startswith('{"wall_ms":')]
-    if len(receipts)!=1:
+    # Native stderr can contain long unrelated diagnostics. Only the single
+    # structured receipt needs to be resident for exact per-frame percentiles.
+    receipt = None
+    with path.open(encoding="utf8", errors="replace") as log:
+        line_start = True
+        while chunk := log.readline(64 * 1024):
+            if line_start and chunk.startswith('{"wall_ms":'):
+                if receipt is not None:
+                    raise NativeFailure("The worker returned multiple picture receipts")
+                receipt = chunk if chunk.endswith("\n") else chunk + log.readline()
+                line_start = True
+            else:
+                line_start = chunk.endswith("\n")
+    if receipt is None:
         raise NativeFailure("The worker returned no complete picture receipt")
-    result = json.loads(receipts[0])
+    result = json.loads(receipt)
     samples = result.pop("samples")
     result["frames"] = len(samples)
     for key in ("work_ms","gpu_ms","upload_ms","readback_ms","write_ms","dispatch_ms",
@@ -203,8 +215,8 @@ class ProjectVideo:
             raise NativeFailure("The managed segment and native program clocks disagree")
         if self.producer is None:
             with (self.work/"native.log").open("wb") as log:
-                self.producer = subprocess.Popen(self.command,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
-                                                 stderr=log,env=self.environment,creationflags=CREATE_FLAGS)
+                self.producer = worker_process.popen(self.command,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,
+                                                     stderr=log,env=self.environment,creationflags=CREATE_FLAGS)
         width,height = self.program.width,self.program.height
         if self.camera_raster:
             encoder,frame_bytes = camera_raster_input(self.program,start,end,fast=self.fast_raster)
@@ -226,14 +238,15 @@ class ProjectVideo:
                       "-hash","sha256","-f","framehash",str(self.work/f"raster-{self.step}.sha256")]
         if self.parallel_x265:
             encoder = parallel_camera_x265(encoder)
+        self.check()
         log_path = self.work/f"encoder-{self.step}.log"
         began = time.perf_counter()
         with log_path.open("wb") as log:
             # A single encoder can consume the worker's pipe to EOF. Multiple
             # encoders still need the relay to enforce their segment boundaries.
             source = self.producer.stdout if self.direct_pipe else subprocess.PIPE
-            self.active = subprocess.Popen(encoder,stdin=source,stdout=subprocess.DEVNULL,
-                                           stderr=log,cwd=cwd,creationflags=CREATE_FLAGS)
+            self.active = worker_process.popen(encoder,stdin=source,stdout=subprocess.DEVNULL,
+                                               stderr=log,cwd=cwd,creationflags=CREATE_FLAGS)
             try:
                 self.check()
                 if not self.direct_pipe:
@@ -262,11 +275,14 @@ class ProjectVideo:
 
     def run(self,command,cwd):
         self.check()
-        self.active = subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
-                                       stderr=subprocess.PIPE,cwd=cwd,creationflags=CREATE_FLAGS)
+        self.active = worker_process.popen(command,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
+                                           stderr=subprocess.DEVNULL,cwd=cwd,creationflags=CREATE_FLAGS)
         try:
-            self.active.communicate()
-            if self.active.returncode:
+            # The watchdog can exit during Popen, before it sees the new child.
+            self.check()
+            status = self.active.wait()
+            self.check()
+            if status:
                 raise NativeFailure("The managed audio, mux or authoring process failed")
         finally:
             stop(self.active)

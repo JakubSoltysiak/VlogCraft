@@ -1,0 +1,65 @@
+diff --git a/native/player.cpp b/native/player.cpp
+index f38c6cf..16017dd 100644
+--- a/native/player.cpp
++++ b/native/player.cpp
+@@ -120,3 +120,3 @@ int main(int argc,char** argv){
+    for(auto& entry:producers){auto& p=*entry.second;std::lock_guard<std::mutex> lock(p.guard);if(dc)std::cout<<",";dc=true;
+-    std::cout<<"{\"decoded_frames\":"<<p.decoded<<",\"decode_wall_seconds\":"<<p.decodedSeconds<<",\"seeks\":"<<p.seeks<<",\"queued_frames\":"<<p.queue.size()<<",\"warm_cache_frames\":"<<p.warm.size()<<",\"warm_cache_hits\":"<<p.warmHits<<",\"deferred_refills\":"<<p.deferredRefills<<",\"early_rewinds\":"<<p.earlyRewinds<<",\"adopted_rewinds\":"<<p.adoptedRewinds<<",\"rewind_tail_hits\":"<<p.tailHits<<",\"peak_queue_plus_tail\":"<<p.peakCombinedQueue<<",\"warm_budget_frames\":"<<p.warmBudget<<",\"decoder_threads\":"<<p.codecThreads<<",\"active_thread_type\":"<<p.threadType<<",\"hardware_pool_frames\":"<<p.poolFrames<<"}";}
++    std::cout<<"{\"decoded_frames\":"<<p.decoded<<",\"decode_wall_seconds\":"<<p.decodedSeconds<<",\"seeks\":"<<p.seeks<<",\"queued_frames\":"<<p.queue.size()<<",\"warm_cache_frames\":"<<p.warm.size()<<",\"warm_cache_hits\":"<<p.warmHits<<",\"warm_rewind_hits\":"<<p.warmRewindHits<<",\"deferred_refills\":"<<p.deferredRefills<<",\"early_rewinds\":"<<p.earlyRewinds<<",\"adopted_rewinds\":"<<p.adoptedRewinds<<",\"rewind_tail_hits\":"<<p.tailHits<<",\"peak_queue_plus_tail\":"<<p.peakCombinedQueue<<",\"warm_budget_frames\":"<<p.warmBudget<<",\"decoder_threads\":"<<p.codecThreads<<",\"active_thread_type\":"<<p.threadType<<",\"hardware_pool_frames\":"<<p.poolFrames<<"}";}
+    std::cout<<"]";input.clockStats();std::cout<<",\"retained_surface_views\":"<<renderer.textures.views.size()<<",\"retained_texture_pools\":"<<renderer.textures.pools.size()<<",\"retained_texture_estimated_MiB\":"<<renderer.textures.estimatedBytes()/1048576.;
+@@ -335,3 +335,3 @@ int main(int argc,char** argv){
+     try{SourceStage timer("select_picture");f=p.at(*c,frame,epoch,tick,available,coordinateRefill&&deferRefill,picture,
+-          coordinateRefill&&!legacyRefill?&refillWindow:nullptr);}
++          coordinateRefill&&!legacyRefill?&refillWindow:nullptr,playing&&!software&&!useHandoff);}
+     catch(const std::runtime_error&){
+diff --git a/native/timeline.h b/native/timeline.h
+index 5602205..ece17c8 100644
+--- a/native/timeline.h
++++ b/native/timeline.h
+@@ -88,3 +88,3 @@ struct Producer {
+  std::mutex guard;std::condition_variable changed;std::deque<Frame> queue;Frame current;
+- std::vector<Frame> warm;size_t warmBudget=0;int64_t warmTarget=INT64_MIN;uint64_t warmHits=0;
++ std::vector<Frame> warm;size_t warmBudget=0;int64_t warmTarget=INT64_MIN;uint64_t warmHits=0;uint64_t warmRewindHits=0;
+  std::thread worker;std::atomic<bool> stop{false};bool eof=false;std::string failure;
+@@ -193,2 +193,4 @@ struct Producer {
+  const Clip* cutNext=nullptr;
++ const Clip* adoptedCut=nullptr;
++ int64_t adoptedGeneration=-1;
+  int64_t cutGeneration=-1,tailFirstFrame=-1;
+@@ -205,2 +207,3 @@ struct Producer {
+   setRefillLocked(false,3);lastTimedRefillFrame=lastTimedRefillGeneration=-1;
++  adoptedCut=nullptr;
+   epoch++;requestedTick=tick;requestedBase=sourceBase;
+@@ -270,3 +273,4 @@ struct Producer {
+   if(cutNext!=&requested||cutGeneration!=transportGeneration)return false;
+-  clearCutLocked();adoptedRewinds++;watchQueueLocked();changed.notify_one();return true;
++  clearCutLocked();adoptedCut=&requested;adoptedGeneration=transportGeneration;
++  adoptedRewinds++;watchQueueLocked();changed.notify_one();return true;
+  }
+@@ -371,3 +375,3 @@ struct Producer {
+  Frame at(const Clip& clip,int64_t frame,int64_t transportGeneration,int64_t tick,bool& ready,bool coordinateRefill,
+-          int64_t* observation=nullptr,const RefillWindow* window=nullptr){
++          int64_t* observation=nullptr,const RefillWindow* window=nullptr,bool warmAtRewind=false){
+   WatchStage stage("select_picture");
+@@ -439,7 +443,19 @@ struct Producer {
+   watchQueueLocked();
+-  if(!ready&&warm.size()>1){
++  const bool preferWarm=ready&&warmAtRewind&&adoptedCut==&clip&&adoptedGeneration==transportGeneration&&
++                        frame==clip.position&&epoch==workerEpoch&&singlePool&&!queue.empty();
++  if((!ready||preferWarm)&&warm.size()>1){
+    for(size_t i=1;i<warm.size();i++)if(warm[i-1]->best_effort_timestamp<=target&&target<warm[i]->best_effort_timestamp){
++    // The existing cache owns the exact decoded key picture. Prefer that surface
++    // only at the adopted cut and only when both PTS bounds agree with live decode.
++    if(preferWarm){
++     const auto& floor=warm[i-1];const auto& successor=warm[i];
++     if(floor==current||floor->best_effort_timestamp!=current->best_effort_timestamp||
++        successor->best_effort_timestamp!=queue.front()->best_effort_timestamp||
++        !(floor->flags&AV_FRAME_FLAG_KEY)||!(current->flags&AV_FRAME_FLAG_KEY)||
++        floor->format!=AV_PIX_FMT_D3D11||current->format!=AV_PIX_FMT_D3D11||
++        !floor->data[0]||floor->data[0]!=current->data[0])break;
++    }
+     watchSelection(watch.lane,frame,transportGeneration,target,warm[i-1]->best_effort_timestamp,warm[i]->best_effort_timestamp,2);
+     record(target,warm[i-1]->best_effort_timestamp,warm[i]->best_effort_timestamp,PictureReason::warm);
+-    ready=true;warmHits++;return warm[i-1];
++    ready=true;warmHits++;if(preferWarm)warmRewindHits++;return warm[i-1];
+    }

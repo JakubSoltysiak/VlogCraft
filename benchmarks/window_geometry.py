@@ -6,13 +6,18 @@ class Rect(ct.Structure):_fields_=[('left',ct.c_long),('top',ct.c_long),('right'
 class Point(ct.Structure):_fields_=[('x',ct.c_long),('y',ct.c_long)]
 CALLBACK=ct.WINFUNCTYPE(ct.c_bool,ct.c_void_p,ct.c_void_p)
 
+def editor_title(title, project=None):
+ name, separator, stem = title.partition(' • ')
+ return bool(separator and stem and name in ('VlogCraft Studio', 'VlogCraft Studio Development')
+             and (project is None or stem == project))
+
 def owned_window(process):
  family={process.pid,*[p.pid for p in psutil.Process(process.pid).children(recursive=True)]};found=[]
  def visit(hwnd,_):
   pid=ct.c_ulong();ct.windll.user32.GetWindowThreadProcessId(ct.c_void_p(hwnd),ct.byref(pid))
   if pid.value in family:
    title=ct.create_unicode_buffer(256);ct.windll.user32.GetWindowTextW(ct.c_void_p(hwnd),title,256)
-   if title.value.startswith('VlogCraft Studio • '):found.append(hwnd)
+   if editor_title(title.value):found.append(hwnd)
   return True
  callback=CALLBACK(visit);ct.windll.user32.EnumWindows(callback,0)
  assert len(found)==1,'Expected one owned editor window'

@@ -2,6 +2,7 @@
 import concurrent.futures
 import subprocess
 import threading
+import worker_process
 
 CODECS={'h264':('libx264','H.264'), 'hevc':('libx265','HEVC'), 'av1':('libsvtav1','AV1')}
 BACKENDS={'amf':'AMD AMF','nvenc':'NVIDIA NVENC','qsv':'Intel Quick Sync'}
@@ -18,7 +19,7 @@ def supports(name):
     cmd=['ffmpeg','-hide_banner','-nostdin','-v','error','-f','lavfi','-i','color=s=320x192:r=30',
          '-frames:v','2','-c:v',name,'-threads','2','-f','null','-']
     try:
-        result=subprocess.run(cmd,capture_output=True,timeout=16,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        result=worker_process.run(cmd,capture_output=True,timeout=16,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         return result.returncode==0
     except (OSError,subprocess.TimeoutExpired):
         return False

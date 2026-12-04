@@ -1,0 +1,340 @@
+{
+  "absolute_range": [
+    37201,
+    37321
+  ],
+  "base_commit": "e6f4197f7146f990c7ce30ff7e51a3232dc85433",
+  "final_outputs_match": true,
+  "trials": [
+    {
+      "arm": "control",
+      "total_seconds": 229.27704230003292,
+      "checkpoint_observation": {
+        "external_wall_seconds": 183.27250830002595,
+        "all_samples_on_ac": true,
+        "sampled_peak_tree_bytes": 3679379456,
+        "minimum_available_memory_bytes": 9608753152,
+        "sampled_peak_scratch_bytes": 1219614,
+        "owned_survivors": 0,
+        "exit_code": 0,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 354,
+            "total_wall_seconds": 0.7522136992192827,
+            "maximum_sample_wall_ms": 11.45740004722029,
+            "mean_sample_wall_ms": 2.1248974554217024,
+            "maximum_engine_instances": 752,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 69,
+              "Shared Usage": 69
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 63.56,
+            "Shared Usage": 59.95
+          },
+          "memory_counter_errors": {},
+          "samples": 354,
+          "unavailable": null,
+          "peak_engine_percent": {
+            "3D": 0,
+            "Copy": 0,
+            "Compute 0": 0,
+            "Timer 0": 0,
+            "Security 1": 0,
+            "Video JPEG 0": 0,
+            "Video Processor": 0,
+            "Video Codec Engine": 0
+          },
+          "mean_engine_percent": {
+            "3D": 0.0,
+            "Copy": 0.0,
+            "Compute 0": 0.0,
+            "Timer 0": 0.0,
+            "Security 1": 0.0,
+            "Video JPEG 0": 0.0,
+            "Video Processor": 0.0,
+            "Video Codec Engine": 0.0
+          }
+        }
+      },
+      "publish_observation": {
+        "external_wall_seconds": 46.00453400000697,
+        "all_samples_on_ac": true,
+        "sampled_peak_tree_bytes": 1285881856,
+        "minimum_available_memory_bytes": 12059267072,
+        "sampled_peak_scratch_bytes": 87932380,
+        "owned_survivors": 0,
+        "exit_code": 0,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 89,
+            "total_wall_seconds": 0.16421430004993454,
+            "maximum_sample_wall_ms": 3.0274000018835068,
+            "mean_sample_wall_ms": 1.8451044949430846,
+            "maximum_engine_instances": 744,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 68,
+              "Shared Usage": 68
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 0.0,
+            "Shared Usage": 0.0
+          },
+          "memory_counter_errors": {},
+          "samples": 89,
+          "unavailable": null,
+          "peak_engine_percent": {},
+          "mean_engine_percent": {}
+        }
+      },
+      "encoder_path_seconds": 89.62023729999783,
+      "verify_seconds": 61.89786500000628,
+      "parallel_audit_windows": 1,
+      "independent_raster_audit_seconds": 60.826700299978256,
+      "input_hash_chain": "2dde9531c54e9dc05de9a2e1dc1fa59b94cfa8566dfb1cb69c4526f6bb049c0e",
+      "minimum_psnr_db": 54.49109699327241,
+      "minimum_psnr_frame": 37268,
+      "checkpoint_sha256": "90ad3e07575f974776015006875634ea64f425ed565f08570e3f1fb1cf6b9590",
+      "output_sha256": "f6b3260b0d58f9db6381b34ac81fe438a7521b77530f60250061afd9fa394a6d",
+      "hdr10plus_author_and_verify_seconds": 4.283701999986079,
+      "absolute_pcm_range": [
+        29760800,
+        29856800
+      ],
+      "original_audio": {
+        "original_sample_range": [
+          29760800,
+          29856800
+        ],
+        "pcm_sha256": "5b22f2699fb1c501c548e5aecb889799b961f5e4383eabaf29fe4ab6e1b8eaf2",
+        "samples_per_channel": 96000
+      },
+      "original_aac": {
+        "aac_packet_sha256": "52851652001e41b33d49e961b77f41cc47c81eaf6f3b9a572ff094371f115453",
+        "aac_priming_samples": 1024,
+        "audio_endpoint_samples": 96000,
+        "decoded_including_aac_tail_samples": 96000,
+        "decoded_pcm_sha256": "9b22a3aa5c9d3a108ef433d2fe915e0d0af8e18d145ee731bd49ac19d984e7d7"
+      },
+      "exact_decoded_pictures": 120,
+      "exact_hdr10plus_associations": 120,
+      "audio_endpoint_samples": 96000,
+      "tools": {
+        "VlogCraftProject.exe": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+        "hdr-statistics.dll": "c2fbe31113d6bcd5707df038761b191099c423631ca59be810aac03a0abef13a",
+        "ffmpeg.exe": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0",
+        "ffprobe.exe": "02264dfa4f56baaa31e443ece8aa16d397f6b008200e7fd184d22b9009e75fd3",
+        "avcodec-63.dll": "4d458a276fda363709ed2ac4ad14aea122c536e61919feebd919d5f8490be7a9",
+        "avdevice-63.dll": "3e74aa37e9e21debccfaf4aef24aa2a946854109ac066f78d8c1f984bc82b209",
+        "avfilter-12.dll": "4ec6eb2db944740c364d93b29d91c9137beb38d09e923f6ed14f31aa039851de",
+        "avformat-63.dll": "360e66109b2ce3f02d56cd940e625a6909304eea1f4d0fcbbbb2d40d74308ee0",
+        "avutil-61.dll": "9230e42b6b8e1fa20ec83af1eb4c4b2ae90b0c8d7c29093369250eed562372df",
+        "swresample-7.dll": "1f2a0bdca315f1a05fe398e7a0d97db8d0e34ba2a86ec59303bf32bbd9430123",
+        "swscale-10.dll": "af91db7f45644157469a110438a8c648314927ec83e334d4cacac3870d99fabe",
+        "pinned_project": "b5249d117fcfde6b3191fee7b9311c06769b814fb3fba34eb021b41cb5937c7e"
+      },
+      "tool_versions": [
+        "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe version 9.0.2-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      ],
+      "source_hashes": [
+        "b5249d117fcfde6b3191fee7b9311c06769b814fb3fba34eb021b41cb5937c7e",
+        "60f17620ba5d758ed3b745267806b818839c7a0c053d8282d6999d2b52e0bd51",
+        "b3ca210ffc8766cfe7f18c79c578a19794db78b273c37fda416bcec4ac27b055",
+        "ad38bbfc72afee4648525cb0b7b0a2064812c74c8b61487a457ef330094069bf",
+        "ce7aff993676923b701517e2c6bbc46474bb025baea8ac90e93a268f7ef28afb",
+        "93bb8bbf7a930bb5e7ea9ab6d8b58346d8bcee8e320bf8dbbe1f4c652a8b9612",
+        "50dc5ca3035cd2fa61c946ad452567839c4cf4c378e50284e26289be97120417",
+        "bad0b76cb25e0f79a11a407bddc50ac3446b0598a4c9615a1fc8c71d512cd960",
+        "621f9ca36a1c184624b0c027b394bfd378554e46c588522c772717cf8cf42fad",
+        "5e9f83b2ecd17587013885fe5fe89b58ae88b2d6c003e9f4b203f440d6c53225",
+        "971346f5200d90c59f72d795354a4fc8aa7420ef7c6fed8c3a603a513848cfac",
+        "c8dc277a6f63e106612a1e00f32861dad5d71821d9beca0f1e26c0b79c03612c",
+        "e3d6f4f490e1bb69d7c8719533fd8682456500d2046e8fa6b0e4f93f43c9ed76",
+        "d5fa86ffab36dff42df769ef2b456a5015db8f9ea3e8664c305bc0d008afc8c6",
+        "ae6e5ce106816eb9b41f8e45c3335edd1f9de28420f48ae8e905987af229ceb5",
+        "e81c194998473c29f036dc832ff37dddb45c0630582fbbf80be12b26eaa08eeb",
+        "25a62c9a0ec8a0130aa0191c40009bf6f0d43cd41c3a3667e3eb1458f31aaff4",
+        "8eb6acf9a2b4ae3c80febc3f2a2541aee8cf36c03959cf692fc0ddac31f7c667",
+        "59f5928e8e6d95fff9484dad45aba10cc0fe98d79e726cbd5e8920fa82ece33a",
+        "76efacf135a60ba421273248461b799cc96ec6ae4bc950980811de05b93656a7",
+        "1ce30fd9d85afb31b8f421b8adc77f4c233aab5a345b1a6ec51d36579e46d4b0",
+        "eda24dfdc1c6b53e80e5582b11d1ed0c8feaa005e415581bf222fe2dca03f8a4",
+        "b2709c01adfd83ffd9a89a8605c1ec524f68d38670f2ec217a94a6b49291f001",
+        "b3e741c3cc3bde6848884a8f2e708660c72e1cec378d134eee6a1671771504dc",
+        "e0bdf02a9b92060fe10d7b6782ad8efa1810fb49ead0d8ef11c9c0b6cd60a6b6"
+      ],
+      "implementation": {
+        "benchmarks/phase3a_segment_resume.py": "91b9fdefdb66694b8db5c3ae01b9fa677a8b0f38e7da662dd55bbaff4b32c7bf",
+        "benchmarks/phase3a_segment_provider.py": "40f02ad1a6f443612bf32cde8a0d99b5dc5c6d51eb0e16ab82b0f862ac41ede5"
+      }
+    },
+    {
+      "arm": "two-windows",
+      "total_seconds": 212.3451646999456,
+      "checkpoint_observation": {
+        "external_wall_seconds": 164.2372861999902,
+        "all_samples_on_ac": true,
+        "sampled_peak_tree_bytes": 3702308864,
+        "minimum_available_memory_bytes": 9506750464,
+        "sampled_peak_scratch_bytes": 1220797,
+        "owned_survivors": 0,
+        "exit_code": 0,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 317,
+            "total_wall_seconds": 0.696325600380078,
+            "maximum_sample_wall_ms": 11.10459998017177,
+            "mean_sample_wall_ms": 2.1966107267510346,
+            "maximum_engine_instances": 752,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 69,
+              "Shared Usage": 69
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 39.56,
+            "Shared Usage": 83.95
+          },
+          "memory_counter_errors": {},
+          "samples": 317,
+          "unavailable": null,
+          "peak_engine_percent": {
+            "3D": 0,
+            "Copy": 0,
+            "Compute 0": 0,
+            "Timer 0": 0,
+            "Security 1": 0,
+            "Video JPEG 0": 0,
+            "Video Processor": 0,
+            "Video Codec Engine": 0
+          },
+          "mean_engine_percent": {
+            "3D": 0.0,
+            "Copy": 0.0,
+            "Compute 0": 0.0,
+            "Timer 0": 0.0,
+            "Security 1": 0.0,
+            "Video JPEG 0": 0.0,
+            "Video Processor": 0.0,
+            "Video Codec Engine": 0.0
+          }
+        }
+      },
+      "publish_observation": {
+        "external_wall_seconds": 48.107878499955405,
+        "all_samples_on_ac": true,
+        "sampled_peak_tree_bytes": 1291902976,
+        "minimum_available_memory_bytes": 11850706944,
+        "sampled_peak_scratch_bytes": 98156034,
+        "owned_survivors": 0,
+        "exit_code": 0,
+        "gpu_observer": {
+          "observer_cost": {
+            "sample_calls": 93,
+            "total_wall_seconds": 0.17358690028777346,
+            "maximum_sample_wall_ms": 2.948799985460937,
+            "mean_sample_wall_ms": 1.8665258095459512,
+            "maximum_engine_instances": 744,
+            "maximum_memory_instances": {
+              "Dedicated Usage": 68,
+              "Shared Usage": 68
+            }
+          },
+          "peak_process_gpu_memory_MiB": {
+            "Dedicated Usage": 0.0,
+            "Shared Usage": 0.0
+          },
+          "memory_counter_errors": {},
+          "samples": 93,
+          "unavailable": null,
+          "peak_engine_percent": {},
+          "mean_engine_percent": {}
+        }
+      },
+      "encoder_path_seconds": 91.32956059998833,
+      "verify_seconds": 39.86694480001461,
+      "parallel_audit_windows": 2,
+      "independent_raster_audit_seconds": 38.817141000006814,
+      "input_hash_chain": "2dde9531c54e9dc05de9a2e1dc1fa59b94cfa8566dfb1cb69c4526f6bb049c0e",
+      "minimum_psnr_db": 54.49109699327241,
+      "minimum_psnr_frame": 37268,
+      "checkpoint_sha256": "90ad3e07575f974776015006875634ea64f425ed565f08570e3f1fb1cf6b9590",
+      "output_sha256": "f6b3260b0d58f9db6381b34ac81fe438a7521b77530f60250061afd9fa394a6d",
+      "hdr10plus_author_and_verify_seconds": 4.846170900040306,
+      "absolute_pcm_range": [
+        29760800,
+        29856800
+      ],
+      "original_audio": {
+        "original_sample_range": [
+          29760800,
+          29856800
+        ],
+        "pcm_sha256": "5b22f2699fb1c501c548e5aecb889799b961f5e4383eabaf29fe4ab6e1b8eaf2",
+        "samples_per_channel": 96000
+      },
+      "original_aac": {
+        "aac_packet_sha256": "52851652001e41b33d49e961b77f41cc47c81eaf6f3b9a572ff094371f115453",
+        "aac_priming_samples": 1024,
+        "audio_endpoint_samples": 96000,
+        "decoded_including_aac_tail_samples": 96000,
+        "decoded_pcm_sha256": "9b22a3aa5c9d3a108ef433d2fe915e0d0af8e18d145ee731bd49ac19d984e7d7"
+      },
+      "exact_decoded_pictures": 120,
+      "exact_hdr10plus_associations": 120,
+      "audio_endpoint_samples": 96000,
+      "tools": {
+        "VlogCraftProject.exe": "22536eb51e5b62abb34c03f89a90c0cd8d9f8b74e3cdd32a82c8dc24911094b4",
+        "hdr-statistics.dll": "c2fbe31113d6bcd5707df038761b191099c423631ca59be810aac03a0abef13a",
+        "ffmpeg.exe": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0",
+        "ffprobe.exe": "02264dfa4f56baaa31e443ece8aa16d397f6b008200e7fd184d22b9009e75fd3",
+        "avcodec-63.dll": "4d458a276fda363709ed2ac4ad14aea122c536e61919feebd919d5f8490be7a9",
+        "avdevice-63.dll": "3e74aa37e9e21debccfaf4aef24aa2a946854109ac066f78d8c1f984bc82b209",
+        "avfilter-12.dll": "4ec6eb2db944740c364d93b29d91c9137beb38d09e923f6ed14f31aa039851de",
+        "avformat-63.dll": "360e66109b2ce3f02d56cd940e625a6909304eea1f4d0fcbbbb2d40d74308ee0",
+        "avutil-61.dll": "9230e42b6b8e1fa20ec83af1eb4c4b2ae90b0c8d7c29093369250eed562372df",
+        "swresample-7.dll": "1f2a0bdca315f1a05fe398e7a0d97db8d0e34ba2a86ec59303bf32bbd9430123",
+        "swscale-10.dll": "af91db7f45644157469a110438a8c648314927ec83e334d4cacac3870d99fabe",
+        "pinned_project": "b5249d117fcfde6b3191fee7b9311c06769b814fb3fba34eb021b41cb5937c7e"
+      },
+      "tool_versions": [
+        "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+        "ffprobe version 9.0.2-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      ],
+      "source_hashes": [
+        "b5249d117fcfde6b3191fee7b9311c06769b814fb3fba34eb021b41cb5937c7e",
+        "60f17620ba5d758ed3b745267806b818839c7a0c053d8282d6999d2b52e0bd51",
+        "b3ca210ffc8766cfe7f18c79c578a19794db78b273c37fda416bcec4ac27b055",
+        "ad38bbfc72afee4648525cb0b7b0a2064812c74c8b61487a457ef330094069bf",
+        "ce7aff993676923b701517e2c6bbc46474bb025baea8ac90e93a268f7ef28afb",
+        "93bb8bbf7a930bb5e7ea9ab6d8b58346d8bcee8e320bf8dbbe1f4c652a8b9612",
+        "50dc5ca3035cd2fa61c946ad452567839c4cf4c378e50284e26289be97120417",
+        "bad0b76cb25e0f79a11a407bddc50ac3446b0598a4c9615a1fc8c71d512cd960",
+        "621f9ca36a1c184624b0c027b394bfd378554e46c588522c772717cf8cf42fad",
+        "5e9f83b2ecd17587013885fe5fe89b58ae88b2d6c003e9f4b203f440d6c53225",
+        "971346f5200d90c59f72d795354a4fc8aa7420ef7c6fed8c3a603a513848cfac",
+        "c8dc277a6f63e106612a1e00f32861dad5d71821d9beca0f1e26c0b79c03612c",
+        "e3d6f4f490e1bb69d7c8719533fd8682456500d2046e8fa6b0e4f93f43c9ed76",
+        "d5fa86ffab36dff42df769ef2b456a5015db8f9ea3e8664c305bc0d008afc8c6",
+        "ae6e5ce106816eb9b41f8e45c3335edd1f9de28420f48ae8e905987af229ceb5",
+        "e81c194998473c29f036dc832ff37dddb45c0630582fbbf80be12b26eaa08eeb",
+        "25a62c9a0ec8a0130aa0191c40009bf6f0d43cd41c3a3667e3eb1458f31aaff4",
+        "8eb6acf9a2b4ae3c80febc3f2a2541aee8cf36c03959cf692fc0ddac31f7c667",
+        "59f5928e8e6d95fff9484dad45aba10cc0fe98d79e726cbd5e8920fa82ece33a",
+        "76efacf135a60ba421273248461b799cc96ec6ae4bc950980811de05b93656a7",
+        "1ce30fd9d85afb31b8f421b8adc77f4c233aab5a345b1a6ec51d36579e46d4b0",
+        "eda24dfdc1c6b53e80e5582b11d1ed0c8feaa005e415581bf222fe2dca03f8a4",
+        "b2709c01adfd83ffd9a89a8605c1ec524f68d38670f2ec217a94a6b49291f001",
+        "b3e741c3cc3bde6848884a8f2e708660c72e1cec378d134eee6a1671771504dc",
+        "e0bdf02a9b92060fe10d7b6782ad8efa1810fb49ead0d8ef11c9c0b6cd60a6b6"
+      ],
+      "implementation": {
+        "benchmarks/phase3a_segment_resume.py": "b4b97d0367a8ead1e82fc46d449f454985456fc694372a9a0366d89111887b58",
+        "benchmarks/phase3a_segment_provider.py": "249d7fc197ca61d27f729921410b3296d91a4ec59f895fd6c8b7100acb4e6f8e"
+      }
+    }
+  ]
+}

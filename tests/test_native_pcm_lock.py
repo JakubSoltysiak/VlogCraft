@@ -20,7 +20,7 @@ class PCMPreparationLockTests(unittest.TestCase):
                 else:c.clock(123456,True,1)
                 done.set()
             p=mock.Mock();p.poll.return_value=None;p.wait.return_value=0;p.stdout=io.BytesIO(b'\0'*(384000*4))
-            with mock.patch('native_playback.render_engine.segment_command',side_effect=compile),mock.patch('native_playback.subprocess.Popen',return_value=p) as launch:
+            with mock.patch('native_playback.render_engine.segment_command',side_effect=compile),mock.patch('native_playback.worker_process.popen',return_value=p) as launch:
                 worker=threading.Thread(target=prepare);worker.start();self.assertTrue(entered.wait(2),repr(errors))
                 command=threading.Thread(target=control);command.start()
                 try:self.assertTrue(done.wait(.3),'Clock/Stop blocked behind graph compilation')
@@ -70,7 +70,7 @@ class PCMPreparationLockTests(unittest.TestCase):
             def prepare():
                 try:streams.append(c.audio(1,0))
                 except Exception as error:errors.append(error)
-            with mock.patch('native_playback.render_engine.segment_command',side_effect=compile),mock.patch('native_playback.subprocess.Popen',side_effect=launch) as spawn:
+            with mock.patch('native_playback.render_engine.segment_command',side_effect=compile),mock.patch('native_playback.worker_process.popen',side_effect=launch) as spawn:
                 workers=[threading.Thread(target=prepare) for _ in range(3)]
                 for worker in workers:worker.start()
                 for worker in workers:worker.join(5)

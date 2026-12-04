@@ -1,0 +1,88 @@
+{
+  "platform": "Windows",
+  "windows_version": "10.0.26300",
+  "python": "3.13.14",
+  "filesystem": "NTFS",
+  "baseline_commit": "63340d3bac2f359833201c65241f763cad0ac03d",
+  "control": {
+    "export_scratch_sha256": "063c2d80364568d3461fa608d38ed5c8694e23f2bef620ff68f7f303d4afefe1",
+    "crash_mode": "before-publish",
+    "worker_exit_code": 73,
+    "worker_survivors": 0,
+    "catalog_suffixes_after_exit": [
+      "(none)",
+      ".lock"
+    ],
+    "scratch_file_names_after_exit": [
+      ".vlogcraft-owner"
+    ],
+    "scratch_bytes_after_exit": 32,
+    "storage_reported_bytes_after_exit": 0,
+    "reclaim_count_while_referenced": 0,
+    "reclaim_count_after_restart": 0,
+    "catalog_suffixes_after_reclaim": [
+      "(none)",
+      ".lock"
+    ],
+    "scratch_exists_after_reclaim": true,
+    "retry_scratch_removed": true,
+    "existing_master_sha256": "3e9508f134a9e5ffed869f507124cef84e01060629d5a5592383d101864503a8",
+    "existing_master_unchanged": true
+  },
+  "candidate": {
+    "export_scratch_sha256": "2971c85774e611c6ca2131bde313025823066d97f411430e38b4d4404b71eaf8",
+    "crash_mode": "before-publish",
+    "worker_exit_code": 73,
+    "worker_survivors": 0,
+    "catalog_suffixes_after_exit": [
+      ".lock",
+      ".tmp"
+    ],
+    "scratch_file_names_after_exit": [
+      ".vlogcraft-owner"
+    ],
+    "scratch_bytes_after_exit": 32,
+    "storage_reported_bytes_after_exit": 0,
+    "reclaim_count_while_referenced": 0,
+    "reclaim_count_after_restart": 1,
+    "catalog_suffixes_after_reclaim": [],
+    "scratch_exists_after_reclaim": false,
+    "retry_scratch_removed": true,
+    "existing_master_sha256": "3e9508f134a9e5ffed869f507124cef84e01060629d5a5592383d101864503a8",
+    "existing_master_unchanged": true
+  },
+  "incomplete_ownership_record": {
+    "export_scratch_sha256": "2971c85774e611c6ca2131bde313025823066d97f411430e38b4d4404b71eaf8",
+    "crash_mode": "incomplete",
+    "worker_exit_code": 73,
+    "worker_survivors": 0,
+    "catalog_suffixes_after_exit": [
+      ".lock",
+      ".tmp"
+    ],
+    "scratch_file_names_after_exit": [
+      ".vlogcraft-owner"
+    ],
+    "scratch_bytes_after_exit": 32,
+    "storage_reported_bytes_after_exit": 0,
+    "reclaim_count_while_referenced": 0,
+    "reclaim_count_after_restart": 0,
+    "catalog_suffixes_after_reclaim": [
+      ".lock",
+      ".tmp"
+    ],
+    "scratch_exists_after_reclaim": true,
+    "retry_scratch_removed": true,
+    "existing_master_sha256": "3e9508f134a9e5ffed869f507124cef84e01060629d5a5592383d101864503a8",
+    "existing_master_unchanged": true
+  },
+  "fixtures": {
+    "candidate_test_export_scratch_sha256": "9b770055cdc6e7420732303113cd52efaea7c3e4c31a8d1c9e37cfd6a545a10b",
+    "recovery_cases": 20,
+    "export_cases": 16,
+    "playback_cases": 9,
+    "unittest_summary": "Ran 45 tests in 3.794s",
+    "test_failures": 0,
+    "test_skips": 0
+  }
+}

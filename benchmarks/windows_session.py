@@ -7,6 +7,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 from owned_process import ProcessScope
 from graphics_diagnostics import graphics_diagnostics
+from window_geometry import editor_title
 ROOT=Path(__file__).resolve().parents[1]
 
 @contextmanager
@@ -65,6 +66,7 @@ def session(executable,results,*,offline=False,project_path=None,entrypoint=None
                     page.on('domcontentloaded',lambda:observe('document_loaded'))
                     page.set_default_timeout(120000)
                     page.wait_for_function("typeof state !== 'undefined' && state?.desktop && document.documentElement.classList.contains('native-ready')")
+                    page._vlogcraft_project_ready_ns=time.perf_counter_ns()
                     (results/'webview-graphics.json').write_text(json.dumps(graphics_diagnostics(browser),indent=2),encoding='utf8')
                     page._vlogcraft_launch_seconds=time.perf_counter()-launch_started
                     if legacy_viewport:page.set_viewport_size({'width':1440,'height':850})
@@ -112,7 +114,7 @@ def session(executable,results,*,offline=False,project_path=None,entrypoint=None
                 def close(hwnd,_):
                     pid=ctypes.c_ulong();ctypes.windll.user32.GetWindowThreadProcessId(hwnd,ctypes.byref(pid))
                     title=ctypes.create_unicode_buffer(256);ctypes.windll.user32.GetWindowTextW(hwnd,title,256)
-                    if pid.value in family and title.value=='VlogCraft Studio • '+project.stem:ctypes.windll.user32.PostMessageW(hwnd,0x10,0,0)
+                    if pid.value in family and editor_title(title.value,project.stem):ctypes.windll.user32.PostMessageW(hwnd,0x10,0,0)
                     return True
                 callback=ctypes.WINFUNCTYPE(ctypes.c_bool,ctypes.c_void_p,ctypes.c_void_p)(close);ctypes.windll.user32.EnumWindows(callback,0)
                 cache=project.parent/(project.name+'.data')
