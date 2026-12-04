@@ -2,6 +2,7 @@ import copy
 from contextlib import contextmanager
 from hashlib import sha256
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import shutil
@@ -53,7 +54,7 @@ class CheckpointExportTests(unittest.TestCase):
                     message = 'audit entered' if matched else 'indexed raster differs from the original at picture 102'
                     with self.assertRaisesRegex((RuntimeError, ValueError), message):
                         export.build_slot(state, slot, root, recipe, root/'staged.mp4', root, root/'master.mp4',
-                                          root, lambda: False, lambda *_: None, lambda: None, None)
+                                          root, lambda: False, Mock(), lambda: None, None, raster_overlap=True)
                 self.assertIs(command.call_args.args[-1], clock)
                 if matched:
                     audit.assert_called_once()
@@ -93,6 +94,35 @@ class CheckpointExportTests(unittest.TestCase):
             self.assertEqual(admission['outcome'], 'native fallback')
             self.assertTrue(drained.is_set())
             self.assertFalse(raster.exists())
+
+    def test_failed_independent_raster_stops_native_and_raises_original_error(self):
+        slot = export.Slot(0, 3, 0, 3)
+        native_started, native_drained = Event(), Event()
+        failure = OSError('independent raster write failed')
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+
+            def fail_raster(*_):
+                self.assertTrue(native_started.wait(5))
+                raise failure
+
+            def native_base(state, slot, command, work, runtime, cancelled, start_raster):
+                start_raster({'source_pts': [1, 2, 3]})
+                native_started.set()
+                deadline = export.perf_counter()+5
+                while not cancelled() and export.perf_counter() < deadline:
+                    native_drained.wait(.01)
+                self.assertTrue(cancelled())
+                native_drained.set()
+                raise export.NativeFailure('native process drained after cancellation')
+
+            with (patch.object(export, 'capture_raster', side_effect=fail_raster),
+                  patch.object(export, 'indexed_base', side_effect=native_base)):
+                with self.assertRaises(OSError) as error:
+                    export.indexed_checkpoint({}, slot, [], work, work, work/'checkpoint.yuv',
+                                              lambda: False, {'enabled': True})
+            self.assertIs(error.exception, failure)
+            self.assertTrue(native_drained.is_set())
 
     def test_video_recipe_survives_soundtrack_only_changes(self):
         state = {'output': dict.fromkeys(export.ENCODE_FIELDS, 60), 'assets': [
@@ -222,7 +252,7 @@ class CheckpointExportTests(unittest.TestCase):
             self.assertTrue(export.valid_proof(proof, recipe, slot))
             self.assertTrue(staged.is_file())
 
-    def test_resume_uses_frozen_pool_and_defaults_legacy_jobs_to_two(self):
+    def test_resume_uses_frozen_execution_options_and_defaults_legacy_jobs(self):
         state = server.default_state()
         state['tracks'][0]['clips'].append(server.default_title(0))
         handler = server.Handler.__new__(server.Handler)
@@ -233,16 +263,77 @@ class CheckpointExportTests(unittest.TestCase):
             profile = Path(temporary)
             destination = profile/'delivery.mp4'
             options = {'checkpoint_export': True, 'frame_range': [0, 3], 'grid': 120}
-            for pool, extra in ((8, {'x265_pool': 8}), (2, {})):
-                with self.subTest(pool=pool):
+            for pool, overlap, extra in ((8, True, {'x265_pool': 8, 'raster_overlap': True}), (2, False, {})):
+                with self.subTest(pool=pool, overlap=overlap):
                     record = export_jobs.start(profile, state, destination, {**options, **extra}, {'status': 'cancelled'})
-                    # Resume cannot override the configured pool via a new request.
-                    handler.read_json = lambda: {'jobId': record['job_id'], 'checkpointX265Pool': 10-pool}
+                    handler.read_json = lambda: {'jobId': record['job_id'], 'checkpointX265Pool': 10-pool,
+                                                 'checkpointRasterOverlap': not overlap}
                     with (patch.object(server, 'WORK', profile), patch.object(server, 'validate_document', return_value=state),
+                          patch.dict(os.environ, VLOGCRAFT_CHECKPOINT_RASTER_OVERLAP='1'),
                           patch.object(server, 'start_checkpoint_job', return_value='resumed') as start):
                         handler.do_POST()
-                    start.assert_called_once_with(state, destination.resolve(), False, [0, 3], 120, 'indexed', pool)
+                    start.assert_called_once_with(state, destination.resolve(), False, [0, 3], 120, 'indexed', pool, overlap)
                     handler.json_response.assert_called_with({'started': True, 'jobId': 'resumed'})
+
+    def test_checkpoint_job_freezes_opt_in_and_keeps_default_record_compatible(self):
+        state = server.default_state()
+        slot = export.Slot(0, 3, 0, 3)
+        with (tempfile.TemporaryDirectory() as temporary,
+            patch.object(server, 'WORK', Path(temporary)), patch.object(server, 'require_export_slot'),
+            patch.object(server, 'EXPORT_THREAD', None), patch.dict(server.JOBS), patch.dict(server.CANCEL, export=Event()),
+            patch.object(export, 'preflight', return_value=3), patch.object(export, 'slots_for', return_value=[slot]),
+            patch.object(server.threading, 'Thread') as launch,
+        ):
+            destination = Path(temporary)/'master.mp4'
+            for overlap in (False, True):
+                job_id = server.start_checkpoint_job(state, destination, False, None, 120, x265_pool=8,
+                                                     raster_overlap=overlap)
+                record = json.loads((Path(temporary)/'export-jobs'/job_id/'status.json').read_bytes())
+                self.assertEqual(record['options']['x265_pool'], 8)
+                self.assertEqual(record['options'].get('raster_overlap'), True if overlap else None)
+                self.assertEqual(launch.call_args.kwargs['args'][-1], overlap)
+            with self.assertRaisesRegex(ValueError, 'overlap checkpoint rasterization'):
+                server.start_checkpoint_job(state, destination, False, None, 120, raster_overlap=1)
+
+    def test_overlap_request_reuses_checkpoint_created_by_sequential_job(self):
+        slot = export.Slot(100, 103, 101, 103)
+        output = {**dict.fromkeys(export.ENCODE_FIELDS, 60), 'width':4, 'height':4}
+        state = {'output':output, 'tracks':[], 'assets':[]}
+        inputs = state, state, [slot], [[]], {}, [], []
+
+        def encode(state, slot, folder, recipe, staged, profile, destination, runtime, cancelled, progress,
+                   verify_dependencies, required_codec, raster_overlap):
+            self.assertFalse(raster_overlap)
+            proof = self.repaired_proof(recipe)
+            staged.write_bytes(b'verified checkpoint')
+            proof['attempts'][-1].update(sha256=export.hash_file(staged,cancelled), bytes=staged.stat().st_size)
+            export.commit_checkpoint(folder, staged, proof, cancelled)
+            return proof
+
+        def assemble(state, slots, staged, proofs, work, *args):
+            candidate = work/'checkpoint-candidate.mp4'
+            candidate.write_bytes(staged[0].read_bytes())
+            return candidate, {'verified_pictures':slot.count, 'aac':{'audio_endpoint_samples':slot.count*800}}
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            tool = root/'media-tool.exe'
+            tool.write_bytes(b'pinned tool')
+            options = {'cancelled':lambda:False, 'progress':Mock(), 'publish':os.replace, 'own_analysis':Mock()}
+            with (patch.object(export, 'plan_inputs', return_value=inputs), patch.object(export, 'module_pins', return_value={}),
+                  patch.object(export, 'pcm_recipe', return_value={}), patch.object(export.shutil, 'which', return_value=str(tool)),
+                  patch.object(export, 'build_slot', side_effect=encode) as build,
+                  patch.object(export, 'assemble', side_effect=assemble)):
+                baseline = export.export(state, root/'serial.mp4', root, None, **options)
+                candidate = export.export(state, root/'overlap.mp4', root, None, raster_overlap=True, **options)
+            build.assert_called_once()
+            self.assertEqual((baseline['reusedCheckpoints'], candidate['reusedCheckpoints']), (0, 1))
+            self.assertTrue(candidate['checkpointRasterOverlap'])
+            self.assertEqual((candidate['rasterOverlapCheckpoints'], candidate['rasterOverlapSequentialCheckpoints']), (0, 0))
+            reports = [export.read_record(path) for path in (export.store_root(root)/'outputs').glob('*.json')]
+            self.assertEqual(len(reports), 2)
+            self.assertEqual(reports[0]['identity'], reports[1]['identity'])
+            self.assertEqual(reports[0]['output_sha256'], reports[1]['output_sha256'])
 
     @staticmethod
     def repaired_proof(recipe):

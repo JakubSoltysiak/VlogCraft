@@ -748,7 +748,8 @@ def publish_job_export(job_id, part, destination, assets, overwrite):
         job['_published'] = True
 
 
-def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, camera_mode='indexed', x265_pool=2):
+def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, camera_mode='indexed', x265_pool=2,
+                         raster_overlap=False):
     import checkpoint_export
 
     count = checkpoint_export.preflight(snapshot)
@@ -756,6 +757,7 @@ def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, ca
         raise ValueError('Unknown checkpoint camera mode')
     checkpoint_export.require(type(x265_pool) is int and x265_pool in checkpoint_export.X265_POOLS,
                               'Choose an x265 pool of 2 or 8 workers')
+    checkpoint_export.require(type(raster_overlap) is bool, 'Choose whether to overlap checkpoint rasterization')
     picture = checkpoint_export.picture_project(sequences.playback(snapshot))
     checkpoint_export.slots_for(picture, count, frame_range, grid)
     with JOB_LOCK:
@@ -765,10 +767,13 @@ def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, ca
         status = dict(status='rendering', percent=0, path=None, error=None, message='Preparing checkpoint export',
                       stage='checkpoint-preparing', encoder='HEVC Slow CRF 20', frames=0, encodedSeconds=0,
                       delivery='hdr10plus-master', resumable=True, resumeDestination=str(destination))
+        if raster_overlap:
+            status['checkpointRasterOverlap'] = True
         record = export_jobs.start(WORK, snapshot, destination, {
             'checkpoint_export': True, 'overwrite': overwrite, 'frame_range': frame_range,
             'grid': grid, 'camera_mode': camera_mode,
             **({'x265_pool': x265_pool} if x265_pool != 2 else {}),
+            **({'raster_overlap': True} if raster_overlap else {}),
         }, status)
         status['jobId'] = record['job_id']
         export_jobs.write(WORK, record, status)
@@ -776,7 +781,7 @@ def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, ca
         JOBS['export'] = dict(status, _started=started, _last_receipt=started, _receipt=record)
         thread = threading.Thread(target=run_checkpoint_export,
                                   args=(snapshot, destination, overwrite, record['job_id'], frame_range, grid,
-                                        camera_mode, x265_pool),
+                                        camera_mode, x265_pool, raster_overlap),
                                   daemon=True)
         EXPORT_THREAD = thread
         try:
@@ -790,7 +795,7 @@ def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, ca
 
 
 def run_checkpoint_export(snapshot, destination, overwrite, job_id, frame_range, grid, camera_mode='indexed',
-                          x265_pool=2):
+                          x265_pool=2, raster_overlap=False):
     import checkpoint_export
 
     cancelled = CANCEL['export'].is_set
@@ -809,6 +814,7 @@ def run_checkpoint_export(snapshot, destination, overwrite, job_id, frame_range,
             snapshot, destination, WORK, NATIVE_PROJECT_RUNTIME, cancelled=cancelled, progress=progress,
             publish=lambda part, target: publish_job_export(job_id, part, target, snapshot['assets'], overwrite),
             own_analysis=own_analysis, frame_range=frame_range, grid=grid, camera_mode=camera_mode, x265_pool=x265_pool,
+            raster_overlap=raster_overlap,
         )
         with JOB_LOCK:
             checkpoint_export.check(lambda: cancelled() and not JOBS['export'].get('_published'))
@@ -1578,7 +1584,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('The destination already exists. Confirm replacement to resume.')
                 options = record['options']
                 job_id = start_checkpoint_job(snapshot, destination, overwrite, options['frame_range'], options['grid'],
-                                              options.get('camera_mode','indexed'), options.get('x265_pool', 2))
+                                              options.get('camera_mode','indexed'), options.get('x265_pool', 2),
+                                              options.get('raster_overlap', False))
                 return self.json_response({'started':True,'jobId':job_id})
             if path=='/api/export' or path=='/api/review/video':
                 global EXPORT_THREAD
@@ -1617,14 +1624,17 @@ class Handler(BaseHTTPRequestHandler):
                 overwrite=not review and (data.get('overwrite') is True or not data.get('path'))
                 if dest.exists() and not overwrite:
                     raise ValueError('Output already exists. Confirm replacement to export.')
-                if {'checkpointExport','frameRange','checkpointGrid','checkpointCamera','checkpointX265Pool'} & data.keys():
+                if {'checkpointExport','frameRange','checkpointGrid','checkpointCamera','checkpointX265Pool',
+                    'checkpointRasterOverlap'} & data.keys():
                     if (review or delivery != 'hdr10plus-master' or data.get('checkpointExport') is not True or
                             {'comparisonMaster','experimentalFirstExport','experimentalMixedExport',
                              'experimentalMixedFirstExport'} & data.keys()):
                         raise ValueError('Select checkpoint verification for an edited HDR10+ master')
+                    raster_overlap = data.get('checkpointRasterOverlap',
+                                              os.environ.get('VLOGCRAFT_CHECKPOINT_RASTER_OVERLAP') == '1')
                     job_id = start_checkpoint_job(snap, dest, overwrite, data.get('frameRange'),
                                                   data.get('checkpointGrid', 120), data.get('checkpointCamera','indexed'),
-                                                  data.get('checkpointX265Pool', 2))
+                                                  data.get('checkpointX265Pool', 2), raster_overlap)
                     remember_export_folder(dest)
                     return self.json_response({'started':True,'jobId':job_id})
                 comparison=None

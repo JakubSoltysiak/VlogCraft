@@ -442,8 +442,6 @@ def capture_raster(state, slot, raster, work, clock, cancelled):
 
 
 def raster_overlap_admission():
-    if os.environ.get('VLOGCRAFT_CHECKPOINT_RASTER_OVERLAP') != '1':
-        return None
     if os.name != 'nt':
         return {'enabled': False, 'reason': 'Windows capacity measurement unavailable'}
     import ctypes as ct
@@ -470,20 +468,31 @@ def raster_overlap_admission():
 def indexed_checkpoint(state, slot, command, work, runtime, raster, cancelled, admission):
     overlapped = bool(admission and admission['enabled'])
     stop = Event()
+    raster_failed = Event()
     future = None
     overlap_start = None
     with (ThreadPoolExecutor(max_workers=1) if overlapped else nullcontext()) as executor:
+        def watch_raster(result):
+            if not stop.is_set() and not cancelled() and result.exception() is not None:
+                raster_failed.set()
+
         def start_raster(clock):
             nonlocal future, overlap_start
             overlap_start = perf_counter()
             future = executor.submit(capture_raster, state, slot, raster, work, clock,
                                      lambda: stop.is_set() or cancelled())
+            future.add_done_callback(watch_raster)
 
         indexed = None
         try:
-            indexed = indexed_base(state, slot, command, work, runtime, cancelled,
+            native_cancelled = (lambda: raster_failed.is_set() or cancelled()) if overlapped else cancelled
+            indexed = indexed_base(state, slot, command, work, runtime, native_cancelled,
                                    start_raster if overlapped else None)
         except (Ineligible, NativeFailure, OSError, subprocess.SubprocessError) as error:
+            if future is not None and future.done() and not cancelled():
+                # The native worker scope has drained. Raise the original
+                # independent producer failure instead of retrying managed.
+                future.result()
             fallback = str(error)[-1500:]
         finally:
             if indexed is None:
@@ -491,14 +500,14 @@ def indexed_checkpoint(state, slot, command, work, runtime, raster, cancelled, a
         if indexed is not None:
             captured = future.result() if future is not None else None
             if captured is not None:
-                admission['base_and_raster_wall_seconds'] = perf_counter()-overlap_start
+                admission.update(outcome='overlapped', base_and_raster_wall_seconds=perf_counter()-overlap_start)
             clock, stats = indexed
             return clock, stats, captured, None
     # Drain the overlapped writer before replacing a partial raster. Independent
     # raster and attestation failures after a successful native encode propagate.
     check(cancelled)
     raster.unlink(missing_ok=True)
-    if overlapped:
+    if admission is not None:
         admission['outcome'] = 'native fallback'
     return None, None, None, fallback
 
@@ -685,7 +694,7 @@ def commit_checkpoint(folder, source, proof, cancelled):
 
 
 def build_slot(state, slot, folder, recipe, staged, profile, destination, runtime, cancelled, progress,
-               verify_dependencies, required_codec):
+               verify_dependencies, required_codec, raster_overlap=False):
     # Give each encoder/renderer attempt its own catalogued scratch. Following a
     # process exit, the only reusable entry is the independently verified receipt.
     with create(profile, destination) as work:
@@ -705,6 +714,16 @@ def build_slot(state, slot, folder, recipe, staged, profile, destination, runtim
         captured = None
         raster = work/'checkpoint.yuv'
         route = recipe['camera_route']
+        admission = None
+        if raster_overlap:
+            admission = (raster_overlap_admission() if route == 'indexed-camera' else
+                         {'enabled': False, 'reason': 'Checkpoint does not use indexed camera input'})
+            admission['outcome'] = 'serial'
+            proof['raster_overlap'] = admission
+            overlap_status = ('Raster overlap admitted' if admission['enabled'] else
+                              'Sequential raster verification · '+admission['reason'])
+            progress('checkpoint-encode', f'Preparing original pictures {slot.first}–{slot.last-1}',
+                     rasterOverlapStatus=overlap_status)
         if route == 'prepared-camera':
             began = perf_counter()
             program, clocks = plan_camera_source(state, slot, work, cancelled)
@@ -714,16 +733,16 @@ def build_slot(state, slot, folder, recipe, staged, profile, destination, runtim
                          prepared_stages={'preparation_seconds': prepared-began,
                                           'source_clock_seconds': perf_counter()-prepared})
         elif route == 'indexed-camera':
-            admission = raster_overlap_admission()
             clock, stats, captured, fallback = indexed_checkpoint(state, slot, managed, work, runtime, raster,
                                                                   cancelled, admission)
-            if admission is not None:
-                proof['raster_overlap'] = admission
             if fallback is None:
                 proof.update(provider='indexed-camera', source_clock=clock, indexed_stages=stats)
             else:
                 proof['managed_fallback'] = fallback
                 base.unlink(missing_ok=True)
+                if admission is not None:
+                    progress('checkpoint-encode', f'Rendering original pictures {slot.first}–{slot.last-1}',
+                             rasterOverlapStatus='Sequential raster verification · Native camera input fell back')
         indexed = proof['provider'] == 'indexed-camera'
         captured = captured or capture_raster(state, slot, raster, work, clock, cancelled)
         if indexed:
@@ -746,7 +765,9 @@ def build_slot(state, slot, folder, recipe, staged, profile, destination, runtim
             encoded = perf_counter()
             if repair:
                 require(b'skipping roi' not in warnings.lower(), 'x265 rejected ROI because adaptive quantization is disabled')
-            progress('checkpoint-verify', f'Verifying every picture in {slot.first}–{slot.last-1}')
+            overlap_verified = (admission is not None and admission['outcome'] == 'overlapped')
+            progress('checkpoint-verify', f'Verifying every picture in {slot.first}–{slot.last-1}',
+                     **({'rasterOverlapStatus': 'Overlapped raster matches the native encoder input'} if overlap_verified else {}))
             attempt = audit_attempt(path, output, slot, raster, raster_sha, work, cancelled, x265_pool)
             benchmark = re.search(rb'utime=([\d.]+)s stime=([\d.]+)s', warnings)
             cpu_seconds = (proof['indexed_stages']['encoder_cpu_seconds'] if not repair and indexed else
@@ -934,11 +955,16 @@ def summarize(report):
     picture_count, audio_count = report['verified_pictures'], report['aac']['audio_endpoint_samples']
     scores = [item['minimum_psnr_db'] for item in report['checkpoints']]
     minimum = min(scores, key=float)
-    return {'verificationPolicy': POLICY, 'deliveredBackend': 'verified-checkpoints',
+    result = {'verificationPolicy': POLICY, 'deliveredBackend': 'verified-checkpoints',
             'checkpointX265Pool': report['identity'].get('x265_pool', 2),
             'frames': picture_count, 'verifiedFrames': picture_count, 'verifiedHdr10PlusFrames': picture_count,
             'verifiedAudioSamples': audio_count, 'minimumRawPsnrDb': minimum,
             'reusedCheckpoints': report['reused_checkpoints'], 'repairedCheckpoints': report['repaired_checkpoints']}
+    overlap = report.get('raster_overlap')
+    if overlap is not None:
+        result.update(checkpointRasterOverlap=True, rasterOverlapCheckpoints=overlap['overlapped'],
+                      rasterOverlapSequentialCheckpoints=overlap['sequential'])
+    return result
 
 
 def plan_inputs(state, frame_range=None, grid=GRID):
@@ -958,9 +984,10 @@ def plan_inputs(state, frame_range=None, grid=GRID):
 
 
 def export(state, destination, profile, runtime, *, cancelled, progress, publish, own_analysis,
-           frame_range=None, grid=GRID, camera_mode='indexed', x265_pool=2):
+           frame_range=None, grid=GRID, camera_mode='indexed', x265_pool=2, raster_overlap=False):
     require(camera_mode in ('indexed', 'prepared'), 'Unknown checkpoint camera mode')
     require(type(x265_pool) is int and x265_pool in X265_POOLS, 'Choose an x265 pool of 2 or 8 workers')
+    require(type(raster_overlap) is bool, 'Choose whether to overlap checkpoint rasterization')
     started = perf_counter()
     state, picture, slots, picture_tracks, fonts, audio_scenes, sources = plan_inputs(state, frame_range, grid)
     first, last = slots[0].first, slots[-1].last
@@ -1019,7 +1046,8 @@ def export(state, destination, profile, runtime, *, cancelled, progress, publish
                     previous = read_record(outputs/f'{destination_key}-{destination_digest}.json')
                     if previous and previous.get('identity') == delivery and previous.get('output_sha256') == destination_digest:
                         check(cancelled)
-                        return summarize(dict(previous, reused_checkpoints=len(slots)))
+                        return summarize(dict(previous, reused_checkpoints=len(slots),
+                                              raster_overlap={'overlapped':0,'sequential':0} if raster_overlap else None))
 
             staged = [work/f'checkpoint-{slot.first}.mp4' for slot in slots]
             proofs, records = [], []
@@ -1039,28 +1067,32 @@ def export(state, destination, profile, runtime, *, cancelled, progress, publish
                 folder = local_directory(entries/identity(recipe))
                 percent = 2+84*(slot.first-first)//(last-first)
 
-                def slot_progress(stage, message):
+                def slot_progress(stage, message, **fields):
                     progress(stage, message, percent, segment=index, segments=len(slots), frames=slot.first-first,
-                             encodedSeconds=(slot.first-first)/float(RATE))
+                             encodedSeconds=(slot.first-first)/float(RATE), **fields)
 
-                slot_progress('checkpoint-encode', f'Preparing original pictures {slot.first}–{slot.last-1}')
+                slot_progress('checkpoint-encode', f'Preparing original pictures {slot.first}–{slot.last-1}',
+                              **({'rasterOverlapStatus':None} if raster_overlap else {}))
                 began = perf_counter()
                 existing = stage_existing(folder, recipe, slot, staged_part, cancelled)
                 if existing:
                     slot_progress('checkpoint-reused', f'Reused verified pictures {slot.first}–{slot.last-1}')
                 proof = existing or build_slot(picture, slot, folder, recipe, staged_part, profile, destination,
                                                runtime if recipe['native'] else None, cancelled, slot_progress,
-                                               lambda: recheck_inputs(recipe), codec)
+                                               lambda: recheck_inputs(recipe), codec, raster_overlap)
                 final = proof['attempts'][-1]
                 require(codec is None or final['codec_sha256'] == codec,
                         'Accepted checkpoints have incompatible HEVC codec configurations')
                 codec = final['codec_sha256']
                 proofs.append(proof)
-                records.append({'range': [slot.first,slot.last], 'receipt_key': identity(recipe), 'reused': bool(existing),
+                row = {'range': [slot.first,slot.last], 'receipt_key': identity(recipe), 'reused': bool(existing),
                                 'sha256': final['sha256'], 'provider': proof['provider'],
                                 'minimum_psnr_db': final['quality']['minimum_psnr_db'],
                                 'minimum_psnr_frame': slot.first+final['quality']['minimum_psnr_frame'],
-                                'attempts': len(proof['attempts']), 'checkpoint_seconds': perf_counter()-began})
+                                'attempts': len(proof['attempts']), 'checkpoint_seconds': perf_counter()-began}
+                if raster_overlap:
+                    row['raster_overlap'] = {'outcome':'reused'} if existing else proof['raster_overlap']
+                records.append(row)
             with locked_dependencies(staged):
                 require(all(hash_file(part, cancelled) == proof['attempts'][-1]['sha256']
                             for part, proof in zip(staged, proofs, strict=True)),
@@ -1074,6 +1106,10 @@ def export(state, destination, profile, runtime, *, cancelled, progress, publish
                           input_pin_seconds=pin_seconds, total_seconds=perf_counter()-started,
                           reused_checkpoints=sum(row['reused'] for row in records),
                           repaired_checkpoints=sum(row['attempts'] == 2 for row in records))
+            if raster_overlap:
+                overlapped = sum(row['raster_overlap']['outcome'] == 'overlapped' for row in records)
+                report['raster_overlap'] = {'overlapped':overlapped,
+                                            'sequential':len(records)-overlapped-report['reused_checkpoints']}
             # The output path is authoritative. A draft proof beside the prior
             # generation can qualify only the exact bytes it describes.
             receipt = outputs/f"{destination_key}-{report['output_sha256']}.json"

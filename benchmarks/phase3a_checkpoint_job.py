@@ -204,6 +204,8 @@ def main():
     start.add_argument('--prepared-camera', action='store_true')
     start.add_argument('--x265-pool', choices=(2, 8), default=2, type=int,
                        help='Use 8 x265 wavefront workers for all checkpoints in this qualification job')
+    start.add_argument('--raster-overlap', action='store_true',
+                       help='Request overlapping camera encoding and independent rasterization')
     start.add_argument('--overwrite', action='store_true')
     resume = actions.add_parser('resume')
     resume.add_argument('job_id')
@@ -233,6 +235,8 @@ def main():
             payload['checkpointCamera'] = 'prepared'
         if args.x265_pool != 2:
             payload['checkpointX265Pool'] = args.x265_pool
+        if args.raster_overlap:
+            payload['checkpointRasterOverlap'] = True
         if args.frames is not None:
             payload['frameRange'] = args.frames
         result = request(args.port, 'export', payload)

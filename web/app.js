@@ -758,7 +758,8 @@ async function startExport(){
   await flushSave();
   const res=await request('export','POST',{path:destination.path,overwrite:destination.exists,delivery,
                                          ...(checkpoint?{checkpointExport:true,frameRange,
-                                             checkpointX265Pool:Number($('checkpointPool').value)}:{}),
+                                             checkpointX265Pool:Number($('checkpointPool').value),
+                                             checkpointRasterOverlap:!$('checkpointRasterOverlapRow').hidden&&$('checkpointRasterOverlap').checked}:{}),
                                          ...(firstExport?{experimentalFirstExport:true}:needsComparison?{comparisonMaster}:{}),
                                          ...(mixedFirstExport?{experimentalMixedFirstExport:true}:{}),
                                          ...(mixedExport?{experimentalMixedExport:true}:{}),
@@ -798,8 +799,14 @@ function paintExportJob(j){
    j.activityAge>=15?'No FFmpeg progress reported for '+Math.floor(j.activityAge)+'s':'Last progress '+j.activityAge.toFixed(1)+'s ago');
   if(j.fallback)details.push(j.fallback);
   if(j.deliveredBackend==='reference' && j.gpuAdmissionReason)details.push(j.gpuAdmissionReason);
+  if(j.status==='rendering'&&j.rasterOverlapStatus&&['checkpoint-encode','checkpoint-verify','checkpoint-repair'].includes(j.stage)){
+   details.push(j.rasterOverlapStatus);
+  }
   if(j.status==='done'&&j.reusedCheckpoints!=null){
    details.push(j.reusedCheckpoints+' reused checkpoints',j.repairedCheckpoints+' repaired checkpoints');
+   if(j.rasterOverlapCheckpoints!=null){
+    details.push('Raster overlap · '+j.rasterOverlapCheckpoints+' parallel / '+j.rasterOverlapSequentialCheckpoints+' sequential');
+   }
   }
   $('renderDetails').textContent=details.join(' · ');
   const resume=$('resumeRender');
