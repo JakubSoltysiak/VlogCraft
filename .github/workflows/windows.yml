@@ -142,7 +142,7 @@ jobs:
           python -c "import json,sys; from tools.performance_record import check_history; check_history(json.load(open(sys.argv[1], encoding='utf8')), json.load(open(sys.argv[2], encoding='utf8')))" $timestampedRecord $pictureRecord
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $exportRecord = $timestampedRecord
-          foreach ($checkpoint in @('bbc1c3db5b3df0644e8c5e7362c0b306f8c619ad','43d8cad82bb08fccaacd52e3ab0287569f329113','63340d3bac2f359833201c65241f763cad0ac03d','37158e474aae44601953a050a880ec835c629c7d','1f70613e11cbb41be4343bad4578618332c76931','b063b4473d5886f9cc60980794ad8ca1ad434a75','5616257c1c1ea95eaf2833c8bf4a31ee476b5fe6','34857a8984eddabe3a80abe290a127ad278019eb','e1e0a0c5aee841aac1b78af4c8252ff85d178c92','a18f73631f8e4e5f50521de78e11895ad1815ce3')) {
+          foreach ($checkpoint in @('bbc1c3db5b3df0644e8c5e7362c0b306f8c619ad','43d8cad82bb08fccaacd52e3ab0287569f329113','63340d3bac2f359833201c65241f763cad0ac03d','37158e474aae44601953a050a880ec835c629c7d','1f70613e11cbb41be4343bad4578618332c76931','b063b4473d5886f9cc60980794ad8ca1ad434a75','5616257c1c1ea95eaf2833c8bf4a31ee476b5fe6','34857a8984eddabe3a80abe290a127ad278019eb','e1e0a0c5aee841aac1b78af4c8252ff85d178c92','a18f73631f8e4e5f50521de78e11895ad1815ce3','a2187dc1d64d584aafa7feb7f56a43dbe544df5d')) {
             $nextRecord = "build/qa/export-$checkpoint.json"
             git show "${checkpoint}:docs/benchmarks/studio-3.6.0-phase3b.json" | Set-Content -Encoding utf8 $nextRecord
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

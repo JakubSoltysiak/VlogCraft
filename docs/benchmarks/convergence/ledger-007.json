@@ -1,0 +1,973 @@
+{
+  "series": "Phase 3 convergence",
+  "volume": 7,
+  "date": "2026-12-04",
+  "continues": {
+    "commit": "a2187dc1d64d584aafa7feb7f56a43dbe544df5d",
+    "path": "docs/benchmarks/convergence/ledger-006.json",
+    "git_blob_contents_sha256": "f056370c16e989993bb87260aee55138f117da7c037d05448df13a5296f955db"
+  },
+  "full_master_launched": false,
+  "platform": {
+    "physical_desktop_px": [
+      2880,
+      1800
+    ],
+    "desktop_hz": 120,
+    "system_dpi": 168,
+    "ac": true
+  },
+  "daily_msi": "94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d",
+  "protected_inputs": 34,
+  "controls": {
+    "control127": {
+      "pictures": [
+        57694,
+        57821
+      ],
+      "request_to_done_seconds": 648.982,
+      "external_verify_seconds": 31.032,
+      "delivery_seconds": 680.014,
+      "host_outer_seconds": 653.479,
+      "tree_peak_private_bytes": 4591423488,
+      "sampled_scratch_peak_bytes": null,
+      "system_available_min_bytes": null,
+      "gpu_pdh": null,
+      "last_children": 2,
+      "output_bytes": 11687833,
+      "independent": {
+        "state": "verified",
+        "sha256": "94d7dad91e2381f96f07887c9e101213c42f3730ad7c1e658ea4fafecc25aec3",
+        "picture_range": [
+          57694,
+          57821
+        ],
+        "hdr10plus_metadata_matches_decoded": 127,
+        "compared_archived_original_pcm": true,
+        "compared_independent_aac": true,
+        "verificationPolicy": "main10-all-pictures-roi-v1",
+        "deliveredBackend": "verified-checkpoints",
+        "checkpointX265Pool": 2,
+        "frames": 127,
+        "verifiedFrames": 127,
+        "verifiedHdr10PlusFrames": 127,
+        "verifiedAudioSamples": 101600,
+        "minimumRawPsnrDb": 51.28784215470844,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 2,
+        "seconds": 31.032,
+        "independent_aac": {
+          "aac_packet_sha256": "7fb43a185336bc38bfc8cc214d660d849b2182c7bf47c7406eaf23e85210087c",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 101600,
+          "decoded_including_aac_tail_samples": 101600,
+          "decoded_pcm_sha256": "c69c23e32ce95d21e0ad4621141ea7ed50f3179d98ba9d9a5058cc3686607db2"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            46155200,
+            46256800
+          ],
+          "pcm_sha256": "d94c95114218b30f0ce3fc960fa397bfd1aace439bc966a735df211b3360987f",
+          "samples_per_channel": 101600
+        }
+      },
+      "slots": [
+        {
+          "pictures": [
+            57694,
+            57814
+          ],
+          "provider": "indexed-camera",
+          "raster_sha256": "2ba2cf125365e1c01cd6ba11f48c0ec19b81b83ebdda022ace4d321cefee68c9",
+          "raster_bytes": 2985984000,
+          "raster_seconds": 118.989,
+          "native_stages": {
+            "encode_seconds": 205.81996819999767,
+            "encoder_cpu_seconds": 513.4060000000001,
+            "encoder_feed_seconds": 205.735014600039,
+            "peak_gpu_local_bytes": 108355584,
+            "peak_gpu_shared_bytes": 0,
+            "peak_worker_bytes": 315830272,
+            "preparation_seconds": 0.5999835000257008,
+            "source_clock_seconds": 9.946478499972727,
+            "worker_seconds": 126.728
+          },
+          "source_selection_sha256": "0556a90f76a8d5e7f1aced4c3e6a7c44820b8c080cc953756ab93c5cf5e01aa4",
+          "attempts": [
+            {
+              "bytes": 4063909,
+              "closed_idr": true,
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "encode_seconds": 205.81996819999767,
+              "exact_video_pts": true,
+              "picture_count": 120,
+              "sha256": "a7a9ee87ecbfebef2d9b650c2f6755d7ca239bc8f3a0d6de58a7e446840ea12d",
+              "state": "rejected",
+              "static_hdr_matches": true,
+              "verify_seconds": 14.173338100023102
+            },
+            {
+              "bytes": 10914244,
+              "closed_idr": true,
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "encode_seconds": 211.48993999999948,
+              "exact_video_pts": true,
+              "picture_count": 120,
+              "roi_effective": true,
+              "sha256": "e53ad6b77e4020ea38deec6d7357aae8688c47a1d19a4cc829f4a60239b71a89",
+              "state": "passed",
+              "static_hdr_matches": true,
+              "verify_seconds": 15.029064300004393
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "pictures": [
+            57814,
+            57821
+          ],
+          "provider": "indexed-camera",
+          "raster_sha256": "7cf14eb2034853a076d36b6d13d17550a7c45aabd39c5a22f875988756341edb",
+          "raster_bytes": 174182400,
+          "raster_seconds": 11.683,
+          "native_stages": {
+            "encode_seconds": 15.219621299998835,
+            "encoder_cpu_seconds": 23.437,
+            "encoder_feed_seconds": 15.196378199965693,
+            "peak_gpu_local_bytes": 95301632,
+            "peak_gpu_shared_bytes": 0,
+            "peak_worker_bytes": 245723136,
+            "preparation_seconds": 0.476087799994275,
+            "source_clock_seconds": 5.124219699995592,
+            "worker_seconds": 1.37499
+          },
+          "source_selection_sha256": "0f915deda091dcf6d253236d1a218cca5c176228c02f518bb02ed0ba7e5ca273",
+          "attempts": [
+            {
+              "bytes": 229886,
+              "closed_idr": true,
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "encode_seconds": 15.219621299998835,
+              "exact_video_pts": true,
+              "picture_count": 7,
+              "sha256": "6bc6f26b94e77dd0769eef66a6a712b8da05d1cc761cbf82f0ae8fb7e6b317dc",
+              "state": "rejected",
+              "static_hdr_matches": true,
+              "verify_seconds": 1.237587200012058
+            },
+            {
+              "bytes": 715973,
+              "closed_idr": true,
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "config_matches_base": true,
+              "encode_seconds": 11.499481400009245,
+              "exact_video_pts": true,
+              "picture_count": 7,
+              "roi_effective": true,
+              "sha256": "2ff192605ddc595b133dc5277ae2161953a3ef5e12b3d6e309fe0ba34ada8074",
+              "state": "passed",
+              "static_hdr_matches": true,
+              "verify_seconds": 1.2896829000092112
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "stage_timestamps": [
+        [
+          1.654,
+          "checkpoint-preparing",
+          null
+        ],
+        [
+          7.343,
+          "checkpoint-encode",
+          1
+        ],
+        [
+          342.713,
+          "checkpoint-verify",
+          1
+        ],
+        [
+          357.008,
+          "checkpoint-repair",
+          1
+        ],
+        [
+          568.468,
+          "checkpoint-verify",
+          1
+        ],
+        [
+          583.777,
+          "checkpoint-encode",
+          2
+        ],
+        [
+          616.252,
+          "checkpoint-verify",
+          2
+        ],
+        [
+          617.639,
+          "checkpoint-repair",
+          2
+        ],
+        [
+          629.095,
+          "checkpoint-verify",
+          2
+        ],
+        [
+          630.451,
+          "checkpoint-audio",
+          2
+        ],
+        [
+          630.979,
+          "checkpoint-mux",
+          2
+        ],
+        [
+          631.263,
+          "checkpoint-author",
+          2
+        ],
+        [
+          635.56,
+          "checkpoint-final-verify",
+          2
+        ],
+        [
+          648.982,
+          "checkpoint-publish",
+          2
+        ]
+      ]
+    },
+    "control240": {
+      "pictures": [
+        22201,
+        22441
+      ],
+      "request_to_done_seconds": 444.563,
+      "external_verify_seconds": 54.781,
+      "delivery_seconds": 499.344,
+      "host_outer_seconds": 448.555,
+      "tree_peak_private_bytes": 4727046144,
+      "sampled_scratch_peak_bytes": null,
+      "system_available_min_bytes": null,
+      "gpu_pdh": null,
+      "last_children": 2,
+      "output_bytes": 1369690,
+      "independent": {
+        "state": "verified",
+        "sha256": "bacb08e53a031eede9a33a9c9a2930183fb99df8ea0b2ebcf4f0a89d746d7784",
+        "picture_range": [
+          22201,
+          22441
+        ],
+        "hdr10plus_metadata_matches_decoded": 240,
+        "compared_archived_original_pcm": true,
+        "compared_independent_aac": true,
+        "verificationPolicy": "main10-all-pictures-roi-v1",
+        "deliveredBackend": "verified-checkpoints",
+        "checkpointX265Pool": 2,
+        "frames": 240,
+        "verifiedFrames": 240,
+        "verifiedHdr10PlusFrames": 240,
+        "verifiedAudioSamples": 192000,
+        "minimumRawPsnrDb": 53.8643352915753,
+        "reusedCheckpoints": 0,
+        "repairedCheckpoints": 0,
+        "seconds": 54.781,
+        "independent_aac": {
+          "aac_packet_sha256": "0e760ffd41553dd08b395335d50d1477ed9d1ab6a879ba620361b58fec413922",
+          "aac_priming_samples": 1024,
+          "audio_endpoint_samples": 192000,
+          "decoded_including_aac_tail_samples": 192000,
+          "decoded_pcm_sha256": "294ef353e3dea542ba37bdf718dbbb29a4fc071638b3cd17d36d3ec413f7bc3a"
+        },
+        "original_pcm": {
+          "original_sample_range": [
+            17760800,
+            17952800
+          ],
+          "pcm_sha256": "fdd381c4e6094cd41d52731684531a04c720a4da4d89c2fabe9106c8b06556df",
+          "samples_per_channel": 192000
+        }
+      },
+      "slots": [
+        {
+          "pictures": [
+            22201,
+            22321
+          ],
+          "provider": "indexed-camera",
+          "raster_sha256": "a59963d18a2d5001a299d32998ba06dd097c9c11ebedd1ff37e43dd09a6b7128",
+          "raster_bytes": 2985984000,
+          "raster_seconds": 77.304,
+          "native_stages": {
+            "encode_seconds": 112.39458240004024,
+            "encoder_cpu_seconds": 276.687,
+            "encoder_feed_seconds": 112.35260340000968,
+            "peak_gpu_local_bytes": 64315392,
+            "peak_gpu_shared_bytes": 0,
+            "peak_worker_bytes": 161808384,
+            "preparation_seconds": 1.186646199959796,
+            "source_clock_seconds": 11.593127299973276,
+            "worker_seconds": 79.06060000000001
+          },
+          "source_selection_sha256": "fec3655b16c9a81c9d4bf23bc1c01d7b74c28193e450eb0b0668ee5640085b83",
+          "attempts": [
+            {
+              "bytes": 734294,
+              "closed_idr": true,
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "encode_seconds": 112.39458240004024,
+              "exact_video_pts": true,
+              "picture_count": 120,
+              "sha256": "fa8babafbef29a96d98f920471bc7e2ab81bc8a7e4faf48e8c7fc53c71cde49c",
+              "state": "passed",
+              "static_hdr_matches": true,
+              "verify_seconds": 12.60758829995757
+            }
+          ],
+          "overlap": null
+        },
+        {
+          "pictures": [
+            22321,
+            22441
+          ],
+          "provider": "indexed-camera",
+          "raster_sha256": "21de35b3b44ba8be88b2d22e35b59046dca3b47ce7c5ed474e3e7794cd4b27a4",
+          "raster_bytes": 2985984000,
+          "raster_seconds": 71.71,
+          "native_stages": {
+            "encode_seconds": 80.36658979998901,
+            "encoder_cpu_seconds": 190.453,
+            "encoder_feed_seconds": 80.34485059999861,
+            "peak_gpu_local_bytes": 88223744,
+            "peak_gpu_shared_bytes": 0,
+            "peak_worker_bytes": 159100928,
+            "preparation_seconds": 0.9098195999977179,
+            "source_clock_seconds": 8.049399300012738,
+            "worker_seconds": 55.6744
+          },
+          "source_selection_sha256": "09343cfc1b2cdf6d3dc22916d78f86047b70a31f1d9852c72537e5dda1c0eac7",
+          "attempts": [
+            {
+              "bytes": 524644,
+              "closed_idr": true,
+              "codec_sha256": "183dacb9fc747c5f2ed5b377b1f03b4ba5c94b057f674050a37748f0e9a5fa1a",
+              "encode_seconds": 80.36658979998901,
+              "exact_video_pts": true,
+              "picture_count": 120,
+              "sha256": "50b5999094c953db32b70dbff90b86e4e02ec3a9ae08a5fe333a8004e9aea195",
+              "state": "passed",
+              "static_hdr_matches": true,
+              "verify_seconds": 16.491645200003404
+            }
+          ],
+          "overlap": null
+        }
+      ],
+      "stage_timestamps": [
+        [
+          1.525,
+          "checkpoint-preparing",
+          null
+        ],
+        [
+          9.108,
+          "checkpoint-encode",
+          1
+        ],
+        [
+          211.676,
+          "checkpoint-verify",
+          1
+        ],
+        [
+          224.518,
+          "checkpoint-encode",
+          2
+        ],
+        [
+          385.653,
+          "checkpoint-verify",
+          2
+        ],
+        [
+          402.655,
+          "checkpoint-audio",
+          2
+        ],
+        [
+          404.146,
+          "checkpoint-mux",
+          2
+        ],
+        [
+          404.813,
+          "checkpoint-author",
+          2
+        ],
+        [
+          414.542,
+          "checkpoint-final-verify",
+          2
+        ],
+        [
+          444.563,
+          "checkpoint-publish",
+          2
+        ]
+      ]
+    }
+  },
+  "native_guard": {
+    "source": "227a2f8de94b5bc2f21a83499660405ffe97a65b",
+    "probe_sha256": "fb7e8d4d95561dac819c5d704d5f8c8ef4ce8ebca44a12e10ec8401919ae996f",
+    "renderer_sha256": "5943c707cd602df7d80c5276a7b6bb6f5ec915d6b7ba6f1e11a8eff5d78c65f8",
+    "dlls": {
+      "avcodec-63.dll": "4d458a276fda363709ed2ac4ad14aea122c536e61919feebd919d5f8490be7a9",
+      "avdevice-63.dll": "3e74aa37e9e21debccfaf4aef24aa2a946854109ac066f78d8c1f984bc82b209",
+      "avfilter-12.dll": "4ec6eb2db944740c364d93b29d91c9137beb38d09e923f6ed14f31aa039851de",
+      "avformat-63.dll": "360e66109b2ce3f02d56cd940e625a6909304eea1f4d0fcbbbb2d40d74308ee0",
+      "avutil-61.dll": "9230e42b6b8e1fa20ec83af1eb4c4b2ae90b0c8d7c29093369250eed562372df",
+      "hdr-statistics.dll": "4bd316509391842661b7600eb2dd503640f85c1a9991efef5f0e21b6d8fcaad6",
+      "swresample-7.dll": "1f2a0bdca315f1a05fe398e7a0d97db8d0e34ba2a86ec59303bf32bbd9430123",
+      "swscale-10.dll": "af91db7f45644157469a110438a8c648314927ec83e334d4cacac3870d99fabe"
+    },
+    "lock_probe": 0,
+    "supported_transfers": 0,
+    "failure_mode": "Simulated owned allocation failure and cancellation. Physical NV12 and P010 used normal supported transfers."
+  },
+  "phase3b": {
+    "host": "fd0fcbca279f3ce20e1bcd5d33e212e1cba88b2025c806003b39b9e9922ce4ed",
+    "worker": "a967b478c6d06d6b82e6cd9324320441402ff05c4a9259a50379e4644cf97a2e",
+    "base": "a18f73631f8e4e5f50521de78e11895ad1815ce3",
+    "patch": "eb39cbdb3ee383b8ee4c2b170e41adf8a246f789450386f3f38d5a6063a3f2df",
+    "runtime": {
+      "avcodec-63.dll": "4d458a276fda363709ed2ac4ad14aea122c536e61919feebd919d5f8490be7a9",
+      "avdevice-63.dll": "3e74aa37e9e21debccfaf4aef24aa2a946854109ac066f78d8c1f984bc82b209",
+      "avfilter-12.dll": "4ec6eb2db944740c364d93b29d91c9137beb38d09e923f6ed14f31aa039851de",
+      "avformat-63.dll": "360e66109b2ce3f02d56cd940e625a6909304eea1f4d0fcbbbb2d40d74308ee0",
+      "avutil-61.dll": "9230e42b6b8e1fa20ec83af1eb4c4b2ae90b0c8d7c29093369250eed562372df",
+      "hdr-statistics.dll": "c2fbe31113d6bcd5707df038761b191099c423631ca59be810aac03a0abef13a",
+      "swresample-7.dll": "1f2a0bdca315f1a05fe398e7a0d97db8d0e34ba2a86ec59303bf32bbd9430123",
+      "swscale-10.dll": "af91db7f45644157469a110438a8c648314927ec83e334d4cacac3870d99fabe"
+    },
+    "surface": [
+      958,
+      539
+    ],
+    "observer": {
+      "capacity": 524288,
+      "buffer_bytes": 67108864,
+      "overwritten": 0,
+      "dropped": 0,
+      "append_sample_count": 1795,
+      "mean_sampled_append_us": 0.107,
+      "max_sampled_append_us": 2.1
+    },
+    "arms": {
+      "record": {
+        "fps": 59.52331426879435,
+        "wall_seconds": 60.09409999999404,
+        "max_gap_ms": 243.873,
+        "skips": 22
+      },
+      "control": {
+        "fps": 59.479136015117604,
+        "wall_seconds": 60.49180000001192,
+        "max_gap_ms": 51.9673,
+        "skips": 1
+      },
+      "independently_verified_controls": {
+        "record": {
+          "visible_foreground": true,
+          "ac_observed": true,
+          "exact_surface": true,
+          "shared_device_watchdog": true,
+          "exact_endpoints": true,
+          "zero_owned_survivors": true
+        },
+        "control": {
+          "visible_foreground": true,
+          "ac_observed": true,
+          "exact_surface": true,
+          "shared_device_watchdog": true,
+          "exact_endpoints": true,
+          "zero_owned_survivors": true
+        }
+      },
+      "record_minus_control": {
+        "fps": 0.04417825367674766,
+        "wall_seconds": -0.39770000001787764,
+        "max_gap_ms": 191.9057,
+        "skips": 21
+      },
+      "interpretation": "One matched observer comparison. Performance differences can include run-to-run variation."
+    },
+    "startup": {
+      "frames": [
+        8,
+        25
+      ],
+      "interval_ms": 243.8722,
+      "initial_reasons": [
+        "missing_successor",
+        "missing_successor",
+        "missing_successor"
+      ],
+      "first_floor_pts": 3072,
+      "time_base": [
+        1,
+        15360
+      ],
+      "longest_identified_submission_hold_ms": 53.06,
+      "allocator_us_for_that_send": 1.1,
+      "app_slice_peak": 13,
+      "array_capacity": 35
+    },
+    "historical_window_max_ms": 18.4964,
+    "wrapper_original_exit": {
+      "record": 1,
+      "control": 1
+    },
+    "corrected_evidence": "The original wrappers read ownership from the progress journal. Reanalysis checked both unmodified owned-process receipts in each arm.",
+    "unstarted_build_attempt": "First wrapper held the serial mutex while invoking a second owner. It did not launch a physical trial. The isolated retry completed."
+  },
+  "webview_lifecycle": {
+    "subscribed": {
+      "cycles": 24,
+      "renderer": [
+        {
+          "cycle": 1,
+          "processes": 1,
+          "handles": 445,
+          "threads": 39,
+          "private_commit_bytes": 250392576,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2789,
+            "jsEventListeners": 291
+          },
+          "heap": {
+            "usedSize": 4790252,
+            "totalSize": 7741440,
+            "embedderHeapUsedSize": 8507128,
+            "backingStorageSize": 2792742
+          },
+          "resource_timing_entries": {
+            "total": 257,
+            "media": 40,
+            "pcm": 2,
+            "api": 177,
+            "other": 38
+          },
+          "measurement_ms": 15.0
+        },
+        {
+          "cycle": 8,
+          "processes": 1,
+          "handles": 447,
+          "threads": 41,
+          "private_commit_bytes": 267976704,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2598,
+            "jsEventListeners": 290
+          },
+          "heap": {
+            "usedSize": 3727584,
+            "totalSize": 6692864,
+            "embedderHeapUsedSize": 6160808,
+            "backingStorageSize": 1238668
+          },
+          "resource_timing_entries": {
+            "total": 990,
+            "media": 40,
+            "pcm": 16,
+            "api": 896,
+            "other": 38
+          },
+          "measurement_ms": 0.0
+        },
+        {
+          "cycle": 16,
+          "processes": 1,
+          "handles": 453,
+          "threads": 42,
+          "private_commit_bytes": 309571584,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2606,
+            "jsEventListeners": 290
+          },
+          "heap": {
+            "usedSize": 3871128,
+            "totalSize": 5644288,
+            "embedderHeapUsedSize": 7084344,
+            "backingStorageSize": 779893
+          },
+          "resource_timing_entries": {
+            "total": 1828,
+            "media": 40,
+            "pcm": 32,
+            "api": 1718,
+            "other": 38
+          },
+          "measurement_ms": 16.0
+        },
+        {
+          "cycle": 24,
+          "processes": 1,
+          "handles": 453,
+          "threads": 42,
+          "private_commit_bytes": 359514112,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2577,
+            "jsEventListeners": 289
+          },
+          "heap": {
+            "usedSize": 3514980,
+            "totalSize": 6430720,
+            "embedderHeapUsedSize": 6105720,
+            "backingStorageSize": 2850189
+          },
+          "resource_timing_entries": {
+            "total": 2664,
+            "media": 40,
+            "pcm": 48,
+            "api": 2538,
+            "other": 38
+          },
+          "measurement_ms": 16.0
+        },
+        {
+          "cycle": "idle_end",
+          "processes": 1,
+          "handles": 453,
+          "threads": 42,
+          "private_commit_bytes": 346517504,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2591,
+            "jsEventListeners": 289
+          },
+          "heap": {
+            "usedSize": 3414412,
+            "totalSize": 4333568,
+            "embedderHeapUsedSize": 6328056,
+            "backingStorageSize": 240042
+          },
+          "resource_timing_entries": {
+            "total": 2684,
+            "media": 40,
+            "pcm": 48,
+            "api": 2558,
+            "other": 38
+          },
+          "measurement_ms": 15.0
+        }
+      ],
+      "drain_ms_range": [
+        297.0,
+        578.0
+      ],
+      "underruns": 0,
+      "owned_survivors": 0,
+      "runtime": "Edg/158.0.4370.45",
+      "wrapper": {
+        "mode": "subscribed",
+        "pywebview": "6.2.1",
+        "wrapper_source_sha256": "f3f9168ecb39f7447566112fd14c5ec55830eddf02053eafef0d86fac509a3a4",
+        "arm_source_sha256": "f3f9168ecb39f7447566112fd14c5ec55830eddf02053eafef0d86fac509a3a4",
+        "request_filter_preserved": true,
+        "desktop_source_sha256": "9c3a55babc59efc9c2bf979ba3b5f90f96ec169f0657c3e1d322a5981b5b9243"
+      }
+    },
+    "omitted": {
+      "cycles": 24,
+      "renderer": [
+        {
+          "cycle": 1,
+          "processes": 1,
+          "handles": 421,
+          "threads": 35,
+          "private_commit_bytes": 169709568,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2624,
+            "jsEventListeners": 290
+          },
+          "heap": {
+            "usedSize": 4536224,
+            "totalSize": 7217152,
+            "embedderHeapUsedSize": 7214784,
+            "backingStorageSize": 1983026
+          },
+          "resource_timing_entries": {
+            "total": 197,
+            "media": 6,
+            "pcm": 2,
+            "api": 151,
+            "other": 38
+          },
+          "measurement_ms": 31.0
+        },
+        {
+          "cycle": 8,
+          "processes": 1,
+          "handles": 446,
+          "threads": 40,
+          "private_commit_bytes": 203505664,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2631,
+            "jsEventListeners": 291
+          },
+          "heap": {
+            "usedSize": 3687188,
+            "totalSize": 6692864,
+            "embedderHeapUsedSize": 7449224,
+            "backingStorageSize": 2476233
+          },
+          "resource_timing_entries": {
+            "total": 908,
+            "media": 6,
+            "pcm": 16,
+            "api": 848,
+            "other": 38
+          },
+          "measurement_ms": 16.0
+        },
+        {
+          "cycle": 16,
+          "processes": 1,
+          "handles": 452,
+          "threads": 41,
+          "private_commit_bytes": 225734656,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2622,
+            "jsEventListeners": 290
+          },
+          "heap": {
+            "usedSize": 4097040,
+            "totalSize": 6430720,
+            "embedderHeapUsedSize": 7484304,
+            "backingStorageSize": 797713
+          },
+          "resource_timing_entries": {
+            "total": 1711,
+            "media": 6,
+            "pcm": 32,
+            "api": 1635,
+            "other": 38
+          },
+          "measurement_ms": 31.0
+        },
+        {
+          "cycle": 24,
+          "processes": 1,
+          "handles": 454,
+          "threads": 41,
+          "private_commit_bytes": 262529024,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2616,
+            "jsEventListeners": 290
+          },
+          "heap": {
+            "usedSize": 4017184,
+            "totalSize": 6692864,
+            "embedderHeapUsedSize": 7395144,
+            "backingStorageSize": 1334040
+          },
+          "resource_timing_entries": {
+            "total": 2550,
+            "media": 6,
+            "pcm": 48,
+            "api": 2458,
+            "other": 38
+          },
+          "measurement_ms": 31.0
+        },
+        {
+          "cycle": "idle_end",
+          "processes": 1,
+          "handles": 453,
+          "threads": 41,
+          "private_commit_bytes": 248455168,
+          "renderer_instances": [
+            1
+          ],
+          "dom": {
+            "documents": 1,
+            "nodes": 2590,
+            "jsEventListeners": 289
+          },
+          "heap": {
+            "usedSize": 3425164,
+            "totalSize": 4333568,
+            "embedderHeapUsedSize": 5288552,
+            "backingStorageSize": 240016
+          },
+          "resource_timing_entries": {
+            "total": 2570,
+            "media": 6,
+            "pcm": 48,
+            "api": 2478,
+            "other": 38
+          },
+          "measurement_ms": 31.0
+        }
+      ],
+      "drain_ms_range": [
+        313.0,
+        625.0
+      ],
+      "underruns": 0,
+      "owned_survivors": 0,
+      "runtime": "Edg/158.0.4370.45",
+      "wrapper": {
+        "mode": "omitted",
+        "pywebview": "6.2.1",
+        "wrapper_source_sha256": "f3f9168ecb39f7447566112fd14c5ec55830eddf02053eafef0d86fac509a3a4",
+        "arm_source_sha256": "e798db1cda154977b9562353fac71618ce758b215813692b012b7d5f58d79a12",
+        "request_filter_preserved": true,
+        "desktop_source_sha256": "9c3a55babc59efc9c2bf979ba3b5f90f96ec169f0657c3e1d322a5981b5b9243"
+      }
+    }
+  },
+  "integration": {
+    "worker": "488d2c6d4b2b8c310429487c294fc10dbc1a88cf5db6aaae0eb29e8063fd42a5",
+    "export_worker": "5943c707cd602df7d80c5276a7b6bb6f5ec915d6b7ba6f1e11a8eff5d78c65f8",
+    "commit_at_test": "8e78d10b0795115c9be845984343ae60c1bcf763",
+    "stages": [
+      {
+        "name": "export",
+        "exit": 0,
+        "seconds": 22.547,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "playback",
+        "exit": 0,
+        "seconds": 2.665,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "seconds": 9.033,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 15.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "limited-commit-recovery",
+        "exit": 0,
+        "seconds": 0.474,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "transport-and-ui",
+        "exit": 0,
+        "seconds": 0.388,
+        "roles_at_command_exit": [],
+        "drain_ms": 0.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "warp-export-device-loss",
+        "exit": 0,
+        "seconds": 9.983,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "native_source_rewind",
+        "exit": 0,
+        "seconds": 4.48,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      },
+      {
+        "name": "native_source_timebase",
+        "exit": 0,
+        "seconds": 0.975,
+        "roles_at_command_exit": [
+          "conhost.exe"
+        ],
+        "drain_ms": 31.0,
+        "children_at_cleanup": 0,
+        "survivors": 0
+      }
+    ]
+  }
+}
