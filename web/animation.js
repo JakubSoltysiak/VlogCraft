@@ -235,6 +235,7 @@ function motionPresetDialog(){
     const updates=[];
     let skipped=0;
     function visit(track){
+      if(track.role==='captions'){skipped+=track.clips.length;return;}
       for(const clip of track.clips){
         if(scope.value==='selection'&&!ids.has(clip.id))continue;
         if(track.locked||clip.locked){skipped++;continue;}

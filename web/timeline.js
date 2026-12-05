@@ -24,29 +24,32 @@ function zoomScrollOffset(anchor,oldZoom,newZoom,scroll,trackHeader){
   return Math.max(0,((scroll+anchor-trackHeader)/oldZoom)*newZoom+trackHeader-anchor);
 }
 
-function applySequenceDimensions(width,height){
+async function applySequenceDimensions(width,height){
   if(![width,height].every(n=>Number.isInteger(n)&&n>=16&&n<=16384&&n%2===0)){
     toast('Enter even dimensions between 16 and 16384 pixels.',true);
     return;
   }
   if(width===state.output.width && height===state.output.height)return;
+  const output={...state.output,width,height};
+  try{
+    if(hasModernText(state.tracks))await checkTextLayout(state.tracks,output);
+  }catch(error){toast(error.message,true);renderInspector();return;}
   stopPlayback();
   snapshot();
-  Object.assign(state.output,{width,height});
+  state.output=output;
   redraw();
   save();
 }
 
-let masteredMonitor=false,masteredHdrSource=false;
+let masteredMonitor=false,hdrMonitorSource=false,masteredHdrSource=false,accurateTextMonitor=false;
 function rebuildIndex(){
   masteredMonitor=typeof hasMastering==='function'&&hasMastering();
-  masteredHdrSource=false;
   laneIndex=new Map();sequenceEnd=0;
   programTracks=playbackTracks(state.tracks);
-  if(masteredMonitor){
-    const visible=new Set(programTracks.filter(t=>t.type==='video'&&!t.hidden).flatMap(t=>t.clips.map(c=>c.assetId)));
-    masteredHdrSource=state.assets.some(a=>visible.has(a.id)&&(a.hdr||['smpte2084','arib-std-b67'].includes(a.colorTransfer)));
-  }
+  accurateTextMonitor=visibleModernText(programTracks,state.output);
+  const visible=new Set(programTracks.filter(t=>t.type==='video'&&!t.hidden).flatMap(t=>t.clips.map(c=>c.assetId)));
+  hdrMonitorSource=state.assets.some(a=>visible.has(a.id)&&(a.hdr||['smpte2084','arib-std-b67'].includes(a.colorTransfer)));
+  masteredHdrSource=masteredMonitor&&hdrMonitorSource;
   for(const track of new Set([...state.tracks,...programTracks])){
     const clips=track.clips.slice().sort((a,b)=>a.position-b.position);
     const ends=[];let max=0;
@@ -75,7 +78,7 @@ function trackSettings(t){
   document.body.appendChild(dialog);const form=dialog.querySelector('form'),f=form.elements;
   f.name.value=t.name;f.color.value=t.color||(t.type==='audio'?'#ad95da':'#79b4de');f.height.value=t.height||67;
   f.gain.value=t.volume;f.solo.checked=!!t.solo;
-  state.tracks.forEach((track,i)=>{if(t.type===track.type)f.order.add(new Option((i+1)+' · '+track.name,String(i),false,track===t));});
+  state.tracks.forEach((track,i)=>{if(t.type===track.type&&track.role!=='captions')f.order.add(new Option((i+1)+' · '+track.name,String(i),false,track===t));});
   form.querySelector('.track-settings-cancel').onclick=()=>dialog.close();
   form.querySelector('.track-mastering').onclick=()=>{dialog.close();openTrackMastering(t.id);};
   form.onsubmit=e=>{

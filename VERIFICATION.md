@@ -1,5 +1,19 @@
 # VlogCraft Studio development qualification
 
+## December 5 installed titles and manual captions
+
+The separate development MSI passed the flat title/caption workflow on Windows build 26300 at 175% physical scaling. The offline suite passed **454/454 Python tests** in 190.831 s with the packaged D3D11 worker configured for WARP. All 76 JavaScript tests and 69 installed bundle checks passed. The development installer completed its isolated install/uninstall checks. The protected daily MSI retained SHA-256 `94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d`.
+
+| Evidence | Result |
+|---|---|
+| Installed SDR | 291 pictures at 30000/1001, 466,066 presented audio samples per channel, burn-in on/off audio identical. Worst sampled decoded picture agreement with Reference was 42.52 dB. Cache boundary, seek, edit, Undo and replay passed. |
+| Installed managed HDR10+ | 24/24 UHD60 Main10 PQ pictures and metadata records passed independent verification. Worst picture 65.36 dB, 19,200 audio samples per channel. Text appeared on precisely frames 0–11. The frozen job retained its cue and reused one accepted checkpoint after cancel/restart. |
+| Failures retained | Initial candidate regenerated the caption checkpoint after JSON round-trip. A new ordinary title could split unmastered audio and change PCM. Both failures reproduced on the initial application commit and passed after correction. |
+| Tested artifact | Application `d27950e86d35280e402af39ee73c6df4b605169a`. MSI SHA-256 `867dfd54fe682afdb66f11db400f2a0123fe380ce290f0f1a92c531ec63244c6`. |
+| Scope | Single flat lane, plain UTF-8 SRT/WebVTT, English/Polish, project-canvas SDR and admitted managed HDR paths. Native text, calibrated HDR display, overlapping or rich subtitle streams and automatic transcription remain open. Five corrected installed sessions recorded zero surviving owned processes. |
+
+[Authoring guide, supported routes, quality thresholds and reproduction](docs/TITLES_AND_CAPTIONS.md) · [Complete milestone and release roadmap](TODO.md).
+
 ## December 5 practical audio follow-up
 
 The accepted four-control scope on draft #29 remains in place. The practical candidate removed the reproduced frame-720 stall and preserved sample-exact audio through a 124.124-second sequence. The installed proxy window handoff and buffered transport tails keep digital monitoring partially qualified. [Audio guide, test methods and results](docs/AUDIO_MASTERING.md#practical-follow-up-on-a-two-minute-edit).

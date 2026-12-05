@@ -1,15 +1,18 @@
 """Alpha-bearing layers for the float32 linear Rec.2020 reference compositor."""
 from functools import lru_cache
 import hashlib
+from io import BytesIO
 import os
 from pathlib import Path
 import re
 import struct
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, __version__ as PILLOW_VERSION, features
 
 import animation
+from programme_dependencies import audio_source_identity
+from project_store import atomic_write
 
 
 FLOAT_ALPHA = 'gbrapf32le'
@@ -23,6 +26,8 @@ EXIF_ORIENTATION = {
 VIDEO_ORIENTATION = {0:'',90:'transpose=clock',180:'hflip,vflip',270:'transpose=cclock'}
 GEOMETRY = {'x':0,'y':0,'scale':1,'rotation':0}
 TITLE_FONTS = {'segoe':'segoeui.ttf','arial':'arial.ttf','georgia':'georgia.ttf'}
+TEXT_RENDERER = ('pillow-canvas-text-v1', PILLOW_VERSION, features.version('freetype2'),
+                 features.version('raqm'), features.version('harfbuzz'), features.version('fribidi'))
 
 # Linear RGB to XYZ relative to D65. ICC colorants are expressed in D50 PCS.
 D65 = np.array([.9504559271, 1., 1.0890577508])
@@ -182,7 +187,160 @@ def _photo_contract(path, size, modified, changed, inode):
         return w,h,EXIF_ORIENTATION[orientation],color
 
 
-def title_image(clip, width, height, folder):
+def canvas_text(clip):
+    return clip.get('kind') == 'title' and clip.get('textLayout') in ('title', 'caption')
+
+
+def title_font_path(name, *, required=False):
+    try:
+        if os.name == 'nt':
+            return (Path(os.environ['WINDIR'])/'Fonts'/TITLE_FONTS[name]).resolve(strict=True)
+        return Path(os.fsdecode(ImageFont.truetype('DejaVuSans.ttf', 15).path)).resolve(strict=True)
+    except (OSError, KeyError) as error:
+        if required:
+            family = {'segoe':'Segoe UI', 'arial':'Arial', 'georgia':'Georgia'}.get(name, name)
+            raise ValueError(f'The {family} text font is unavailable. Select an installed font.') from error
+        if os.name == 'nt':
+            raise
+        return None
+
+
+@lru_cache(maxsize=12)
+def _read_font(identity):
+    content = Path(identity[0]).read_bytes()
+    return content, hashlib.sha256(content).hexdigest()
+
+
+@lru_cache(maxsize=48)
+def _canvas_font(identity, size):
+    content, _ = _read_font(identity)
+    return ImageFont.truetype(BytesIO(content), size)
+
+
+def text_font_identity(clip):
+    name = clip.get('titleFont', 'segoe')
+    path = title_font_path(name, required=canvas_text(clip))
+    if path is None:
+        return None
+    identity = tuple(audio_source_identity(path))
+    if identity[1] is None:
+        raise ValueError('The selected text font is no longer available. Select an installed font.')
+    return identity
+
+
+def text_recipe(clip):
+    identity = text_font_identity(clip)
+    return {'renderer':list(TEXT_RENDERER), 'path':identity[0], 'sha256':_read_font(identity)[1]}
+
+
+def text_fonts_for(clips):
+    styles = {clip.get('titleFont','segoe'):clip for clip in clips if canvas_text(clip)}
+    return {name:text_recipe(clip) for name,clip in styles.items()}
+
+
+def project_text_fonts(state):
+    import sequences
+
+    tracks = sequences.playback({'tracks':state.get('tracks',[])})['tracks']
+    burnin = state.get('output',{}).get('captionBurnIn',True)
+    return text_fonts_for(clip for track in tracks if not track.get('hidden') for clip in track['clips']
+                          if burnin or clip.get('textLayout')!='caption')
+
+
+def _wrap_caption(text, box, maximum):
+    wrapped = []
+    for original in text.split('\n'):
+        line = ''
+        for word in re.split('( +)', original):
+            if not word or word.isspace():
+                line += word
+                continue
+            left, _, right, _ = box(word)
+            if right-left > maximum:
+                raise ValueError('A caption word is too wide for the canvas. Reduce the size or add a line break.')
+            left, _, right, _ = box(line+word)
+            if right-left > maximum:
+                if line.rstrip(' '):
+                    wrapped.append(line.rstrip(' '))
+                line = word
+            else:
+                line += word
+        wrapped.append(line.rstrip(' '))
+    return '\n'.join(wrapped)
+
+
+def _text_layout(clip, width, height, identity):
+    text = clip.get('text', '')
+    size = max(15, int(width*clip.get('fontScale', .048)))
+    font = _canvas_font(identity, size)
+    caption = clip['textLayout'] == 'caption'
+    spacing = max(1, round(size*.22)) if caption else 4
+    border = max(1, round(size*.24)) if caption else round(width*14/1920)
+    margin_x = round(width*(.08 if caption else .04))
+    margin_y = round(height*(.08 if caption else .04))
+    draw = ImageDraw.Draw(Image.new('L', (1, 1)))
+
+    def box(value):
+        return draw.multiline_textbbox((0, 0), value, font=font, align='center', spacing=spacing)
+
+    if caption:
+        text = _wrap_caption(text, box, width-2*(margin_x+border))
+    left, top, right, bottom = box(text)
+    tw, th = right-left, bottom-top
+    x = (width-tw)//2
+    y = (height-th)//2
+    if clip.get('titleAlign', 'center') == 'lower':
+        y = height-margin_y-th-border if caption else int(height*.78)
+    if (text and (x-border < margin_x or x+tw+border > width-margin_x or
+                  y-border < margin_y or y+th+border > height-margin_y)):
+        label = 'Caption' if caption else 'Title'
+        raise ValueError(f'{label} does not fit the canvas. Shorten the text, reduce the size or change placement.')
+    return text, font, spacing, border, (x-left, y-top), (x, y, x+tw, y+th)
+
+
+def validate_text_layout(clip, width, height):
+    """Validate authored text against the same font and canvas as the renderer."""
+    if canvas_text(clip):
+        _text_layout(clip, width, height, text_font_identity(clip))
+
+
+def _canvas_title_image(clip, width, height, folder, canvas_size, font_pins):
+    canvas_size = tuple(canvas_size or (width, height))
+    identity = text_font_identity(clip)
+    digest = _read_font(identity)[1]
+    if font_pins is not None:
+        expected = font_pins.get(clip.get('titleFont','segoe'))
+        if expected != {'renderer':list(TEXT_RENDERER), 'path':identity[0], 'sha256':digest}:
+            raise ValueError('The selected text font or renderer changed. Prepare the preview or export again.')
+    style = (clip.get('text', ''), clip['textLayout'], clip.get('fontScale', .048),
+             clip.get('titleAlign', 'center'), clip.get('color', 'white'), clip.get('captionBackground', True))
+    appearance = (TEXT_RENDERER, digest, canvas_size, width, height, style)
+    token = hashlib.sha256(repr(appearance).encode()).hexdigest()
+    path = Path(folder)/f'canvas-text-{token}.png'
+    if path.exists():
+        return path
+    text, font, spacing, border, origin, (left, top, right, bottom) = _text_layout(clip, *canvas_size, identity)
+    canvas = Image.new('RGBA', canvas_size)
+    if text:
+        if clip['textLayout'] == 'title' or clip.get('captionBackground', True):
+            alpha = 165 if clip['textLayout'] == 'caption' else 89
+            ImageDraw.Draw(canvas).rectangle((left-border, top-border, right+border, bottom+border),
+                                             fill=(0, 0, 0, alpha))
+        glyphs = Image.new('RGBA', canvas.size)
+        ImageDraw.Draw(glyphs).multiline_text(origin, text, font=font, align='center', spacing=spacing,
+                                              fill=clip.get('color', 'white'))
+        canvas.alpha_composite(glyphs)
+    if canvas.size != (width, height):
+        canvas = canvas.resize((width, height), Image.Resampling.LANCZOS)
+    packed = BytesIO()
+    canvas.save(packed, format='PNG')
+    atomic_write(path, packed.getvalue())
+    return path
+
+
+def title_image(clip, width, height, folder, *, canvas_size=None, font_pins=None):
+    if canvas_text(clip):
+        return _canvas_title_image(clip, width, height, folder, canvas_size, font_pins)
     text=clip.get('text','')
     size=max(15,int(width*clip.get('fontScale',.048)))
     appearance=(text,width,height,size,clip.get('titleAlign','center'),clip.get('color','white'),

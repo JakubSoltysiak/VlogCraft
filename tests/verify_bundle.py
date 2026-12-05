@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from webview_response_adapter import EDGE_MODULE, installed_edge_source
 
-MODULES=['app_version','server','export_scratch','render_engine','color_management','hdr_render','hdr_layers','hdr10plus_index','hdr10plus_export','hdr10plus_bitstream',
+MODULES=['app_version','server','captions','export_scratch','render_engine','color_management','hdr_render','hdr_layers','hdr10plus_index','hdr10plus_export','hdr10plus_bitstream',
          'hdr10plus_authoring','hdr10plus_fast','hdr10plus_master','native_project_plan','native_project_render',
          'native_project_verification','native_source_seek','export_jobs','checkpoint_export','windows_export_process','worker_process','proxy_clock',
          'mixed_project_delivery','mixed_export','export_raster_options','main10_quality','original_timeline_audio',

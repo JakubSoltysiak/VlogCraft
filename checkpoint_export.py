@@ -18,11 +18,11 @@ from types import CodeType
 
 import numpy
 import PIL
-from PIL import Image, ImageFont
+from PIL import Image
 
 from export_raster_options import constant_still_clip, hold_quantized_picture
 from export_scratch import create, lease, plain
-from hdr_layers import TITLE_FONTS
+from hdr_layers import TEXT_RENDERER, canvas_text, project_text_fonts, title_font_path
 from hdr10plus_bitstream import codec_configuration, conformance_issues, length_size, packet_records, sample_metadata
 from main10_quality import canonical_command, decode_command, main10_errors, quality_report, raw_stream, read_picture, read_raster_hashes
 from mixed_export import camera_clip, first_picture_is_idr
@@ -286,20 +286,15 @@ def slot_tracks(state, slot, transitions):
 
 
 def title_fonts(tracks_by_slot):
-    names = {clip.get('titleFont', 'segoe') for tracks in tracks_by_slot for track in tracks
-             for clip in track['clips'] if clip['kind'] == 'title'}
-    if not names:
-        return {}
-    if os.name == 'nt':
-        directory = Path(os.environ['WINDIR'])/'Fonts'
-        return {name: (directory/TITLE_FONTS[name]).resolve(strict=True) for name in names}
-    try:
-        # Match the font lookup in the managed title rasterizer. If it uses
-        # Pillow's built-in font, the pinned Pillow runtime supplies the bytes.
-        path = Path(os.fsdecode(ImageFont.truetype('DejaVuSans.ttf', 15).path)).resolve(strict=True)
-    except OSError:
-        return {}
-    return dict.fromkeys(names, path)
+    names = {}
+    for tracks in tracks_by_slot:
+        for track in tracks:
+            for clip in track['clips']:
+                if clip['kind'] == 'title':
+                    name = clip.get('titleFont', 'segoe')
+                    names[name] = names.get(name, False) or canvas_text(clip)
+    return {name: path for name, required in names.items()
+            if (path := title_font_path(name, required=required)) is not None}
 
 
 def slot_recipe(state, slot, tracks, pins, fonts, tools, native, grid, camera_route, x265_pool=2):
@@ -313,6 +308,8 @@ def slot_recipe(state, slot, tracks, pins, fonts, tools, native, grid, camera_ro
             'range': [slot.first, slot.last], 'output': {key: state['output'][key] for key in ENCODE_FIELDS},
             'tracks': tracks, 'fonts': {str(path): pins[str(path)] for path in sorted(font_paths)},
             'assets': dependency, 'tools': tools, 'native': native, 'camera_route': camera_route}
+    if any(canvas_text(clip) for track in tracks for clip in track['clips']):
+        recipe['text_renderer'] = list(TEXT_RENDERER)
     if x265_pool != 2:
         recipe['x265_pool'] = x265_pool
     return recipe
@@ -897,7 +894,7 @@ def audio_graph_scenes(state, first, last):
     """Derive the contributor list from the same clock and virtual clips as the PCM renderer."""
     assets = {asset['id']: asset for asset in state['assets']}
     virtual = timeline_transitions.audio_state(state, RATE)
-    for start, end in render_engine.frame_spans(state, RATE):
+    for start, end in render_engine.frame_spans(state, RATE, authored_text_cuts=False):
         if start >= last or end <= first:
             continue
         _, selected = render_engine.active_clips(virtual, float(start/RATE), float(end/RATE))
@@ -971,7 +968,12 @@ def open_resume(profile, job_id):
                 record['options']['checkpoint_export'] is True and
                 record['status']['status'] in {'error', 'cancelled', 'interrupted'} and
                 sha256(raw).hexdigest() == record['snapshot_sha256'], 'The checkpoint export snapshot is invalid')
-        return record, json.loads(raw)
+        snapshot = json.loads(raw)
+        stored_fonts = snapshot.pop('_textFonts', None)
+        if stored_fonts is not None:
+            require(project_text_fonts(snapshot) == stored_fonts,
+                    'The text font or renderer changed since this checkpoint job. Start a new export.')
+        return record, snapshot
     except (OSError, KeyError, TypeError) as error:
         raise ValueError('The checkpoint export job or its snapshot could not be read') from error
 
@@ -1074,6 +1076,8 @@ def export(state, destination, profile, runtime, *, cancelled, progress, publish
                         'slot_keys': [identity(recipe) for recipe in recipes], 'pcm_key': identity(audio_spec),
                         'assembly': module_pins(ASSEMBLY_MODULES),
                         'hdr10plus_author': pins[str(author_dll)] if author_dll else None}
+            if any(clip.get('textLayout') == 'caption' for track in picture['tracks'] for clip in track['clips']):
+                delivery['captionBurnIn'] = state['output'].get('captionBurnIn', True)
             if x265_pool != 2:
                 delivery['x265_pool'] = x265_pool
             destination_key = identity(str(destination))

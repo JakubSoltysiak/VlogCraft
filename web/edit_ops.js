@@ -44,7 +44,32 @@ function requireTimelineUnlocked(track,clip) {
   if(track.locked||clip?.locked)throw Error('The edit touches a locked clip or track');
 }
 
+function acceptsCaptionClip(track,clip) {
+  return (track.role==='captions')===(clip.textLayout==='caption');
+}
+
+function captionFrameRange(clip,fps) {
+  return [Math.round(clip.position*fps),Math.round((clip.position+(clip.end-clip.start)/clip.speed)*fps)];
+}
+
+const captionLaneLimit=10000;
+function requireCaptionLane(track,fps) {
+  if(track.role!=='captions')return;
+  if(track.clips.length>captionLaneLimit)throw Error('The caption lane can hold up to 10,000 cues.');
+  let previous=null;
+  const ranges=track.clips.map(clip=>captionFrameRange(clip,fps)).sort((a,b)=>a[0]-b[0]);
+  for(const [first,last] of ranges){
+    if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<0||last<=first)
+      throw Error('Each caption needs at least one sequence frame.');
+    if(previous!==null&&first<previous)
+      throw Error('Captions overlap at frame '+first+'. Choose a free range on the caption lane.');
+    previous=last;
+  }
+}
+
 function requireTimelineSource(clip,track,assets,removed) {
+  if(!acceptsCaptionClip(track,clip))
+    throw Error('Caption cues belong on the caption lane. Place other clips on a regular track.');
   if(clip.kind==='title'&&track.type==='video')return;
   const asset=assets.get(clip.assetId);
   if(!asset||asset.missing||removed?.has(clip.assetId))throw Error('Restore or relink the source media before editing here');
@@ -104,12 +129,14 @@ function captureTimelineClips(tracks,assetList,fps,ids,{cut=false,removed}={}) {
 function clipboardDestinations(tracks,clipboard,targetId) {
   const destinations=new Map();
   const singleTrack=clipboard.items.every(item=>item.trackId===clipboard.items[0].trackId);
-  for(const {trackId,trackType} of clipboard.items){
+  for(const {trackId,trackType,clip} of clipboard.items){
     if(destinations.has(trackId))continue;
     const id=singleTrack&&targetId?targetId:trackId;
     const track=tracks.find(t=>t.id===id);
     if(!track)throw Error(singleTrack?'Select a compatible destination track.':'Restore the original destination tracks for this multi-track selection.');
     if(track.type!==trackType)throw Error('Choose a destination track of the same type as the copied clips.');
+    if(!acceptsCaptionClip(track,clip))
+      throw Error('Choose the caption lane for caption cues or a regular track for other clips.');
     requireTimelineUnlocked(track);
     destinations.set(trackId,track);
   }
@@ -227,7 +254,8 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
         const tail=split(t,c,at,linkMap,true,nextId);
         tail.position=seconds(end);
         affected.add(tail.id);
-      }else c.position+=seconds(end-at);
+      }else if(t.role==='captions')c.position=seconds(first(c)+end-at);
+      else c.position+=seconds(end-at);
     }
     for(const {track,clip} of additions)track.clips.push(clip);
     for(const [track,affected] of changed)checkRippleTrack(track,affected);
@@ -256,12 +284,15 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
       else if(b>end)left(c,end);
       else track.clips.splice(track.clips.indexOf(c),1);
     }
-    track.clips.push(fresh);return {tracks:result,ids:[fresh.id]};
+    track.clips.push(fresh);
+    requireCaptionLane(track,fps);
+    return {tracks:result,ids:[fresh.id]};
   }
   function available(c,t){
     requireTimelineSource(c,t,assets,args.removed);
   }
   function checkRippleTrack(track, affected){
+    requireCaptionLane(track,fps);
     const clips=[...track.clips].sort((a,b)=>first(a)-first(b));
     let endOfAny=0,endOfChanged=0;
     for(const c of clips){
@@ -317,6 +348,12 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
       clip.id=clips.get(clip.id);
       const positionFrame=at+Math.round(item.offset*fps/clipboard.fps);
       clip.position=seconds(positionFrame);
+      if(clip.textLayout==='caption'){
+        const [first,last]=captionFrameRange(item.clip,clipboard.fps);
+        const endFrame=at+Math.round((item.offset+last-first)*fps/clipboard.fps);
+        if(endFrame<=positionFrame)throw Error('A caption becomes shorter than one frame at the current sequence rate.');
+        clip.end=seconds(endFrame-positionFrame);
+      }
       if(!Number.isSafeInteger(positionFrame)||clip.position>1e12)throw Error('Choose an earlier playhead position.');
       if(clip.linkId){
         if(!groups.has(clip.linkId))groups.set(clip.linkId,nextId());
@@ -342,6 +379,27 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
   const selected=selection.map(e=>e.clip.id);
   if(!selection.length)throw Error('Select a timeline clip');
   for(const {track,clip} of selection)unlocked(track,clip);
+  const captionTracks=new Set(selection.filter(({track})=>track.role==='captions').map(({track})=>track));
+  if(captionTracks.size){
+    const affected=new Set(selected);
+    if(selection.some(({clip})=>clip.kind==='sequence')||
+       entries.some(({clip})=>clip.captionFor&&(affected.has(clip.id)||affected.has(clip.captionFor))))
+      throw Error('Edit captions separately from nested sequences and clips with legacy caption associations.');
+    if(!['move','trimLeft','trimRight','split','roll','slide','delete','duplicate','rippleDelete'].includes(command))
+      throw Error('This command is unavailable for caption cues.');
+  }
+  if(command==='rippleDelete'){
+    if(selection.length!==1)throw Error('Ripple delete requires one independent clip on this track.');
+    const [{track,clip}]=selection;
+    const tail=last(clip),length=tail-first(clip);
+    const downstream=track.clips.filter(c=>c!==clip&&first(c)>=tail);
+    if(clip.linkId||downstream.some(c=>c.linkId))throw Error('Ripple delete requires independent clips on this track.');
+    if(downstream.some(c=>c.locked))throw Error('Unlock downstream clips before a ripple delete.');
+    track.clips=track.clips.filter(c=>c!==clip);
+    for(const c of downstream)c.position=seconds(first(c)-length);
+    requireCaptionLane(track,fps);
+    return {tracks:result,ids:[]};
+  }
   const idMap=new Map();
   const nextIds=[];
   const groupStart=Math.min(...selection.map(e=>first(e.clip)));
@@ -387,9 +445,10 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
       default:throw Error('Unknown timeline operation');
     }
   }
+  for(const track of captionTracks)requireCaptionLane(track,fps);
   return {tracks:result,ids:command==='delete'?[]:nextIds.length?nextIds:selected};
 }
 function interpolate(keys,fallback,time){
   return typeof curveValue==='function'?curveValue(keys,fallback,time):fallback;
 }
-if(typeof module!=='undefined')module.exports={editTimeline,captureTimelineClips,masteringEditGuard,masteringActive};
+if(typeof module!=='undefined')module.exports={editTimeline,captureTimelineClips,masteringEditGuard,masteringActive,captionFrameRange,requireCaptionLane,acceptsCaptionClip};

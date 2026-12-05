@@ -17,7 +17,8 @@ function captureClipboardSelection(ids,cut){
 function timelinePasteArgs(trackId){
   if(!timelineClipboard)throw Error(timelineClipboardEmpty);
   const selectedTrack=sel()?.track;
-  const compatible=selectedTrack?.type===timelineClipboard.items[0].trackType;
+  const first=timelineClipboard.items[0];
+  const compatible=selectedTrack?.type===first.trackType&&acceptsCaptionClip(selectedTrack,first.clip);
   return {
     clipboard:timelineClipboard,
     trackId:trackId||(compatible?selectedTrack.id:undefined),

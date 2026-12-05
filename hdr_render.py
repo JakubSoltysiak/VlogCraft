@@ -95,13 +95,16 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
   input_count+=1
   n=input_count
   a,source,orientation,(p,t,m,r,profile)=layer_contract(assets,c,w,h)
-  at=max(start,float(timing.frame_at(c['position'],fps)/fps));until=min(end,float(timing.frame_at(engine.clip_finish(c),fps)/fps));delay=at-start
+  at=max(start,float(timing.frame_at(c['position'],fps)/fps))
+  until=min(end,float(engine.clip_end_frame(c,fps,hdr_layers.canvas_text(c))/fps))
+  delay=at-start
   seek_at=at if camera_context is None else max(float(camera_context/fps),float(timing.frame_at(c['position'],fps)/fps))
   seek=float(c['start'])+max(0,seek_at-float(c['position']))*float(c.get('speed',1))
   if camera_seek is not None:
    seek=float(camera_seek)
   still=c.get('kind') in ('image','title')
-  path=hdr_layers.title_image(c,w,h,jobdir) if a is None else a['path']
+  path=(hdr_layers.title_image(c,w,h,jobdir,canvas_size=state.get('_textCanvas'),font_pins=state.get('_textFonts'))
+        if a is None else a['path'])
   cmd.append('-noautorotate');engine._media_input(cmd,path,'image' if still else 'video',seek,c.get('speed',1),end-start,fps,'video')
   transform=hdr_layers.uses_geometry(c)
   has_mask=c.get('mask','none')!='none'

@@ -96,9 +96,14 @@ function setupWorkspace(saved, shortcutOverrides) {
     document.querySelector('[data-tab="clip"]').click();
     const groups=[...document.querySelectorAll('.inspector-group')];
     const target=groups.find(n=>n.firstChild.textContent===section);
-    if(target){target.open=true;target.firstChild.focus();}
+    if(section==='timing'&&sel()?.clip.textLayout)$('graphicFirst')?.focus();
+    else if(target){target.open=true;target.firstChild.focus();}
     else document.querySelector('[data-tab="clip"]').focus();
   }
+  document.addEventListener('vlogcraft:clip-inspector',()=>{
+    if(!prefs.inspector){prefs.inspector=true;applyLayout();persist();}
+    if(insTab!=='clip')document.querySelector('[data-tab="clip"]').click();
+  });
   const action=(key,label,run,why)=>({key,label,run,why});
   const click=(id,label,why)=>action(id,label,()=>$(id).click(),why);
   const native=(id,label,why)=>({id,key:id,label,run:()=>$(id).click(),why});
@@ -108,7 +113,9 @@ function setupWorkspace(saved, shortcutOverrides) {
   const placement=label=>action(label.startsWith('Overwrite')?'sourceOverwrite':'sourceInsert',label,()=>{sourceMonitor(asset());if($('sourcePlacement'))$('sourcePlacement').value=label.startsWith('Overwrite')?'overwrite':'insert';},sourceReason);
   const clearSelection=()=>{librarySelection.clear();syncLibrarySelection();select(null);};
   const monitorItems=[choice('playbackEngine','Playback engine'),native('referenceButton','Reference frame'),choice('previewSource','Preview media'),choice('scopeChoice','Paused scopes')];
-  const tracks=[native('addVideoTrack','Add video track'),native('addAudioTrack','Add audio track'),native('addTitle','Insert title')];
+  const tracks=[native('addVideoTrack','Add video track'),native('addAudioTrack','Add audio track'),native('addTitle','Insert title',titleTrackReason),
+    action('addLowerThird','Insert lower third',()=>void addTitle('lower'),titleTrackReason),
+    action('addCaption','Add caption at playhead',()=>void addCaption(),addCaptionReason)];
   const menus={
     File:[desk('new','New project…'),desk('open','Open project…'),action('save','Save project',()=>flushSave()),desk('save-as','Save as…'),
       click('projectMenu','Project switcher…',desktop),click('linkBtn','Link media…'),click('dropBtn','Copy media into project…'),click('exportBtn','Export…')],
@@ -123,7 +130,14 @@ function setupWorkspace(saved, shortcutOverrides) {
       placement('Insert from source…'),placement('Overwrite from source…'),...tracks,choice('timelineFollow','Follow playhead'),
       click('playBtn','Play / pause'),click('jumpStart','Go to start'),click('stepBack','Previous frame'),click('stepForward','Next frame'),
       action('addMarker','Add timeline marker',()=>addTimelineMarker()),action('previousMarker','Previous marker',()=>previousTimelineMarker()),
-      action('nextMarker','Next marker',()=>nextTimelineMarker()),action('markerList','Timeline markers…',()=>openTimelineMarkers())],
+      action('nextMarker','Next marker',()=>nextTimelineMarker()),action('markerList','Timeline markers…',()=>openTimelineMarkers()),
+      action('captionList','Caption list…',openCaptionList),
+      action('captionPrevious','Previous caption',()=>navigateCaption(-1),()=>captionNavigationReason(-1)),
+      action('captionNext','Next caption',()=>navigateCaption(1),()=>captionNavigationReason(1)),
+      action('captionLaneStyle','Caption lane style…',openCaptionStyle,captionStyleReason),
+      action('captionImport','Import subtitles…',()=>void importCaptions(),()=>subtitleFileReason()),
+      action('captionExportSrt','Export SRT sidecar…',()=>void exportCaptions('srt'),()=>subtitleFileReason(true)),
+      action('captionExportVtt','Export WebVTT sidecar…',()=>void exportCaptions('vtt'),()=>subtitleFileReason(true))],
     Clip:[action('clipProperties','Clip properties',()=>inspect('timing'),single),action('sourceMonitor','Source monitor…',()=>sourceMonitor(asset()),sourceReason),
       action('clipTiming','Trim and source timing',()=>inspect('timing'),single),native('motionPresetsBtn','Motion presets…'),native('boundaryBtn','Transitions…'),
       action('clipTransform','Transform and effects',()=>inspect('composition'),()=>single()||(clip()?.track.type==='video'?'':'Select a picture clip')),

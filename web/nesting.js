@@ -37,6 +37,8 @@ function nestEdit(tracks,ids,op,fps,makeId){
     host.clips=host.clips.filter(c=>c!==clip);all.splice(at,host.clips.length?0:1,...children);
     return {tracks:all,ids:newIds};
   }
+  if(rows.some(t=>t.role==='captions'))
+    throw Error('Caption cues stay in the top-level caption lane. Deselect them before nesting.');
   const begin=Math.min(...picked.map(c=>frame(c.position))),end=Math.max(...picked.map(c=>frame(c.position+(c.end-c.start)/c.speed)));
   const at=all.indexOf(rows[0]),bottom=all.indexOf(rows.at(-1));
   if(all.slice(at,bottom+1).some(t=>t.type==='video'&&t.clips.some(c=>!chosen(c)&&frame(c.position)<end&&frame(c.position+(c.end-c.start)/c.speed)>begin)))

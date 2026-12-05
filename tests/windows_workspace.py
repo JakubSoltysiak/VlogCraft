@@ -114,6 +114,8 @@ def verify_workspace(page, results):
     command('Edit','Undo')
     for label,key in [('Add video track','video'),('Add audio track','audio'),('Insert title','title')]:
         command('Timeline',label)
+        if key=='title':
+            page.wait_for_function("sel()?.clip.textLayout==='title'")
         assert page.evaluate("JSON.stringify(state.tracks)")!=prior
         assert page.evaluate("k=>k==='title'?sel().clip.kind==='title':state.tracks.some(t=>t.type===k)",key)
         page.click('#undoBtn')

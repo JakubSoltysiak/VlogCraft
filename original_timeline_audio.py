@@ -40,7 +40,7 @@ def render_pcm(state, first, last, target, work, runner, cancelled):
     """Slice after mixing each original scene, preserving the input/filter history."""
     flat = sequences.playback(state)
     rate = timing.rate(flat['output']['fps'])
-    scenes = render_engine.frame_spans(flat, rate)
+    scenes = render_engine.frame_spans(flat, rate, authored_text_cuts=False)
     if not scenes or not scenes[0][0] <= first < last <= scenes[-1][1]:
         raise ValueError("Select a valid interval on the original audio timeline")
     if target.exists():

@@ -119,6 +119,13 @@ function sizeMonitor(){
 }
 async function openExport(){
   openModal('exportModal');
+  $('captionExportRow').hidden=!captionLane()?.clips.length;
+  $('captionBurnIn').checked=captionBurnIn();
+  $('captionBurnIn').onchange=event=>setCaptionBurnIn(event.target.checked);
+  for(const [id,format] of [['exportCaptionSrt','srt'],['exportCaptionVtt','vtt']]){
+    $(id).disabled=!state.desktop;
+    $(id).onclick=()=>void exportCaptions(format);
+  }
   $('exportWorkflow').value='render';
   $('nativeProjectExport').hidden=true;
   $('useNativeProjectExport').checked=false;

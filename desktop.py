@@ -141,6 +141,17 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
             return {'paths':list(select_media())}
         return projects.command(data)
 
+    def choose_subtitle(fmt):
+        if fmt:
+            files = window.create_file_dialog(webview.FileDialog.SAVE, directory=str(project.parent),
+                                              save_filename=project.stem+'.'+fmt,
+                                              file_types=(fmt.upper()+' (*.'+fmt+')',))
+        else:
+            files = window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=False,
+                                              file_types=('Subtitle files (*.srt;*.vtt)',))
+        return files[0] if files else None
+
+    server.choose_subtitle = choose_subtitle
     server.choose_files = select_media
     server.choose_save_path = choose_export
     runtime = BUNDLE / 'engine/native'

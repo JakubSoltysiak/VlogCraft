@@ -376,8 +376,10 @@ def repair_gop(state,program,work,index,static,native,cancelled):
     if not all(part.is_file() for part in parts):
         raise NativeFailure("The original segment set is incomplete")
     start,end=segments[index]
-    render_engine.render_range(flat,start,end,parts[index],render_work,runner=native.run)
-    render_engine.finish_segments(flat,static,render_work,segments,parts,cancelled=cancelled,runner=native.run)
+    picture_only=(render_work/'programme.wav').is_file()
+    render_engine.render_range(flat,start,end,parts[index],render_work,runner=native.run,picture_only=picture_only)
+    render_engine.finish_segments(flat,static,render_work,segments,parts,cancelled=cancelled,runner=native.run,
+                                  separate_pcm=picture_only and not render_engine.mastered_clock(flat))
 
 
 def export_native(state,destination,reference,executable,runtime,*,authoring=None,timeout=240,

@@ -20,7 +20,7 @@ async function recoveryDecodeHistory(history){
 }
 function recoveryCheckpoint(changed=false){
  if(!state?.desktop||!window.pywebview?.api?.checkpoint)return;
- const ui={playhead,zoom,selectedId,selectedAssetId,insTab,snap,useProxies,engine:$('playbackEngine').value,resolution:$('programResolution').value,source:$('previewSource').value};
+ const ui={playhead,zoom,selectedId,selectedAssetId,insTab,snap,useProxies,engine:$('playbackEngine').value,automaticComposited,resolution:$('programResolution').value,source:$('previewSource').value};
  const previous=recoveryPending;
  // Capture immutable data before asynchronous compression; UI-only changes
  // must not discard an unsent draft/history snapshot.
@@ -77,7 +77,10 @@ async function recoveryInitialize(){
   if(Array.isArray(history.undo))undoStack=history.undo.slice(-80);
   if(Array.isArray(history.redo))redoStack=history.redo.slice(-80);
   if([...$('programResolution').options].some(o=>o.value===ui.resolution))$('programResolution').value=ui.resolution;
-  if([...$('playbackEngine').options].some(o=>o.value===ui.engine&&!o.disabled))$('playbackEngine').value=ui.engine;
+  if([...$('playbackEngine').options].some(o=>o.value===ui.engine&&!o.disabled)){
+   $('playbackEngine').value=ui.engine;
+   automaticComposited=ui.automaticComposited===true;
+  }
   redraw();playhead=clamp(Number(ui.playhead)||0,0,Math.max(duration(),state.markers?.length?timelineMarkerEnd():0));nativeQualityOptions();positionPlayhead();syncPreview(true);
  }
  // The HTTP project can load before WebView2 has injected the checkpoint API.

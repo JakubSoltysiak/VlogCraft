@@ -28,7 +28,7 @@ def preflight(state, require_mastering=True):
     if require_mastering and not contract.get('mastering'):
         raise ValueError('Enter the known mastering-display gamut, black level and peak in Advanced color settings')
     duration = render_engine.sequence_duration(state)
-    video,_ = render_engine.active_clips(state,0,duration)
+    video,_ = render_engine.active_clips(state,0,duration,include_unburned=True)
     if not video:
         raise ValueError('This HDR delivery requires a visible video clip')
     assets = {asset['id']:asset for asset in state['assets']}
