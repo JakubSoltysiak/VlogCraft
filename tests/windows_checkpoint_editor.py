@@ -203,7 +203,7 @@ def checkpoint_control(page, target, first, last):
     return submitted.value.json()['jobId']
 
 
-def exercise_mastering(exe, results):
+def exercise_mastering(exe, results, *, cancel_during_audio=False):
     """Use installed controls, a new process and independent audio/picture meters."""
     from hdr10plus_export import probe_streams
     import mastering_dsp
@@ -237,11 +237,13 @@ def exercise_mastering(exe, results):
             while time.monotonic()<deadline:
                 progress=page.evaluate("request('jobs').then(j=>j.export)")
                 assert progress['status']=='rendering', progress
-                if progress.get('segment')==2:
+                ready = (progress.get('stage') == 'checkpoint-audio' if cancel_during_audio
+                         else progress.get('segment') == 2)
+                if ready:
                     break
-                time.sleep(.1)
+                time.sleep(.02 if cancel_during_audio else .1)
             else:
-                raise TimeoutError('No verified first picture checkpoint before cancellation')
+                raise TimeoutError('The selected cancellation stage was never observed')
             record_cancel_control(page, results/'cancel-control.jsonl', progress['stage'], progress['segment'])
             with page.expect_response(lambda response: response.url.endswith('/api/job/cancel')) as requested:
                 page.click('#cancelRender')
@@ -269,7 +271,7 @@ def exercise_mastering(exe, results):
                 wait_for(lambda: window(other))
                 outcome = wait_until_done(page, timeout=360)
                 assert outcome['status'] == 'done' and outcome['jobId'] == resumed_job, outcome
-                assert outcome['reusedCheckpoints'] >= 1, outcome
+                assert outcome['reusedCheckpoints'] >= (2 if cancel_during_audio else 1), outcome
                 assert outcome['verifiedFrames'] == last and outcome['verifiedAudioSamples'] == count, outcome
                 assert outcome['masteringMeasurement']['ceilingDbtp'] == -1, outcome
                 assert not errors, errors
@@ -315,7 +317,8 @@ def exercise_mastering(exe, results):
            'independent_hdr10plus_metadata_count': picture['hdr10plus_metadata_matches_decoded'],
            'matched_decoded_pcm_sha256': decoded['hdr10plus']['decoded_pcm_sha256'],
            'reused_picture_checkpoints': outcome['reusedCheckpoints'], 'frozen_after_edit_and_switch': True,
-           'cancelled_before_publication': True, 'owned_survivors': 0, 'original_sources_unchanged': True,
+           'cancelled_before_publication': True, 'cancel_requested_stage': progress['stage'],
+           'owned_survivors': 0, 'original_sources_unchanged': True,
            'hdr10plus_sha256': digest(hdr).hex(), 'sdr_sha256': digest(sdr).hex()}
     (results/'audio-delivery.json').write_text(json.dumps(row, indent=2)+'\n', encoding='utf-8')
     print(json.dumps(row))
@@ -330,10 +333,14 @@ if __name__ == '__main__':
     parser.add_argument('--raster-overlap', action='store_true')
     parser.add_argument('--audio-mastering', action='store_true',
                         help='Generate matched mastered HDR10+ and SDR deliveries, including cancel and resume')
+    parser.add_argument('--cancel-during-audio', action='store_true',
+                        help='Cancel while the continuous original-timeline audio is being prepared')
     args = parser.parse_args()
+    if args.cancel_during_audio and not args.audio_mastering:
+        parser.error('--cancel-during-audio requires --audio-mastering')
     if args.audio_mastering:
         if args.camera_repair_project or args.raster_overlap or args.x265_pool != 2:
             parser.error('Choose the generated audio-mastering fixture or the existing checkpoint options')
-        exercise_mastering(args.exe, args.results)
+        exercise_mastering(args.exe, args.results, cancel_during_audio=args.cancel_during_audio)
     else:
         exercise(args.exe, args.results, args.camera_repair_project, args.x265_pool, args.raster_overlap)
