@@ -34,6 +34,7 @@ from app_version import VERSION
 import export_jobs
 import export_scratch
 import editor_preferences
+import captions
 import project_store
 import animation
 import timing
@@ -344,6 +345,15 @@ def validate_state(d, base=None, *, _nested=False):
         out={'id':tid,'type':t['type'],'name':str(t.get('name','Track'))[:90],
              'muted':bool(t.get('muted',False)),'hidden':bool(t.get('hidden',False)),
              'locked':bool(t.get('locked',False)), 'volume':_number(t.get('volume',1),'Track volume',0,3),'clips':[]}
+        caption_lane = t.get('role') == 'captions'
+        if caption_lane:
+            if _nested or t['type'] != 'video' or any(track.get('role') == 'captions' for track in new):
+                raise ValueError('Use one flat video caption lane per project')
+            if t.get('solo'):
+                raise ValueError('Caption lanes do not participate in audio solo')
+            out['role'] = 'captions'
+            if 'captionStyle' in t:
+                out['captionStyle'] = captions.style(t['captionStyle'])
         out['solo']=bool(t.get('solo',False))
         out['height']=int(_number(t.get('height',67),'Track height',42,150))
         color=t.get('color','#ad95da' if t['type']=='audio' else '#79b4de')
@@ -359,6 +369,13 @@ def validate_state(d, base=None, *, _nested=False):
             if not re.fullmatch(r'[a-zA-Z0-9_-]{1,64}',cid) or cid in clipids:raise ValueError('Duplicate clip ID')
             clipids.add(cid)
             kind=src.get('kind');asset=assets.get(src.get('assetId'))
+            layout = src.get('textLayout')
+            if layout is not None and (layout not in ('caption','title') or kind != 'title'):
+                raise ValueError('Invalid text layout')
+            if (layout == 'caption') != caption_lane:
+                raise ValueError('Independent captions belong on the caption lane; other clips require another track')
+            if layout and (src.get('captionFor') or (caption_lane and (src.get('linkId') or src.get('speed',1) != 1))):
+                raise ValueError('Independent text cannot be attached to a legacy caption or retimed caption source')
             if kind=='sequence':
                 if t['type']!='video':raise ValueError('Place nested sequences on a video track')
                 if 'mastering' in src:
@@ -437,7 +454,9 @@ def validate_state(d, base=None, *, _nested=False):
                 font=src.get('titleFont','segoe')
                 if not isinstance(font,str) or font not in TITLE_FONTS:raise ValueError('Unsupported title font')
                 if font!='segoe':c['titleFont']=font
-                c.update(text=str(src.get('text','Title'))[:250],
+                if layout:
+                    c.update(textLayout=layout, **captions.style(src, clip=True))
+                c.update(text=captions.text_value(src.get('text','Title'), caption_lane),
                          color=src.get('color','white') if src.get('color','white') in ('white','yellow','cyan','black','#ffffff','#f5ce8a','#a6ffdf') else 'white',
                          titleAlign=src.get('titleAlign','center') if src.get('titleAlign') in ('center','lower') else 'center',
                          fontScale=_number(src.get('fontScale',.048),'Title size',.01,.15))
@@ -460,6 +479,26 @@ def validate_state(d, base=None, *, _nested=False):
     if encoder not in encoders.NAMES:raise ValueError('Unknown video encoder')
     result['output']={'width':w,'height':h,'fps':fps,'crf':crf,'preset':preset,'encoder':encoder,
                       'bitrate':_number(output.get('bitrate',0),'Video bitrate',0,2000)}
+    if 'captionBurnIn' in output:
+        if type(output['captionBurnIn']) is not bool:
+            raise ValueError('Caption burn-in must be on or off')
+        result['output']['captionBurnIn'] = output['captionBurnIn']
+    for track in new:
+        spans = []
+        for clip in track['clips']:
+            if not clip.get('textLayout'):
+                continue
+            from hdr_layers import validate_text_layout
+            rate = timing.rate(fps)
+            first = timing.frame_at(clip['position'], rate)
+            length = timing.frame_at(clip['end'], rate)
+            if length < 1:
+                raise ValueError('A text clip must occupy at least one sequence frame')
+            clip.update(position=float(first / rate), end=float(length / rate))
+            validate_text_layout(clip, w, h)
+            if track.get('role') == 'captions':
+                spans.append(dict(first=first,last=first+length))
+        captions.ordered(spans)
     if 'mastering' in output:
         checked = mastering_settings.validated_settings(output['mastering'], 'master')
         if checked:
@@ -530,6 +569,19 @@ def validate_document(document):
 
 STATE,RECOVERED=project_store.load(PROJECT,validate_document)
 if STATE is None:STATE=default_state()
+
+def choose_subtitle(fmt):
+    from tkinter import Tk, filedialog
+    root = Tk()
+    root.withdraw()
+    try:
+        if fmt:
+            return filedialog.asksaveasfilename(parent=root, defaultextension='.'+fmt,
+                                                filetypes=[(fmt.upper(), '*.'+fmt)])
+        return filedialog.askopenfilename(parent=root, filetypes=[('Subtitles', '*.srt *.vtt')])
+    finally:
+        root.destroy()
+
 
 def choose_files():
     if os.name=='nt':
@@ -1422,7 +1474,7 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/' or path=='/index.html':return self.file_response(WEB/'index.html','text/html; charset=utf-8')
             if path in ('/branding/vlogcraft-approved.ico',*(f'/branding/vlogcraft-{n}.png' for n in (16,24,32,48,64,128,256))):
                 return self.file_response(WEB/path.lstrip('/'))
-            if path in ('/app.js','/color.js','/workspace.js','/shortcuts.js','/markers.js','/markers.css','/clip_clipboard.js','/workspace.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
+            if path in ('/app.js','/captions.js','/color.js','/workspace.js','/shortcuts.js','/markers.js','/markers.css','/clip_clipboard.js','/workspace.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
                 return self.file_response(WEB/path.lstrip('/'))
             return self.json_response({'error':'Not found'},404)
         except (BrokenPipeError,ConnectionAbortedError,ConnectionResetError):return
@@ -1590,6 +1642,7 @@ class Handler(BaseHTTPRequestHandler):
                 total=timing.frame_at(engine.sequence_duration(snap),fps)
                 if frame>=total:raise ValueError('Seek inside the sequence')
                 out=snap['output'];scale=min(1,960/max(out['width'],out['height']))
+                snap['_textCanvas'] = (out['width'], out['height'])
                 out.update(width=max(2,round(out['width']*scale/2)*2),height=max(2,round(out['height']*scale/2)*2))
                 with tempfile.TemporaryDirectory(prefix='monitor-',dir=WORK) as directory:
                     jobdir=Path(directory);dest=jobdir/'program.png'
@@ -1682,6 +1735,31 @@ class Handler(BaseHTTPRequestHandler):
                     save_state(s)
                     if DESKTOP_RECOVERY:DESKTOP_RECOVERY.model.note_saved(int(data.get('_desktopEpoch',0)),int(data.get('_editRevision',0)))
                     return self.json_response(client_state())
+            if path=='/api/captions/check':
+                with LOCK:
+                    validate_state(data)
+                return self.json_response({'ok': True})
+            if path in ('/api/captions/import', '/api/captions/export'):
+                with LOCK:
+                    snap = deepcopy(STATE)
+                fps = snap['output']['fps']
+                if path.endswith('/import'):
+                    choice = choose_subtitle(None)
+                    if not choice:
+                        return self.json_response({'cancelled': True})
+                    source = Path(choice)
+                    fmt = source.suffix.lower().lstrip('.')
+                    with source.open('rb') as handle:
+                        cues = captions.parse(handle.read(captions.MAX_BYTES + 1), fmt, fps)
+                    return self.json_response({'cues': cues, 'format': fmt})
+                fmt = data.get('format')
+                clips = next((t['clips'] for t in snap['tracks'] if t.get('role')=='captions'), [])
+                payload = captions.serialize(clips, fps, fmt)
+                choice = choose_subtitle(fmt)
+                if not choice:
+                    return self.json_response({'cancelled': True})
+                captions.publish(choice, fmt, payload, [PROJECT, *(asset['path'] for asset in snap['assets'])])
+                return self.json_response({'count': len(clips), 'format': fmt})
             if path=='/api/title':return self.json_response({'clip':default_title()})
             if path=='/api/proxy':
                 aid=str(data.get('assetId',''))

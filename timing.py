@@ -49,7 +49,8 @@ def encode(state):
     fps=rate(doc['output']['fps'])
     assets={a['id']:a for a in doc['assets']}
     for clip in sequences.clips(doc['tracks']):
-        base=base_for(assets.get(clip.get('assetId')))
+        base = (1 / fps if clip.get('textLayout') in ('title', 'caption')
+                else base_for(assets.get(clip.get('assetId'))))
         clip['timing']={'positionFrame':frame_at(clip['position'],fps),'sourceTimeBase':str(base),
                         'inTick':nearest(rational(clip['start'])/base),'outTick':nearest(rational(clip['end'])/base)}
     return doc
