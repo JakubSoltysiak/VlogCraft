@@ -63,7 +63,8 @@ def run(exe,results):
     clip.update(text='Project switching',end=8)
     state['tracks'][0]['clips']=[clip]
     owner.write_text(json.dumps(timing.encode(state)),encoding='utf8')
-    target.write_bytes(owner.read_bytes())
+    state['markers']=[dict(id='other-marker',label='Other project only',positionTick=120000)]
+    target.write_text(json.dumps(timing.encode(state)),encoding='utf8')
     pref=results/'prefs'
     os.environ['VLOGCRAFT_PREFERENCES_DIR']=str(pref)
     history=ProjectHistory(pref)
@@ -109,12 +110,18 @@ def run(exe,results):
             assert page.locator('.project-row').count()==1
             page.keyboard.press('Escape')
             report.append('current, search and pin')
+            page.locator('[data-clip]').first.click()
+            page.locator('#timelineScroller').focus()
+            page.keyboard.press('Control+c')
+            assert page.evaluate("clipboardReason('paste')")==''
             # Start an actual encode and gate switching on its observed running state.
             page.evaluate("p=>request('export','POST',{path:p})",str(dest))
             assert page.evaluate("request('jobs').then(j=>j.export.status)")=='rendering'
             menu()
             page.get_by_role('button',name='Open Other',exact=True).click()
             wait_for(lambda:window(target))
+            page.wait_for_function("clipboardReason('paste').includes('switching projects')")
+            assert page.evaluate('state.markers')==[]
             wait_for(lambda:page.evaluate("request('jobs').then(j=>j.export.status)")=='done')
             assert dest.is_file(), 'Export reported completion before publication'
             frames=int(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-count_frames',
@@ -181,6 +188,14 @@ def run(exe,results):
         assert all(p.is_file() for p in (owner,moved,new,duplicate))
         assert not errors,errors
         report.append('restart, unpin, remove and clear confirmation')
+    with session(exe,results/'other-markers',offline=True,project_path=moved) as (page,_,__,errors):
+        page.click('#menuTimeline')
+        page.get_by_role('menuitem',name='Timeline markers…',exact=True).click()
+        assert page.locator('#timelineMarkerList li').count()==1
+        assert 'Other project only' in page.inner_text('#timelineMarkerList')
+        page.keyboard.press('Escape')
+        assert page.evaluate("!!clipboardReason('paste')") and not errors
+        report.append('independent markers and empty clip clipboard in the reopened second project')
     (results/'project-switcher.json').write_text(json.dumps(report,indent=2))
 
 

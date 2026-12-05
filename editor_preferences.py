@@ -1,15 +1,20 @@
 """Editor preferences live apart from the timeline and portable project file."""
 import json
+import re
 
 from project_store import atomic_write
 
 
-DEFAULTS = {'autoAppendMedia': True, 'libraryView': 'grid', 'workspace': {}}
+DEFAULTS = {'autoAppendMedia': True, 'libraryView': 'grid', 'workspace': {}, 'shortcuts': {}}
 
 
 def valid(key, value):
     if key == 'autoAppendMedia':
         return type(value) is bool
+    if key == 'shortcuts':
+        return isinstance(value, dict) and len(value) <= 256 and all(
+            isinstance(command, str) and re.fullmatch(r'[A-Za-z][A-Za-z0-9-]{0,63}', command)
+            and isinstance(binding, str) and len(binding) <= 40 for command, binding in value.items())
     if key == 'workspace':
         if not isinstance(value, dict) or value.get('preset') not in ('Edit', 'Color', 'Audio', 'Export'):
             return False

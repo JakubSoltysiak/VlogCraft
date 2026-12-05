@@ -80,6 +80,7 @@ function setupProjectSwitcher() {
         if(choice==='save')await flushSave();
       }
       const result=await desktop('open-prepared',{ticket:prepared.ticket});
+      if(result.opened)invalidateTimelineClipboard();
       if(result.opened && choice==='discard'){
         const published=await request('state');
         state=published;undoStack=acknowledgedUndo.slice();redoStack=acknowledgedRedo.slice();

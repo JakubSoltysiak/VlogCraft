@@ -34,8 +34,21 @@ function save(){modified++;recoveryCheckpoint(true);setSaveStatus('UNSAVED CHANG
 async function flushSave(){clearTimeout(saveTimer);saveTimer=null;let s=structuredClone(state);if(s){delete s.luts;delete s.assets;}const savedUndo=undoStack.slice(),savedRedo=redoStack.slice();let rev=modified;if(s){s._desktopEpoch=recoveryEpoch;s._editRevision=rev;}
  const next=saveInFlight.catch(()=>{}).then(async()=>{if(!state)return;const saved=await request('state','POST',s);acknowledgedUndo=savedUndo;acknowledgedRedo=savedRedo;persisted=Math.max(rev,persisted);if(persisted>=modified)setSaveStatus('ALL CHANGES SAVED');return saved;});
  saveInFlight=next;try{await next;}catch(e){setSaveStatus('SAVE ERROR');toast('Could not save: '+e.message,true);}return next;}
-function snapshot(){invalidateRendered();undoStack.push(structuredClone({tracks:state.tracks,name:state.name,output:state.output}));if(undoStack.length>80)undoStack.shift();redoStack=[];}
-function restoreHistory(from,to){if(!from.length)return;invalidateRendered();to.push(structuredClone({tracks:state.tracks,name:state.name,output:state.output}));const s=from.pop();state.tracks=s.tracks;state.name=s.name;state.output=s.output;selectedId=null;playhead=Math.min(playhead,duration());redraw();save();}
+function editHistoryEntry(markerOnly=false){
+ return structuredClone(markerOnly?{markers:state.markers,markerOnly:true}:projectEditState(state));
+}
+function snapshot({markerOnly=false}={}){
+ if(!markerOnly)invalidateRendered();
+ undoStack.push(editHistoryEntry(markerOnly));if(undoStack.length>80)undoStack.shift();redoStack=[];
+}
+function restoreHistory(from,to){
+ if(!from.length)return;
+ const s=from.pop(),markerOnly=s.markerOnly===true;
+ to.push(editHistoryEntry(markerOnly));state.markers=validTimelineMarkerHistory(s.markers);
+ if(markerOnly){renderTimeline(true);renderTimelineMarkerDialog();save();return;}
+ invalidateRendered();state.tracks=s.tracks;state.name=s.name;state.output=s.output;selectedId=null;
+ playhead=Math.min(playhead,Math.max(duration(),timelineMarkerEnd()));redraw();save();
+}
 function sel(){for(const t of state.tracks){const c=t.clips.find(c=>c.id===selectedId);if(c)return {clip:c,track:t};}return null;}
 function trackById(id){return state.tracks.find(t=>t.id===id);}
 function assetById(id){return state.assets.find(a=>a.id===id);}
@@ -263,7 +276,7 @@ function renderInspector(){let html='';if(insTab==='project'){html=renderProject
 }
 function select(id){multiple.clear();selectedId=id;document.querySelectorAll('[data-clip]').forEach(el=>el.classList.toggle('selected',el.dataset.clip===id));renderInspector();}
 function tickStep(){const n=duration();if(n<25)return 2;if(n<60)return 5;if(n<180)return 10;if(n<600)return 30;return 60;}
-function renderTimeline(scrollOnly=false){if(!scrollOnly)rebuildIndex();const total=Math.max(24,duration()+6);const canvas=Math.max(1500,Math.ceil(total*zoom)+100);const step=tickStep();
+function renderTimeline(scrollOnly=false){if(!scrollOnly)rebuildIndex();const total=Math.max(24,duration()+6,timelineMarkerEnd()+6);const canvas=Math.max(1500,Math.ceil(total*zoom)+100);const step=tickStep();
  const viewport=$('timelineScroller');
  const viewStart=Math.max(0,(viewport.scrollLeft-600)/zoom),viewEnd=(viewport.scrollLeft+viewport.clientWidth+600)/zoom;
  viewport.dataset.first=viewStart;viewport.dataset.last=viewEnd;
@@ -284,6 +297,7 @@ function renderTimeline(scrollOnly=false){if(!scrollOnly)rebuildIndex();const to
  const scroller=$('timelineScroller');const sx=scroller.scrollLeft,sy=scroller.scrollTop;
  $('timelineContent').innerHTML=html;
  scroller.scrollLeft=sx;scroller.scrollTop=sy;
+ $('timelineContent').querySelector('[data-ruler]').append(timelineRulerMarkers(viewStart,viewEnd));
  positionPlayhead();
  $('timelineContent').querySelectorAll('.track-name').forEach(el=>el.ondblclick=()=>{const t=trackById(el.closest('[data-track-row]').dataset.trackRow);if(!t)return;const name=prompt('Rename timeline track',t.name);if(name?.trim()){snapshot();t.name=name.trim().slice(0,90);redraw();save();}});
  $('timelineContent').querySelectorAll('[data-track-settings]').forEach(b=>b.onclick=()=>trackSettings(trackById(b.dataset.trackSettings)));
@@ -375,8 +389,8 @@ function positionPlayhead(){
  const head=$('playheadTime'),total=$('totalTime'),value=timecode(playhead),end=timecode(duration());
  if(head.textContent!==value)head.textContent=value;if(total.textContent!==end)total.textContent=end;
 }
-function seek(t,{scrubbing=false}={}){
- playhead=clamp(frameTime(t),0,Math.max(0,duration()));
+function seek(t,{scrubbing=false,marker=false}={}){
+ playhead=marker?t:clamp(frameTime(t),0,Math.max(0,duration()));
  if(isPlaying){playAt=playhead;playStart=transportNow();}
  positionPlayhead();syncPreview(true,scrubbing);
  if(!scrubbing)recoveryCheckpoint(false);
@@ -612,7 +626,7 @@ function changeTimelineZoom(value,anchor=null){
 }
 function redraw(){if(!state)return;rebuildIndex();$('projectTitle').textContent=state.name;$('renderRes').textContent=`${state.output.width} × ${state.output.height} · ${rateLabel(state.output.fps)} FPS`;$('exportEstimate').textContent=`${state.output.width===3840?'4K UHD':state.output.width+'p'} · ${rateLabel(state.output.fps)} FPS · H.264`;
  document.querySelector('.export-feature strong').textContent=state.name;sizeMonitor();renderAssets();renderTimeline(true);renderInspector();$('timelineStatus').textContent=`${state.tracks.length} TRACKS · ${state.tracks.reduce((n,t)=>n+t.clips.length,0)} CLIPS`;
- syncPreview(true);
+ renderTimelineMarkerDialog();syncPreview(true);
 }
 async function importLinked(){try{await flushSave();const response=await request('import','POST',{autoProxy:useProxies});const existing=new Set(state.assets.map(a=>a.id));for(const a of response.assets)if(!existing.has(a.id))state.assets.push(a);
  redraw();if(response.errors?.length)toast(response.errors[0],true);else toast(`Linked ${response.assets.length} source(s) with no copying`);setTimeout(renderAssets,1300);}catch(e){toast(e.message,true);}}
@@ -824,7 +838,7 @@ async function makeReviewVideo(){try{await flushSave();$('reviewVideoLink').hidd
 async function analyzeAi(){const b=$('analyzeBtn');b.disabled=true;$('aiResults').textContent='Sending up to 8 sampled JPEG frames and project manifest to OpenAI API. Original video files stay local.';try{await flushSave();let r=await request('ai/analyze','POST',{apiKey:$('apiKey').value,goal:$('aiGoal').value});$('proposalJson').value=JSON.stringify(r,null,2);proposalToken=null;$('applyAiBtn').disabled=true;$('aiResults').textContent=`${r.summary||''}\n\n${(r.suggestions||[]).map(x=>'• '+x).join('\n')}\n\n${r.shotsSent} frames sent. Review changes before applying.`;}catch(e){$('aiResults').textContent='AI error: '+e.message;}finally{b.disabled=false;}}
 async function previewAi(){try{await flushSave();const p=proposalText();const r=await request('ai/preview','POST',{proposal:p});proposalToken=r.approvalToken;proposalSnapshot=$('proposalJson').value;$('applyAiBtn').disabled=!r.count;$('aiResults').textContent=`${r.summary||'AI edit plan'}\n\n${r.changes.map(c=>'• '+c).join('\n')||'Advice only — no automatic edits.'}\n\nReview the track and clip changes above before approving.`;}catch(e){$('aiResults').textContent=e.message;}}
 async function applyAi(){if(!proposalToken||proposalSnapshot!==$('proposalJson').value)return toast('Preview the exact proposal first',true);if(!confirm('Apply the previewed edits to this timeline?'))return;try{await flushSave();const r=await request('ai/apply','POST',{proposal:proposalText(),approvalToken:proposalToken});snapshot();state=r.state;selectedId=null;proposalToken=null;$('applyAiBtn').disabled=true;redraw();$('aiResults').textContent='Applied '+r.changes.length+' edits. Use Undo Last AI Apply to revert.';}catch(e){$('aiResults').textContent=e.message;}}
-async function undoAi(){if(!confirm('Undo last AI changes?'))return;try{const r=await request('ai/undo','POST',{});invalidateRendered();redoStack.push(structuredClone({tracks:state.tracks,name:state.name,output:state.output}));undoStack.pop();state=r.state;selectedId=null;redraw();$('aiResults').textContent='AI edits undone. Ctrl+Y restores the approved edits.';}catch(e){$('aiResults').textContent=e.message;}}
+async function undoAi(){if(!confirm('Undo last AI changes?'))return;try{const r=await request('ai/undo','POST',{});invalidateRendered();redoStack.push(editHistoryEntry());undoStack.pop();state=r.state;selectedId=null;redraw();$('aiResults').textContent='AI edits undone. Redo restores the approved edits.';}catch(e){$('aiResults').textContent=e.message;}}
 function setup(){
  setupRenderedPreview();setupReference();$('editCommands').onclick=commandDialog;
  $('motionPresetsBtn').onclick=motionPresetDialog;setupBoundaryControl();
@@ -915,7 +929,7 @@ function setup(){
  $('analyzeBtn').onclick=()=>void analyzeAi();$('previewAiBtn').onclick=()=>void previewAi();$('applyAiBtn').onclick=()=>void applyAi();$('undoAiBtn').onclick=()=>void undoAi();
  $('proposalJson').oninput=()=>{proposalToken=null;$('applyAiBtn').disabled=true;};$('transferCancel').onclick=()=>{transferStop=true;toast('Cancel requested');};
  document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.isComposing||document.querySelector('dialog[open], [data-editor-popover]:not([hidden]), [popover]:popover-open'))return;
+  if(e.defaultPrevented||e.isComposing||e.keyCode===229||document.querySelector('dialog[open], [data-editor-popover]:not([hidden]), [popover]:popover-open'))return;
   const overlay=document.querySelector('.modal-overlay:not([hidden])');
   if(overlay){if(e.key==='Escape'){e.preventDefault();closeModal(overlay.id);}return;}
   if(!$('transferOverlay').hidden||!$('dropOverlay').hidden)return;
@@ -923,32 +937,7 @@ function setup(){
    if(e.key==='Escape'){e.preventDefault();clipGesture?.(e);clearLibraryDrag();}
    return;
   }
-  const target=e.target;
-  if(target.isContentEditable||target.closest?.('input,textarea,select,[role="textbox"],[role="combobox"],video[controls],audio[controls]'))return;
-  if(e.key==='Escape'){
-   if(librarySelection.size){e.preventDefault();librarySelection.clear();syncLibrarySelection();}
-   return;
-  }
-  if(!state)return;
-  if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();void flushSave();return;}
-  if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();restoreHistory(e.shiftKey?redoStack:undoStack,e.shiftKey?undoStack:redoStack);return;}
-  if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();restoreHistory(redoStack,undoStack);return;}
-  if(e.ctrlKey&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateSelected();return;}
-  if(e.key.toLowerCase()==='s'&&!e.ctrlKey){e.preventDefault();splitSelected();return;}
-  if(e.key==='Delete'||e.key==='Backspace'){
-   const area=target.closest?.('[data-edit-area]')?.dataset.editArea;
-   if(area==='library'){
-    e.preventDefault();
-    if(!$('showRemovedMedia').checked)changeLibrarySelection();
-   }else if(area==='timeline'){
-    e.preventDefault();
-    if(e.shiftKey)rippleDelete();else if(selectedId)removeSelected();
-   }
-   return;
-  }
-  if(e.code==='Space'){if(!target.closest?.('button,a,summary')){e.preventDefault();playPause();}return;}
-  if(e.key==='ArrowLeft'){e.preventDefault();seek(playhead-1/sequenceRate());}
-  if(e.key==='ArrowRight'){e.preventDefault();seek(playhead+1/sequenceRate());}
+  if(state)handleEditorShortcut(e);
  });
  // Browser Files never expose original filesystem paths; chunked local streaming
  // is essential for 4.5+ GB drag-and-drop without whole-file buffering.
@@ -963,5 +952,5 @@ function setup(){
   request('editor-preferences').catch(()=>({autoAppendMedia:true,libraryView:'grid'}))]);
  document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent=app.version;});
  setAutoAppend(preferences.autoAppendMedia);$('libraryView').value=preferences.libraryView;
- state=project;redraw();setupStudio();setupWorkspace(preferences.workspace);await setupNative();await recoveryInitialize();
+ state=project;redraw();setupStudio();setupWorkspace(preferences.workspace,preferences.shortcuts);setupTimelineClipboard();await setupNative();await recoveryInitialize();
 }catch(e){toast('Editor failed to initialize: '+e.message,true);}})();

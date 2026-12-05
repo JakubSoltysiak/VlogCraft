@@ -37,10 +37,11 @@
 .timeline-tools .tool,.timeline-tools .menu-trigger {height:26px;padding:3px 7px}
 #quickTrack,#monitorSettings {border-color:#414951}
 .timeline-bottom {min-height:19px;padding:2px 8px}.zoom-controls {min-width:0}
-#commandMenu {position:fixed;z-index:60;overflow:auto;overscroll-behavior:contain;width:max-content;min-width:215px;max-width:calc(100vw - 8px);padding:4px;background:#252a31;color:#e6ebef;border:1px solid #535d69;border-radius:5px;box-shadow:0 8px 25px #0008}
-#commandMenu button {display:flex;width:100%;height:auto;min-height:27px;max-width:none;align-items:center;justify-content:space-between;gap:10px;padding:4px 9px;font:12px "Segoe UI",sans-serif;letter-spacing:normal;color:inherit;border:0;border-radius:3px;background:transparent;text-align:left}
-#commandMenu button:focus,#commandMenu button:hover {outline:0;background:#394b5d}
-#commandMenu button[aria-disabled=true] {color:#acb4bc}#commandMenu small {font-size:10px;color:#b8c1cb}
+:is(#commandMenu,#timelineClipboardMenu) {position:fixed;z-index:60;overflow:auto;overscroll-behavior:contain;width:max-content;min-width:215px;max-width:calc(100vw - 8px);padding:4px;background:#252a31;color:#e6ebef;border:1px solid #535d69;border-radius:5px;box-shadow:0 8px 25px #0008}
+:is(#commandMenu,#timelineClipboardMenu) button {display:flex;width:100%;height:auto;min-height:27px;max-width:none;align-items:center;justify-content:space-between;gap:10px;padding:4px 9px;font:12px "Segoe UI",sans-serif;letter-spacing:normal;color:inherit;border:0;border-radius:3px;background:transparent;text-align:left}
+:is(#commandMenu,#timelineClipboardMenu) button:is(:focus,:hover) {outline:0;background:#394b5d}
+:is(#commandMenu,#timelineClipboardMenu) button[aria-disabled=true] {color:#acb4bc}
+:is(#commandMenu,#timelineClipboardMenu) small {font-size:10px;color:#b8c1cb}
 .menu-option {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 9px;font-size:12px}.menu-option select {max-width:170px}
 @media(max-width:950px){.topbar {gap:5px;padding:0 6px}.brand>div,#monitorReadout,.zoom-controls>span,.timeline-title {display:none}.workspace {--library-min:120px;--library-max:32vw;--right:clamp(140px,var(--inspector-width,19vw),28%)}
  .viewer-right #jumpStart,.viewer-left .divider,.viewer-left #totalTime {display:none}.viewer-transport {padding:0 4px}.menu-trigger {padding-inline:5px}.timeline-toolbar {gap:3px}.top-buttons {gap:3px}}
@@ -58,3 +59,19 @@ body[data-workspace="Audio"] .viewer-left {flex:1}
 .viewer-panel .panel-heading>#playbackEngine {margin-left:auto}
 .viewer-panel .panel-heading>.compact-select {height:24px;padding:1px 3px;min-width:0;max-width:24%;font-size:11px;background:#262d34}
 @media(max-width:850px){.viewer-panel .panel-heading>:is(#playbackEngine,#previewSource) {display:none}#monitorSettings {margin-left:auto}}
+#shortcutsDialog {
+  width:min(38rem,92vw); max-height:85vh; box-sizing:border-box; padding:16px;
+  background:#1b222a; color:#e4e9ef; border:1px solid #53606d; border-radius:6px;
+}
+#shortcutsDialog[open] {display:flex;flex-direction:column;gap:12px}
+#shortcutsDialog::backdrop {background:#080b10a6}
+#shortcutsDialog header,#shortcutsDialog footer {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#shortcutsDialog h2 {font-size:17px}
+#shortcutFilter,#shortcutCommands button {background:#242e39;color:#edf2f7;border:1px solid #56616e;border-radius:4px;padding:5px 8px}
+#shortcutCommands {overflow:auto;min-height:0;scrollbar-width:thin}
+.shortcut-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(7em,auto) auto;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #37414c}
+.shortcut-row small {display:block;color:#a6b0bd}
+#shortcutCommands [aria-pressed=true] {border-color:#82c3f6;color:#a6d9ff}
+#shortcutStatus {font-size:12px;color:#c3d6e7}
+#commandMenu kbd {margin-left:auto;font:11px Consolas,monospace;color:#aec4d5}
+#effectiveShortcuts {max-height:42vh;overflow:auto}

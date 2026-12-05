@@ -28,7 +28,7 @@ function groupInspector() {
   }
 }
 
-function setupWorkspace(saved) {
+function setupWorkspace(saved, shortcutOverrides) {
   const prefs={preset:'Edit',media:true,inspector:true,...saved};
   const persist=()=>saveEditorPreference({workspace:{...prefs}});
   const grid=document.querySelector('.workspace');
@@ -95,38 +95,50 @@ function setupWorkspace(saved) {
     if(target){target.open=true;target.firstChild.focus();}
     else document.querySelector('[data-tab="clip"]').focus();
   }
-  const action=(label,run,why)=>({label,run,why});
-  const click=(id,label,why)=>action(label,()=>$(id).click(),why);
-  const native=(id,label,why)=>({id,label,why});
-  const desk=(op,label)=>action(label,()=>document.querySelector('#projectSwitcher [data-command="'+op+'"]').click(),desktop);
+  const action=(key,label,run,why)=>({key,label,run,why});
+  const click=(id,label,why)=>action(id,label,()=>$(id).click(),why);
+  const native=(id,label,why)=>({id,key:id,label,run:()=>$(id).click(),why});
+  const desk=(op,label)=>action('project-'+op,label,()=>document.querySelector('#projectSwitcher [data-command="'+op+'"]').click(),desktop);
   const choice=(id,label)=>({id,label,select:true});
-  const show=(key,label)=>action(label,()=>{prefs[key]=!prefs[key];applyLayout();persist();});
-  const placement=label=>action(label,()=>{sourceMonitor(asset());if($('sourcePlacement'))$('sourcePlacement').value=label.startsWith('Overwrite')?'overwrite':'insert';},sourceReason);
+  const show=(key,label)=>action('toggle-'+key,label,()=>{prefs[key]=!prefs[key];applyLayout();persist();});
+  const placement=label=>action(label.startsWith('Overwrite')?'sourceOverwrite':'sourceInsert',label,()=>{sourceMonitor(asset());if($('sourcePlacement'))$('sourcePlacement').value=label.startsWith('Overwrite')?'overwrite':'insert';},sourceReason);
   const clearSelection=()=>{librarySelection.clear();syncLibrarySelection();select(null);};
   const monitorItems=[choice('playbackEngine','Playback engine'),native('referenceButton','Reference frame'),choice('previewSource','Preview media'),choice('scopeChoice','Paused scopes')];
   const tracks=[native('addVideoTrack','Add video track'),native('addAudioTrack','Add audio track'),native('addTitle','Insert title')];
   const menus={
-    File:[desk('new','New project…'),desk('open','Open project…'),action('Save project',()=>flushSave()),desk('save-as','Save as…'),
+    File:[desk('new','New project…'),desk('open','Open project…'),action('save','Save project',()=>flushSave()),desk('save-as','Save as…'),
       click('projectMenu','Project switcher…',desktop),click('linkBtn','Link media…'),click('dropBtn','Copy media into project…'),click('exportBtn','Export…')],
     Edit:[click('undoBtn','Undo',()=>undoStack.length?'':'No edits to undo'),click('redoBtn','Redo',()=>redoStack.length?'':'No edits to redo'),
       click('splitBtn','Split at playhead',editable),native('duplicateBtn','Duplicate clips',editable),
-      action('Delete selection',()=>previousArea==='library'?changeLibrarySelection():removeSelected(),()=>previousArea==='library'?($('libraryRemove').disabled||$('showRemovedMedia').checked?'Select available library items':''):editable()),
-      action('Ripple delete',rippleDelete,editable),placement('Insert from source…'),action('Deselect all',clearSelection),native('editCommands','Advanced timeline edits…',needsClip)],
+      action('copyClips','Copy clips',()=>copyTimelineClips(),()=>clipboardReason('copy')),
+      action('cutClips','Cut clips',()=>cutTimelineClips(),()=>clipboardReason('cut')),
+      action('pasteClips','Paste clips',()=>pasteTimelineClips(),()=>clipboardReason('paste')),
+      action('deleteSelection','Delete selection',()=>previousArea==='library'?changeLibrarySelection():removeSelected(),()=>previousArea==='library'?($('libraryRemove').disabled||$('showRemovedMedia').checked?'Select available library items':''):editable()),
+      action('rippleDelete','Ripple delete',rippleDelete,editable),placement('Insert from source…'),action('deselectAll','Deselect all',clearSelection),native('editCommands','Advanced timeline edits…',needsClip)],
     Timeline:[click('snapBtn','Toggle snapping'),choice('snapGrid','Snap interval'),click('autoAppendMedia','Toggle append / insert'),
       placement('Insert from source…'),placement('Overwrite from source…'),...tracks,choice('timelineFollow','Follow playhead'),
-      click('jumpStart','Go to start'),click('stepBack','Previous frame'),click('stepForward','Next frame')],
-    Clip:[action('Clip properties',()=>inspect('timing'),single),action('Source monitor…',()=>sourceMonitor(asset()),sourceReason),
-      action('Trim and source timing',()=>inspect('timing'),single),native('motionPresetsBtn','Motion presets…'),native('boundaryBtn','Transitions…'),
-      action('Transform and effects',()=>inspect('composition'),()=>single()||(clip()?.track.type==='video'?'':'Select a picture clip')),
-      action('Color curves, wheels and LUT…',gradeDialog,()=>single()||(clip()?.track.type==='video'&&clip()?.clip.kind!=='title'?'':'Select a video or photo')),
-      action('Audio adjustments',()=>inspect('audio mix'),()=>single()||(clip()?.clip.kind==='audio'||assetById(clip()?.clip.assetId)?.hasAudio?'':'Select a clip with audio'))],
-    View:[...['Edit','Color','Audio','Export'].map(name=>action(name+' workspace',()=>choose(name))),
+      click('playBtn','Play / pause'),click('jumpStart','Go to start'),click('stepBack','Previous frame'),click('stepForward','Next frame'),
+      action('addMarker','Add timeline marker',()=>addTimelineMarker()),action('previousMarker','Previous marker',()=>previousTimelineMarker()),
+      action('nextMarker','Next marker',()=>nextTimelineMarker()),action('markerList','Timeline markers…',()=>openTimelineMarkers())],
+    Clip:[action('clipProperties','Clip properties',()=>inspect('timing'),single),action('sourceMonitor','Source monitor…',()=>sourceMonitor(asset()),sourceReason),
+      action('clipTiming','Trim and source timing',()=>inspect('timing'),single),native('motionPresetsBtn','Motion presets…'),native('boundaryBtn','Transitions…'),
+      action('clipTransform','Transform and effects',()=>inspect('composition'),()=>single()||(clip()?.track.type==='video'?'':'Select a picture clip')),
+      action('clipGrade','Color curves, wheels and LUT…',gradeDialog,()=>single()||(clip()?.track.type==='video'&&clip()?.clip.kind!=='title'?'':'Select a video or photo')),
+      action('clipAudio','Audio adjustments',()=>inspect('audio mix'),()=>single()||(clip()?.clip.kind==='audio'||assetById(clip()?.clip.assetId)?.hasAudio?'':'Select a clip with audio'))],
+    View:[...['Edit','Color','Audio','Export'].map(name=>action('layout'+name,name+' workspace',()=>choose(name))),
       show('media','Toggle Media Library'),show('inspector','Toggle Inspector'),...monitorItems,
       click('zoomIn','Zoom timeline in'),click('zoomOut','Zoom timeline out')],
-    Tools:[native('aiBtn','AI Director…'),native('performanceBtn','Local performance diagnostics…'),action('Project storage…',openProjectStorage)],
-    Help:[native('helpBtn','Editing guide, shortcuts and about…')],
+    Tools:[native('aiBtn','AI Director…'),native('performanceBtn','Local performance diagnostics…'),action('storage','Project storage…',openProjectStorage)],
+    Help:[native('helpBtn','Editing guide, shortcuts and about…'),action('configureKeys','Keyboard shortcuts…',()=>shortcuts.open())],
     Tracks:tracks,Monitor:monitorItems
   };
+  const clearLibrary=action('clearLibrary','Clear Media Library selection',()=>{librarySelection.clear();syncLibrarySelection();});
+  const removeLibrary=action('removeLibrary','Remove selected library items',changeLibrarySelection,
+    ()=>$('showRemovedMedia').checked||$('libraryRemove').disabled?'Select available library items':'');
+  const commands=new Map(Object.values(menus).flat().filter(item=>item.key).map(item=>[item.key,item]));
+  commands.set(clearLibrary.key,clearLibrary);
+  commands.set(removeLibrary.key,removeLibrary);
+  const shortcuts=setupEditorShortcuts([...commands.values()],shortcutOverrides);
   // Keep the original element (including handlers and drag data) when relocating a control.
   const parking=document.createElement('div');parking.hidden=true;document.body.append(parking);
   for(const item of Object.values(menus).flat())if(item.id&&!liveSelectors.has(item.id))parking.append($(item.id));
@@ -166,7 +178,9 @@ function setupWorkspace(saved) {
         const reason=entry.why?.()||'';
         node.setAttribute('aria-disabled',String(!!reason));
         if(reason)node.setAttribute('aria-description',reason);else node.removeAttribute('aria-description');
-        node.title=reason||entry.label;
+        const keys=shortcuts.label(entry.key);
+        node.title=reason||[entry.label,keys].filter(Boolean).join(' · ');
+        if(keys){const hint=title('kbd',keys);hint.setAttribute('aria-hidden','true');node.append(hint);}
         if(reason){const hint=title('small',reason);node.append(hint);}
         if(!entry.id)node.onclick=entry.run;
         popup.append(node);
