@@ -81,6 +81,10 @@ async function nativeStop(){
 function nativeFail(message,code){
  nativePause();nativeState.audioAbort?.abort();isPlaying=false;$('playBtn').innerHTML=svg('play');
  $('programPreviewStatus').hidden=false;$('programPreviewStatus').textContent=message;
+ if(code==='mastering_admission'){
+  nativeState.masteringRefusal={frame:nativePreviewFrame(),signature:nativeSignature()};
+  void nativeStop();toast(message,true);return;
+ }
  const videoIds=new Set((programTracks||[]).filter(t=>t.type==='video'&&!t.hidden).flatMap(t=>t.clips.map(c=>c.assetId)));
  const hdr=code==='color_contract'||state.assets.some(a=>videoIds.has(a.id)&&(a.hdr||a.colorTransfer==='smpte2084'||a.colorTransfer==='arib-std-b67'));
  if(!hdr){void nativeStop();$('playbackEngine').value='rendered';invalidateRendered();refreshPlayers();syncPreview(true);toast('Reference fallback: '+message,true);}
@@ -102,11 +106,21 @@ async function nativeAudio(frame,serial){
   if(nativeState.completionTrace)nativeTraceAudio(event.data);
  };
  void(async()=>{
-  let at=frame;
+  let at=frame,next=null;
+  const mastered=typeof hasMastering==='function'&&hasMastering();
+  const open=first=>fetch('api/native/audio?generation='+generation+'&frame='+first,{signal:abort.signal});
   while(at<frameIndex(duration())&&!abort.signal.aborted&&serial===nativeState.serial){
-   const response=await fetch('api/native/audio?generation='+generation+'&frame='+at,{signal:abort.signal});
-   if(!response.ok)throw Error('Native audio stream is unavailable');
+   const incoming=next?await next:{response:await open(at)};
+   next=null;
+   if(incoming.error)throw incoming.error;
+   const response=incoming.response;
+   if(!response.ok){
+    const data=await response.json().catch(()=>null);
+    throw responseError(data?.code==='mastering_admission'?data:null,'Native audio stream is unavailable');
+   }
    const expected=Number(response.headers.get('Content-Length'));let bytes=0,left=new Uint8Array(0);
+   const end=Number(response.headers.get('X-End-Frame'));
+   if(!Number.isInteger(end)||end<=at)throw Error('Native audio range did not advance');
    const reader=response.body.getReader();
    for(;;){
     const result=await reader.read();if(result.done)break;bytes+=result.value.byteLength;
@@ -119,13 +133,18 @@ async function nativeAudio(frame,serial){
     }
     if(abort.signal.aborted||serial!==nativeState.serial){await reader.cancel();return;}
     const frames=data.byteLength/4;node.port.postMessage({type:'push',generation,data},[data]);nativeState.sent+=frames;
+    // A mastered late prefix can take longer than the worklet's two seconds of headroom.
+    // Once this range has PCM, admit at most one future eight-second response.
+    if(mastered&&!next&&bytes>=48000*4&&end<frameIndex(duration())){
+     next=open(end).then(response=>({response}),error=>({error}));
+    }
     }
    }
    if(bytes!==expected||left.length)throw Error('Native audio sample budget was incomplete');
-   at=Number(response.headers.get('X-End-Frame'));
+   at=end;
   }
   if(!abort.signal.aborted)node.port.postMessage({type:'end',generation});
- })().catch(error=>{if(error.name!=='AbortError'&&serial===nativeState.serial)nativeFail(error.message);});
+ })().catch(error=>{if(!abort.signal.aborted&&error.name!=='AbortError'&&serial===nativeState.serial)nativeFail(error.message,error.code);});
 }
 async function nativeResumeSeekAudio(frame,serial){
  nativeState.seekAudio=serial;
@@ -193,7 +212,7 @@ async function nativeSeek(frame,scrubbing=false){
 function nativePreviewFrame(){return Math.min(frameIndex(playhead),Math.max(0,frameIndex(duration())-1));}
 function nativePreviewSeek(frame,scrubbing){
  const seek=nativeSeek(frame,scrubbing),serial=nativeState.serial;
- void seek.catch(error=>{if(serial===nativeState.serial&&nativeState.prepared&&nativeSelected())nativeFail(error.message);});
+ void seek.catch(error=>{if(serial===nativeState.serial&&nativeState.prepared&&nativeSelected())nativeFail(error.message,error.code);});
 }
 async function nativePrepare(){
  if(nativeState.busy)return nativeState.busy;
@@ -239,15 +258,20 @@ async function nativePrepare(){
     if(nativeState.completionTrace)nativeTraceStatus(metrics,result.endFrame-1);
     if(nativeState.seeking&&nativeSeekCompleted(metrics,generation,nativeState.seekFrame))nativeState.seeking=false;
     if(nativeState.metrics.event==='error')nativeFail(nativeState.metrics.reason,nativeState.metrics.code);
-   }catch(error){if(serial===nativeState.serial&&nativeState.prepared&&nativeSelected())nativeFail(error.message);}
+   }catch(error){if(serial===nativeState.serial&&nativeState.prepared&&nativeSelected())nativeFail(error.message,error.code);}
    finally{nativeState.polling=false;}
   },15);
- })().catch(error=>{if(serial===nativeState.serial&&nativeSelected())nativeFail(error.message);}).finally(()=>nativeState.busy=null);
+ })().catch(error=>{if(serial===nativeState.serial&&nativeSelected())nativeFail(error.message,error.code);}).finally(()=>nativeState.busy=null);
  return nativeState.busy;
 }
 function nativePreview(force,scrubbing=false){
  if(!nativeSelected())return false;
  if(nativeState.blocked)return true;
+ const refusal=nativeState.masteringRefusal;
+ if(refusal){
+  if(!force||refusal.frame===nativePreviewFrame()&&refusal.signature===nativeSignature())return true;
+  nativeState.masteringRefusal=null;
+ }
  if(!$('previewLayers').hidden)$('previewLayers').hidden=true;if(!$('emptyPreview').hidden)$('emptyPreview').hidden=true;
  if($('programPreviewStatus').hidden)$('programPreviewStatus').hidden=false;if($('programResolution').hidden)$('programResolution').hidden=false;
  if(!nativeState.prepared){
@@ -294,6 +318,7 @@ async function nativePlayPause(){
  if(isPlaying){stopPlayback();return;}
  if(nativeState.startupWait){nativeState.startupWait.cancelled=true;return;}
  if(!duration())return;
+ nativeState.masteringRefusal=null;
  const playCall=performance.now();
  if(playhead>=duration()-.001){playhead=0;if(nativeState.prepared)await nativeSeek(0);}
  await initializeMixer();if(!nativeState.prepared)await nativePrepare();

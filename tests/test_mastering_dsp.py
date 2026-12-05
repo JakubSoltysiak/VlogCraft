@@ -205,6 +205,21 @@ class MasteringDspTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '0.0 dBTP'):
             dsp.verify_peak(tail['path'], -1)
 
+    def test_dense_duck_segments_keep_exact_frozen_gain_at_seeks_and_on_both_channels(self):
+        source = self.source('texture', 'aevalsrc=.5|-.25:s=48000:d=2.002')
+        self.clip(source)
+        end = dsp.bounds(self.state)
+        points = [[i*1200, (0, -6.25, -6.25, -9.5)[i%4]] for i in range(80)]
+        points.append([end, 0])
+        self.state['tracks'][2]['mastering'] = {'version': 1, 'duck': {'points': points}}
+        actual = np.frombuffer(self.run_audio(0, end), '<f4').reshape(-1, 2)
+        samples, db = zip(*points)
+        gains = np.power(10., np.interp(np.arange(end), samples, db)/20)
+        expected = (gains[:, None] * np.array([.5, -.25])).astype('<f4')
+        np.testing.assert_array_equal(actual, expected)
+        first, last = 51321, 87915
+        self.assertEqual(self.run_audio(first, last), actual[first:last].tobytes())
+
     def test_isolated_measurement_preserves_a_trailing_gap(self):
         mono = self.source('foreground', 'sine=r=48000:d=0.2')
         self.clip(mono)

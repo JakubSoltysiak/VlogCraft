@@ -27,12 +27,14 @@ let autoAppendMedia=true, libraryDragAsset=null, libraryDropPreview=null, librar
 let editorPreferenceWrite=Promise.resolve();
 const libraryDragType='application/x-vlogcraft';
 const modalFocus=new WeakMap();
-async function request(path,method='GET',body=null){const o={method,cache:'no-store'};if(body!==null){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(body);}const r=await fetch('/api/'+path,o);let data=await r.json().catch(()=>({error:'Unexpected response from local editor'}));if(!r.ok)throw Error(data.error||`HTTP ${r.status}`);return data;}
+function responseError(data,fallback){return Object.assign(new Error(data?.error||fallback),{code:data?.code});}
+async function request(path,method='GET',body=null){const o={method,cache:'no-store'};if(body!==null){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(body);}const r=await fetch('/api/'+path,o);let data=await r.json().catch(()=>({error:'Unexpected response from local editor'}));if(!r.ok)throw responseError(data,`HTTP ${r.status}`);return data;}
 function toast(message,warning=false){const box=$('toast');box.textContent=message;box.className='toast visible'+(warning?' warn':'');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>box.className='toast',4200);}
 function setSaveStatus(txt){$('saveStatus').textContent=txt;}
 function save(){modified++;recoveryCheckpoint(true);setSaveStatus('UNSAVED CHANGES');clearTimeout(saveTimer);saveTimer=setTimeout(()=>void flushSave(),600);}
-async function flushSave(){clearTimeout(saveTimer);saveTimer=null;let s=structuredClone(state);if(s){delete s.luts;delete s.assets;}const savedUndo=undoStack.slice(),savedRedo=redoStack.slice();let rev=modified;if(s){s._desktopEpoch=recoveryEpoch;s._editRevision=rev;}
- const next=saveInFlight.catch(()=>{}).then(async()=>{if(!state)return;const saved=await request('state','POST',s);acknowledgedUndo=savedUndo;acknowledgedRedo=savedRedo;persisted=Math.max(rev,persisted);if(persisted>=modified)setSaveStatus('ALL CHANGES SAVED');return saved;});
+async function flushSave(){clearTimeout(saveTimer);saveTimer=null;const project=state,s=structuredClone(project);if(s){delete s.luts;delete s.assets;delete s.masteringAdmission;}const savedUndo=undoStack.slice(),savedRedo=redoStack.slice();let rev=modified;if(s){s._desktopEpoch=recoveryEpoch;s._editRevision=rev;}
+ const next=saveInFlight.catch(()=>{}).then(async()=>{if(!state)return;const saved=await request('state','POST',s);acknowledgedUndo=savedUndo;acknowledgedRedo=savedRedo;persisted=Math.max(rev,persisted);if(persisted>=modified)setSaveStatus('ALL CHANGES SAVED');
+  if(state===project&&rev===modified){state.masteringAdmission=saved.masteringAdmission;paintMasteringAdmission();}return saved;});
  saveInFlight=next;try{await next;}catch(e){setSaveStatus('SAVE ERROR');toast('Could not save: '+e.message,true);}return next;}
 function editHistoryEntry(markerOnly=false){
  return structuredClone(markerOnly?{markers:state.markers,markerOnly:true}:projectEditState(state));
@@ -642,7 +644,7 @@ function changeTimelineZoom(value,anchor=null){
  viewport.scrollLeft=scroll;
  timelineScrollManualUntil=performance.now()+4000;
 }
-function redraw(){if(!state)return;rebuildIndex();$('projectTitle').textContent=state.name;$('renderRes').textContent=`${state.output.width} × ${state.output.height} · ${rateLabel(state.output.fps)} FPS`;$('exportEstimate').textContent=`${state.output.width===3840?'4K UHD':state.output.width+'p'} · ${rateLabel(state.output.fps)} FPS · H.264`;
+function redraw(){if(!state)return;rebuildIndex();paintMasteringAdmission();$('projectTitle').textContent=state.name;$('renderRes').textContent=`${state.output.width} × ${state.output.height} · ${rateLabel(state.output.fps)} FPS`;$('exportEstimate').textContent=`${state.output.width===3840?'4K UHD':state.output.width+'p'} · ${rateLabel(state.output.fps)} FPS · H.264`;
  document.querySelector('.export-feature strong').textContent=state.name;sizeMonitor();renderAssets();renderTimeline(true);renderInspector();$('timelineStatus').textContent=`${state.tracks.length} TRACKS · ${state.tracks.reduce((n,t)=>n+t.clips.length,0)} CLIPS`;
  renderTimelineMarkerDialog();syncPreview(true);
 }
@@ -760,6 +762,10 @@ async function startExport(){
     throw Error('Enter whole first and last picture numbers in timeline order, starting at zero.');
    frameRange=[first,last+1];
   }
+  if(!frameRange&&hasMastering()){
+   if(modified>persisted)await flushSave();
+   if(state.masteringAdmission)throw responseError(state.masteringAdmission);
+  }
   const nativeProject=!$('nativeProjectExport').hidden&&$('useNativeProjectExport').checked;
   const firstExport=nativeProject&&$('nativeProjectPolicy').value==='first';
   const mixedFirstExport=nativeProject&&$('nativeProjectPolicy').value==='mixed-first';
@@ -800,7 +806,10 @@ async function startExport(){
   started=true;
   $('renderProgress').hidden=false;$('openExportFolder').hidden=true;$('resumeRender').hidden=true;
   $('cancelRender').hidden=false;beginJobPoll('export');
- }catch(e){toast('Export: '+e.message,true);}
+ }catch(e){
+  if(e.code==='mastering_admission')paintMasteringAdmission(e.message);
+  toast('Export: '+e.message,true);
+ }
  finally{if(!started)$('startRender').disabled=false;}
 }
 async function resumeCheckpointExport(){

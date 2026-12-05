@@ -62,10 +62,14 @@ def project(state,first,last,width,proxy_paths=None):
     if active(state):
         # The picture projection may use proxies and only includes local clips.
         # Programme dynamics need original assets and preceding track history.
+        from mastering_dsp import AdmissionError
         from programme_dependencies import audio_source_identity, recipe
         programme=recipe(state)
-        payload.extend(['mastered-flac-v1',dsp_version,programme,
-                        [audio_source_identity(asset['path']) for asset in programme['assets']]])
+        try:
+            originals=[audio_source_identity(asset['path']) for asset in programme['assets']]
+        except OSError as error:
+            raise AdmissionError('Could not inspect an original audio source. Check access or relink it in the Media Library.') from error
+        payload.extend(['mastered-flac-v1',dsp_version,programme,originals])
     if output.get('color') and any(clip['kind']=='image' for track in tracks for clip in track['clips']):
         payload.append('managed-still-icc-v1')
     key=hashlib.sha256(json.dumps(payload,sort_keys=True,allow_nan=False).encode()).hexdigest()

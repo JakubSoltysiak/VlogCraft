@@ -36,6 +36,17 @@ _source_cache = OrderedDict()
 _source_cache_lock = Lock()
 
 
+class AdmissionError(ValueError):
+    """An actionable refusal shared by the mastered monitoring and delivery routes."""
+
+    def __init__(self, message, **details):
+        super().__init__(message)
+        self.details = details
+
+    def response(self):
+        return {'code': 'mastering_admission', 'error': str(self), **self.details}
+
+
 def _db_gain(db):
     return f'{10**(db/20):.12g}'
 
@@ -89,10 +100,12 @@ def _audio_stream(path, cancelled):
         stream, = json.loads(stdout)['streams']
         channels = stream['channels']
     except (OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
-        raise ValueError(f'Could not verify the primary audio stream in {path.name}') from error
+        raise AdmissionError(f'Could not read the primary audio stream in {path.name}. '
+                             'Relink a readable original or bypass the active mastering effects.') from error
     layouts = {1: 'mono', 2: 'stereo'}
     if channels not in layouts or stream.get('channel_layout') not in (None, 'unknown', layouts[channels]):
-        raise ValueError(f'Mastering supports mono and stereo source audio. Check the audio layout of {path.name}')
+        raise AdmissionError(f'Mastering supports mono and stereo source audio. '
+                             f'Relink a supported original for {path.name} or bypass the active mastering effects.')
     return channels
 
 
@@ -106,7 +119,7 @@ def source_channels(path, *, cancelled=lambda: False):
         if identity[1] is None:
             raise FileNotFoundError(path)
     except OSError as error:
-        raise ValueError(f'Audio source {path.name} is unavailable') from error
+        raise AdmissionError(f'Audio source {path.name} is unavailable. Relink the original in the Media Library.') from error
     key = tuple(identity)
     with _source_cache_lock:
         channels = _source_cache.get(key)
@@ -124,13 +137,12 @@ def source_channels(path, *, cancelled=lambda: False):
 
 def _contributors(state, endpoint):
     if any(clip.get('kind') == 'sequence' for track in state['tracks'] for clip in track['clips']):
-        raise ValueError('Mastering requires a flat timeline. Move nested sequence contents to top-level tracks.')
+        raise AdmissionError('Mastering requires a flat timeline. Move nested sequence contents to top-level tracks.')
     fps = timing.rate(state['output']['fps'])
     expanded = timeline_transitions.audio_state(state, fps)
     solo = any(track.get('solo') for track in expanded['tracks'])
     assets = {asset['id']: asset for asset in expanded['assets']}
     tracks = []
-    count = 0
     for track in expanded['tracks']:
         if (track.get('muted') or (solo and not track.get('solo')) or track.get('volume', 1) == 0
                 or (track['type'] == 'video' and track.get('hidden'))):
@@ -142,7 +154,7 @@ def _contributors(state, endpoint):
                 continue
             asset = assets.get(clip['assetId'])
             if asset is None:
-                raise ValueError('An audio contributor references an unlinked source')
+                raise AdmissionError('An audio contributor references an unlinked source. Relink it in the Media Library.')
             if asset['kind'] == 'image' or (asset['kind'] != 'audio' and not asset.get('hasAudio')):
                 continue
             first, last = (timing.sample_at(frame, fps)
@@ -150,23 +162,46 @@ def _contributors(state, endpoint):
             if last > first and first < endpoint:
                 clips.append((clip, asset, first, last))
         if clips:
-            count += len(clips)
-            if count > MAX_INPUTS:
-                raise ValueError(f'Mastering can open up to {MAX_INPUTS} audible clips in one original timeline. '
-                                 'Use a shorter flat sequence with fewer audio clips.')
             tracks.append((track, clips))
     return tracks
 
 
-def admit(state, *, cancelled=lambda: False):
+def _admitted_tracks(state, endpoint, last_sample=None):
+    if endpoint > MAX_SAMPLES:
+        raise AdmissionError('Mastering exceeds the sample capacity of the shared audio workspace. '
+                             'Use a shorter timeline or bypass the active mastering effects.')
+    through = endpoint
+    scope = 'timeline'
+    scope_text = 'the full timeline'
+    if last_sample is not None and last_sample < endpoint:
+        context = LIMITER_CONTEXT_SAMPLES if mastering_settings.get(state['output'], 'limiter') else 0
+        through = min(endpoint, last_sample + context)
+        scope = 'range'
+        scope_text = 'the requested range and its preceding audio'
+    tracks = _contributors(state, through)
+    count = sum(len(clips) for _, clips in tracks)
+    if count > MAX_INPUTS:
+        excess = count - MAX_INPUTS
+        missing = '1 contribution' if excess == 1 else f'{excess} contributions'
+        raise AdmissionError(f'Mastering needs {count} audible clips for {scope_text}. The limit is {MAX_INPUTS}. '
+                             f'Mute tracks or remove clips to reduce the total by {missing}, '
+                             'or bypass all active mastering effects in the Inspector.',
+                             scope=scope, throughSample=through, contributors=count, limit=MAX_INPUTS)
+    return tracks
+
+
+def check_admission(state, last_sample=None):
+    """Check the edit's resource bound without opening or probing original files."""
+    _admitted_tracks(state, bounds(state), last_sample)
+
+
+def admit(state, *, last_sample=None, cancelled=lambda: False):
     """Preflight source layouts and graph limits without modifying the project."""
     _check_cancelled(cancelled, 'Audio mastering preparation')
-    endpoint = bounds(state)
-    if endpoint > MAX_SAMPLES:
-        raise ValueError('Mastering exceeds the sample capacity of the shared audio workspace')
-    for _, clips in _contributors(state, endpoint):
-        for _, asset, _, _ in clips:
-            source_channels(asset['path'], cancelled=cancelled)
+    tracks = _admitted_tracks(state, bounds(state), last_sample)
+    paths = dict.fromkeys(asset['path'] for _, clips in tracks for _, asset, _, _ in clips)
+    for path in paths:
+        source_channels(path, cancelled=cancelled)
 
 
 def _silence(samples, label):
@@ -214,22 +249,63 @@ def _clip(filters, index, clip, first, last, channels, normalize):
         chain += ',asetpts=N'
     name = f'clip{index}'
     filters.append(f'{chain}[{name}]')
-    if not first:
-        return name
-    # A generated silence prefix avoids adelay's buffer proportional to start time.
-    prefix = f'pad{index}'
-    delayed = f'placed{index}'
-    filters.extend([_silence(first, prefix),
-                    f'[{prefix}][{name}]concat=n=2:v=0:a=1,{SAMPLE_CLOCK}[{delayed}]'])
-    return delayed
+    return name
+
+
+def _placed_runs(filters, clips, track_index):
+    """Concatenate successive nonoverlapping clips; mix overlapping runs in original order."""
+    runs = []
+    parts = []
+    end = 0
+
+    def finish():
+        if len(parts) == 1:
+            return parts[0]
+        label = f'run{track_index}_{len(runs)}'
+        inputs = ''.join(f'[{part}]' for part in parts)
+        filters.append(f'{inputs}concat=n={len(parts)}:v=0:a=1,{SAMPLE_CLOCK}[{label}]')
+        return label
+
+    for name, first, last in clips:
+        if parts and first < end:
+            runs.append(finish())
+            parts = []
+            end = 0
+        if first > end:
+            gap = f'gap{name}'
+            filters.append(_silence(first-end, gap))
+            parts.append(gap)
+        parts.append(name)
+        end = last
+    if parts:
+        runs.append(finish())
+    return runs
 
 
 def _duck_expression(points):
-    segments = [(points[0][0], str(points[0][1]))]
-    for (first, a), (last, b) in zip(points, points[1:]):
-        value = str(a) if a == b else f'({a}+(n-{first})*({b-a:.12g})/{last-first})'
+    # Keep a balanced lookup for random access. For long envelopes the current
+    # segment's bounds and coefficients survive in FFmpeg's expression registers.
+    # Register state only caches a lookup. It never advances an accumulated gain.
+    memoize = len(points) >= 32
+    segments = []
+
+    def segment(first, last, a, b):
+        delta = f'{b-a:.12g}'
+        size = max(1, last-first)
+        if memoize:
+            # 0/1 = exclusive end/start, 2/3/4 = start dB, delta and length,
+            # 5 = constant gain. Both channels use their own AVExpr.
+            value = (f'st(0,{last});st(1,{first});st(2,{a});st(3,{delta});'
+                     f'st(4,{size});st(5,pow(10,{a}/20))')
+        else:
+            value = str(a) if a == b else f'({a}+(n-{first})*({delta})/{size})'
         segments.append((last, value))
-    segments.append((None, str(points[-1][1])))
+
+    if points[0][0]:
+        segment(0, points[0][0], points[0][1], points[0][1])
+    for (first, a), (last, b) in zip(points, points[1:]):
+        segment(first, last, a, b)
+    segment(points[-1][0], MAX_SAMPLES+1, points[-1][1], points[-1][1])
 
     def tree(items):
         if len(items) == 1:
@@ -237,7 +313,14 @@ def _duck_expression(points):
         middle = len(items)//2
         return f'if(lt(n,{items[middle-1][0]}),{tree(items[:middle])},{tree(items[middle:])})'
 
-    return f"aeval=exprs='val(ch)*pow(10,({tree(segments)})/20)':channel_layout=same"
+    lookup = tree(segments)
+    if memoize:
+        gain = ('if(between(n,ld(1),ld(0)-1),0,' + lookup + ');'
+                'val(ch)*if(eq(ld(3),0),ld(5),pow(10,(ld(2)+(n-ld(1))*ld(3)/ld(4))/20))')
+    else:
+        gain = f'val(ch)*pow(10,({lookup})/20)'
+    return f"aeval=exprs='{gain}':channel_layout=same"
+
 
 
 def command(state, first_sample, last_sample, target, *, floating=False, pipe=False, graph_path=None,
@@ -255,38 +338,44 @@ def command(state, first_sample, last_sample, target, *, floating=False, pipe=Fa
             raise ValueError('The analysis timeline cannot truncate original audio')
         endpoint = timeline_end
     if (type(first_sample) is not int or type(last_sample) is not int
-            or not 0 <= first_sample < last_sample <= endpoint <= MAX_SAMPLES):
+            or not 0 <= first_sample < last_sample <= endpoint):
         raise ValueError('Select a valid half-open mastering interval on the original sample timeline')
     if target is None and not pipe:
         raise ValueError('Mastering WAV output requires a destination')
     limiter = mastering_settings.get(state['output'], 'limiter')
     processing_end = last_sample + (LIMITER_CONTEXT_SAMPLES if limiter else 0)
-    tracks = _contributors(state, min(endpoint, processing_end))
+    tracks = _admitted_tracks(state, endpoint, last_sample)
     args = ['ffmpeg', '-hide_banner', '-nostdin', '-v', 'error', '-xerror',
             '-filter_complex_threads', '1', '-y']
     filters = [_silence(processing_end, 'clock')]
     programme = ['clock']
     index = 0
+    layouts = {}
     for track_index, (track, clips) in enumerate(tracks):
         normalization = mastering_settings.get(track, 'normalization')
         duck = mastering_settings.get(track, 'duck')
         track_end = min(endpoint, processing_end, max(clip[3] for clip in clips))
         track_clock = f'trackClock{track_index}'
-        labels = [track_clock]
+        placed_clips = []
         filters.append(_silence(track_end, track_clock))
         for clip, asset, first, last in clips:
-            channels = source_channels(asset['path'], cancelled=cancelled)
+            _check_cancelled(cancelled, 'Audio mastering preparation')
+            path = asset['path']
+            if path not in layouts:
+                layouts[path] = source_channels(path, cancelled=cancelled)
+            channels = layouts[path]
             source_start = _samples(clip['start'])
             # Keep each input seek fixed at its authored source trim for every range.
             if source_start:
                 args += ['-ss', f'{source_start/SAMPLE_RATE:.9f}']
             args += ['-threads', '1', '-vn', '-sn', '-dn', *audio_edit.wave_format(asset['path']), '-i', str(asset['path'])]
             clip_gain = None if normalization else mastering_settings.get(clip, 'normalization')
-            labels.append(_clip(filters, index, clip, first, last, channels, clip_gain))
+            label = _clip(filters, index, clip, first, last, channels, clip_gain)
+            placed_clips.append((label, first, last))
             index += 1
         track_mix = f'trackMix{track_index}'
         track_label = f'track{track_index}'
-        filters.append(_mix(labels, track_mix))
+        filters.append(_mix([track_clock, *_placed_runs(filters, placed_clips, track_index)], track_mix))
         track_gain = track.get('volume', 1)
         if normalization:
             track_gain *= float(_db_gain(normalization['gainDb']))
@@ -314,12 +403,17 @@ def command(state, first_sample, last_sample, target, *, floating=False, pipe=Fa
     if graph_path is None:
         args += ['-filter_complex', script]
     else:
-        Path(graph_path).write_text(script + '\n', encoding='utf-8')
+        try:
+            Path(graph_path).write_text(script + '\n', encoding='utf-8')
+        except OSError as error:
+            raise AdmissionError('Mastering could not write its temporary audio graph. '
+                                 'Check available workspace space and write access.') from error
         args += ['-/filter_complex', str(graph_path)]
     args += ['-map', '[master]', '-c:a', 'pcm_f32le' if floating else 'pcm_s16le',
              '-f', ('f32le' if floating else 's16le') if pipe else 'wav', 'pipe:1' if pipe else str(target)]
     if os.name == 'nt' and len(subprocess.list2cmdline(args).encode('utf-16-le')) // 2 >= 32767:
-        raise ValueError('Mastering graph exceeds the Windows command length. Use a smaller sequence or a graph scratch file.')
+        raise AdmissionError('Mastering exceeds the Windows command length. Use fewer contributing clips, '
+                             'relink originals to a shorter folder path, or bypass the active mastering effects.')
     return args
 
 

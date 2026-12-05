@@ -10,6 +10,8 @@ import worker_process
 import tempfile
 import threading
 
+import mastering_dsp
+import mastering_settings
 import preview_dependencies
 import project_store
 import render_engine
@@ -72,13 +74,15 @@ class PreviewCache:
             return False
         return True
 
-    def prepare(self,state,frame,width=1280,proxy_paths=None):
+    def prepare(self,state,frame,width=1280,proxy_paths=None,*,foreground=False):
         rate=timing.rate(state['output']['fps'])
         total=timing.frame_at(render_engine.sequence_duration(state),rate)
         if type(frame) is not int or not 0<=frame<total:raise ValueError('Seek inside the sequence')
         if width not in (640,960,1280,1920):raise ValueError('Choose a supported preview width')
         block=round(float(rate)*8)
         first=frame//block*block;last=min(first+block,total)
+        if mastering_settings.active(state):
+            mastering_dsp.check_admission(state,timing.sample_at(last,rate))
         key,snapshot=preview_dependencies.project(state,first,last,width,proxy_paths)
         with self.guard:
             if self.closed:raise ValueError('Preview service is closed')
@@ -86,6 +90,9 @@ class PreviewCache:
             self.protected={_cache_path(a['path']) for a in state['assets']}
             for job in list(self.jobs.values()):
                 if job['status'] not in ('queued','rendering'):continue
+                if foreground and job['id']!=key:
+                    self._cancel(job)
+                    continue
                 if job['lastFrame']>total:
                     changed=True
                 else:
@@ -173,6 +180,9 @@ class PreviewCache:
                         self._publish(job,local,size)
                 else:
                     self._publish(job,dest,size)
+        except mastering_dsp.AdmissionError as error:
+            with self.guard:
+                if not job['cancel'].is_set():job.update(error.response(),status='error')
         except Exception as error:
             with self.guard:
                 if not job['cancel'].is_set():job.update(status='error',error=str(error))

@@ -365,6 +365,12 @@ def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage
     runner=runner or _run
     video=target if picture_only else jobdir/(target.stem+'_video'+target.suffix)
     audio=jobdir/(target.stem+'_audio.wav')
+    if programme is not None and not picture_only:
+        import mastering_dsp
+        fps=timing.rate(programme['output']['fps'])
+        first_sample,last_sample=(timing.sample_at(timing.frame_at(at,fps),fps) for at in (start,end))
+        audio_command=mastering_dsp.command(programme,first_sample,last_sample,audio,
+                                           graph_path=jobdir/'monitor-audio.ffgraph',cancelled=cancelled)
     if stage:stage('video')
     spans=[]
     if quality=='preview' and state['output'].get('color'):
@@ -395,11 +401,13 @@ def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage
         return
     if stage:stage('audio')
     if programme is not None:
-        import mastering_dsp
-        fps=timing.rate(programme['output']['fps'])
-        first,last=(timing.sample_at(timing.frame_at(at,fps),fps) for at in (start,end))
-        runner(mastering_dsp.command(programme,first,last,audio,graph_path=jobdir/'monitor-audio.ffgraph',
-                                     cancelled=cancelled),str(jobdir))
+        try:
+            runner(audio_command,str(jobdir))
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            if cancelled():
+                raise
+            raise mastering_dsp.AdmissionError('Could not render the mastered audio for this range. '
+                                               'Check the original audio sources and available workspace space.') from error
     else:
         runner(segment_command(state,start,end,audio,jobdir,quality,'audio'),str(jobdir))
     codec=['-c:a','aac','-b:a','192k'] if quality=='preview' else ['-c:a','copy']
@@ -424,7 +432,7 @@ def render(state, output, work, *, review=False, on_progress=None, on_stage=None
     mastered=mastering_settings.active(state)
     if mastered:
         import mastering_dsp
-        mastering_dsp.admit(state,cancelled=cancelled)
+        mastering_dsp.check_admission(state)
     state=sequences.playback(state)
     duration=sequence_duration(state)
     if duration<=0:raise ValueError('Add at least one clip to the timeline')
@@ -435,6 +443,10 @@ def render(state, output, work, *, review=False, on_progress=None, on_stage=None
         raise ValueError('Choose a destination different from source media')
     if not segments:raise ValueError('No usable frames in the timeline')
     runner=popen or _run
+    audio_command=None
+    if mastered:
+        audio_command=mastering_dsp.command(state,0,mastering_dsp.bounds(state),jobdir/'programme.wav',
+                                            graph_path=jobdir/'programme.ffgraph',cancelled=cancelled)
     parts=[]
     for idx,(start,end) in enumerate(segments):
         if cancelled():raise RuntimeError('Export cancelled')
@@ -448,12 +460,13 @@ def render(state, output, work, *, review=False, on_progress=None, on_stage=None
         parts.append(target)
     return finish_segments(state,output,jobdir,segments,parts,review=review,on_progress=on_progress,
                            on_stage=on_stage,cancelled=cancelled,runner=runner,publish=publish,
-                           audio_bitrate=audio_bitrate,on_audio_measurement=on_audio_measurement)
+                           audio_bitrate=audio_bitrate,on_audio_measurement=on_audio_measurement,
+                           audio_command=audio_command)
 
 
 def finish_segments(state, output, jobdir, segments, parts, *, review=False, on_progress=None,
                     on_stage=None, cancelled=lambda:False, runner=None, publish=os.replace,
-                    audio_bitrate='192k',on_audio_measurement=None):
+                    audio_bitrate='192k',on_audio_measurement=None,audio_command=None):
     """Assemble complete segments on the original sequence and audio clocks."""
     runner=runner or _run
     fps=timing.rate(state['output']['fps'])
@@ -481,8 +494,8 @@ def finish_segments(state, output, jobdir, segments, parts, *, review=False, on_
             import mastering_dsp
             pcm=jobdir/'programme.wav'
             if on_stage:on_stage('audio',len(segments),len(segments),0,segments[-1][1],fps)
-            runner(mastering_dsp.command(state,0,mastering_dsp.bounds(state),pcm,
-                                         graph_path=jobdir/'programme.ffgraph',cancelled=cancelled),str(jobdir))
+            runner(audio_command or mastering_dsp.command(state,0,mastering_dsp.bounds(state),pcm,
+                   graph_path=jobdir/'programme.ffgraph',cancelled=cancelled),str(jobdir))
             if limiter:
                 mastering_dsp.verify_peak(pcm,limiter['ceilingDbtp'],cancelled=cancelled)
             programme_input=['-f','wav','-i',str(pcm),'-map','0:v:0','-map','1:a:0']

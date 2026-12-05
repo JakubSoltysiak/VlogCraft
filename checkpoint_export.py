@@ -241,15 +241,19 @@ def picture_project(state):
     return projected
 
 
+def output_range(count, frame_range):
+    if frame_range is None:
+        return 0, count
+    require(isinstance(frame_range, (list, tuple)) and len(frame_range) == 2 and
+            all(type(value) is int for value in frame_range), 'Choose an original picture range')
+    first, last = frame_range
+    require(0 <= first < last <= count, 'Choose a range on the original edit')
+    return first, last
+
+
 def slots_for(state, count, frame_range=None, grid=GRID):
     require(type(grid) is int and grid in (120, 600), 'Choose a 120- or 600-picture checkpoint grid')
-    if frame_range is None:
-        first, last = 0, count
-    else:
-        require(isinstance(frame_range, (list, tuple)) and len(frame_range) == 2 and
-                all(type(value) is int for value in frame_range), 'Choose an original picture range')
-        first, last = frame_range
-        require(0 <= first < last <= count, 'Choose a range on the original edit')
+    first, last = output_range(count, frame_range)
     scenes = render_engine.frame_spans(state, RATE)
     covered = scenes[-1][1] if scenes else 0
     if covered < count:
@@ -990,18 +994,26 @@ def summarize(report):
     return result
 
 
-def plan_inputs(state, frame_range=None, grid=GRID):
+def plan_inputs(state, frame_range=None, grid=GRID, *, cancelled=None):
     """Resolve the video and PCM dependencies of the frozen original range."""
     count = preflight(state)
-    state = sequences.playback(state)
-    picture = picture_project(state)
+    flat = sequences.playback(state)
+    picture = picture_project(flat)
     slots = slots_for(picture, count, frame_range, grid)
     first, last = slots[0].first, slots[-1].last
+    from mastering_settings import active
+    if active(state):
+        import mastering_dsp
+        endpoint = timing.sample_at(last, RATE)
+        if cancelled is None:
+            mastering_dsp.check_admission(state, endpoint)
+        else:
+            mastering_dsp.admit(state, last_sample=endpoint, cancelled=cancelled)
     transitions, _ = timeline_transitions.plan(picture)
     picture_tracks = [slot_tracks(picture, slot, transitions) for slot in slots]
     fonts = title_fonts(picture_tracks)
-    audio_scenes = list(audio_graph_scenes(state, first, last))
-    state, sources = bind_sources(state, picture_tracks, audio_scenes)
+    audio_scenes = list(audio_graph_scenes(flat, first, last))
+    state, sources = bind_sources(flat, picture_tracks, audio_scenes)
     picture = {**picture, 'assets': state['assets']}
     return state, picture, slots, picture_tracks, fonts, audio_scenes, sources
 
@@ -1012,7 +1024,8 @@ def export(state, destination, profile, runtime, *, cancelled, progress, publish
     require(type(x265_pool) is int and x265_pool in X265_POOLS, 'Choose an x265 pool of 2 or 8 workers')
     require(type(raster_overlap) is bool, 'Choose whether to overlap checkpoint rasterization')
     started = perf_counter()
-    state, picture, slots, picture_tracks, fonts, audio_scenes, sources = plan_inputs(state, frame_range, grid)
+    state, picture, slots, picture_tracks, fonts, audio_scenes, sources = plan_inputs(
+        state, frame_range, grid, cancelled=cancelled)
     first, last = slots[0].first, slots[-1].last
     transitions, _ = timeline_transitions.plan(picture)
     root = local_directory(store_root(profile))

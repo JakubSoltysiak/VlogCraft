@@ -79,6 +79,17 @@ const masteringDrafts=new Map(),masteringPanelOpen=new Set(),masteringWarnings=n
 
 function hasMastering(){return masteringActive(state);}
 
+function paintMasteringAdmission(exportError){
+  const message=hasMastering()?state.masteringAdmission?.error:'';
+  const monitor=$('masteringAdmission');
+  if(monitor.textContent!==(message||''))monitor.textContent=message||'';
+  monitor.hidden=!message;
+  const delivery=$('exportMasteringAdmission');
+  const exportMessage=exportError||message||'';
+  if(delivery.textContent!==exportMessage)delivery.textContent=exportMessage;
+  delivery.hidden=!exportMessage;
+}
+
 function masteringSyncProject(){
   if(masteringProject===state)return;
   masteringAbandon();

@@ -43,6 +43,7 @@ import sequences
 import grading
 import mastering_settings
 import mastering_analysis
+import mastering_dsp
 import encoders
 import timeline_proposal
 import ai_bridge
@@ -496,6 +497,11 @@ def client_state():
     snapshot['desktop']=DESKTOP_ACTION is not None
     snapshot['recovered']=RECOVERED
     snapshot['desktopEpoch']=DESKTOP_RECOVERY.model.epoch if DESKTOP_RECOVERY else 0
+    if mastering_settings.active(snapshot):
+        try:
+            mastering_dsp.check_admission(snapshot)
+        except mastering_dsp.AdmissionError as error:
+            snapshot['masteringAdmission'] = error.response()
     return snapshot
 
 
@@ -712,7 +718,6 @@ def check_mastering_edit(snapshot, data, context):
     mastering_settings.set_recipe(updated, effect, recipe)
     validated = validate_state(candidate, snapshot)
     if action in ('apply', 'enable') and mastering_settings.active(validated):
-        import mastering_dsp
         mastering_dsp.admit(validated, cancelled=lambda: MASTERING_ANALYSIS.closed)
     saved_owner, _ = mastering_analysis.find(validated, scope, target)
     return {'mastering': saved_owner.get('mastering')}
@@ -844,7 +849,9 @@ def start_checkpoint_job(snapshot, destination, overwrite, frame_range, grid, ca
                               'Choose an x265 pool of 2 or 8 workers')
     checkpoint_export.require(type(raster_overlap) is bool, 'Choose whether to overlap checkpoint rasterization')
     picture = checkpoint_export.picture_project(sequences.playback(snapshot))
-    checkpoint_export.slots_for(picture, count, frame_range, grid)
+    slots = checkpoint_export.slots_for(picture, count, frame_range, grid)
+    if mastering_settings.active(snapshot):
+        mastering_dsp.check_admission(snapshot, timing.sample_at(slots[-1].last, checkpoint_export.RATE))
     with JOB_LOCK:
         global EXPORT_THREAD
         require_export_slot()
@@ -1002,6 +1009,8 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
                 deliver()
             else:
                 deliver_native()
+        except mastering_dsp.AdmissionError:
+            raise
         except Exception:
             chosen=snapshot['output'].get('encoder','libx264')
             if review or JOBS['export'].get('_publishing') or CANCEL['export'].is_set() or chosen.split('_')[-1] not in encoders.BACKENDS:raise
@@ -1251,7 +1260,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(b)));self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(b)
     def reject(self,e):
-        self.json_response({'error':str(e)},400)
+        self.json_response(e.response() if isinstance(e,mastering_dsp.AdmissionError) else {'error':str(e)},400)
     def check_origin(self):
         origin=self.headers.get('Origin')
         host=f'http://127.0.0.1:{self.server.server_address[1]}'
@@ -1514,6 +1523,11 @@ class Handler(BaseHTTPRequestHandler):
                 command=path.rsplit('/',1)[-1]
                 if command=='start':
                     with LOCK:snap=deepcopy(STATE)
+                    if mastering_settings.active(snap):
+                        rate=timing.rate(snap['output']['fps'])
+                        frame=timing.frame_at(timing.rational(data.get('microseconds',0))/1_000_000,rate)
+                        last=timing.sample_at(frame+timing.nearest(8*rate),rate)
+                        mastering_dsp.check_admission(snap,last)
                     return self.json_response(NATIVE_PLAYBACK.start(snap,data))
                 if command=='clock':return self.json_response(NATIVE_PLAYBACK.clock(data.get('microseconds',0),data.get('playing',False),int(data.get('generation',-1))))
                 if command=='seek':return self.json_response(NATIVE_PLAYBACK.seek(data['frame'],data.get('generation')))
@@ -1526,7 +1540,8 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/preview':
                 with LOCK:snap=deepcopy(STATE)
                 proxies={a['id']:proxy_path(a) for a in snap['assets'] if proxy_path(a).is_file()} if data.get('proxies',True) else {}
-                return self.json_response(PROGRAM_PREVIEW.prepare(snap,data.get('frame'),data.get('width',1280),proxies))
+                return self.json_response(PROGRAM_PREVIEW.prepare(snap,data.get('frame'),data.get('width',1280),proxies,
+                                                               foreground=data.get('foreground') is True))
             if path=='/api/lut/import':
                 ident,entry=grading.import_cube(data['text'],str(data.get('name','LUT')))
                 with LOCK:
@@ -1720,9 +1735,16 @@ class Handler(BaseHTTPRequestHandler):
                     (review and delivery!='render')):
                     raise ValueError('Unknown export delivery mode')
                 from mastering_settings import active
-                if active(snap) and any(key in data for key in ('experimentalFirstExport','comparisonMaster',
-                                          'experimentalMixedExport','experimentalMixedFirstExport')):
-                    raise ValueError('Audio mastering requires the managed or checkpoint HDR10+ export')
+                mastered=active(snap)
+                checkpoint_range=(data.get('frameRange') if delivery=='hdr10plus-master' and
+                                  data.get('checkpointExport') is True else None)
+                if mastered:
+                    if delivery=='hdr10plus-copy' or any(key in data for key in ('experimentalFirstExport','comparisonMaster',
+                                             'experimentalMixedExport','experimentalMixedFirstExport')):
+                        raise mastering_dsp.AdmissionError('Choose managed or checkpoint delivery for mastered audio, '
+                                                           'or bypass all active mastering effects in the Inspector.')
+                    if checkpoint_range is None:
+                        mastering_dsp.check_admission(snap)
                 authored_frames=0
                 if delivery in AUTHORED_DELIVERIES or delivery in HDR_DELIVERY_PROFILES:
                     import hdr10plus_master
@@ -1738,6 +1760,10 @@ class Handler(BaseHTTPRequestHandler):
                                                    'output':{**snap['output'],**settings,**profile}},snap)['output']
                     authored=delivery in AUTHORED_DELIVERIES
                     frame_count=hdr10plus_master.preflight(snap,require_mastering=authored)
+                    if mastered and checkpoint_range is not None:
+                        from checkpoint_export import output_range
+                        _, last=output_range(frame_count,checkpoint_range)
+                        mastering_dsp.check_admission(snap,timing.sample_at(last,timing.rate(export_rate)))
                     if 'libx265' not in encoders.available():
                         raise ValueError('The required HEVC CPU encoder is unavailable')
                     if authored:authored_frames=frame_count

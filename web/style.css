@@ -3,6 +3,7 @@
 @media(max-width:1150px){.workspace{grid-template-columns:215px minmax(350px,1fr);grid-template-rows:minmax(290px,1fr)}.inspector-panel{display:none}.zoom-controls>span:first-child,.zoom-controls #zoomLabel{display:none}.timeline-title{font-size:10px}.timeline-panel{height:385px}.local-note,.save-label{display:none}.media-list{grid-template-columns:1fr 1fr}}
 @media(max-height:820px){.topbar{height:56px}.timeline-panel{height:316px}.viewer-body{padding:10px}.workspace{min-height:220px}.subbar{height:29px}.viewer-transport{height:50px}.asset-thumb{height:70px}}
 [hidden]{display:none!important}
+.mastering-admission{margin:0;padding:6px 10px;color:#ffddae;background:#31271f;border-bottom:1px solid #6b503c;font-size:12px;line-height:1.35;flex-shrink:0}
 
 /* Large-file drag overlay stays visible without intercepting timeline drop targets. */
 .drop-overlay{pointer-events:none}
