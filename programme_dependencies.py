@@ -49,6 +49,8 @@ def audio_source_identity(path, *, cancelled=lambda:False):
 
 
 def recipe(state):
+    from mastering_dsp import bounds
+
     require_flat(state)
     track_fields = ('id', 'type', 'volume', 'hidden', 'muted', 'solo', 'mastering')
     clip_fields = ('id', 'kind', 'assetId', 'linkId', 'transitionIn', 'position', 'start', 'end',
@@ -59,6 +61,8 @@ def recipe(state):
     tracks = []
     used = set()
     for track in state['tracks']:
+        if track.get('role') == 'captions':
+            continue
         clips = []
         for clip in track['clips']:
             item = {key:clip[key] for key in clip_fields if key in clip}
@@ -70,4 +74,9 @@ def recipe(state):
     assets = [{key:asset[key] for key in asset_fields if key in asset} for asset in state['assets']
               if asset['id'] in used]
     output = {key:state['output'][key] for key in ('fps','mastering') if key in state['output']}
-    return {'output':output, 'tracks':tracks, 'assets':assets}
+    result = {'output':output, 'tracks':tracks, 'assets':assets}
+    if any(track.get('role') == 'captions' for track in state['tracks']):
+        endpoint = bounds(state)
+        if endpoint > bounds(result):
+            result['_programmeEndSample'] = endpoint
+    return result

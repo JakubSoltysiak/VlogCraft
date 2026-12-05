@@ -57,6 +57,8 @@ def _samples(seconds):
 
 def bounds(state):
     """Return the sample endpoint of the visible original edit timeline."""
+    if '_programmeEndSample' in state:
+        return state['_programmeEndSample']
     fps = timing.rate(state['output']['fps'])
     frames = max((timeline_transitions.clip_frames(clip, fps)[1]
                   for track in state['tracks'] if not track.get('hidden')

@@ -34,6 +34,12 @@ def _catalog(work):
 
 
 def start(work, snapshot, destination, options, status):
+    from hdr_layers import project_text_fonts
+
+    font_pins = project_text_fonts(snapshot)
+    snapshot.pop('_textFonts', None)
+    if font_pins:
+        snapshot['_textFonts'] = font_pins
     root = io_path(Path(work) / 'export-jobs')
     root.mkdir(parents=True, exist_ok=True)
     root = _catalog(work)

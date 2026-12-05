@@ -53,7 +53,9 @@ def mastered_clock(state):
     return state.get('_masteredClock', False) or active(state)
 
 def clip_end_frame(clip, fps, exact):
-    return timeline_transitions.clip_frames(clip,fps)[1] if exact else timing.frame_at(clip_finish(clip),fps)
+    if exact or clip.get('textLayout') in ('title','caption'):
+        return timeline_transitions.clip_frames(clip,fps)[1]
+    return timing.frame_at(clip_finish(clip),fps)
 
 def sequence_duration(state):
     if mastered_clock(state):
@@ -64,18 +66,20 @@ def sequence_duration(state):
     return max((clip_finish(c) for t in state['tracks'] for c in t['clips']
                 if not t.get('hidden') and (c.get('assetId') or c.get('kind') in ('title','sequence'))), default=0.0)
 
-def active_clips(state, start, finish):
+def active_clips(state, start, finish, *, include_unburned=False):
     """Bottom to top for image compositing. Muted tracks remain visible."""
     fps=timing.rate(state['output']['fps'])
     first,last=timing.frame_at(start,fps),timing.frame_at(finish,fps)
     exact=mastered_clock(state)
+    burnin=include_unburned or state['output'].get('captionBurnIn',True)
     solo=any(t.get('solo') for t in state['tracks'])
     video, audio = [], []
     for t in reversed(state['tracks']):
         if t['type'] != 'video' or t.get('hidden'): continue
         for c in sorted(t['clips'], key=lambda z: z['position']):
             if clip_end_frame(c,fps,exact)>first and timing.frame_at(c['position'],fps)<last:
-                video.append((t,c))
+                if burnin or c.get('textLayout')!='caption':
+                    video.append((t,c))
                 if c.get('assetId') and not c.get('audioDetached') and not t.get('muted') and (not solo or t.get('solo')) and (c.get('volume',1)>0 or c.get('keys',{}).get('volume')):
                     audio.append((t,c))
     for t in state['tracks']:
@@ -85,19 +89,25 @@ def active_clips(state, start, finish):
                 audio.append((t,c))
     return video, audio
 
-def frame_spans(state, fps):
+def frame_spans(state, fps, *, caption_cuts=True):
     # Partition on integer frame boundaries, including fractional-second edits.
     exact=mastered_clock(state)
     marks={0}
+    caption_end=0
     for track in state['tracks']:
         if track.get('hidden'):continue
         for clip in track['clips']:
+            if not caption_cuts and clip.get('textLayout')=='caption':
+                caption_end=max(caption_end,clip_end_frame(clip,fps,exact))
+                continue
             marks.add(timing.frame_at(clip['position'],fps))
             marks.add(clip_end_frame(clip,fps,exact))
     if timeline_transitions.present(state):
         pictures,sounds=timeline_transitions.plan(state)
         for pair in pictures+sounds:
             marks.update((pair.start,pair.end))
+    if caption_end>max(marks):
+        marks.add(caption_end)
     points=sorted(marks)
     return list(zip(points,points[1:]))
 
@@ -209,7 +219,8 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
     video,audio=active_clips(state,start,end)
     if stream=='video':audio=[]
     if stream=='audio':video=[]
-    opaque=_opaque_base(video,assets,start,end,fps,w,h)
+    opaque=(all(c.get('textLayout') in ('title','caption') for _,c in video[1:]) and
+            _opaque_base(video[:1],assets,start,end,fps,w,h))
     background_size='16x16' if stream=='audio' or opaque else f'{w}x{h}'
     cmd=['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-filter_complex_threads','1','-y',
          '-f','lavfi','-i',f'color=c=0x10131a:s={background_size}:r={fps}:d={_num(duration)}',
@@ -236,10 +247,12 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
         return inputs[key]
 
     for t,c in video:
+        opaque_layer=opaque and c is video[0][1]
         clip_start=first_time(c);clip_end=last_time(c)
         delay=max(0,clip_start-start)
         enabled=f"gte(t,{_num(delay)})*lt(t,{_num(clip_end-start)})"
-        if c.get('kind')=='title':
+        modern_text=c.get('textLayout') in ('title','caption')
+        if c.get('kind')=='title' and not modern_text:
             if not c.get('text'):continue
             count+=1
             f=jobdir/f'title_{count}.txt';f.write_text(c['text'],encoding='utf-8')
@@ -266,14 +279,24 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
                 font=jobdir/font_name
                 if not font.exists():shutil.copyfile(Path(os.environ['WINDIR'])/'Fonts'/font_name,font)
                 font_option=f'fontfile={font_name}:'
+            first=timing.frame_at(start,fps)
+            title_enabled=f'gte(n,{timing.frame_at(clip_start,fps)-first})*lt(n,{timing.frame_at(clip_end,fps)-first})'
             filters.append(f'[{last}]drawtext={font_option}textfile={f.name}:fontcolor={color}:'
                            f"expansion=none:fontsize={fontsize}:x='(w-text_w)/2+w*({tx})':y='{text_y}+h*({ty})':" 
-                           f"alpha='{alpha_expr}':box=1:boxcolor=black@0.35:boxborderw=14"+(f":enable='{enabled}'" if continuous else '')+
+                           f"alpha='{alpha_expr}':box=1:boxcolor=black@0.35:boxborderw=14"+(f":enable='{title_enabled}'" if continuous else '')+
                            f'[back{count}]')
             last=f'back{count}'
             continue
-        a=assets[c['assetId']]
-        inp=get_input(c,'video')
+        if modern_text:
+            if not c.get('text'):continue
+            from hdr_layers import title_image
+            path=title_image(c,w,h,jobdir,canvas_size=state.get('_textCanvas'),font_pins=state.get('_textFonts'))
+            a={'kind':'image','path':path}
+            inp=source_index;source_index+=1
+            _media_input(cmd,path,'image',0,1,duration,fps,'video')
+        else:
+            a=assets[c['assetId']]
+            inp=get_input(c,'video')
         count+=1
         zoom=1 if c.get('keys',{}).get('scale') else float(c.get('scale',1)); targetw=max(2,round(w*zoom)//2*2);targeth=max(2,round(h*zoom)//2*2)
         scalemode='increase' if c.get('fit')=='cover' else 'decrease'
@@ -292,22 +315,29 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
             # Decode and resize once. Animate the held frame at sequence rate downstream.
             expr+=f',loop=loop={max(0,nframes-1)}:size=1:start=0,setpts=N/({fps}*TB)'
         expr+=(GRADES.get(c.get('grade','neutral'), '')+
-               grading.filter_for(c,state,jobdir)+video_effects.filters(c,clip_start,count,jobdir,alpha=not opaque)
+               grading.filter_for(c,state,jobdir)+video_effects.filters(c,clip_start,count,jobdir,alpha=not opaque_layer)
                +_fade_video(c,clip_start,clip_end-clip_start))
-        if continuous:
+        if modern_text:
+            first=timing.frame_at(start,fps)
+            clip_first=max(first,timing.frame_at(c['position'],fps))
+            clip_last=min(first+nframes,clip_end_frame(c,fps,exact))
+            expr+=f',trim=end_frame={clip_last-clip_first},setpts=PTS+{clip_first-first}/({fps}*TB)'
+            enabled=f'gte(n,{clip_first-first})*lt(n,{clip_last-first})'
+        elif continuous:
             local_frames=timing.frame_at(clip_end,fps)-timing.frame_at(clip_start,fps)
             expr+=f',trim=end_frame={local_frames},setpts=PTS+{_num(delay)}/TB'
         expr+=f'[lay{count}]'
         filters.append(expr)
         # Expressions are evaluated per frame; positions are in relative canvas units.
-        if opaque:
+        if opaque_layer:
             filters.append('[back0]nullsink')
             filters.append(f'[lay{count}]setsar=1[base{count}]');last=f'base{count}'
             continue
         x=animation.expression(c,'x',start);y=animation.expression(c,'y',start)
+        overlay_format='yuv420' if modern_text else 'auto'
         filters.append(f'[{last}][lay{count}]overlay='
                        f"x='(W-w)/2+({x})*W':y='(H-h)/2+({y})*H':"
-                       f'eof_action=pass:shortest=0:format=auto'+(f":enable='{enabled}'" if continuous else '')+f'[back{count}]')
+                       f'eof_action=pass:shortest=0:format={overlay_format}'+(f":enable='{enabled}'" if continuous or modern_text else '')+f'[back{count}]')
         last=f'back{count}'
 
     audio_seen=set()
@@ -438,12 +468,15 @@ def render(state, output, work, *, review=False, on_progress=None, on_stage=None
     if duration<=0:raise ValueError('Add at least one clip to the timeline')
     jobdir=Path(work);jobdir.mkdir(parents=True,exist_ok=True)
     fps=timing.rate(state['output']['fps'])
-    segments=boundaries(state,fps)
+    spans=frame_spans(state,fps)
+    segments=[(float(first/fps),float(last/fps)) for first,last in spans]
     if any(Path(a['path']).resolve() == Path(output).resolve() for a in state['assets']):
         raise ValueError('Choose a destination different from source media')
     if not segments:raise ValueError('No usable frames in the timeline')
     runner=popen or _run
     audio_command=None
+    # Keep resampler, automation and source seek history at original audio cuts.
+    separate_pcm=not mastered and frame_spans(state,fps,caption_cuts=False)!=spans
     if mastered:
         audio_command=mastering_dsp.command(state,0,mastering_dsp.bounds(state),jobdir/'programme.wav',
                                             graph_path=jobdir/'programme.ffgraph',cancelled=cancelled)
@@ -456,17 +489,23 @@ def render(state, output, work, *, review=False, on_progress=None, on_stage=None
         def report(stage):
             on_stage(stage,idx+1,len(segments),start,end,fps)
         render_range(state,start,end,target,jobdir,'review' if review else 'final',runner,
-                     report if on_stage else None,picture_runner=picture_runner,**({'picture_only':True} if mastered else {}))
+                     report if on_stage else None,picture_runner=picture_runner,picture_only=mastered or separate_pcm)
         parts.append(target)
+    if separate_pcm:
+        from original_timeline_audio import render_pcm
+        if on_stage:on_stage('audio',len(segments),len(segments),0,segments[-1][1],fps)
+        pcm=jobdir/'programme.wav'
+        pcm.unlink(missing_ok=True)
+        render_pcm(state,0,timing.frame_at(segments[-1][1],fps),pcm,jobdir,runner,cancelled)
     return finish_segments(state,output,jobdir,segments,parts,review=review,on_progress=on_progress,
                            on_stage=on_stage,cancelled=cancelled,runner=runner,publish=publish,
                            audio_bitrate=audio_bitrate,on_audio_measurement=on_audio_measurement,
-                           audio_command=audio_command)
+                           audio_command=audio_command, separate_pcm=separate_pcm)
 
 
 def finish_segments(state, output, jobdir, segments, parts, *, review=False, on_progress=None,
                     on_stage=None, cancelled=lambda:False, runner=None, publish=os.replace,
-                    audio_bitrate='192k',on_audio_measurement=None,audio_command=None):
+                    audio_bitrate='192k',on_audio_measurement=None,audio_command=None,separate_pcm=False):
     """Assemble complete segments on the original sequence and audio clocks."""
     runner=runner or _run
     fps=timing.rate(state['output']['fps'])
@@ -498,7 +537,8 @@ def finish_segments(state, output, jobdir, segments, parts, *, review=False, on_
                    graph_path=jobdir/'programme.ffgraph',cancelled=cancelled),str(jobdir))
             if limiter:
                 mastering_dsp.verify_peak(pcm,limiter['ceilingDbtp'],cancelled=cancelled)
-            programme_input=['-f','wav','-i',str(pcm),'-map','0:v:0','-map','1:a:0']
+        if active(state) or separate_pcm:
+            programme_input=['-f','wav','-i',str(jobdir/'programme.wav'),'-map','0:v:0','-map','1:a:0']
             color_timescale=['-movie_timescale','120000','-video_track_timescale','120000']
         if on_stage:on_stage('final-mux',len(segments),len(segments),0,segments[-1][1],fps)
         runner(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-y',

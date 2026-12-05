@@ -137,7 +137,8 @@ def compile_project(state,work,*,camera_raster=False,camera_spans=None):
     def layer(clip,frame,span_start,context,output_first,operation):
         asset,size,orientation,interpretation = admitted_layer(assets,clip,width,height)
         kind = clip["kind"]
-        path = (hdr_layers.title_image(clip,width,height,work) if kind=="title" else Path(asset["path"]))
+        path = (hdr_layers.title_image(clip,width,height,work,font_pins=state.get('_textFonts'))
+                if kind=="title" else Path(asset["path"]))
         if not path.is_file():
             raise FileNotFoundError("A project source is missing")
         fit = clip.get("fit","contain")

@@ -35,6 +35,8 @@ def project(state,first,last,width,proxy_paths=None):
         # Retain empty solo tracks: global solo semantics still affect this range.
         item={k:deepcopy(track[k]) for k in ('id','type','hidden','muted','solo','volume') if k in track}
         item['clips']=[deepcopy(c) for c in track['clips'] if c['id'] in wanted]
+        if track.get('role')=='captions' and not item['clips']:
+            continue
         tracks.append(item)
     used={c['assetId'] for t in tracks for c in t['clips'] if c.get('assetId')}
     luts={c['lutId'] for t in tracks for c in t['clips'] if c.get('lutId')}
@@ -59,6 +61,14 @@ def project(state,first,last,width,proxy_paths=None):
     from mastering_settings import active
     from mastering_dsp import VERSION as dsp_version
     payload=[FORMAT,first,last,snapshot,files]
+    from hdr_layers import canvas_text, text_fonts_for
+    font_pins=text_fonts_for(clip for track in tracks for clip in track['clips'])
+    if font_pins:
+        snapshot['_textCanvas']=[output['width'],output['height']]
+        snapshot['_textFonts']=font_pins
+    if not output.get('color') and any(clip['kind']=='title' and not canvas_text(clip)
+                                       for track in tracks for clip in track['clips']):
+        payload.append('legacy-sdr-title-frame-enable-v1')
     if active(state):
         # The picture projection may use proxies and only includes local clips.
         # Programme dynamics need original assets and preceding track history.
