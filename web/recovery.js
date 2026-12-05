@@ -1,5 +1,10 @@
 /* Event-driven recovery drafts. History is lossless, local and bounded by the existing undo depth. */
 let recoveryEpoch=0,recoverySequence=0,recoveryAckSequence=-1,recoveryPending=null,recoveryFlight=null;
+function projectEditState({name,tracks,output,markers}){return {name,tracks,output,markers};}
+function recoveryHistoryEntry(entry){
+ if(entry.markerOnly===true)return {markers:entry.markers,markerOnly:true};
+ return projectEditState(entry);
+}
 async function recoveryEncodeHistory(text){
  if(typeof CompressionStream==='undefined')return {encoding:'json',data:text};
  const bytes=new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
@@ -20,8 +25,8 @@ function recoveryCheckpoint(changed=false){
  // Capture immutable data before asynchronous compression; UI-only changes
  // must not discard an unsent draft/history snapshot.
  const work={epoch:recoveryEpoch,sequence:++recoverySequence,revision:changed?modified:previous?.document?previous.revision:modified,ui:JSON.stringify(ui),
-  document:changed?JSON.stringify({name:state.name,tracks:state.tracks,output:state.output}):previous?.document,
-  history:changed?JSON.stringify({undo:undoStack.slice(-80).map(s=>({name:s.name,tracks:s.tracks,output:s.output})),redo:redoStack.slice(-80).map(s=>({name:s.name,tracks:s.tracks,output:s.output}))}):previous?.history};
+  document:changed?JSON.stringify(projectEditState(state)):previous?.document,
+  history:changed?JSON.stringify({undo:undoStack.slice(-80).map(recoveryHistoryEntry),redo:redoStack.slice(-80).map(recoveryHistoryEntry)}):previous?.history};
  recoveryPending=work;recoveryDrain();
 }
 function recoveryDrain(){
@@ -73,7 +78,7 @@ async function recoveryInitialize(){
   if(Array.isArray(history.redo))redoStack=history.redo.slice(-80);
   if([...$('programResolution').options].some(o=>o.value===ui.resolution))$('programResolution').value=ui.resolution;
   if([...$('playbackEngine').options].some(o=>o.value===ui.engine&&!o.disabled))$('playbackEngine').value=ui.engine;
-  redraw();playhead=clamp(Number(ui.playhead)||0,0,duration());nativeQualityOptions();positionPlayhead();syncPreview(true);
+  redraw();playhead=clamp(Number(ui.playhead)||0,0,Math.max(duration(),state.markers?.length?timelineMarkerEnd():0));nativeQualityOptions();positionPlayhead();syncPreview(true);
  }
  // The HTTP project can load before WebView2 has injected the checkpoint API.
  if(!window.pywebview?.api?.checkpoint){

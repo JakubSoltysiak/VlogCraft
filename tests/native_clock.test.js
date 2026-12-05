@@ -248,7 +248,7 @@ test('a user seek during native start owns the next picture and PCM',async()=>{
    assert.fail(path);
   }
  });
- const appSeek=fs.readFileSync('web/app.js','utf8').match(/^function seek\(t,\{scrubbing=false\}=\{\}\)\{[\s\S]*?^\}/m)[0];
+ const appSeek=fs.readFileSync('web/app.js','utf8').match(/^function seek\([^\n]*\{[\s\S]*?^\}/m)[0];
  vm.runInNewContext(appSeek+`
   nativeRect=nativeBoundsRect=()=>({x:0,y:0,width:960,height:540,dpr:1});
   nativeFail=recordFailure;

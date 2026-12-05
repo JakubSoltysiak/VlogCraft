@@ -104,7 +104,7 @@ def make_track(kind, index):
 def default_state():
     v2,v1,a2,a1=[make_track(k,i) for k,i in [('video',2),('video',1),('audio',2),('audio',1)]]
     v2['name']='V2 · Overlays';v1['name']='V1 · Main footage';a2['name']='A2 · Music';a1['name']='A1 · Source audio'
-    return {'version':3,'name':'KENYA  /  The Journey','assets':[], 'tracks':[v2,v1,a2,a1],
+    return {'version':3,'name':'KENYA  /  The Journey','assets':[], 'tracks':[v2,v1,a2,a1], 'markers':[],
             'output':{'width':3840,'height':2160,'fps':30,'crf':20,'preset':'medium'},
             'updated':int(time.time())}
 
@@ -298,6 +298,24 @@ def _number(value,what,lo,hi):
     if not math.isfinite(n) or not lo<=n<=hi:raise ValueError(f'{what} out of range ({lo}–{hi})')
     return n
 
+def validate_markers(markers):
+    if not isinstance(markers,list):raise ValueError('Invalid timeline marker list')
+    checked=[];ids=set()
+    for marker in markers:
+        if not isinstance(marker,dict):raise ValueError('Invalid timeline marker')
+        ident=marker.get('id');label=marker.get('label');tick=marker.get('positionTick')
+        if not isinstance(ident,str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,64}',ident) or ident in ids:
+            raise ValueError('Invalid or duplicate timeline marker ID')
+        if type(tick) is not int or not 0<=tick<=2**53-1:
+            raise ValueError('Invalid timeline marker position')
+        if (not isinstance(label,str) or not 1<=len(label)<=90 or not label.strip()
+                or re.search(r'[\x00-\x1f\x7f\ud800-\udfff]',label)):
+            raise ValueError('Invalid timeline marker label')
+        checked.append({'id':ident,'label':label,'positionTick':tick})
+        ids.add(ident)
+    return checked
+
+
 def validate_state(d, base=None):
     if base is None:base=STATE
     if not isinstance(d,dict):raise ValueError('Project must be an object')
@@ -306,6 +324,8 @@ def validate_state(d, base=None):
     assets={a['id']:a for a in base['assets']}
     result=deepcopy(base)
     result['name']=str(d.get('name',base['name']))[:160]
+    if 'markers' in d:result['markers']=validate_markers(d['markers'])
+    else:result.setdefault('markers',[])
     new=[];ids=set();clipids=set()
     for ti,t in enumerate(tracks):
         if not isinstance(t,dict) or t.get('type') not in ('video','audio'):raise ValueError('Invalid track kind')
@@ -1121,6 +1141,7 @@ def _apply_legacy(current,legacy):
 
 def state_digest(s):
     contents={k:v for k,v in s.items() if k!='updated'}
+    if not contents.get('markers'):contents.pop('markers',None)
     return hashlib.sha256(json.dumps(contents,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
 
@@ -1313,7 +1334,7 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/' or path=='/index.html':return self.file_response(WEB/'index.html','text/html; charset=utf-8')
             if path in ('/branding/vlogcraft-approved.ico',*(f'/branding/vlogcraft-{n}.png' for n in (16,24,32,48,64,128,256))):
                 return self.file_response(WEB/path.lstrip('/'))
-            if path in ('/app.js','/color.js','/workspace.js','/workspace.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
+            if path in ('/app.js','/color.js','/workspace.js','/markers.js','/markers.css','/workspace.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
                 return self.file_response(WEB/path.lstrip('/'))
             return self.json_response({'error':'Not found'},404)
         except (BrokenPipeError,ConnectionAbortedError,ConnectionResetError):return

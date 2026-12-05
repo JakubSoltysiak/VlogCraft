@@ -115,7 +115,7 @@ class Recovery:
             document=data.get('document')
             if document is not None:
                 if not isinstance(document,dict):raise ValueError('Invalid recovery draft')
-                self.document={k:document[k] for k in ('name','tracks','output') if k in document}
+                self.document={k:document[k] for k in ('name','tracks','output','markers') if k in document}
                 self.revision=int(data.get('revision',0))
             if 'history' in ui:
                 self.ui.pop('undo',None);self.ui.pop('redo',None)
