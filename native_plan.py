@@ -13,6 +13,7 @@ def compile_plan(state,width=960):
  width=int(width)
  if width not in (640,960,1280,1920,2560,3840):raise Unsupported('Choose a supported native monitor size')
  height=max(2,round(width*state['output'].get('height',9)/state['output'].get('width',16)/2)*2);assets={a['id']:a for a in state['assets']};clips=[];used={}
+ exact=render_engine.mastered_clock(state)
  for track in reversed(state['tracks']):
   if track['type']!='video' or track.get('hidden'):continue
   for c in sorted(track['clips'],key=lambda c:c['position']):
@@ -31,7 +32,7 @@ def compile_plan(state,width=960):
    if a.get('colorPrimaries')=='bt2020' and a.get('colorTransfer')!='smpte2084':raise Unsupported('This wide-gamut transfer is not qualified in native mode')
    if a.get('colorTransfer')=='arib-std-b67':raise Unsupported('HLG display transforms are not qualified in native mode')
    if c.get('fit')=='cover' and (c.get('rotation',0) or c.get('keys',{}).get('rotation')):raise Unsupported('Rotated cropped clips require the reference compositor')
-   start=timing.frame_at(c['position'],fps);end=timing.frame_at(render_engine.clip_finish(c),fps)
+   start=timing.frame_at(c['position'],fps);end=render_engine.clip_end_frame(c,fps,exact)
    clips.append((c,a,start,end));used[a['id']]=a
  # Explicit channel policy: no implicit multichannel folding in the new transport.
  _,audio=render_engine.active_clips(state,0,render_engine.sequence_duration(state))

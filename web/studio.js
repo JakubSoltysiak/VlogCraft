@@ -179,7 +179,11 @@ async function openExport(){
       ? `Radeon 890M · UHD60 Slow CRF 20 · 60 Mb/s project setting. Up to ${nativeProject.mixedMaxFrames} pictures and ${nativeProject.mixedMaxSpans} render spans.` : '';
     choice.replaceChildren(...Object.entries(available).map(([id,label])=>new Option(label,id)));
     for(const option of $('exportWorkflow').options){
-      if(['hdr10plus-master','samsung-hdr10plus','youtube-hdr'].includes(option.value))option.disabled=!available.libx265;
+      if(['hdr10plus-master','samsung-hdr10plus','youtube-hdr'].includes(option.value)){
+        const fixed=option.value!=='hdr10plus-master';
+        option.disabled=!available.libx265||(hasMastering()&&fixed&&sequenceRate()!==60);
+      }
+      if(option.value==='hdr10plus-copy')option.disabled=hasMastering();
     }
     choice.value=available[out.encoder]?out.encoder:'libx264';
     if(!choice.value)choice.selectedIndex=0;
@@ -210,7 +214,10 @@ function updateExportWorkflow(){
   $('checkpointRasterOverlapRow').hidden=!checkpoint||!workflow.dataset.nativeProjectAvailable;
   $('checkpointRangeOption').hidden=!checkpoint;
   $('checkpointRangeFields').hidden=!checkpoint||!$('checkpointRange').checked;
-  $('nativeProjectExport').hidden=mode!=='hdr10plus-master'||checkpoint||!workflow.dataset.nativeProjectAvailable;
+  const mastered=hasMastering();
+  $('exportFps').disabled=mastered;
+  $('masteredExportNote').hidden=!mastered;
+  $('nativeProjectExport').hidden=mastered||mode!=='hdr10plus-master'||checkpoint||!workflow.dataset.nativeProjectAvailable;
   const native=$('useNativeProjectExport').checked;
   const first=$('nativeProjectPolicy').value==='first';
   const mixed=$('nativeProjectPolicy').value==='mixed';

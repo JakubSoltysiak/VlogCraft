@@ -1,0 +1,260 @@
+{
+  "frozen": {
+    "projects": {
+      "Admitted": {
+        "contributors": 64,
+        "peak_overlap": 4,
+        "admission": "admitted"
+      },
+      "Native": {
+        "contributors": 64,
+        "peak_overlap": 3,
+        "admission": "admitted"
+      },
+      "Over-limit": {
+        "contributors": 65,
+        "peak_overlap": 4,
+        "admission": "Mastering can open up to 64 audible clips in one original timeline. Use a shorter flat sequence with fewer audio clips."
+      }
+    },
+    "references": {
+      "reference.wav": "91645d04ce27b2fe802e779558c62833cdb19fdd84a8fac392502181e09dd5b7",
+      "native-reference.wav": "b2d8143b502080626b5d3a5482f5dfbcd93506b9fa1493c380904662ccf045af"
+    },
+    "samples": 5957952,
+    "windows": [
+      {
+        "label": "cold-first",
+        "first": 0,
+        "last": 384384,
+        "pcm_sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5",
+        "prepare_ms": 207.2,
+        "spawn_to_pcm_ms": 150.1,
+        "total_ms": 641.5,
+        "working_set_mib": 33.65,
+        "handles": 273,
+        "children": 0,
+        "scratch_bytes": 6300
+      },
+      {
+        "label": "cold-middle",
+        "first": 2882880,
+        "last": 3267264,
+        "pcm_sha256": "8c8f45defe19c365200f96f54e31f0a68eb718dfd32ac8d6e4acd525a76a3b0f",
+        "prepare_ms": 223.9,
+        "spawn_to_pcm_ms": 4003.5,
+        "total_ms": 4545.5,
+        "working_set_mib": 77.44,
+        "handles": 564,
+        "children": 0,
+        "scratch_bytes": 34980
+      },
+      {
+        "label": "cold-late",
+        "first": 5189184,
+        "last": 5573568,
+        "pcm_sha256": "e5d4ff376c53e3296be6249e8c43db621f27ff8978f15af6379cbb8a34588bbe",
+        "prepare_ms": 224.0,
+        "spawn_to_pcm_ms": 9240.7,
+        "total_ms": 9964.2,
+        "working_set_mib": 111.93,
+        "handles": 792,
+        "children": 0,
+        "scratch_bytes": 57968
+      },
+      {
+        "label": "adjacent-late",
+        "first": 5573568,
+        "last": 5957952,
+        "pcm_sha256": "f203b37111a7213d8b3402df497d8c2b1c353a50534b60422f00061c25e35942",
+        "prepare_ms": 40.6,
+        "spawn_to_pcm_ms": 13180.3,
+        "total_ms": 13712.3,
+        "working_set_mib": 116.13,
+        "handles": 823,
+        "children": 0,
+        "scratch_bytes": 61019
+      }
+    ],
+    "composited": {
+      "first": 5381376,
+      "last": 5765760,
+      "first_build_ms": 12099.4,
+      "exact_revisit_ms": 8.5,
+      "bytes": 1218699,
+      "pcm_sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+    }
+  },
+  "sequential_compiler_only": {
+    "projects": {
+      "Admitted": {
+        "contributors": 64,
+        "peak_overlap": 4,
+        "admission": "admitted"
+      },
+      "Native": {
+        "contributors": 64,
+        "peak_overlap": 3,
+        "admission": "admitted"
+      },
+      "Over-limit": {
+        "contributors": 65,
+        "peak_overlap": 4,
+        "admission": "Mastering needs 65 audible clips for the full timeline. The limit is 64. Mute tracks or remove clips to reduce the total by 1 contribution, or bypass all active mastering effects in the Inspector."
+      }
+    },
+    "references": {
+      "reference.wav": "91645d04ce27b2fe802e779558c62833cdb19fdd84a8fac392502181e09dd5b7",
+      "native-reference.wav": "b2d8143b502080626b5d3a5482f5dfbcd93506b9fa1493c380904662ccf045af"
+    },
+    "samples": 5957952,
+    "windows": [
+      {
+        "label": "cold-first",
+        "first": 0,
+        "last": 384384,
+        "pcm_sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5",
+        "prepare_ms": 209.8,
+        "spawn_to_pcm_ms": 146.1,
+        "total_ms": 578.5,
+        "working_set_mib": 33.08,
+        "handles": 274,
+        "children": 0,
+        "scratch_bytes": 5559
+      },
+      {
+        "label": "cold-middle",
+        "first": 2882880,
+        "last": 3267264,
+        "pcm_sha256": "8c8f45defe19c365200f96f54e31f0a68eb718dfd32ac8d6e4acd525a76a3b0f",
+        "prepare_ms": 257.1,
+        "spawn_to_pcm_ms": 2356.3,
+        "total_ms": 2931.4,
+        "working_set_mib": 63.42,
+        "handles": 562,
+        "children": 0,
+        "scratch_bytes": 28227
+      },
+      {
+        "label": "cold-late",
+        "first": 5189184,
+        "last": 5573568,
+        "pcm_sha256": "e5d4ff376c53e3296be6249e8c43db621f27ff8978f15af6379cbb8a34588bbe",
+        "prepare_ms": 237.0,
+        "spawn_to_pcm_ms": 4463.2,
+        "total_ms": 5129.3,
+        "working_set_mib": 87.89,
+        "handles": 788,
+        "children": 0,
+        "scratch_bytes": 46481
+      },
+      {
+        "label": "adjacent-late",
+        "first": 5573568,
+        "last": 5957952,
+        "pcm_sha256": "f203b37111a7213d8b3402df497d8c2b1c353a50534b60422f00061c25e35942",
+        "prepare_ms": 47.1,
+        "spawn_to_pcm_ms": 7033.6,
+        "total_ms": 7494.7,
+        "working_set_mib": 92.16,
+        "handles": 815,
+        "children": 0,
+        "scratch_bytes": 48914
+      }
+    ],
+    "composited": {
+      "first": 5381376,
+      "last": 5765760,
+      "first_build_ms": 5030.3,
+      "exact_revisit_ms": 10.7,
+      "bytes": 1218699,
+      "pcm_sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+    }
+  },
+  "candidate": {
+    "projects": {
+      "Admitted": {
+        "contributors": 64,
+        "peak_overlap": 4,
+        "admission": "admitted"
+      },
+      "Native": {
+        "contributors": 64,
+        "peak_overlap": 3,
+        "admission": "admitted"
+      },
+      "Over-limit": {
+        "contributors": 65,
+        "peak_overlap": 4,
+        "admission": "Mastering needs 65 audible clips for the full timeline. The limit is 64. Mute tracks or remove clips to reduce the total by 1 contribution, or bypass all active mastering effects in the Inspector."
+      }
+    },
+    "references": {
+      "reference.wav": "91645d04ce27b2fe802e779558c62833cdb19fdd84a8fac392502181e09dd5b7",
+      "native-reference.wav": "b2d8143b502080626b5d3a5482f5dfbcd93506b9fa1493c380904662ccf045af"
+    },
+    "samples": 5957952,
+    "windows": [
+      {
+        "label": "cold-first",
+        "first": 0,
+        "last": 384384,
+        "pcm_sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5",
+        "prepare_ms": 215.9,
+        "spawn_to_pcm_ms": 143.8,
+        "total_ms": 578.5,
+        "working_set_mib": 33.35,
+        "handles": 274,
+        "children": 0,
+        "scratch_bytes": 7796
+      },
+      {
+        "label": "cold-middle",
+        "first": 2882880,
+        "last": 3267264,
+        "pcm_sha256": "8c8f45defe19c365200f96f54e31f0a68eb718dfd32ac8d6e4acd525a76a3b0f",
+        "prepare_ms": 249.1,
+        "spawn_to_pcm_ms": 1743.7,
+        "total_ms": 2211.6,
+        "working_set_mib": 64.68,
+        "handles": 560,
+        "children": 0,
+        "scratch_bytes": 45081
+      },
+      {
+        "label": "cold-late",
+        "first": 5189184,
+        "last": 5573568,
+        "pcm_sha256": "e5d4ff376c53e3296be6249e8c43db621f27ff8978f15af6379cbb8a34588bbe",
+        "prepare_ms": 218.8,
+        "spawn_to_pcm_ms": 3202.1,
+        "total_ms": 3686.0,
+        "working_set_mib": 90.64,
+        "handles": 793,
+        "children": 0,
+        "scratch_bytes": 74854
+      },
+      {
+        "label": "adjacent-late",
+        "first": 5573568,
+        "last": 5957952,
+        "pcm_sha256": "f203b37111a7213d8b3402df497d8c2b1c353a50534b60422f00061c25e35942",
+        "prepare_ms": 14.4,
+        "spawn_to_pcm_ms": 3570.7,
+        "total_ms": 3835.7,
+        "working_set_mib": 93.8,
+        "handles": 819,
+        "children": 0,
+        "scratch_bytes": 79095
+      }
+    ],
+    "composited": {
+      "first": 5381376,
+      "last": 5765760,
+      "first_build_ms": 3789.0,
+      "exact_revisit_ms": 11.7,
+      "bytes": 1218699,
+      "pcm_sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+    }
+  }
+}

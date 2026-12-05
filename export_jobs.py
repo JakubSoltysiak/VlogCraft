@@ -6,6 +6,7 @@ import logging
 import os
 from pathlib import Path
 import stat
+import time
 import uuid
 
 import psutil
@@ -49,6 +50,7 @@ def start(work, snapshot, destination, options, status):
         'job_id': job_id,
         'owner': {'pid': owner.pid, 'created': owner.create_time()},
         'started_utc': started,
+        'start_order_ns': time.perf_counter_ns(),
         'updated_utc': started,
         'snapshot_sha256': hashlib.sha256(frozen).hexdigest(),
         'destination': str(destination),
@@ -214,8 +216,11 @@ def reconcile(work):
                         write(work, record, status)
                     except OSError:
                         logging.exception('Saving an interrupted export receipt')
-                if latest is None or started > latest[0]:
-                    latest = (started, status)
+                # Windows wall time can repeat across two rapid job admissions.
+                # perf_counter is monotonic across processes in the same boot.
+                order=(started, int(record.get('start_order_ns',0)), folder.name)
+                if latest is None or order > latest[0]:
+                    latest = (order, status)
             except FileNotFoundError:
                 continue
             except (OSError, ValueError, KeyError, TypeError):

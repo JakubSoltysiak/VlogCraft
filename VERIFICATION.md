@@ -1,5 +1,34 @@
 # VlogCraft Studio development qualification
 
+## December 5 practical audio follow-up
+
+The accepted four-control scope on draft #29 remains in place. The practical candidate removed the reproduced frame-720 stall and preserved sample-exact audio through a 124.124-second sequence. The installed proxy window handoff and buffered transport tails keep digital monitoring partially qualified. [Audio guide, test methods and results](docs/AUDIO_MASTERING.md#practical-follow-up-on-a-two-minute-edit).
+
+| Check | Measured result |
+| --- | --- |
+| Cumulative admission | 64 sequential contributors with peak overlap four passed. A split to 65 preserved editing, saving, settings and Undo/Redo. Both preview routes and export explained the count and remedy. Existing admitted prefixes still worked. |
+| Preparation | Late first stereo PCM fell from 9.241 to 3.202 s and the adjacent range from 13.180 to 3.571 s. Two full references and all sampled windows were byte-identical. An exact cache revisit took 11.7 ms. |
+| Installed output | All three routes reached natural completion. Frozen Composited had 19.99–20.82 s steady stalls, and frozen Native had a 6.78 s late dropout. The candidate's worst audited proxy seam added 10.67 ms and contained 6 ms of silence. One Native seek retained verified old audio through 106 ms. Rapid reseek and Stop passed. Pause tails reached 112–114 ms. Three direct Web Audio controls reached 103–106 ms. |
+| Bounded export | 240 pictures and 384,384 samples/channel. Exact late PCM measured −8.7 dBTP and decoded AAC −8.9 dBTP. Matched 24-picture SDR/HDR10+ deliveries measured −2.7 dBTP. The installed job survived cancellation during audio preparation and a fresh-process resume with two verified picture checkpoints and its frozen audio recipe. |
+| Regression and ownership | 440/440 offline Python tests in 161.772 s with WARP, 64/64 JavaScript tests and 68/68 installed bundle checks. Installed editing, source integrity, isolated install/uninstall and daily shortcut identity passed. The 28 recorded editor-session cleanup receipts had zero remaining owned processes. |
+| Artifact | Application `0558d7b23aaee9b651f4ae951617124aebd01803`. Development MSI SHA-256 `afa47e37303b14d1146da26f139b859e252e7219d5eb5ff2129db9aa7e1fc3ea`. Protected daily MSI SHA-256 `94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d`. |
+| Open | Sub-window proxy seams, buffered pause/seek tails, multi-second cold late seeks, more than 64 inputs, broader routing and subjective listening. Titles and captions are next in the owner-priority roadmap. Phase 3A/3B/3C campaigns remain deferred. |
+
+The initial invalid recorder scope, candidate Native packet-clock failures, first missing-audio audition input and failed timing experiment are retained in the practical report. [Preparation](docs/benchmarks/audio-practical/preparation.json) · [Digital output](docs/benchmarks/audio-practical/transport.json) · [Bounded delivery](docs/benchmarks/audio-practical/delivery.json).
+
+## December 5 audio mastering
+
+Draft [#29](https://github.com/JakubSoltysiak/VlogCraft/pull/29) is stacked on the practical editing branch at `b0925c64`. The Windows development MSI was built from `acd87ad3fd37f2f770f1322094cc5f41cd27458d`. The [mastering guide and measurements](docs/AUDIO_MASTERING.md) give the processing order, fixtures, raw PCM identities, timing results and reproduction commands.
+
+| Check on the final candidate | Observed result |
+| --- | --- |
+| Regression and installation | All 434 offline Python tests passed in 146.397 seconds with the Windows native/WARP tests enabled. The installed application source passed the original 433 in 146.889 seconds. All 60 JavaScript tests and all 68 installed bundle checks passed. Install and uninstall used the separate development product. The daily installation, shortcut targets and protected MSI passed identity checks. |
+| Editing and monitoring | The installed WebView authored and reopened clip and track normalization, compression, frozen music ducking and final protection. The level-step fixture measured −7.52 dB settled reduction and a return to unity. Manual automation, markers, linked move/split editing, shortcut focus and Undo/Redo checks passed. Native and Composited replayed from the end, paused, resumed and sought backward to frame four. |
+| Numerical continuity | At 30000/1001 fps, native PCM and decoded Composited FLAC matched the continuous reference across the eight-second window and a seek inside processing. With mastering bypassed, 429,229 samples per channel matched frozen PR #28 byte for byte. |
+| Independent programme and delivery metering | An intersample overload of +8.2 dBTP measured −2.5 dBTP in protected PCM and −2.2 dBTP in decoded AAC at a −1 dBTP ceiling. A ten-second synthesized narration reached −18.0 LUFS from −21.0 LUFS. |
+| SDR and HDR10+ | Matched exports each presented 24 pictures and 19,200 audio sample positions per channel. Decoded audio matched exactly and measured −2.7 dBTP. Independent inspection verified 24 Main10 PQ pictures and 24 HDR10+ records. A fresh editor resumed one accepted picture checkpoint with the job's frozen audio recipe after a project switch. |
+| Remaining scope | Flat mono/stereo sequences are qualified within the documented input and duration bounds. Subjective listening, device-loopback gap measurements, deeper/dense seeks and multichannel mastering remain open. The Phase 3 campaigns retain their existing acceptance gates. |
+
 ## December 5 practical editing tools
 
 Draft #28 is based on PR #27 at `a4c36d7201ad53c627095a06938573f1fbdcfad0`. The Windows development MSI packages source `fe294281a043ff99ccc31893bf2976b17f67bce4`. Later verification changes extend the test driver and documentation. [Command map and editing behavior](docs/EDITING_TOOLS.md).

@@ -10,6 +10,8 @@ import worker_process
 import tempfile
 import threading
 
+import mastering_dsp
+import mastering_settings
 import preview_dependencies
 import project_store
 import render_engine
@@ -72,13 +74,15 @@ class PreviewCache:
             return False
         return True
 
-    def prepare(self,state,frame,width=1280,proxy_paths=None):
+    def prepare(self,state,frame,width=1280,proxy_paths=None,*,foreground=False):
         rate=timing.rate(state['output']['fps'])
         total=timing.frame_at(render_engine.sequence_duration(state),rate)
         if type(frame) is not int or not 0<=frame<total:raise ValueError('Seek inside the sequence')
         if width not in (640,960,1280,1920):raise ValueError('Choose a supported preview width')
         block=round(float(rate)*8)
         first=frame//block*block;last=min(first+block,total)
+        if mastering_settings.active(state):
+            mastering_dsp.check_admission(state,timing.sample_at(last,rate))
         key,snapshot=preview_dependencies.project(state,first,last,width,proxy_paths)
         with self.guard:
             if self.closed:raise ValueError('Preview service is closed')
@@ -86,6 +90,9 @@ class PreviewCache:
             self.protected={_cache_path(a['path']) for a in state['assets']}
             for job in list(self.jobs.values()):
                 if job['status'] not in ('queued','rendering'):continue
+                if foreground and job['id']!=key:
+                    self._cancel(job)
+                    continue
                 if job['lastFrame']>total:
                     changed=True
                 else:
@@ -108,7 +115,7 @@ class PreviewCache:
             job={'id':key,'status':'queued','percent':0,'firstFrame':first,'lastFrame':last,
                  'start':float(first/rate),'end':float(last/rate),'fps':str(rate),
                  'cancel':threading.Event(),'process':None,'path':self.folder/(key+'.mp4'),
-                 'error':None,'_width':width}
+                 'error':None,'_width':width,'mastered':'_programme' in snapshot}
             self.jobs[key]=job
             if self._restore(job):
                 self.counters['hits']+=1;self.counters['diskHits']+=1;self._prune()
@@ -159,7 +166,9 @@ class PreviewCache:
                 work=Path(directory);dest=work/'program.mp4'
                 render_engine.render_range(state,job['start'],job['end'],dest,work,'preview',
                                            lambda command,cwd:self._execute(job,command,cwd),
-                                           lambda name:job.update(_stage=name))
+                                           lambda name:job.update(_stage=name),
+                                           **({'programme':state['_programme'], 'cancelled':job['cancel'].is_set}
+                                              if '_programme' in state else {}))
                 size=dest.stat().st_size
                 if size>self.max_bytes:raise ValueError('Preview cache budget exceeded; choose a lower monitor resolution')
                 if self.render_folder is None:
@@ -171,6 +180,9 @@ class PreviewCache:
                         self._publish(job,local,size)
                 else:
                     self._publish(job,dest,size)
+        except mastering_dsp.AdmissionError as error:
+            with self.guard:
+                if not job['cancel'].is_set():job.update(error.response(),status='error')
         except Exception as error:
             with self.guard:
                 if not job['cancel'].is_set():job.update(status='error',error=str(error))

@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {editTimeline,captureTimelineClips}=require('../web/edit_ops.js');
+const {editTimeline,captureTimelineClips,masteringEditGuard,masteringActive}=require('../web/edit_ops.js');
 const {nestEdit,playbackTracks}=require('../web/nesting.js');
 test('nest, move and expand preserve offsets and child source handles',()=>{
   const input=sequence();
@@ -274,4 +274,57 @@ test('clipboard UI commands take one edit snapshot for cut and paste, and clear 
   assert.equal(context.pasteTimelineClips(),false);
   assert.match(messages.at(-1),/cleared after switching projects/);
   assert.equal(snapshots.length,2);
+});
+
+test('linked audio separation and splitting retain clip mastering independently of manual edits',()=>{
+  const input=sequence(), source=input[0].clips[0];
+  const recipe={version:1,normalization:{gainDb:4},compressor:{ratio:2,makeupDb:0}};
+  source.mastering=recipe;
+  source.keys={volume:[{time:sec(22),value:.55,mode:'linear'}]};
+  let id=0;const makeId=()=>String(++id);
+  const separated=editTimeline(input,assets,fps,['A'],'extractAudio',{},makeId);
+  const [picture,sound]=separated.tracks.map(t=>t.clips[0]);
+  assert.equal(picture.mastering,undefined);
+  assert.deepEqual(sound.mastering,recipe);
+  assert.equal(picture.linkId,sound.linkId);
+  const split=editTimeline(separated.tracks,assets,fps,['A'],'split',{at:5},makeId);
+  const sounds=split.tracks[1].clips;
+  assert.equal(sounds.length,2);
+  assert.ok(sounds.every(c=>c.mastering.normalization.gainDb===4&&c.keys.volume[0].value===.55));
+  assert.deepEqual(source.mastering,recipe);
+});
+
+test('clipboard placement rejects double normalization before taking a history snapshot',()=>{
+  const fs=require('node:fs'),vm=require('node:vm');
+  const input=clipboardFixture(),snapshots=[],messages=[];
+  const copied=input[0].clips.find(c=>c.id==='B');
+  copied.mastering={version:1,normalization:{gainDb:4}};
+  input[0].mastering={version:1,normalization:{gainDb:0,enabled:false}};
+  const context=vm.createContext({structuredClone,state:{tracks:structuredClone(input),assets:clipboardAssets,output:{}},
+    selectedId:'B',playhead:sec(80),autoAppendMedia:true,sequenceRate:()=>fps,frameIndex:frame,
+    uid:()=>crypto.randomUUID().replaceAll('-',''),sel:()=>null,redraw:()=>{},save:()=>{},toast:message=>messages.push(message)});
+  context.snapshot=()=>snapshots.push(structuredClone(context.state.tracks));
+  for(const name of ['edit_ops','edit_commands','clip_clipboard'])vm.runInContext(fs.readFileSync('web/'+name+'.js','utf8'),context);
+  assert.equal(context.copyTimelineClips(),true);
+  context.state.tracks[0].mastering={version:1,normalization:{gainDb:2}};
+  const before=structuredClone(context.state.tracks);
+  assert.equal(context.pasteTimelineClips(),false);
+  assert.deepEqual(context.state.tracks,before);
+  assert.equal(snapshots.length,0);
+  assert.match(messages.at(-1),/Bypass normalization/);
+  context.state.tracks[0].mastering.normalization.enabled=false;
+  assert.equal(context.pasteTimelineClips(),true);
+  assert.equal(snapshots.length,1);
+  assert.ok(masteringActive(context.state));
+});
+
+test('inactive settings keep legacy layouts while active mastering rejects nested or wider sources',()=>{
+  const input=sequence();
+  const output={mastering:{version:1,limiter:{ceilingDbtp:-1,enabled:false}}};
+  const surround=assets.map(asset=>({...asset,audioChannels:6,audioChannelLayout:'5.1'}));
+  assert.doesNotThrow(()=>masteringEditGuard(input,output,surround));
+  delete output.mastering.limiter.enabled;
+  assert.throws(()=>masteringEditGuard(input,output,surround),/mono or stereo/);
+  let id=0;const nested=nestEdit(input,['B','C'],'nest',fps,()=>String(++id));
+  assert.throws(()=>masteringEditGuard(nested.tracks,output,assets),/Bypass mastering before nesting/);
 });

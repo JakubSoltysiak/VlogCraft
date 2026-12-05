@@ -48,7 +48,19 @@ def clip_length(clip):
 def clip_finish(clip):
     return float(clip['position'])+clip_length(clip)
 
+def mastered_clock(state):
+    from mastering_settings import active
+    return state.get('_masteredClock', False) or active(state)
+
+def clip_end_frame(clip, fps, exact):
+    return timeline_transitions.clip_frames(clip,fps)[1] if exact else timing.frame_at(clip_finish(clip),fps)
+
 def sequence_duration(state):
+    if mastered_clock(state):
+        fps=timing.rate(state['output']['fps'])
+        end=max((clip_end_frame(c,fps,True) for track in state['tracks'] if not track.get('hidden')
+                 for c in track['clips'] if c.get('assetId') or c.get('kind') in ('title','sequence')),default=0)
+        return float(end/fps)
     return max((clip_finish(c) for t in state['tracks'] for c in t['clips']
                 if not t.get('hidden') and (c.get('assetId') or c.get('kind') in ('title','sequence'))), default=0.0)
 
@@ -56,30 +68,32 @@ def active_clips(state, start, finish):
     """Bottom to top for image compositing. Muted tracks remain visible."""
     fps=timing.rate(state['output']['fps'])
     first,last=timing.frame_at(start,fps),timing.frame_at(finish,fps)
+    exact=mastered_clock(state)
     solo=any(t.get('solo') for t in state['tracks'])
     video, audio = [], []
     for t in reversed(state['tracks']):
         if t['type'] != 'video' or t.get('hidden'): continue
         for c in sorted(t['clips'], key=lambda z: z['position']):
-            if timing.frame_at(clip_finish(c),fps)>first and timing.frame_at(c['position'],fps)<last:
+            if clip_end_frame(c,fps,exact)>first and timing.frame_at(c['position'],fps)<last:
                 video.append((t,c))
                 if c.get('assetId') and not c.get('audioDetached') and not t.get('muted') and (not solo or t.get('solo')) and (c.get('volume',1)>0 or c.get('keys',{}).get('volume')):
                     audio.append((t,c))
     for t in state['tracks']:
         if t['type'] != 'audio' or t.get('muted') or (solo and not t.get('solo')): continue
         for c in t['clips']:
-            if timing.frame_at(clip_finish(c),fps)>first and timing.frame_at(c['position'],fps)<last:
+            if clip_end_frame(c,fps,exact)>first and timing.frame_at(c['position'],fps)<last:
                 audio.append((t,c))
     return video, audio
 
 def frame_spans(state, fps):
     # Partition on integer frame boundaries, including fractional-second edits.
+    exact=mastered_clock(state)
     marks={0}
     for track in state['tracks']:
         if track.get('hidden'):continue
         for clip in track['clips']:
             marks.add(timing.frame_at(clip['position'],fps))
-            marks.add(timing.frame_at(clip_finish(clip),fps))
+            marks.add(clip_end_frame(clip,fps,exact))
     if timeline_transitions.present(state):
         pictures,sounds=timeline_transitions.plan(state)
         for pair in pictures+sounds:
@@ -144,7 +158,7 @@ def _media_input(cmd, path, kind, at, speed, dur, fps, media_type):
         # Serial decoding avoids a reproduced multi-input FFmpeg drain stall.
         # Keep preroll intact so held VFR and fractional-frame cuts remain correct.
         cmd.extend(['-ss',_num(media_seek_microseconds(at)/1_000_000),'-noaccurate_seek',
-                    '-threads','1','-an' if media_type=='video' else '-vn','-i',str(path)])
+                    '-threads','1','-an' if media_type=='video' else '-vn',*audio_edit.wave_format(path),'-i',str(path)])
 
 def _fade_video(clip, start, dur):
     fi=float(clip.get('fadeIn',0)); fo=float(clip.get('fadeOut',0))
@@ -205,10 +219,11 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
     # Reuse each stream's source/seek/speed across matching clips.
     inputs={}; source_index=2
     continuous=quality=='preview'
+    exact=mastered_clock(state)
     def first_time(c):
         return max(start,float(timing.frame_at(c['position'],fps)/fps)) if continuous else start
     def last_time(c):
-        return min(end,float(timing.frame_at(clip_finish(c),fps)/fps)) if continuous else end
+        return min(end,float(clip_end_frame(c,fps,exact)/fps)) if continuous else end
     def get_input(c,media_type):
         nonlocal source_index
         a=assets[c['assetId']]
@@ -344,11 +359,18 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
           '-threads',str(workers),'-ac','2','-ar','48000','-movie_timescale','120000','-video_track_timescale','120000','-movflags','+faststart',str(target)]
     return cmd
 
-def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage=None,*,picture_runner=None):
+def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage=None,*,
+                 picture_runner=None,picture_only=False,programme=None,cancelled=lambda:False):
     """Drain video and audio independently before muxing complete streams."""
     runner=runner or _run
-    video=jobdir/(target.stem+'_video'+target.suffix)
+    video=target if picture_only else jobdir/(target.stem+'_video'+target.suffix)
     audio=jobdir/(target.stem+'_audio.wav')
+    if programme is not None and not picture_only:
+        import mastering_dsp
+        fps=timing.rate(programme['output']['fps'])
+        first_sample,last_sample=(timing.sample_at(timing.frame_at(at,fps),fps) for at in (start,end))
+        audio_command=mastering_dsp.command(programme,first_sample,last_sample,audio,
+                                           graph_path=jobdir/'monitor-audio.ffgraph',cancelled=cancelled)
     if stage:stage('video')
     spans=[]
     if quality=='preview' and state['output'].get('color'):
@@ -375,11 +397,24 @@ def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage
         else:
             fps=timing.rate(state['output']['fps'])
             picture_runner(command,str(jobdir),timing.frame_at(start,fps),timing.frame_at(end,fps))
+    if picture_only:
+        return
     if stage:stage('audio')
-    runner(segment_command(state,start,end,audio,jobdir,quality,'audio'),str(jobdir))
+    if programme is not None:
+        try:
+            runner(audio_command,str(jobdir))
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            if cancelled():
+                raise
+            raise mastering_dsp.AdmissionError('Could not render the mastered audio for this range. '
+                                               'Check the original audio sources and available workspace space.') from error
+    else:
+        runner(segment_command(state,start,end,audio,jobdir,quality,'audio'),str(jobdir))
     codec=['-c:a','aac','-b:a','192k'] if quality=='preview' else ['-c:a','copy']
+    if programme is not None:
+        codec=['-c:a','flac','-strict','experimental']
     if stage:stage('segment-mux')
-    runner(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-y','-i',str(video),'-i',str(audio),
+    runner(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-y','-i',str(video),'-f','wav','-i',str(audio),
             '-map','0:v:0','-map','1:a:0','-c:v','copy',*codec,'-movie_timescale','120000',
             '-video_track_timescale','120000','-movflags','+faststart',str(target)],str(jobdir))
     video.unlink(missing_ok=True);audio.unlink(missing_ok=True)
@@ -387,12 +422,17 @@ def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage
 
 def render(state, output, work, *, review=False, on_progress=None, on_stage=None,
            cancelled=lambda:False, popen=None, publish=os.replace, audio_bitrate='192k',
-           picture_runner=None):
+           picture_runner=None,on_audio_measurement=None):
     """Export a sequence using a bounded-memory segment renderer.
 
     popen is callback(command, cwd) that runs FFmpeg and handles cancellation.
     picture_runner may override final picture commands at their original integer frame ranges.
     """
+    import mastering_settings
+    mastered=mastering_settings.active(state)
+    if mastered:
+        import mastering_dsp
+        mastering_dsp.check_admission(state)
     state=sequences.playback(state)
     duration=sequence_duration(state)
     if duration<=0:raise ValueError('Add at least one clip to the timeline')
@@ -403,6 +443,10 @@ def render(state, output, work, *, review=False, on_progress=None, on_stage=None
         raise ValueError('Choose a destination different from source media')
     if not segments:raise ValueError('No usable frames in the timeline')
     runner=popen or _run
+    audio_command=None
+    if mastered:
+        audio_command=mastering_dsp.command(state,0,mastering_dsp.bounds(state),jobdir/'programme.wav',
+                                            graph_path=jobdir/'programme.ffgraph',cancelled=cancelled)
     parts=[]
     for idx,(start,end) in enumerate(segments):
         if cancelled():raise RuntimeError('Export cancelled')
@@ -412,16 +456,17 @@ def render(state, output, work, *, review=False, on_progress=None, on_stage=None
         def report(stage):
             on_stage(stage,idx+1,len(segments),start,end,fps)
         render_range(state,start,end,target,jobdir,'review' if review else 'final',runner,
-                     report if on_stage else None,picture_runner=picture_runner)
+                     report if on_stage else None,picture_runner=picture_runner,**({'picture_only':True} if mastered else {}))
         parts.append(target)
     return finish_segments(state,output,jobdir,segments,parts,review=review,on_progress=on_progress,
                            on_stage=on_stage,cancelled=cancelled,runner=runner,publish=publish,
-                           audio_bitrate=audio_bitrate)
+                           audio_bitrate=audio_bitrate,on_audio_measurement=on_audio_measurement,
+                           audio_command=audio_command)
 
 
 def finish_segments(state, output, jobdir, segments, parts, *, review=False, on_progress=None,
                     on_stage=None, cancelled=lambda:False, runner=None, publish=os.replace,
-                    audio_bitrate='192k'):
+                    audio_bitrate='192k',on_audio_measurement=None,audio_command=None):
     """Assemble complete segments on the original sequence and audio clocks."""
     runner=runner or _run
     fps=timing.rate(state['output']['fps'])
@@ -442,11 +487,28 @@ def finish_segments(state, output, jobdir, segments, parts, *, review=False, on_
         if not review and (state['output'].get('color') or {}).get('output')=='hdr10':
             import hdr_render
             clocks=hdr_render.final_clock(files,fps,timing.frame_at(segments[-1][1],fps),cancelled)
+        from mastering_settings import active, get
+        programme_input=[]
+        limiter=get(state['output'],'limiter')
+        if active(state):
+            import mastering_dsp
+            pcm=jobdir/'programme.wav'
+            if on_stage:on_stage('audio',len(segments),len(segments),0,segments[-1][1],fps)
+            runner(audio_command or mastering_dsp.command(state,0,mastering_dsp.bounds(state),pcm,
+                   graph_path=jobdir/'programme.ffgraph',cancelled=cancelled),str(jobdir))
+            if limiter:
+                mastering_dsp.verify_peak(pcm,limiter['ceilingDbtp'],cancelled=cancelled)
+            programme_input=['-f','wav','-i',str(pcm),'-map','0:v:0','-map','1:a:0']
+            color_timescale=['-movie_timescale','120000','-video_track_timescale','120000']
         if on_stage:on_stage('final-mux',len(segments),len(segments),0,segments[-1][1],fps)
         runner(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-y',
-               '-f','concat','-safe','0','-i',str(files),'-c:v','copy',*clocks,'-c:a','aac','-b:a',audio_bitrate,
+               '-f','concat','-safe','0','-i',str(files),*programme_input,'-c:v','copy',*clocks,'-c:a','aac','-b:a',audio_bitrate,
                *color_timescale,'-movflags','+faststart',str(part)],str(jobdir))
         if cancelled():raise RuntimeError('Export cancelled')
+        if limiter:
+            result=mastering_dsp.verify_peak(part,limiter['ceilingDbtp'],cancelled=cancelled)
+            if on_audio_measurement:
+                on_audio_measurement({**result,'ceilingDbtp':limiter['ceilingDbtp']})
         publish(part,target)
     finally:
         if part.exists():part.unlink()

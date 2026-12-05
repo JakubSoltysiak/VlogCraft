@@ -10,6 +10,7 @@ MODULES=['app_version','server','export_scratch','render_engine','color_manageme
          'hdr10plus_authoring','hdr10plus_fast','hdr10plus_master','native_project_plan','native_project_render',
          'native_project_verification','native_source_seek','export_jobs','checkpoint_export','windows_export_process','worker_process','proxy_clock',
          'mixed_project_delivery','mixed_export','export_raster_options','main10_quality','original_timeline_audio',
+         'mastering_dsp','mastering_settings','mastering_analysis','programme_dependencies',
          'preview_cache','preview_dependencies','source_frames','timing','timeline_transitions','project_store',
          'editor_preferences','project_history','desktop_projects',
          'animation','sequences','video_effects','grading','audio_cache','audio_edit','waveform',

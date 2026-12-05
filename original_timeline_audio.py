@@ -48,6 +48,20 @@ def render_pcm(state, first, last, target, work, runner, cancelled):
 
     digest = sha256()
     audio_first, audio_last = timing.sample_at(first, rate), timing.sample_at(last, rate)
+    from mastering_settings import active
+    if active(state):
+        import mastering_dsp
+        runner(mastering_dsp.command(state,audio_first,audio_last,target,graph_path=work/'programme.ffgraph',
+                                     cancelled=cancelled),work)
+        count=audio_last-audio_first
+        with wave.open(str(target),'rb') as source:
+            checked_wave(source,count)
+            for block in samples(source,0,count):
+                if cancelled():
+                    raise RuntimeError("Original-timeline audio verification cancelled")
+                digest.update(block)
+        return {'original_sample_range':[audio_first,audio_last], 'samples_per_channel':count,
+                'pcm_sha256':digest.hexdigest()}
     position = audio_first
     with wave.open(str(target), 'wb') as output:
         output.setparams((CHANNELS, SAMPLE_WIDTH, SAMPLE_RATE, audio_last - audio_first, 'NONE', 'not compressed'))
@@ -83,7 +97,7 @@ def render_pcm(state, first, last, target, work, runner, cancelled):
 
 
 def encode_aac(pcm, target, runner, work):
-    runner(['ffmpeg', '-v', 'error', '-nostdin', '-n', '-i', pcm, '-map', '0:a:0',
+    runner(['ffmpeg', '-v', 'error', '-nostdin', '-n', '-f', 'wav', '-i', pcm, '-map', '0:a:0',
             '-c:a', 'aac', '-b:a', '192k', '-movie_timescale', '120000', '-movflags', '+faststart', target], work)
 
 

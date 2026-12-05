@@ -12,6 +12,23 @@ class PreviewPersistenceTests(unittest.TestCase):
         state['tracks'][0]['clips']=[first,far]
         return state
 
+    def test_foreground_seek_supersedes_another_block_but_can_adopt_its_prefetch(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cache=PreviewCache(Path(folder))
+            try:
+                # Hold the worker at admission so this tests queue ordering deterministically.
+                with cache.guard:
+                    state=self.state()
+                    old=cache.prepare(state,0)
+                    future=cache.prepare(state,384)
+                    chosen=cache.prepare(state,384,foreground=True)
+                    self.assertEqual(chosen['id'],future['id'])
+                    self.assertTrue(chosen['cacheHit'])
+                    self.assertEqual(cache.status(old['id'])['status'],'cancelled')
+                    cache.cancel()
+            finally:
+                cache.close()
+
     def ready(self,cache,key):
         limit=time.monotonic()+20
         while cache.status(key)['status'] in ('queued','rendering') and time.monotonic()<limit:time.sleep(.01)

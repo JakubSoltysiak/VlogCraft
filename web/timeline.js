@@ -37,9 +37,16 @@ function applySequenceDimensions(width,height){
   save();
 }
 
+let masteredMonitor=false,masteredHdrSource=false;
 function rebuildIndex(){
+  masteredMonitor=typeof hasMastering==='function'&&hasMastering();
+  masteredHdrSource=false;
   laneIndex=new Map();sequenceEnd=0;
   programTracks=playbackTracks(state.tracks);
+  if(masteredMonitor){
+    const visible=new Set(programTracks.filter(t=>t.type==='video'&&!t.hidden).flatMap(t=>t.clips.map(c=>c.assetId)));
+    masteredHdrSource=state.assets.some(a=>visible.has(a.id)&&(a.hdr||['smpte2084','arib-std-b67'].includes(a.colorTransfer)));
+  }
   for(const track of new Set([...state.tracks,...programTracks])){
     const clips=track.clips.slice().sort((a,b)=>a.position-b.position);
     const ends=[];let max=0;
@@ -64,12 +71,13 @@ function audible(t){
 }
 function trackSettings(t){
   const dialog=document.createElement('dialog');dialog.className='motion-dialog';
-  dialog.innerHTML='<form method="dialog"><h2>Track settings</h2><div class="property"><label>Name</label><input name="name" maxlength="90" required></div><div class="prop-row"><div class="property"><label>Color</label><input name="color" type="color"></div><div class="property"><label>Height (px)</label><input name="height" type="number" min="42" max="150" required></div></div><div class="property"><label>Track gain (0–3)</label><input name="gain" type="number" min="0" max="3" step=".01" required></div><div class="property"><label><input name="solo" type="checkbox"> Solo audio</label></div><div class="property"><label>Track order</label><select name="order"></select></div><div class="property-actions"><button class="button secondary" type="button">Cancel</button><button class="button primary">Save</button></div></form>';
+  dialog.innerHTML='<form method="dialog"><h2>Track settings</h2><div class="property"><label>Name</label><input name="name" maxlength="90" required></div><div class="prop-row"><div class="property"><label>Color</label><input name="color" type="color"></div><div class="property"><label>Height (px)</label><input name="height" type="number" min="42" max="150" required></div></div><div class="property"><label>Track gain (0–3)</label><input name="gain" type="number" min="0" max="3" step=".01" required></div><div class="property"><label><input name="solo" type="checkbox"> Solo audio</label></div><div class="property"><label>Track order</label><select name="order"></select></div><div class="property-actions"><button class="button secondary track-mastering" type="button">Mastering…</button><button class="button secondary track-settings-cancel" type="button">Cancel</button><button class="button primary">Save</button></div></form>';
   document.body.appendChild(dialog);const form=dialog.querySelector('form'),f=form.elements;
   f.name.value=t.name;f.color.value=t.color||(t.type==='audio'?'#ad95da':'#79b4de');f.height.value=t.height||67;
   f.gain.value=t.volume;f.solo.checked=!!t.solo;
   state.tracks.forEach((track,i)=>{if(t.type===track.type)f.order.add(new Option((i+1)+' · '+track.name,String(i),false,track===t));});
-  form.querySelector('[type=button]').onclick=()=>dialog.close();
+  form.querySelector('.track-settings-cancel').onclick=()=>dialog.close();
+  form.querySelector('.track-mastering').onclick=()=>{dialog.close();openTrackMastering(t.id);};
   form.onsubmit=e=>{
     e.preventDefault();snapshot();const dest=Number(f.order.value);
     Object.assign(t,{name:f.name.value.trim()||t.name,color:f.color.value,height:f.height.valueAsNumber,volume:f.gain.valueAsNumber,solo:f.solo.checked});

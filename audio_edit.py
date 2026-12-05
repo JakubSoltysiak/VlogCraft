@@ -1,4 +1,5 @@
 """Audio analysis reads fixed-duration PCM blocks from the original streams."""
+from pathlib import Path
 import math
 import subprocess
 import worker_process
@@ -6,11 +7,32 @@ import worker_process
 import numpy as np
 
 
-def filters(clip):
+def wave_format(path):
+    """Periodic PCM can outscore the WAV probe as MPEG-TS. Confirm the container header."""
+    path=Path(path)
+    if path.suffix.lower() not in ('.wav','.wave'):
+        return []
+    try:
+        with path.open('rb') as source:
+            header=source.read(12)
+    except OSError:
+        return []
+    return ['-f','wav'] if header[:4] in (b'RIFF',b'RF64',b'BW64',b'RIFX') and header[8:]==b'WAVE' else []
+
+
+def filters(clip, mastering_compressor=None):
     chain=[]
     if clip.get('bass',0):chain.append(f"bass=f=160:g={clip['bass']}")
     if clip.get('treble',0):chain.append(f"treble=f=4200:g={clip['treble']}")
-    if clip.get('compress',1)>1:
+    if mastering_compressor:
+        compressor=mastering_compressor
+        threshold=10**(compressor['thresholdDb']/20)
+        knee=10**(compressor['kneeDb']/20)
+        makeup=10**(compressor['makeupDb']/20)
+        chain.append(f"acompressor=threshold={threshold:.12g}:ratio={compressor['ratio']}:"
+                     f"attack={compressor['attackMs']}:release={compressor['releaseMs']}:"
+                     f"knee={knee:.12g}:makeup={makeup:.12g}:link=maximum:detection=rms")
+    elif clip.get('compress',1)>1:
         chain.append(f"acompressor=threshold=0.1259:ratio={clip['compress']}:attack=5:release=120")
     pan=clip.get('pan',0)
     if pan:
@@ -22,7 +44,7 @@ def filters(clip):
 
 
 def blocks(path,start,end,rate,channels,block_samples):
-    args=['ffmpeg','-nostdin','-v','error','-ss',str(start),'-i',str(path),'-t',str(end-start),
+    args=['ffmpeg','-nostdin','-v','error','-ss',str(start),*wave_format(path),'-i',str(path),'-t',str(end-start),
           '-map','0:a:0','-vn','-ar',str(rate),'-ac',str(channels),'-f','f32le','pipe:1']
     with worker_process.popen(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                               creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:

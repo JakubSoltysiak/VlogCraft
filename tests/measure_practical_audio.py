@@ -1,0 +1,173 @@
+"""Time the original timeline compiler and verify every sample against a continuous render."""
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
+import wave
+
+import psutil
+
+ROOT=Path(os.environ.get('VLOGCRAFT_STUDY_SOURCE',Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(ROOT))
+import mastering_dsp as dsp
+import preview_cache
+import server
+import timing
+
+
+def load(path):
+    return server.validate_document(json.loads(path.read_bytes()))
+
+
+def count(state):
+    import timeline_transitions as tr
+    fps=timing.rate(state['output']['fps'])
+    flat=tr.audio_state(state,fps)
+    assets={a['id']:a for a in flat['assets']}
+    solo=any(t.get('solo') for t in flat['tracks'])
+    events=[]
+    for track in flat['tracks']:
+        if track.get('muted') or (solo and not track.get('solo')) or track.get('volume',1)==0 or (
+                track['type']=='video' and track.get('hidden')):
+            continue
+        for clip in track['clips']:
+            a=assets.get(clip.get('assetId'),{})
+            if (clip.get('audioDetached') or (clip.get('volume',1)==0 and not clip.get('keys',{}).get('volume'))
+                    or not (a.get('kind')=='audio' or a.get('hasAudio'))):
+                continue
+            first,last=tr.clip_frames(clip,fps)
+            if last>first:
+                events.extend([(first,1),(last,-1)])
+    live=peak=0
+    for _,delta in sorted(events):
+        live+=delta
+        peak=max(peak,live)
+    return dict(contributors=len(events)//2,peak_overlap=peak)
+
+
+def reference(state, dest):
+    subprocess.run(dsp.command(state,0,dsp.bounds(state),dest,graph_path=dest.with_suffix('.ffgraph')),
+                   check=True,stdin=subprocess.DEVNULL)
+
+
+def measure_range(state,root,first,last,label,reference_file):
+    # Source-layout probes start cold for explicitly cold trials.
+    if label.startswith('cold'):
+        with dsp._source_cache_lock:
+            dsp._source_cache.clear()
+    begin=time.perf_counter()
+    script=root/'measure.ffgraph'
+    cmd=dsp.command(state,first,last,None,pipe=True,graph_path=script)
+    prepared=time.perf_counter()
+    stop=threading.Event()
+    usage={'working_set_mib':0,'handles':0,'children':0,'scratch_bytes':script.stat().st_size}
+    with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,stdin=subprocess.DEVNULL) as p:
+        owned=psutil.Process(p.pid)
+        def sample():
+            while not stop.is_set():
+                try:
+                    memory=owned.memory_info()
+                    usage['working_set_mib']=max(usage['working_set_mib'],round(getattr(memory,'peak_wset',memory.rss)/2**20,2))
+                    usage['handles']=max(usage['handles'],owned.num_handles() if os.name=='nt' else owned.num_fds())
+                    usage['children']=max(usage['children'],len(owned.children(recursive=True)))
+                except psutil.NoSuchProcess:
+                    break
+                stop.wait(.005)
+        observer=threading.Thread(target=sample)
+        observer.start()
+        try:
+            head=p.stdout.read(4)
+            arrived=time.perf_counter()
+            tail,err=p.communicate(timeout=180)
+            finished=time.perf_counter()
+        finally:
+            stop.set()
+            observer.join()
+        if p.returncode:
+            raise RuntimeError(err.decode(errors='replace')[-1000:])
+    with wave.open(str(reference_file),'rb') as wav:
+        wav.setpos(first)
+        expected=wav.readframes(last-first)
+    data=head+tail
+    assert len(data)==(last-first)*4 and data==expected,(label,first,last,len(data),len(expected))
+    return dict(label=label,first=first,last=last,pcm_sha256=sha256(data).hexdigest(),
+                prepare_ms=round((prepared-begin)*1000,1),spawn_to_pcm_ms=round((arrived-prepared)*1000,1),
+                total_ms=round((finished-begin)*1000,1),**usage)
+
+
+def cache_check(state,root,frame,reference_file):
+    cache=preview_cache.PreviewCache(root/'composited')
+    try:
+        start=time.perf_counter()
+        request=cache.prepare(state,frame,640)
+        status=request
+        while status['status'] in ('rendering','queued'):
+            if time.perf_counter()-start>180:
+                raise TimeoutError('Composited preparation')
+            time.sleep(.025)
+            status=cache.status(request['id'])
+        if status['status']!='ready':
+            raise ValueError(status['error'])
+        built=time.perf_counter()
+        hit=cache.prepare(state,frame,640)
+        after=time.perf_counter()
+        assert hit['cacheHit'] and hit['id']==request['id']
+        path=root/'composited'/(hit['id']+'.mp4')
+        raw=subprocess.check_output(['ffmpeg','-v','error','-i',path,'-map','0:a:0','-f','s16le','-'])
+        fps=timing.rate(state['output']['fps'])
+        first,last=[timing.sample_at(hit[k],fps) for k in ('firstFrame','lastFrame')]
+        with wave.open(str(reference_file),'rb') as wav:
+            wav.setpos(first)
+            assert raw==wav.readframes(last-first)
+        return dict(first=first,last=last,first_build_ms=round((built-start)*1000,1),
+                    exact_revisit_ms=round((after-built)*1000,1),bytes=path.stat().st_size,pcm_sha256=sha256(raw).hexdigest())
+    finally:
+        cache.close()
+
+
+def run(fixture,root,compare):
+    root.mkdir(exist_ok=False,parents=True)
+    state=load(fixture/'Admitted.vlogcraft')
+    fps=timing.rate(state['output']['fps'])
+    projects={}
+    for name in ('Admitted','Native','Over-limit'):
+        s=load(fixture/(name+'.vlogcraft'))
+        try:
+            dsp.admit(s)
+            admission='admitted'
+        except ValueError as exc:
+            admission=str(exc)
+        projects[name]={**count(s),'admission':admission}
+    print(json.dumps(projects),flush=True)
+    records={}
+    for project,name in [('Admitted','reference.wav'),('Native','native-reference.wav')]:
+        reference(load(fixture/(project+'.vlogcraft')),root/name)
+        records[name]=sha256((root/name).read_bytes()).hexdigest()
+        if compare:
+            with wave.open(str(root/name),'rb') as a,wave.open(str(compare/name),'rb') as b:
+                assert a.getparams()==b.getparams() and a.readframes(a.getnframes())==b.readframes(b.getnframes())
+    print('continuous references complete',flush=True)
+    rows=[]
+    for label,frame in [('cold-first',0),('cold-middle',1800),('cold-late',3240),('adjacent-late',3480)]:
+        row=measure_range(state,root,timing.sample_at(frame,fps),timing.sample_at(frame+240,fps),
+                          label,root/'reference.wav')
+        rows.append(row)
+        print(json.dumps(row),flush=True)
+    cached=cache_check(state,root,3480,root/'reference.wav')
+    result={'projects':projects,'references':records,'samples':dsp.bounds(state),'windows':rows,'composited':cached}
+    (root/'measurements.json').write_text(json.dumps(result,indent=2))
+    print(json.dumps(cached),flush=True)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('fixture',type=Path)
+    parser.add_argument('output',type=Path)
+    parser.add_argument('--compare',type=Path)
+    args=parser.parse_args()
+    run(args.fixture.resolve(),args.output.resolve(),args.compare)
