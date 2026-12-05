@@ -96,3 +96,84 @@ python tests/windows_checkpoint_editor.py "$exe" build/audio-delivery-study --au
 ```
 
 The installed application source passed all 433 offline Python tests in 146.889 seconds. With the new stereo level-step regression the final test tree passed all 434 in 146.397 seconds, including WARP coverage. All 60 JavaScript tests passed. All 68 installed bundle checks passed. Isolated installation and uninstall passed, including identity checks on the daily editor and its shortcut targets. The development MSI uses the separate development product and shortcut identities. Its SHA-256 is `8d0de6c92a7a92ab449f458c0c89ea926eb7780f00e9fd8ed7b11783dfd10677` (286,574,747 bytes, product `{A53BF016-210A-48DE-A02A-A5881BCB8DBC}`). The protected daily MSI retained SHA-256 `94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d`. The complete product roadmap, including the deferred Phase 3 gates, remains in [TODO.md](../TODO.md).
+
+## Practical follow-up on a two-minute edit
+
+The control was PR #29 at `862258dfc65e20c2758ce0c3e663a670d0a7dd71` and its previously qualified `acd87ad` development MSI. The stress edit lasts 124.124 seconds at 30000/1001 fps. It contains 62 sequential foreground edits, a continuous music clip and a continuous ambience clip. The video contributes no audio. The music has manual keys, fades, +0.3 dB of measured normalization, and 489 frozen gain points from 140 foreground activity regions. The foreground has clip compression. The master ceiling is −1 dBTP. Both test mixes include authored silence. The Composited version has an equal-power crossfade at frame 3,360. Native picture admission requires a hard cut there, so Native has its own continuous reference.
+
+| Edit | Audible clip inputs | Peak overlap | Result |
+| --- | ---: | ---: | --- |
+| Composited edit with crossfade | 64 | 4 | Admitted |
+| Native-compatible hard cuts | 64 | 3 | Admitted |
+| One additional split in the last clip | 65 | 4 | Editable and saveable. Full mastered delivery and the affected late range are refused. Earlier ranges within the limit remain available. |
+
+The Inspector retains authored settings. The viewer and export dialog explain the count and how to reduce it by muting tracks or removing clips. Bypassing all mastering effects is an explicit alternative. The Native monitor retains its selection on a mastering refusal. The graph still opens an input for each contributing clip through its requested range and limiter context. Combining nonoverlapping clips in the filter graph reduces silence processing but does not expand the input limit. Windows command-line length and workspace limits also continue to apply.
+
+Read-only inspection of four saved revisions of the 21m47s project found 14 audible contributors and peak overlap of one in each. The 3m21s project copy had five and peak overlap of one. Some saved media links were unavailable, so these checks establish counts only. The generated, fully linked qualification edit exercised the limit.
+
+### Preparation and sample accuracy
+
+Windows measurements below use the same frozen media and the same half-open sample ranges. Cold means a new FFmpeg process and a cleared source-layout cache. The adjacent range uses already-probed layouts and a new process. Preparation includes validation and command assembly. First PCM measures process launch through the first complete stereo sample. Total includes preparation and draining the eight-second range. Working set and handles refer to the FFmpeg worker. The sampler requested a 5 ms interval. Each trial used one render worker with zero observed descendants. Scratch shows the filter script size for streamed PCM.
+
+| Start frame | Prepare ms, control → candidate | First PCM ms | Total ms | Peak MiB | Handles | Scratch bytes |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 207.2 → 215.9 | 150.1 → 143.8 | 641.5 → 578.5 | 33.65 → 33.35 | 273 → 274 | 6,300 → 7,796 |
+| 1,800 | 223.9 → 249.1 | 4,003.5 → 1,743.7 | 4,545.5 → 2,211.6 | 77.44 → 64.68 | 564 → 560 | 34,980 → 45,081 |
+| 3,240 | 224.0 → 218.8 | 9,240.7 → 3,202.1 | 9,964.2 → 3,686.0 | 111.93 → 90.64 | 792 → 793 | 57,968 → 74,854 |
+| 3,480, adjacent | 40.6 → 14.4 | 13,180.3 → 3,570.7 | 13,712.3 → 3,835.7 | 116.13 → 93.80 | 823 → 819 | 61,019 → 79,095 |
+
+The intermediate change that concatenated successive clips reduced late first PCM to 4,463.2 ms and adjacent first PCM to 7,033.6 ms. For long duck envelopes the final compiler also caches the active segment in FFmpeg expression registers. Gain on a ramp still uses the absolute sample index and the original interpolation. Both full mixes, each 5,957,952 sample positions per channel, and all four windows matched the frozen continuous references byte for byte. Composited's first build of frames 3,360–3,600 fell from 12,099.4 to 3,789.0 ms. Retrieving the exact existing MP4 took 8.5 and 11.7 ms respectively. Both decoded to identical PCM. These single-run measurements establish the cost for this specific edit. Cold late seeks still process earlier DSP history.
+
+The installed control exposed a distinct transport defect at 30000/1001 fps. At frame 720 the element clock reported 24.023999999999997 seconds and the server's next range started at 24.024. The viewer repeatedly fetched and rejected that same range. Composited now tests half-open membership in sequence frames, shares a pending prefetch with the foreground request, and gives a new foreground seek priority over an obsolete render. For mastered Native audio, one future eight-second response can prepare before the current two-second worklet queue drains. Both requests belong to the same generation and abort signal.
+
+### Installed Windows output
+
+Windows build 26300, at 175% display scaling, used a Realtek stereo endpoint at 48 kHz float32, 4% system volume and unity session gain. The system effects property was unavailable. The recorder requested stereo s16 at 48 kHz and received 480-frame periods. Each capture targeted the disposable editor's owned WebView2 AudioService PID and its descendants. Auditing the render session established the service PID. The first attempt targeted the editor root and captured only near-zero dither during the calibration signal. Those three attempts are invalid. No microphone or endpoint-wide capture was used. [Microsoft process-loopback sample](https://learn.microsoft.com/en-us/samples/microsoft/windows-classic-samples/applicationloopbackaudio-sample/)
+
+The comparison fixes the alignment once per uninterrupted interval. A 20 ms signal window advances by 10 ms, with correlation of at least 0.72, an RMS silence threshold of −55 dBFS, a 100 ms post-command grace period and a 5 ms packet-clock tolerance. The original 8 kHz stereo-average comparison left intervals unresolved in the tonal music. The 48 kHz stereo-difference comparison uses the fixture's independent ambience channels. The same thresholds and method were applied to the frozen control and the candidate. A stereo calibration detected all nine injected 20 ms and all nine 30 ms faults, including omission, repetition and silence. It recovered offsets of one and three samples. A separate 5 ms waveform check with a 1 ms step quantified the smaller join edges. The recorded clock, lower and upper restart bounds, all intervals, and each capture validity result are available in the [sanitized transport measurements](benchmarks/audio-practical/transport.json).
+
+| Candidate route | Start / resume / backward / late / replay / rapid reseek (ms) | Drift, early / late (ms) | Output observations |
+| --- | --- | --- | --- |
+| Composited, original | 204 / 101 / 220 / 3,691 / 188 / 170 | −5.333 / −6.333 | Three early joins, three late joins and 12 ordinary cuts in each interval. Early join delays up to 2.67 ms, zero 1 ms silent probes. No measured sequence omission or repetition. |
+| Composited, proxy | 1,012 / 100 / 201 / 3,670 / 183 / 181 | −24.000 / −6.333 | Early joins at frames 240, 480 and 720 added 10.67, 2.67 and 10.67 ms. The longest measured silence was 6 ms. Two joins triggered the coarse 20 ms unmatched-window gate. All three late joins crossed and playback ended naturally. |
+| Native, buffered repeat | 164 / 91 / 480 / 3,251 / 332 / 520 | 0 / 0 | Three early windows and three late windows crossed. No measured steady dropout or repetition. The last verified audio was 0.44 ms from the end. On the late seek, old-position audio remained identifiable through 106 ms after return, followed by a low-level tail through 114 ms. |
+
+Restart figures are conservative command-to-first-matching-audio upper bounds rounded up to milliseconds. The late seek in the physical test began at frame 2,990. The compiler benchmarks above use frame 3,240. Browser rendering and endpoint buffering are included only in the physical test. For both Composited routes, the candidate reached the end and restarted without the frozen control's recovery workaround. At frame 720 the frozen original and proxy had 20.82 s and 19.99 s of measured steady silence and subsequently stalled for 43.18 s on the backward run. Their late capture clocks failed integrity. Frozen Native had a valid 6.78 s late dropout. The first candidate Native recording also had invalid packet intervals. The buffered repeat preserved the API's actual 10 ms period and passed packet-clock checks. Candidate rapid reseek during pending work and Stop passed on all three routes. The strict pause check found two audible 10 ms bins beyond the 100 ms grace on all three. The 1 ms audit found the last audible pause bin at 113 ms for original, 112 ms for proxy and 114 ms for Native. In three independent direct Web Audio stop controls, the last audible bins were at 103, 106 and 105 ms. This establishes a substantial digital output tail even when the editor transport is bypassed. It leaves the additional editor delay and exact proxy joins open.
+
+A counterbalanced proxy experiment connected the already-prefetched media element to the existing Web Audio bus earlier. Unmodified early drift was −8.000 and −5.333 ms. Experimental drift was −16.000 and −5.333 ms, including one 7 ms silence. All four usable recordings passed clock and calibration checks. The first attempt at the fourth recording failed in the study wrapper before acquiring the interval and was repeated. The timing change showed no consistent benefit and was excluded from the application. Sample-scheduled audio independent of per-window browser media elements would require separate synchronization, invalidation and ownership qualification.
+
+### Editing, delivery and listening
+
+The installed 64→65 hard-cut edit exercised Split, Undo, Redo, mute, unmute, saving and reopening. Both preview selectors retained their selection and displayed the relevant count on an unsupported late range. The export dialog showed the full-timeline refusal. Markers, the custom shortcut, linked copy/move/split, history and manual gain keys passed in the installed editor.
+
+Frames 3,240–3,479 produced 240 pictures and 384,384 stereo sample positions per channel. Canonical PCM measured −18.5 LUFS / −8.7 dBTP and matched the frozen samples exactly. Decoded AAC measured −19.0 LUFS / −8.9 dBTP and passed the independent delivery clock and ceiling checks. The limiter retained its 1.5 dB codec reserve. The installed original and proxy caches each supplied ten FLAC windows whose decoded samples matched continuous PCM byte for byte. One older original-picture cache entry seen while switching to the proxy had already been evicted. The active proxy entry covering those frames was audited. The matched short SDR and HDR10+ exports each delivered 24 pictures, 19,200 audio sample positions per channel and −2.7 dBTP decoded. Independent inspection found 24 HDR10+ metadata records. Cancelling during the second picture checkpoint preserved the first. A second installed run cancelled during continuous audio preparation, published no partial output, and reused both picture checkpoints in a fresh process. Editing the limiter from −1 to −10 and switching projects preserved the job's frozen −1 dBTP recipe. [Delivery receipts and sample identities](benchmarks/audio-practical/delivery.json)
+
+The 12.012-second local audition uses camera location sound, offline-generated narration and music with authored gain and fades. Mastering detected 16 foreground regions. Before processing the mix measured −18.3 LUFS / −1.7 dBTP, and after processing it measured −21.3 LUFS / −3.5 dBTP. Both files have 576,576 samples per channel. Seven fixture file hashes and the selected camera original were preserved. The first selected recording contained no audio. The listening study used an available mono/stereo source. Subjective listening and physical speaker acoustics remain open.
+
+### Tested package
+
+The application source was `0558d7b23aaee9b651f4ae951617124aebd01803`. The development MSI was `VlogCraft-Studio-3.6.0-Audio-Practical-0558d7b-x64.msi`, 286,587,035 bytes, SHA-256 `afa47e37303b14d1146da26f139b859e252e7219d5eb5ff2129db9aa7e1fc3ea`, product `{EAD99FEF-2111-46F7-B57C-3FEFD5D3C618}`. The installed executable had SHA-256 `eaac304781841cfcd012158588d35f5177dc38f4b6934c6cfd78aa231612ee85`. Review commits after the application commit contain the qualification drivers, measurements and documentation. The full offline suite passed 440 Python tests in 161.772 s with WARP enabled, all 64 JavaScript tests passed, and all 68 installed bundle checks passed.
+
+### Reproduce the practical checks
+
+Build each fixture once and use that same fixture with the frozen and candidate code. Use new, empty results directories for each acquisition. The generated examples, captures, projects, sessions and original media stay in local storage.
+
+```powershell
+$qa = "build/audio-practical"
+$exe = Join-Path $env:LOCALAPPDATA "Programs/VlogCraft Studio Development/VlogCraftStudio.exe"
+python tests/practical_audio_fixture.py "$qa/fixture"
+# Materialize the control without switching or resetting the working branch.
+git archive --format=zip -o "$qa/frozen.zip" 862258dfc65e20c2758ce0c3e663a670d0a7dd71
+Expand-Archive "$qa/frozen.zip" "$qa/frozen"
+$env:VLOGCRAFT_STUDY_SOURCE = (Resolve-Path "$qa/frozen").Path
+python tests/measure_practical_audio.py "$qa/fixture" "$qa/control"
+Remove-Item Env:VLOGCRAFT_STUDY_SOURCE
+python tests/measure_practical_audio.py "$qa/fixture" "$qa/candidate" --compare "$qa/control"
+python tests/windows_practical_audio_edits.py "$exe" "$qa/fixture" "$qa/edit-study"
+python tests/windows_audio_loopback.py --exe "$exe" --project "$qa/fixture/Admitted.vlogcraft" --reference "$qa/control/reference.wav" --native-project "$qa/fixture/Native.vlogcraft" --native-reference "$qa/control/native-reference.wav" --results "$qa/capture" --driver-buffer-ms 2000 --stereo-calibration
+python tests/windows_audio_loopback_edges.py "$qa/capture/proxy" "$qa/control/reference.wav" --join 240 480 720 --quiet paused stopped
+python tests/verify_practical_audio_delivery.py "$qa/fixture" "$qa/control/reference.wav" "$qa/delivery" --captured-session "$qa/capture"
+python tests/windows_checkpoint_editor.py "$exe" "$qa/audio-checkpoint" --audio-mastering --cancel-during-audio
+```
+
+For the camera listening pair, add `--location-audio` and an available local mono/stereo recording to the delivery command. The source must have at least twelve seconds of audio after the initial two-second skip. To repeat the independent stop control, use `--routes original --calibration-only --stop-control` with a separate capture directory. For a matched proxy handoff experiment use `--routes proxy --early-joins-only` and add `--preconnect-probe` only for the experimental arm. [Preparation timings, sizes and digests](benchmarks/audio-practical/preparation.json)

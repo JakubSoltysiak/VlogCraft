@@ -1,0 +1,220 @@
+{
+  "function": "installed mastered HDR10+ and SDR export",
+  "picture_range": [
+    0,
+    24
+  ],
+  "samples_per_channel": 19200,
+  "canonical_pcm_sha256": "7842df15d513ac0935b1138ca5eed20f545876cbbf5cc7c3b15d2f6ede832643",
+  "canonical_measurement": {
+    "lufs": -4.4,
+    "lra": 0.0,
+    "samplePeakDbfs": -2.9,
+    "truePeakDbtp": -2.5
+  },
+  "decoded_hdr10plus_measurement": {
+    "lufs": -4.4,
+    "lra": 0.0,
+    "samplePeakDbfs": -2.8,
+    "truePeakDbtp": -2.7
+  },
+  "decoded_sdr_measurement": {
+    "lufs": -4.4,
+    "lra": 0.0,
+    "samplePeakDbfs": -2.8,
+    "truePeakDbtp": -2.7
+  },
+  "independent_hdr10plus_metadata_count": 24,
+  "matched_decoded_pcm_sha256": "0386acb3c208f2d8e52a6254b1716b9eaf129d8cccf6eb316dd9f0abeeebc39e",
+  "reused_picture_checkpoints": 2,
+  "frozen_after_edit_and_switch": true,
+  "cancelled_before_publication": true,
+  "cancel_requested_stage": "checkpoint-audio",
+  "owned_survivors": 0,
+  "original_sources_unchanged": true,
+  "hdr10plus_sha256": "fe1f08dd289ddc15e5cde4c06378be99851ff4a3544d9a9bdcef5197d7eb3946",
+  "sdr_sha256": "0a12839bc6a15744ceebea2bdbe3e251338b7d76a8e1798fddc43afabce6ba63",
+  "late": {
+    "frames": 240,
+    "samples_per_channel": 384384,
+    "canonical_sha256": "e5d4ff376c53e3296be6249e8c43db621f27ff8978f15af6379cbb8a34588bbe",
+    "decoded_sha256": "6290783d125fd2f8d463403d6998871d8665fbbab5b8b34f9f23af9d63945840",
+    "canonical": {
+      "lufs": -18.5,
+      "lra": 0.6,
+      "samplePeakDbfs": -8.8,
+      "truePeakDbtp": -8.7
+    },
+    "decoded": {
+      "lufs": -19.0,
+      "lra": 0.7,
+      "samplePeakDbfs": -9.2,
+      "truePeakDbtp": -8.9
+    },
+    "original_hashes": 7,
+    "audition_seconds": 12.012
+  },
+  "cache": [
+    {
+      "route": "original",
+      "installed_monitor_ranges": [
+        {
+          "first": 0,
+          "last": 240,
+          "samples": 384384,
+          "sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5"
+        },
+        {
+          "first": 240,
+          "last": 480,
+          "samples": 384384,
+          "sha256": "cce012d39375c27cf456252d292ddcb5573a6abc2ad775fbc9eefc4e737ee0f9"
+        },
+        {
+          "first": 480,
+          "last": 720,
+          "samples": 384384,
+          "sha256": "1f1f4859b3c00073e18ec69b109afe6a17fdc15c6e3c195ea48b5f420b5a39e4"
+        },
+        {
+          "first": 720,
+          "last": 960,
+          "samples": 384384,
+          "sha256": "3ab911e9f73d12008454728f8c622d39e00f9d3f420ad3e12c555b85c68a4842"
+        },
+        {
+          "first": 2880,
+          "last": 3120,
+          "samples": 384384,
+          "sha256": "63ca897fad0108ba05850ff6747cf4dd3a1a2395e2a0d11c464350649bd8f51e"
+        },
+        {
+          "first": 3120,
+          "last": 3360,
+          "samples": 384384,
+          "sha256": "e0407d541a1d833a128e8c73b0f17833a1e3420b121cc1599b4a351135489fd3"
+        },
+        {
+          "first": 3360,
+          "last": 3600,
+          "samples": 384384,
+          "sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+        },
+        {
+          "first": 3600,
+          "last": 3720,
+          "samples": 192192,
+          "sha256": "7a23fbfed12a3c02e56ae32b7ba5ec4ce9449fcb87ec815e93b0c37b2232bdd4"
+        },
+        {
+          "first": 1680,
+          "last": 1920,
+          "samples": 384384,
+          "sha256": "89d646485f6fb8dbc368b8a0b5fd8fdad01dafc4e98e70cfb54809512f0e85e2"
+        },
+        {
+          "first": 2160,
+          "last": 2400,
+          "samples": 384384,
+          "sha256": "1ab47c418ca0d41c0f23bc975d13c7d5aebf7c6e6f84ea03c7c4381db5c89f03"
+        }
+      ]
+    },
+    {
+      "route": "proxy",
+      "installed_monitor_ranges": [
+        {
+          "first": 0,
+          "last": 240,
+          "evicted": true
+        },
+        {
+          "first": 0,
+          "last": 240,
+          "samples": 384384,
+          "sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5"
+        },
+        {
+          "first": 240,
+          "last": 480,
+          "samples": 384384,
+          "sha256": "cce012d39375c27cf456252d292ddcb5573a6abc2ad775fbc9eefc4e737ee0f9"
+        },
+        {
+          "first": 480,
+          "last": 720,
+          "samples": 384384,
+          "sha256": "1f1f4859b3c00073e18ec69b109afe6a17fdc15c6e3c195ea48b5f420b5a39e4"
+        },
+        {
+          "first": 720,
+          "last": 960,
+          "samples": 384384,
+          "sha256": "3ab911e9f73d12008454728f8c622d39e00f9d3f420ad3e12c555b85c68a4842"
+        },
+        {
+          "first": 2880,
+          "last": 3120,
+          "samples": 384384,
+          "sha256": "63ca897fad0108ba05850ff6747cf4dd3a1a2395e2a0d11c464350649bd8f51e"
+        },
+        {
+          "first": 3120,
+          "last": 3360,
+          "samples": 384384,
+          "sha256": "e0407d541a1d833a128e8c73b0f17833a1e3420b121cc1599b4a351135489fd3"
+        },
+        {
+          "first": 3360,
+          "last": 3600,
+          "samples": 384384,
+          "sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+        },
+        {
+          "first": 3600,
+          "last": 3720,
+          "samples": 192192,
+          "sha256": "7a23fbfed12a3c02e56ae32b7ba5ec4ce9449fcb87ec815e93b0c37b2232bdd4"
+        },
+        {
+          "first": 1680,
+          "last": 1920,
+          "samples": 384384,
+          "sha256": "89d646485f6fb8dbc368b8a0b5fd8fdad01dafc4e98e70cfb54809512f0e85e2"
+        },
+        {
+          "first": 2160,
+          "last": 2400,
+          "samples": 384384,
+          "sha256": "1ab47c418ca0d41c0f23bc975d13c7d5aebf7c6e6f84ea03c7c4381db5c89f03"
+        }
+      ]
+    }
+  ],
+  "listening": {
+    "listening_readings": {
+      "Before": {
+        "lufs": -18.3,
+        "lra": 2.4,
+        "samplePeakDbfs": -1.7,
+        "truePeakDbtp": -1.7
+      },
+      "After": {
+        "lufs": -21.3,
+        "lra": 2.4,
+        "samplePeakDbfs": -3.5,
+        "truePeakDbtp": -3.5
+      }
+    },
+    "field_meter": {
+      "lufs": -19.1,
+      "lra": 8.8,
+      "samplePeakDbfs": -1.0,
+      "truePeakDbtp": -1.0
+    },
+    "duck_regions": 16,
+    "preserved_original": true,
+    "samples_per_channel": 576576,
+    "human_listening": false
+  }
+}
