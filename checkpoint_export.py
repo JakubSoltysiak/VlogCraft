@@ -309,7 +309,7 @@ def slot_recipe(state, slot, tracks, pins, fonts, tools, native, grid, camera_ro
             'tracks': tracks, 'fonts': {str(path): pins[str(path)] for path in sorted(font_paths)},
             'assets': dependency, 'tools': tools, 'native': native, 'camera_route': camera_route}
     if any(canvas_text(clip) for track in tracks for clip in track['clips']):
-        recipe['text_renderer'] = TEXT_RENDERER
+        recipe['text_renderer'] = list(TEXT_RENDERER)
     if x265_pool != 2:
         recipe['x265_pool'] = x265_pool
     return recipe
@@ -894,7 +894,7 @@ def audio_graph_scenes(state, first, last):
     """Derive the contributor list from the same clock and virtual clips as the PCM renderer."""
     assets = {asset['id']: asset for asset in state['assets']}
     virtual = timeline_transitions.audio_state(state, RATE)
-    for start, end in render_engine.frame_spans(state, RATE, caption_cuts=False):
+    for start, end in render_engine.frame_spans(state, RATE, authored_text_cuts=False):
         if start >= last or end <= first:
             continue
         _, selected = render_engine.active_clips(virtual, float(start/RATE), float(end/RATE))

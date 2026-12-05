@@ -205,7 +205,8 @@ class CaptionRendering(unittest.TestCase):
             fonts = checkpoint_export.title_fonts([tracks])
             pins = {str(path):'font-bytes' for path in fonts.values()}
             bound = checkpoint_export.slot_recipe(picture,slot,tracks,pins,fonts,{},None,120,'managed')
-            self.assertEqual(bound['text_renderer'],hdr_layers.TEXT_RENDERER)
+            self.assertEqual(tuple(bound['text_renderer']),hdr_layers.TEXT_RENDERER)
+            self.assertEqual(bound,json.loads(json.dumps(bound)))
             self.assertEqual(set(bound['fonts']),set(pins))
             self.assertEqual(bound['tracks'][0]['clips'][0]['text'],'Nowy tekst!')
             state['output']['captionBurnIn'] = False
@@ -238,7 +239,7 @@ class CaptionRendering(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'font or renderer changed'):
                     checkpoint_export.open_resume(root,job)
 
-    def test_caption_cuts_do_not_split_unmastered_audio(self):
+    def test_authored_text_does_not_split_unmastered_audio(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             fps = timing.rate('30000/1001')
@@ -253,12 +254,17 @@ class CaptionRendering(unittest.TestCase):
             edited['tracks'][0]['clips'] = [caption('cue',3,10,fps,'Zażółć')]
             self.assertNotEqual(render_engine.frame_spans(base,fps),render_engine.frame_spans(edited,fps))
             self.assertEqual(render_engine.frame_spans(base,fps),
-                             render_engine.frame_spans(edited,fps,caption_cuts=False))
+                             render_engine.frame_spans(edited,fps,authored_text_cuts=False))
             digests = []
-            for name,state in [('old',base),('captions',edited)]:
+            titled = deepcopy(base)
+            title = caption('new-title',3,10,fps,'Lower third')
+            title['textLayout'] = 'title'
+            titled['tracks'][1]['clips'].append(title)
+            for name,state in [('old',base),('captions',edited),('title',titled)]:
                 work = root/(name+'-work');work.mkdir()
                 digests.append(render_pcm(state,0,24,root/f'{name}.wav',work,run,lambda:False)['pcm_sha256'])
-            self.assertEqual(*digests)
+            self.assertEqual(digests[0],digests[1])
+            self.assertEqual(digests[0],digests[2])
             target = root/'captions.mp4'
             render_engine.render(edited,target,root/'delivery')
             verify_aac(target,probe_streams(target)['streams'][1],timing.sample_at(24,fps),root/'aac.wav',

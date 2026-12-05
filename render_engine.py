@@ -89,16 +89,16 @@ def active_clips(state, start, finish, *, include_unburned=False):
                 audio.append((t,c))
     return video, audio
 
-def frame_spans(state, fps, *, caption_cuts=True):
+def frame_spans(state, fps, *, authored_text_cuts=True):
     # Partition on integer frame boundaries, including fractional-second edits.
     exact=mastered_clock(state)
     marks={0}
-    caption_end=0
+    text_end=0
     for track in state['tracks']:
         if track.get('hidden'):continue
         for clip in track['clips']:
-            if not caption_cuts and clip.get('textLayout')=='caption':
-                caption_end=max(caption_end,clip_end_frame(clip,fps,exact))
+            if not authored_text_cuts and clip.get('textLayout') in ('title','caption'):
+                text_end=max(text_end,clip_end_frame(clip,fps,exact))
                 continue
             marks.add(timing.frame_at(clip['position'],fps))
             marks.add(clip_end_frame(clip,fps,exact))
@@ -106,8 +106,8 @@ def frame_spans(state, fps, *, caption_cuts=True):
         pictures,sounds=timeline_transitions.plan(state)
         for pair in pictures+sounds:
             marks.update((pair.start,pair.end))
-    if caption_end>max(marks):
-        marks.add(caption_end)
+    if text_end>max(marks):
+        marks.add(text_end)
     points=sorted(marks)
     return list(zip(points,points[1:]))
 
@@ -476,7 +476,7 @@ def render(state, output, work, *, review=False, on_progress=None, on_stage=None
     runner=popen or _run
     audio_command=None
     # Keep resampler, automation and source seek history at original audio cuts.
-    separate_pcm=not mastered and frame_spans(state,fps,caption_cuts=False)!=spans
+    separate_pcm=not mastered and frame_spans(state,fps,authored_text_cuts=False)!=spans
     if mastered:
         audio_command=mastering_dsp.command(state,0,mastering_dsp.bounds(state),jobdir/'programme.wav',
                                             graph_path=jobdir/'programme.ffgraph',cancelled=cancelled)
