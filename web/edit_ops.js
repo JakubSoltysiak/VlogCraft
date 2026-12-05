@@ -1,25 +1,104 @@
+function timelineEditEntries(tracks) {
+  return tracks.flatMap(track=>track.clips.map(clip=>({track,clip})));
+}
+
+function linkedTimelineSelection(entries,ids) {
+  const chosen=new Set(ids);
+  const links=new Set(entries.filter(e=>chosen.has(e.clip.id)&&e.clip.linkId).map(e=>e.clip.linkId));
+  return entries.filter(e=>chosen.has(e.clip.id)||links.has(e.clip.linkId));
+}
+
+function requireTimelineUnlocked(track,clip) {
+  if(track.locked||clip?.locked)throw Error('The edit touches a locked clip or track');
+}
+
+function requireTimelineSource(clip,track,assets,removed) {
+  if(clip.kind==='title'&&track.type==='video')return;
+  const asset=assets.get(clip.assetId);
+  if(!asset||asset.missing||removed?.has(clip.assetId))throw Error('Restore or relink the source media before editing here');
+  if(track.type==='audio'?(clip.kind!=='audio'||!asset.hasAudio):clip.kind!==asset.kind||!['video','image'].includes(clip.kind))
+    throw Error('That media does not have a compatible stream for this track');
+}
+
+function requireTimelineTiming(clip,asset,start,end) {
+  if(![clip.position,clip.start,clip.end,clip.speed].every(Number.isFinite)||clip.speed<=0||
+    start<0||end<=start||clip.start< -1e-9)throw Error('At least one frame of media must remain');
+  if(asset&&asset.kind!=='image'&&clip.end>asset.duration+1e-7)throw Error('The edit exceeds the source handle');
+}
+
+function captureTimelineClips(tracks,assetList,fps,ids,{cut=false,removed}={}) {
+  if(!ids.length)throw Error('Select one or more timeline clips');
+  const entries=timelineEditEntries(tracks);
+  const selection=linkedTimelineSelection(entries,ids);
+  if(!selection.length)throw Error('Select one or more timeline clips');
+  const included=new Map(selection.map(e=>[e.clip.id,e]));
+  if(ids.some(id=>!included.has(id)))throw Error('The selection changed. Select the timeline clips again.');
+  const assets=new Map(assetList.map(asset=>[asset.id,asset]));
+  const linkedAudio=new Map();
+  const first=clip=>Math.round(clip.position*fps);
+  let anchor=Infinity;
+  for(const {track,clip} of selection){
+    if(cut)requireTimelineUnlocked(track,clip);
+    if(clip.kind==='sequence')throw Error('Expand nested sequences before copying or cutting their clips');
+    requireTimelineSource(clip,track,assets,removed);
+    const end=Math.round((clip.position+(clip.end-clip.start)/clip.speed)*fps);
+    requireTimelineTiming(clip,assets.get(clip.assetId),first(clip),end);
+    anchor=Math.min(anchor,first(clip));
+    if(clip.kind==='audio'&&clip.linkId){
+      if(!linkedAudio.has(clip.linkId))linkedAudio.set(clip.linkId,new Set());
+      linkedAudio.get(clip.linkId).add(clip.assetId);
+    }
+  }
+  for(const {track,clip} of entries){
+    if(clip.transitionIn){
+      const outgoing=included.get(clip.transitionIn.from);
+      if((included.has(clip.id)||outgoing)&&(!included.has(clip.id)||outgoing?.track!==track))
+        throw Error('Select both clips at each affected transition, or remove the transition first.');
+    }
+    if(clip.captionFor&&included.has(clip.id)!==included.has(clip.captionFor))
+      throw Error('Select the caption and its associated clip together.');
+  }
+  for(const {clip} of selection){
+    if(clip.audioDetached&&!linkedAudio.get(clip.linkId)?.has(clip.assetId))
+      throw Error('Link the separated camera audio to its video before copying or cutting it.');
+  }
+  return {
+    fps,
+    items:selection.map(({track,clip})=>({trackId:track.id,trackType:track.type,
+      offset:first(clip)-anchor,clip:structuredClone(clip)})),
+  };
+}
+
+function clipboardDestinations(tracks,clipboard,targetId) {
+  const destinations=new Map();
+  const singleTrack=clipboard.items.every(item=>item.trackId===clipboard.items[0].trackId);
+  for(const {trackId,trackType} of clipboard.items){
+    if(destinations.has(trackId))continue;
+    const id=singleTrack&&targetId?targetId:trackId;
+    const track=tracks.find(t=>t.id===id);
+    if(!track)throw Error(singleTrack?'Select a compatible destination track.':'Restore the original destination tracks for this multi-track selection.');
+    if(track.type!==trackType)throw Error('Choose a destination track of the same type as the copied clips.');
+    requireTimelineUnlocked(track);
+    destinations.set(trackId,track);
+  }
+  return destinations;
+}
+
 /* All operations edit a private copy. A rejected edit leaves the caller's timeline intact. */
 function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>crypto.randomUUID().replaceAll('-','')) {
   const result=structuredClone(tracks);
   const assets=new Map(assetList.map(a=>[a.id,a]));
-  const entries=result.flatMap(track=>track.clips.map(clip=>({track,clip})));
-  const chosen=new Set(ids);
-  const links=new Set(entries.filter(e=>chosen.has(e.clip.id)&&e.clip.linkId).map(e=>e.clip.linkId));
-  const selection=entries.filter(e=>chosen.has(e.clip.id)||links.has(e.clip.linkId));
-  const selected=selection.map(e=>e.clip.id);
+  const entries=timelineEditEntries(result);
   const frame=t=>Math.round(t*fps), seconds=n=>n/fps;
   const first=c=>frame(c.position), last=c=>frame(c.position+(c.end-c.start)/c.speed);
   const n=args.frames??0;
   if(!Number.isSafeInteger(n))throw Error('Enter a whole number of sequence frames');
   function unlocked(t,c){
     if(c?.kind==='sequence' && !['move','delete','duplicate'].includes(command))throw Error('Expand the sequence to edit its source ranges');
-    if(t.locked||c?.locked)throw Error('The edit touches a locked clip or track');
+    requireTimelineUnlocked(t,c);
   }
   function validate(c){
-    if(![c.position,c.start,c.end,c.speed].every(Number.isFinite)||c.speed<=0||
-      first(c)<0||last(c)<=first(c)||c.start< -1e-9)throw Error('At least one frame of media must remain');
-    const a=assets.get(c.assetId);
-    if(a && a.kind!=='image' && c.end>a.duration+1e-7)throw Error('The edit exceeds the source handle');
+    requireTimelineTiming(c,assets.get(c.assetId),first(c),last(c));
   }
   function left(c,at,exact=false){
     const d=(exact?seconds(at)-c.position:seconds(at-first(c)))*c.speed;
@@ -38,15 +117,15 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
   function right(c,at,exact=false){
     c.end=c.start+(exact?seconds(at)-c.position:seconds(at-first(c)))*c.speed;validate(c);
   }
-  function split(t,c,at,linkMap,exact=false){
+  function split(t,c,at,linkMap,exact=false,nextId=makeId){
     if(at<=first(c)||at>=last(c))throw Error('Place the playhead inside each selected clip');
-    const tail=structuredClone(c);tail.id=makeId();
+    const tail=structuredClone(c);tail.id=nextId();
     delete tail.transitionIn;
     for(const adjacent of t.clips)if(adjacent.transitionIn?.from===c.id)adjacent.transitionIn.from=tail.id;
     left(tail,at,exact);right(c,at,exact);c.fadeOut=0;tail.fadeIn=0;
     if(exact)delete tail.wipe;
     if(c.linkId){
-      if(!linkMap.has(c.linkId))linkMap.set(c.linkId,makeId());
+      if(!linkMap.has(c.linkId))linkMap.set(c.linkId,nextId());
       tail.linkId=linkMap.get(c.linkId);
     }
     t.clips.push(tail);return tail;
@@ -58,6 +137,70 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
     if(other.linkId)throw Error('Unlink the adjacent clip before changing its handle independently');
     return other;
   }
+  function rippleInsert(additions,at,end,nextId=makeId){
+    const destinations=new Set(additions.map(({track})=>track));
+    const insertions=new Map(),groups=new Map(),linkMap=new Map();
+    for(const entry of entries){
+      const {track,clip}=entry;
+      if(clip.linkId){
+        if(!groups.has(clip.linkId))groups.set(clip.linkId,[]);
+        groups.get(clip.linkId).push(entry);
+      }
+      if(destinations.has(track)&&last(clip)>at)insertions.set(entry,first(clip)<at?'split':'move');
+    }
+    for(const [entry,action] of insertions){
+      const {clip}=entry;
+      if(!clip.linkId){
+        if(clip.audioDetached)throw Error('Link the separated camera audio before inserting here');
+        continue;
+      }
+      const group=groups.get(clip.linkId);
+      if(group.length<2||group.some(({clip:c})=>last(c)<=at || (first(c)<at)!==(action==='split')))
+        throw Error('This cut would separate linked clips. Choose a cut through all linked clips.');
+      if(clip.audioDetached && !group.some(({track:t,clip:c})=>t.type==='audio'&&c.assetId===clip.assetId&&
+        c.start===clip.start&&c.end===clip.end&&c.speed===clip.speed&&Math.abs(c.position-clip.position)<1e-9))
+        throw Error('Align the linked camera audio with its video before inserting here');
+      for(const partner of group)insertions.set(partner,action);
+    }
+    if(command==='paste'){
+      const actions=new Map([...insertions].map(([{clip},action])=>[clip.id,action]));
+      for(const {clip} of entries){
+        if(!clip.captionFor)continue;
+        const caption=actions.get(clip.id),subject=actions.get(clip.captionFor);
+        if(caption!==subject||caption==='split')
+          throw Error('This insertion would separate a caption from its clip. Choose another cut or turn on Auto-Append Media.');
+      }
+    }
+    const changed=new Map();
+    for(const {track,clip} of additions){
+      if(!changed.has(track))changed.set(track,new Set());
+      changed.get(track).add(clip.id);
+    }
+    for(const [entry,action] of insertions){
+      const {track:t,clip:c}=entry;
+      unlocked(t,c);available(c,t);
+      if(!changed.has(t))changed.set(t,new Set());
+      const affected=changed.get(t);
+      affected.add(c.id);
+      if(action==='split'){
+        validate(c);
+        const elapsed=seconds(at)-c.position;
+        if(elapsed<(c.fadeIn||0)||elapsed> (c.end-c.start)/c.speed-(c.fadeOut||0)||
+          c.wipe&&elapsed<(c.wipeDuration||.5))
+          throw Error('Choose an insertion point outside the clip fade or wipe');
+        if((c.kind==='image'||c.kind==='title')&&Object.values(c.keys||{}).some(keys=>
+          keys.some((key,i)=>keys[i+1]?.time>elapsed*c.speed&&key.time<elapsed*c.speed&&
+            !['hold','linear'].includes(key.mode))))
+          throw Error('Choose an insertion point outside the eased still-image or title animation');
+        const tail=split(t,c,at,linkMap,true,nextId);
+        tail.position=seconds(end);
+        affected.add(tail.id);
+      }else c.position+=seconds(end-at);
+    }
+    for(const {track,clip} of additions)track.clips.push(clip);
+    for(const [track,affected] of changed)checkRippleTrack(track,affected);
+    return {tracks:result,ids:additions.map(({clip})=>clip.id),changed:new Map([...changed].map(([t,set])=>[t.id,set]))};
+  }
   if(['append','place','insert','overwrite'].includes(command)){
     const track=result.find(t=>t.id===args.trackId);if(!track)throw Error('Choose a destination track');
     unlocked(track);
@@ -66,57 +209,8 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
     if(!Number.isSafeInteger(at)||at<0)throw Error('Invalid insertion frame');
     available(fresh,track);
     fresh.position=seconds(at);validate(fresh);
-    const end=last(fresh),span=end-at;
-    if(command==='insert'){
-      const insertions=new Map(),groups=new Map(),linkMap=new Map();
-      for(const entry of entries){
-        const {clip}=entry;
-        if(clip.linkId){
-          if(!groups.has(clip.linkId))groups.set(clip.linkId,[]);
-          groups.get(clip.linkId).push(entry);
-        }
-        if(entry.track===track&&last(clip)>at)insertions.set(entry,first(clip)<at?'split':'move');
-      }
-      for(const [entry,action] of insertions){
-        const {clip}=entry;
-        if(!clip.linkId){
-          if(clip.audioDetached)throw Error('Link the separated camera audio before inserting here');
-          continue;
-        }
-        const group=groups.get(clip.linkId);
-        if(group.length<2||group.some(({clip:c})=>last(c)<=at || (first(c)<at)!==(action==='split')))
-          throw Error('This cut would separate linked clips. Choose a cut through all linked clips.');
-        if(clip.audioDetached && !group.some(({track:t,clip:c})=>t.type==='audio'&&c.assetId===clip.assetId&&
-          c.start===clip.start&&c.end===clip.end&&c.speed===clip.speed&&Math.abs(c.position-clip.position)<1e-9))
-          throw Error('Align the linked camera audio with its video before inserting here');
-        for(const partner of group)insertions.set(partner,action);
-      }
-      const changed=new Map([[track,new Set([fresh.id])]]);
-      for(const [entry,action] of insertions){
-        const {track:t,clip:c}=entry;
-        unlocked(t,c);available(c,t);
-        if(!changed.has(t))changed.set(t,new Set());
-        const affected=changed.get(t);
-        affected.add(c.id);
-        if(action==='split'){
-          validate(c);
-          const elapsed=seconds(at)-c.position;
-          if(elapsed<(c.fadeIn||0)||elapsed> (c.end-c.start)/c.speed-(c.fadeOut||0)||
-            c.wipe&&elapsed<(c.wipeDuration||.5))
-            throw Error('Choose an insertion point outside the clip fade or wipe');
-          if((c.kind==='image'||c.kind==='title')&&Object.values(c.keys||{}).some(keys=>
-            keys.some((key,i)=>keys[i+1]?.time>elapsed*c.speed&&key.time<elapsed*c.speed&&
-              !['hold','linear'].includes(key.mode))))
-            throw Error('Choose an insertion point outside the eased still-image or title animation');
-          const tail=split(t,c,at,linkMap,true);
-          tail.position=seconds(end);
-          affected.add(tail.id);
-        }else c.position+=seconds(span);
-      }
-      track.clips.push(fresh);
-      for(const [t,affected] of changed)checkRippleTrack(t,affected);
-      return {tracks:result,ids:[fresh.id],changed:new Map([...changed].map(([t,set])=>[t.id,set]))};
-    }
+    const end=last(fresh);
+    if(command==='insert')return rippleInsert([{track,clip:fresh}],at,end);
     for(const c of track.clips.slice()){
       const a=first(c),b=last(c);
       if(command!=='overwrite'||b<=at||a>=end)continue;
@@ -133,19 +227,17 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
     track.clips.push(fresh);return {tracks:result,ids:[fresh.id]};
   }
   function available(c,t){
-    if(c.kind==='title'&&t.type==='video')return;
-    const asset=assets.get(c.assetId);
-    if(!asset||asset.missing||args.removed?.has(c.assetId))throw Error('Restore or relink the source media before editing here');
-    if(t.type==='audio'?(c.kind!=='audio'||!asset.hasAudio):c.kind!==asset.kind||!['video','image'].includes(c.kind))
-      throw Error('That media does not have a compatible stream for this track');
+    requireTimelineSource(c,t,assets,args.removed);
   }
   function checkRippleTrack(track, affected){
     const clips=[...track.clips].sort((a,b)=>first(a)-first(b));
     let endOfAny=0,endOfChanged=0;
     for(const c of clips){
       const changed=affected.has(c.id),start=first(c),end=last(c);
-      if(start<(changed?endOfAny:endOfChanged))
-        throw Error('Ripple insert would overlap clips on '+(track.name||'the destination track'));
+      if(start<(changed?endOfAny:endOfChanged)){
+        const operation=command==='paste'&&!args.ripple?'Paste':'Ripple insert';
+        throw Error(operation+' would overlap clips on '+(track.name||'the destination track')+'. Choose another playhead position.');
+      }
       endOfAny=Math.max(endOfAny,end);
       if(changed)endOfChanged=Math.max(endOfChanged,end);
     }
@@ -163,9 +255,59 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
       };
       if(!left||left.id!==transition.from||last(left)!==cut||cut-before<first(left)||
         last(right)<cut+after||!handles(left,true)||!handles(right,false))
-        throw Error('Ripple insert would break a transition or its source handles. Choose another insertion point.');
+        throw Error('This placement would break a transition or its source handles. Choose another playhead position.');
     }
   }
+  if(command==='paste'){
+    const {at,clipboard,trackId,ripple}=args;
+    if(!clipboard?.items.length)throw Error('Copy or cut timeline clips first');
+    if(!Number.isSafeInteger(at)||at<0)throw Error('Choose a valid playhead frame');
+    if(clipboard.fps!==fps&&clipboard.items.some(({clip})=>clip.transitionIn))
+      throw Error('Copy the transition again at the current sequence frame rate.');
+    const destinations=clipboardDestinations(result,clipboard,trackId);
+    const reserved=new Set();
+    for(const {clip} of [...entries,...clipboard.items]){
+      reserved.add(clip.id);
+      if(clip.linkId)reserved.add(clip.linkId);
+    }
+    const nextId=()=>{
+      const id=makeId();
+      if(!id||reserved.has(id))throw Error('Could not allocate a fresh clip identity. Try pasting again.');
+      reserved.add(id);
+      return id;
+    };
+    const clips=new Map(),groups=new Map();
+    for(const {clip} of clipboard.items)clips.set(clip.id,nextId());
+    let end=at;
+    const additions=clipboard.items.map(item=>{
+      const track=destinations.get(item.trackId);
+      const clip=structuredClone(item.clip);
+      clip.id=clips.get(clip.id);
+      const positionFrame=at+Math.round(item.offset*fps/clipboard.fps);
+      clip.position=seconds(positionFrame);
+      if(!Number.isSafeInteger(positionFrame)||clip.position>1e12)throw Error('Choose an earlier playhead position.');
+      if(clip.linkId){
+        if(!groups.has(clip.linkId))groups.set(clip.linkId,nextId());
+        clip.linkId=groups.get(clip.linkId);
+      }
+      if(clip.transitionIn)clip.transitionIn.from=clips.get(clip.transitionIn.from);
+      if(clip.captionFor)clip.captionFor=clips.get(clip.captionFor);
+      available(clip,track);validate(clip);
+      end=Math.max(end,last(clip));
+      return {track,clip};
+    });
+    if(ripple)return rippleInsert(additions,at,end,nextId);
+    const affected=new Map();
+    for(const {track,clip} of additions){
+      track.clips.push(clip);
+      if(!affected.has(track))affected.set(track,new Set());
+      affected.get(track).add(clip.id);
+    }
+    for(const [track,ids] of affected)checkRippleTrack(track,ids);
+    return {tracks:result,ids:additions.map(({clip})=>clip.id)};
+  }
+  const selection=linkedTimelineSelection(entries,ids);
+  const selected=selection.map(e=>e.clip.id);
   if(!selection.length)throw Error('Select a timeline clip');
   for(const {track,clip} of selection)unlocked(track,clip);
   const idMap=new Map();
@@ -217,4 +359,4 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
 function interpolate(keys,fallback,time){
   return typeof curveValue==='function'?curveValue(keys,fallback,time):fallback;
 }
-if(typeof module!=='undefined')module.exports={editTimeline};
+if(typeof module!=='undefined')module.exports={editTimeline,captureTimelineClips};

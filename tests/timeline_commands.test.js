@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {editTimeline}=require('../web/edit_ops.js');
+const {editTimeline,captureTimelineClips}=require('../web/edit_ops.js');
 const {nestEdit,playbackTracks}=require('../web/nesting.js');
 test('nest, move and expand preserve offsets and child source handles',()=>{
   const input=sequence();
@@ -142,4 +142,136 @@ test('a downstream transition moves intact and insertion through its cut or hand
   assert.equal(frame(outgoing.position+outgoing.end-outgoing.start),20+span);
   for(const at of [18,20,22])assert.throws(()=>place(input,at),/transition/);
   assert.deepEqual(input,original);
+});
+
+const clipboardAssets=[...assets,photo,music];
+function clipboardFixture(){
+  const tracks=withSoundtrack();
+  Object.assign(tracks[0].clips[1],{opacity:.7,look:{temperature:.2},keys:{scale:[{time:.25,value:1.2,mode:'smooth'}]}});
+  tracks[0].clips.push({...clip('still',45,0,15),assetId:photo.id,kind:'image'});
+  tracks.push({id:'overlay',type:'video',name:'Overlay',clips:[]});
+  return tracks;
+}
+function capture(tracks,ids,options){
+  return captureTimelineClips(tracks,clipboardAssets,fps,ids,options);
+}
+function paste(tracks,clipboard,at,options){
+  return editTimeline(tracks,clipboardAssets,fps,[],'paste',{clipboard,at,...options});
+}
+
+test('clipboard anchors the earliest selection to the playhead with fresh clip and link identities',()=>{
+  const input=clipboardFixture(),original=structuredClone(input);
+  const payload=capture(input,['still','B']);
+  const first=paste(input,payload,79);
+  const second=paste(first.tracks,payload,160);
+  const video=first.tracks[0].clips.at(-2),still=first.tracks[0].clips.at(-1),audio=first.tracks[1].clips.at(-1);
+  assert.equal(video.position,sec(79));
+  assert.equal(audio.position,sec(79));
+  assert.equal(still.position,sec(114));
+  assert.equal(video.linkId,audio.linkId);
+  assert.notEqual(video.linkId,input[0].clips[1].linkId);
+  assert.notEqual(video.linkId,second.tracks[0].clips.at(-2).linkId);
+  assert.deepEqual(video,{...input[0].clips[1],id:video.id,linkId:video.linkId,position:sec(79)});
+  assert.deepEqual(audio,{...input[1].clips[0],id:audio.id,linkId:video.linkId,position:sec(79)});
+  assert.equal(still.assetId,photo.id);
+  assert.equal(new Set([...first.ids,...second.ids]).size,6);
+  assert.deepEqual(second.tracks[2],original[2]);
+  assert.deepEqual(input,original);
+  video.keys.scale[0].value=2;
+  assert.equal(second.tracks[0].clips.at(-2).keys.scale[0].value,1.2);
+  assert.equal(input[0].clips[1].keys.scale[0].value,1.2);
+});
+
+test('clipboard placement uses the compatible destination and rejects locks and overlaps atomically',()=>{
+  const input=clipboardFixture();
+  const payload=capture(input,['still']);
+  const result=paste(input,payload,10,{trackId:'overlay'});
+  assert.deepEqual(result.tracks[3].clips,[{...input[0].clips.at(-1),id:result.ids[0],position:sec(10)}]);
+  input[3].locked=true;
+  const original=structuredClone(input);
+  assert.throws(()=>paste(input,payload,5),/overlap.*Choose another playhead/);
+  assert.throws(()=>paste(input,payload,10,{trackId:'music'}),/same type/);
+  assert.throws(()=>paste(input,payload,10,{trackId:'overlay'}),/locked/);
+  assert.throws(()=>paste(input,payload,80,{removed:new Set(['p'])}),/Restore or relink/);
+  assert.deepEqual(input,original);
+});
+
+test('clipboard preserves a complete transition and caption association and rejects a partial selection',()=>{
+  const input=clipboardFixture(),[video,audio,,overlay]=input;
+  video.clips[2].transitionIn={from:'B',kind:'dissolve',frames:6,ease:'smooth',audio:'equal-power'};
+  overlay.clips.push({...clip('caption',10,0,10),kind:'title',assetId:null,text:'A caption',captionFor:'B'});
+  assert.throws(()=>capture(input,['C']),/both clips.*transition/);
+  assert.throws(()=>capture(input,['C','B'],{cut:true}),/caption and its associated clip/);
+  const payload=capture(input,['B','C','caption']);
+  const result=paste(input,payload,110);
+  const [outgoing,incoming]=result.tracks[0].clips.slice(-2);
+  assert.deepEqual(incoming.transitionIn,{...video.clips[2].transitionIn,from:outgoing.id});
+  assert.equal(result.tracks[1].clips.at(-2).linkId,outgoing.linkId);
+  assert.equal(result.tracks[1].clips.at(-1).linkId,incoming.linkId);
+  assert.equal(result.tracks[3].clips.at(-1).captionFor,outgoing.id);
+  assert.equal(result.tracks[3].clips.at(-1).position,sec(110));
+  assert.throws(()=>editTimeline(input,clipboardAssets,24,[],'paste',{clipboard:payload,at:110}),/current sequence frame rate/);
+  audio.locked=true;
+  assert.doesNotThrow(()=>capture(input,['B','C','caption']));
+  assert.throws(()=>capture(input,['B','C','caption'],{cut:true}),/locked/);
+});
+
+test('ripple paste opens one span across the copied tracks and splits existing linked clips atomically',()=>{
+  const input=clipboardFixture(),original=structuredClone(input);
+  const payload=capture(input,['B','still']);
+  const result=paste(input,payload,14,{ripple:true});
+  const [video,audio,soundtrack]=result.tracks;
+  const videoTail=video.clips.find(c=>frame(c.position)===64);
+  const audioTail=audio.clips.find(c=>frame(c.position)===64);
+  assert.equal(frame(videoTail.start),54);
+  assert.equal(audioTail.start,videoTail.start);
+  assert.equal(audioTail.linkId,videoTail.linkId);
+  assert.notEqual(videoTail.linkId,input[0].clips[1].linkId);
+  assert.equal(frame(video.clips.find(c=>c.id===result.ids[1]).position),49);
+  assert.deepEqual(soundtrack,original[2]);
+  assert.deepEqual(input,original);
+  input[1].locked=true;
+  assert.throws(()=>paste(input,capture(input,['still']),14,{ripple:true}),/locked/);
+  assert.deepEqual(input[0],original[0]);
+});
+
+test('clipboard rejects unsupported or unlinked camera media without dropping a component',()=>{
+  const input=clipboardFixture();
+  input[0].clips[0].kind='sequence';
+  assert.throws(()=>capture(input,['A','still']),/Expand nested sequences/);
+  assert.throws(()=>capture(input,['still','other']),/selection changed/);
+  delete input[0].clips[1].linkId;
+  assert.throws(()=>capture(input,['B']),/Link the separated camera audio/);
+});
+
+test('clipboard UI commands take one edit snapshot for cut and paste, and clear after a project switch',()=>{
+  const fs=require('node:fs'),vm=require('node:vm');
+  const original=clipboardFixture(),snapshots=[],messages=[];
+  const context=vm.createContext({structuredClone,state:{tracks:structuredClone(original),assets:clipboardAssets,output:{}},
+    selectedId:'B',playhead:sec(80),autoAppendMedia:true,sequenceRate:()=>fps,frameIndex:frame,
+    uid:()=>crypto.randomUUID().replaceAll('-',''),sel:()=>null,redraw:()=>{},save:()=>{},toast:message=>messages.push(message)});
+  context.snapshot=()=>snapshots.push(structuredClone(context.state.tracks));
+  for(const name of ['edit_ops','edit_commands','clip_clipboard'])vm.runInContext(fs.readFileSync(`web/${name}.js`,'utf8'),context);
+  assert.equal(context.copyTimelineClips(),true);
+  assert.equal(snapshots.length,0);
+  assert.match(messages.at(-1),/including 1 linked clip/);
+  context.state.tracks[1].locked=true;
+  assert.equal(context.cutTimelineClips(),false);
+  assert.equal(snapshots.length,0);
+  assert.match(messages.at(-1),/locked/);
+  context.state.tracks[1].locked=false;
+  assert.deepEqual(context.state.tracks,original);
+  assert.equal(context.cutTimelineClips(),true);
+  assert.equal(snapshots.length,1);
+  assert.deepEqual(snapshots[0],original);
+  assert.equal(context.state.tracks[0].clips.some(c=>c.id==='B'),false);
+  assert.equal(context.state.tracks[1].clips.length,1);
+  assert.equal(context.pasteTimelineClips(),true);
+  assert.equal(snapshots.length,2);
+  assert.equal(snapshots[1][1].clips.length,1);
+  assert.deepEqual(context.state.tracks[2],original[2]);
+  context.invalidateTimelineClipboard();
+  assert.equal(context.pasteTimelineClips(),false);
+  assert.match(messages.at(-1),/cleared after switching projects/);
+  assert.equal(snapshots.length,2);
 });

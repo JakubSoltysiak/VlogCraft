@@ -944,6 +944,8 @@ function setup(){
    return;
   }
   if(!state)return;
+  const clipboardOp=e.ctrlKey&&!e.altKey&&!e.shiftKey&&target.closest?.('[data-edit-area=timeline]')&&{c:copyTimelineClips,x:cutTimelineClips,v:pasteTimelineClips}[e.key.toLowerCase()];
+  if(clipboardOp){e.preventDefault();clipboardOp();return;}
   if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();void flushSave();return;}
   if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();restoreHistory(e.shiftKey?redoStack:undoStack,e.shiftKey?undoStack:redoStack);return;}
   if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();restoreHistory(redoStack,undoStack);return;}
@@ -977,5 +979,5 @@ function setup(){
   request('editor-preferences').catch(()=>({autoAppendMedia:true,libraryView:'grid'}))]);
  document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent=app.version;});
  setAutoAppend(preferences.autoAppendMedia);$('libraryView').value=preferences.libraryView;
- state=project;redraw();setupStudio();setupWorkspace(preferences.workspace);await setupNative();await recoveryInitialize();
+ state=project;redraw();setupStudio();setupWorkspace(preferences.workspace);setupTimelineClipboard();await setupNative();await recoveryInitialize();
 }catch(e){toast('Editor failed to initialize: '+e.message,true);}})();

@@ -110,6 +110,8 @@ function setupWorkspace(saved) {
       click('projectMenu','Project switcher…',desktop),click('linkBtn','Link media…'),click('dropBtn','Copy media into project…'),click('exportBtn','Export…')],
     Edit:[click('undoBtn','Undo',()=>undoStack.length?'':'No edits to undo'),click('redoBtn','Redo',()=>redoStack.length?'':'No edits to redo'),
       click('splitBtn','Split at playhead',editable),native('duplicateBtn','Duplicate clips',editable),
+      action('Copy clips',copyTimelineClips,()=>clipboardReason('copy')),action('Cut clips',cutTimelineClips,()=>clipboardReason('cut')),
+      action('Paste clips',pasteTimelineClips,()=>clipboardReason('paste')),
       action('Delete selection',()=>previousArea==='library'?changeLibrarySelection():removeSelected(),()=>previousArea==='library'?($('libraryRemove').disabled||$('showRemovedMedia').checked?'Select available library items':''):editable()),
       action('Ripple delete',rippleDelete,editable),placement('Insert from source…'),action('Deselect all',clearSelection),native('editCommands','Advanced timeline edits…',needsClip)],
     Timeline:[click('snapBtn','Toggle snapping'),choice('snapGrid','Snap interval'),click('autoAppendMedia','Toggle append / insert'),
