@@ -99,7 +99,7 @@ function setupTimelineClipboard(){
         const hint=document.createElement('small');hint.textContent=reason;button.append(hint);
         button.setAttribute('aria-description',reason);button.title=reason;
       }else{
-        const binding=({copy:'Ctrl+C',cut:'Ctrl+X',paste:'Ctrl+V'})[operation];
+        const binding=editorKeyBindings?.keys(operation+'Clips').join(' / ');
         if(binding){const hint=document.createElement('small');hint.textContent=binding;button.append(hint);}
       }
       button.onclick=()=>{if(!reason){close();run();}};

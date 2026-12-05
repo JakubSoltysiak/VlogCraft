@@ -929,7 +929,7 @@ function setup(){
  $('analyzeBtn').onclick=()=>void analyzeAi();$('previewAiBtn').onclick=()=>void previewAi();$('applyAiBtn').onclick=()=>void applyAi();$('undoAiBtn').onclick=()=>void undoAi();
  $('proposalJson').oninput=()=>{proposalToken=null;$('applyAiBtn').disabled=true;};$('transferCancel').onclick=()=>{transferStop=true;toast('Cancel requested');};
  document.addEventListener('keydown',e=>{
-  if(e.defaultPrevented||e.isComposing||document.querySelector('dialog[open], [data-editor-popover]:not([hidden]), [popover]:popover-open'))return;
+  if(e.defaultPrevented||e.isComposing||e.keyCode===229||document.querySelector('dialog[open], [data-editor-popover]:not([hidden]), [popover]:popover-open'))return;
   const overlay=document.querySelector('.modal-overlay:not([hidden])');
   if(overlay){if(e.key==='Escape'){e.preventDefault();closeModal(overlay.id);}return;}
   if(!$('transferOverlay').hidden||!$('dropOverlay').hidden)return;
@@ -937,34 +937,7 @@ function setup(){
    if(e.key==='Escape'){e.preventDefault();clipGesture?.(e);clearLibraryDrag();}
    return;
   }
-  const target=e.target;
-  if(target.isContentEditable||target.closest?.('input,textarea,select,[role="textbox"],[role="combobox"],video[controls],audio[controls]'))return;
-  if(e.key==='Escape'){
-   if(librarySelection.size){e.preventDefault();librarySelection.clear();syncLibrarySelection();}
-   return;
-  }
-  if(!state)return;
-  const clipboardOp=e.ctrlKey&&!e.altKey&&!e.shiftKey&&target.closest?.('[data-edit-area=timeline]')&&{c:copyTimelineClips,x:cutTimelineClips,v:pasteTimelineClips}[e.key.toLowerCase()];
-  if(clipboardOp){e.preventDefault();clipboardOp();return;}
-  if(e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();void flushSave();return;}
-  if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();restoreHistory(e.shiftKey?redoStack:undoStack,e.shiftKey?undoStack:redoStack);return;}
-  if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();restoreHistory(redoStack,undoStack);return;}
-  if(e.ctrlKey&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateSelected();return;}
-  if(e.key.toLowerCase()==='s'&&!e.ctrlKey){e.preventDefault();splitSelected();return;}
-  if(e.key==='Delete'||e.key==='Backspace'){
-   const area=target.closest?.('[data-edit-area]')?.dataset.editArea;
-   if(area==='library'){
-    e.preventDefault();
-    if(!$('showRemovedMedia').checked)changeLibrarySelection();
-   }else if(area==='timeline'){
-    e.preventDefault();
-    if(e.shiftKey)rippleDelete();else if(selectedId)removeSelected();
-   }
-   return;
-  }
-  if(e.code==='Space'){if(!target.closest?.('button,a,summary')){e.preventDefault();playPause();}return;}
-  if(e.key==='ArrowLeft'){e.preventDefault();seek(playhead-1/sequenceRate());}
-  if(e.key==='ArrowRight'){e.preventDefault();seek(playhead+1/sequenceRate());}
+  if(state)handleEditorShortcut(e);
  });
  // Browser Files never expose original filesystem paths; chunked local streaming
  // is essential for 4.5+ GB drag-and-drop without whole-file buffering.
@@ -979,5 +952,5 @@ function setup(){
   request('editor-preferences').catch(()=>({autoAppendMedia:true,libraryView:'grid'}))]);
  document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent=app.version;});
  setAutoAppend(preferences.autoAppendMedia);$('libraryView').value=preferences.libraryView;
- state=project;redraw();setupStudio();setupWorkspace(preferences.workspace);setupTimelineClipboard();await setupNative();await recoveryInitialize();
+ state=project;redraw();setupStudio();setupWorkspace(preferences.workspace,preferences.shortcuts);setupTimelineClipboard();await setupNative();await recoveryInitialize();
 }catch(e){toast('Editor failed to initialize: '+e.message,true);}})();

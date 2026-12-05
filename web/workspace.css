@@ -59,3 +59,19 @@ body[data-workspace="Audio"] .viewer-left {flex:1}
 .viewer-panel .panel-heading>#playbackEngine {margin-left:auto}
 .viewer-panel .panel-heading>.compact-select {height:24px;padding:1px 3px;min-width:0;max-width:24%;font-size:11px;background:#262d34}
 @media(max-width:850px){.viewer-panel .panel-heading>:is(#playbackEngine,#previewSource) {display:none}#monitorSettings {margin-left:auto}}
+#shortcutsDialog {
+  width:min(38rem,92vw); max-height:85vh; box-sizing:border-box; padding:16px;
+  background:#1b222a; color:#e4e9ef; border:1px solid #53606d; border-radius:6px;
+}
+#shortcutsDialog[open] {display:flex;flex-direction:column;gap:12px}
+#shortcutsDialog::backdrop {background:#080b10a6}
+#shortcutsDialog header,#shortcutsDialog footer {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#shortcutsDialog h2 {font-size:17px}
+#shortcutFilter,#shortcutCommands button {background:#242e39;color:#edf2f7;border:1px solid #56616e;border-radius:4px;padding:5px 8px}
+#shortcutCommands {overflow:auto;min-height:0;scrollbar-width:thin}
+.shortcut-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(7em,auto) auto;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #37414c}
+.shortcut-row small {display:block;color:#a6b0bd}
+#shortcutCommands [aria-pressed=true] {border-color:#82c3f6;color:#a6d9ff}
+#shortcutStatus {font-size:12px;color:#c3d6e7}
+#commandMenu kbd {margin-left:auto;font:11px Consolas,monospace;color:#aec4d5}
+#effectiveShortcuts {max-height:42vh;overflow:auto}
