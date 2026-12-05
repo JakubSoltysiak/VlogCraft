@@ -140,6 +140,18 @@ def exercise_linked_editing(page, voice):
     assert all(pasted_audio.get(prop) == clip.get(prop)
                for prop in ('mastering', 'volume', 'keys', 'fadeIn', 'fadeOut'))
     pasted = page.evaluate('JSON.stringify(state.tracks)')
+    page.locator(f'[data-clip="{pasted_audio["id"]}"]').click()
+    page.evaluate("commitEdit('move', {frames: 30})")
+    moved = page.evaluate("""link=>state.tracks.flatMap(t=>t.clips)
+        .filter(c=>c.linkId===link).map(c=>({...c, frame:frameIndex(c.position)}))""",
+                          pasted_audio['linkId'])
+    assert len(moved) == 2 and all(c['frame'] == paste_frame+30 for c in moved)
+    audio = next(c for c in moved if c['kind'] == 'audio')
+    assert all(audio.get(prop) == clip.get(prop)
+               for prop in ('mastering', 'volume', 'keys', 'fadeIn', 'fadeOut'))
+    command(page, 'Edit', 'Undo')
+    assert page.evaluate('JSON.stringify(state.tracks)') == pasted
+    page.locator(f'[data-clip="{pasted_audio["id"]}"]').click()
     page.evaluate('frame=>seek(atFrame(frame+90))', paste_frame)
     command(page, 'Edit', 'Split at playhead')
     tails = page.evaluate("""frame=>state.tracks.flatMap(t=>t.clips)
@@ -164,7 +176,7 @@ def exercise_linked_editing(page, voice):
     page.evaluate('flushSave()')
     prefs = page.evaluate("async()=>{await editorPreferenceWrite;return request('editor-preferences');}")
     assert prefs['shortcuts']['addMarker'] == 'Shift+M'
-    return {'copied_and_split_linked_pair': True, 'stale_measurement_warning': True,
+    return {'copied_moved_and_split_linked_pair': True, 'stale_measurement_warning': True,
             'undo_restored_clips_and_marker': True, 'marker_tick': markers[0]['positionTick'],
             'marker_shortcut': prefs['shortcuts']['addMarker']}
 

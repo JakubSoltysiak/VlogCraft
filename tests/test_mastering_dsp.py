@@ -117,6 +117,33 @@ class MasteringDspTests(unittest.TestCase):
                 self.assertEqual(self.run_audio(first, last, floating=floating),
                                  reference[first*bytes_per_sample:last*bytes_per_sample])
 
+    def test_compressor_attack_release_and_stereo_link(self):
+        # A sustained level step makes gain reduction measurable independently of the filter.
+        level = r'if(between(t\,0.5\,1.5)\,0.8\,0.04)'
+        tone = f'{level}*sin(2*PI*1000*t)'
+        source = self.source('level-step', f'aevalsrc={tone}|0.25*{tone}:s=48000:d=3')
+        clip = self.clip(source)
+        end = dsp.bounds(self.state)
+
+        def stereo():
+            return np.frombuffer(self.run_audio(0, end), '<f4').reshape(-1, 2)
+
+        original = stereo()
+        clip['mastering'] = {'version': 1, 'compressor': {'thresholdDb': -18, 'ratio': 2,
+                             'attackMs': 30, 'releaseMs': 240, 'kneeDb': 0, 'makeupDb': 0}}
+        processed = stereo()
+        np.testing.assert_array_equal(processed[:, 0], processed[:, 1]*4)
+
+        def gain(first_ms, last_ms):
+            window = slice(first_ms*48, last_ms*48)
+            return 10*np.log10(np.mean(processed[window, 0]**2)/np.mean(original[window, 0]**2))
+
+        self.assertAlmostEqual(gain(300, 400), 0, delta=0.02)
+        self.assertGreater(gain(500, 503), gain(1100, 1300)+2)
+        self.assertLess(gain(1100, 1300), -5)
+        self.assertLess(gain(1500, 1510), -3)
+        self.assertAlmostEqual(gain(2700, 2800), 0, delta=0.02)
+
     def test_frozen_ducking_multiplies_manual_gain_and_does_not_change_other_audio(self):
         music = self.source('constant', 'aevalsrc=.5|.25:s=48000:d=2.002')
         other = self.source('other', 'aevalsrc=.1|-.15:s=48000:d=2.002')
