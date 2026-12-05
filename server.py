@@ -232,7 +232,7 @@ def add_asset(path,auto_add=True):
         new=deepcopy(STATE)
         new['assets'].append(a)
         if auto_add:
-            t=next(t for t in reversed(new['tracks']) if t['type']==('audio' if kind=='audio' else 'video'))
+            t=next(t for t in reversed(new['tracks']) if t.get('role')!='captions' and t['type']==('audio' if kind=='audio' else 'video'))
             last=max((engine.clip_finish(c) for c in t['clips']),default=0)
             t['clips'].append(default_clip(a,last,'audio' if kind=='audio' else kind))
         save_state(new)
@@ -1233,7 +1233,7 @@ def run_proxy(asset):
             start_next_proxy()
 
 def _legacy(s):
-    video=next((t for t in reversed(s['tracks']) if t['type']=='video'),None)
+    video=next((t for t in reversed(s['tracks']) if t['type']=='video' and t.get('role')!='captions'),None)
     timeline=[]
     for c in sorted(video['clips'],key=lambda x:x['position']) if video else []:
         if c.get('assetId'):
@@ -1248,7 +1248,7 @@ def _legacy(s):
 
 def _apply_legacy(current,legacy):
     result=deepcopy(current)
-    v1=next((t for t in reversed(result['tracks']) if t['type']=='video'),None)
+    v1=next((t for t in reversed(result['tracks']) if t['type']=='video' and t.get('role')!='captions'),None)
     if not v1:raise ValueError('No main video track')
     source={c['id']:c for c in v1['clips']}
     timeline=[];pos=0
@@ -1268,7 +1268,7 @@ def _apply_legacy(current,legacy):
         if l.get('caption'):
             title=previous.get(c['id'],default_title())
             title.update(text=l['caption'],position=c['position'],end=clip_length(c),captionFor=c['id'])
-            next(t for t in result['tracks'] if t['type']=='video')['clips'].append(title)
+            next(t for t in result['tracks'] if t['type']=='video' and t.get('role')!='captions')['clips'].append(title)
     if legacy.get('musicId'):
         a=next((t for t in result['tracks'] if t['type']=='audio' and t['clips']),None)
         if a:a['clips'][0]['volume']=legacy.get('musicVolume',.2)

@@ -59,6 +59,7 @@ function dropBoundary(event,lane){
   event.preventDefault();event.stopPropagation();
   const x=event.clientX-lane.getBoundingClientRect().left;
   const track=trackById(lane.dataset.lane);
+  if(track?.role==='captions'){toast('Captions use exact cuts without boundary transitions.',true);return true;}
   const target=track?.clips.find(c=>Math.abs(c.position*zoom-x)<=16&&previousBoundaryClip(track,c));
   if(target)openBoundaryTransition(track,target);
   else toast('Drop the transition at the start of an incoming clip.',true);
@@ -128,7 +129,7 @@ function openBoundaryTransition(track=sel()?.track,right=sel()?.clip){
       const chosen=new Set([right?.id,...editingIds()]);
       const edits=[];
       for(const candidate of state.tracks){
-        if(candidate.type!==type.value||(scope.value==='track'&&candidate!==track))continue;
+        if(candidate.type!==type.value||candidate.role==='captions'||(scope.value==='track'&&candidate!==track))continue;
         for(const incoming of candidate.clips){
           if(incoming.kind==='sequence'||(scope.value==='selection'&&!chosen.has(incoming.id)))continue;
           const outgoing=previousBoundaryClip(candidate,incoming);

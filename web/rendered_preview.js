@@ -11,6 +11,12 @@ function programmeContains(item,at){
   const frame=programmeFrame(at);
   return item&&frame>=(item.firstFrame??frameIndex(item.start))&&frame<(item.lastFrame??frameIndex(item.end));
 }
+let automaticComposited=false;
+function chooseAutomaticComposited(){
+  if(renderedEnabled())return;
+  $('playbackEngine').value='rendered';
+  automaticComposited=true;
+}
 function renderedEnabled(){return $('playbackEngine')?.value==='rendered';}
 function connectProgram(item){
   if(!item.mastered){mixSource(item.media,{},1);return;}
@@ -91,7 +97,7 @@ async function loadProgram(at){
       if(playhead>=duration()-1e-6)stopPlayback();else void loadProgram(playhead);
     };
     connectProgram(item);
-    $('programPreviewStatus').textContent='Composited · '+item.media.videoHeight+'p'+(typeof hasMastering==='function'&&hasMastering()?' · Mastered programme':'')+(item.mastered&&masteredHdrSource&&!state.output.color?' · SDR monitor':'')+(state.output.color?' · SDR tone-mapped monitor'+(state.output.color.output==='hdr10'?' · export remains HDR10 PQ':''):'');
+    $('programPreviewStatus').textContent='Composited · '+item.media.videoHeight+'p'+(typeof hasMastering==='function'&&hasMastering()?' · Mastered programme':'')+(hdrMonitorSource&&!state.output.color?' · SDR monitor':'')+(state.output.color?' · SDR tone-mapped monitor'+(state.output.color.output==='hdr10'?' · export remains HDR10 PQ':''):'');
     if(isPlaying)await item.media.play();
   }catch(error){
     if(epoch===renderedEpoch&&serial===renderedRequest){
@@ -143,6 +149,9 @@ function setupRenderedPreview(){
     $('programResolution').hidden=!renderedEnabled();$('programPreviewStatus').hidden=!renderedEnabled();
     syncPreview(true);
   };
-  $('playbackEngine').onchange=change;
+  $('playbackEngine').onchange=()=>{
+    automaticComposited=false;
+    change();
+  };
   $('programResolution').onchange=change;
 }

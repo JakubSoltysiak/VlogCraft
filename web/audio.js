@@ -107,7 +107,9 @@ function masteringAudioClips(track){
 }
 
 function masteringTrackTarget(){
-  return trackById(masteringTrack)||sel()?.track||state.tracks.find(masteringAudioClips)||state.tracks[0];
+  const preferred=trackById(masteringTrack)||sel()?.track;
+  if(preferred&&preferred.role!=='captions')return preferred;
+  return state.tracks.find(masteringAudioClips)||state.tracks.find(track=>track.role!=='captions');
 }
 
 function masteringContextKey(scope,target,effect){return scope+'|'+target+'|'+effect;}
@@ -175,8 +177,9 @@ function masteringControl(scope,effect,owner,track=null){
 
 function masteringProgramControls(){
   const track=masteringTrackTarget();
+  if(!track)return '<div class="section-label">FINAL MIX</div>'+masteringControl('master','limiter',state.output);
   const choice='<div class="property"><label for="masterTargetTrack">Track</label><select id="masterTargetTrack">'+
-    state.tracks.map(item=>'<option value="'+esc(item.id)+'"'+(item.id===track.id?' selected':'')+'>'+
+    state.tracks.filter(item=>item.role!=='captions').map(item=>'<option value="'+esc(item.id)+'"'+(item.id===track.id?' selected':'')+'>'+
       esc(item.name)+'</option>').join('')+'</select></div>';
   return '<div class="section-label">TRACK MASTERING</div>'+choice+
     masteringControl('track','normalization',track)+masteringControl('track','duck',track)+

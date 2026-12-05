@@ -86,8 +86,8 @@ function nativeFail(message,code){
   void nativeStop();toast(message,true);return;
  }
  const videoIds=new Set((programTracks||[]).filter(t=>t.type==='video'&&!t.hidden).flatMap(t=>t.clips.map(c=>c.assetId)));
- const hdr=code==='color_contract'||state.assets.some(a=>videoIds.has(a.id)&&(a.hdr||a.colorTransfer==='smpte2084'||a.colorTransfer==='arib-std-b67'));
- if(!hdr){void nativeStop();$('playbackEngine').value='rendered';invalidateRendered();refreshPlayers();syncPreview(true);toast('Reference fallback: '+message,true);}
+ const hdr=code==='color_contract'||state.output.color?.output==='hdr10'||state.assets.some(a=>videoIds.has(a.id)&&(a.hdr||a.colorTransfer==='smpte2084'||a.colorTransfer==='arib-std-b67'));
+ if(!hdr){void nativeStop();chooseAutomaticComposited();invalidateRendered();refreshPlayers();syncPreview(true);toast('Reference fallback: '+message,true);}
  else{nativeState.blocked=true;void nativeStop();toast(message+' · Choose Composited preview for explicit SDR output.',true);}
 }
 async function nativeAudio(frame,serial){

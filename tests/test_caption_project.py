@@ -60,6 +60,20 @@ class CaptionProjectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'one flat'):
             server.validate_state(state,state)
 
+    def test_legacy_proposal_writes_its_caption_to_a_regular_picture_track(self):
+        state=project(30)
+        lane=deepcopy(state['tracks'][0])
+        main=next(t for t in reversed(state['tracks']) if t['type']=='video')
+        media=dict(id='camera',kind='video',duration=2,hasAudio=False,name='Camera')
+        main['clips']=[server.default_clip(media)]
+        state['assets']=[media]
+        legacy=server._legacy(state)
+        legacy['timeline'][0]['caption']='Associated title'
+        result=server._apply_legacy(state,legacy)
+        self.assertEqual(result['tracks'][0],lane)
+        self.assertTrue(any(c.get('captionFor')==main['clips'][0]['id']
+                            for t in result['tracks'][1:] for c in t['clips']))
+
     def test_legacy_title_and_caption_for_are_retained(self):
         state=server.default_state()
         state['tracks'][0]['clips']=[dict(server.default_title(),captionFor='old',text='Legacy')]

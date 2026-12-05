@@ -5,7 +5,7 @@ function referenceChanged(){
   $('referenceImage').hidden=true;
   const showReference=$('referenceButton').classList.contains('active'),scope=$('scopeChoice').value;
   $('scopeCanvas').hidden=true;
-  if((!showReference&&!scope)||isPlaying||!state)return;
+  if((!showReference&&!scope)||isPlaying||!state||textMonitorNeedsHdrChoice())return;
   const frame=frameIndex(playhead);
   if(frame>=frameIndex(duration()))return;
   referenceTimer=setTimeout(async()=>{
