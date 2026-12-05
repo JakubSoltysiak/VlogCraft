@@ -103,7 +103,8 @@ os._exit(30)
         status = json.loads((self.folder(active) / 'status.json').read_bytes())['status']
         self.assertEqual(status['status'], 'interrupted')
 
-    def test_interrupted_legacy_checkpoint_uses_the_durable_outer_job_id(self):
+    @patch.object(export_jobs, '_utc', return_value='2026-01-01T10:00:00+00:00')
+    def test_interrupted_legacy_checkpoint_uses_the_durable_outer_job_id(self, _wall_clock):
         destination = self.work/'film.mp4'
         options = {'checkpoint_export': True, 'frame_range': [0, 3], 'grid': 120}
         status = dict(self.status, resumable=True, resumeDestination=str(destination))

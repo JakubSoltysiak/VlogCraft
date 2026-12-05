@@ -72,11 +72,16 @@ def apply(page,scope,effect,settings=None,analysis=False):
 
 def monitor(page,engine):
     page.select_option('#playbackEngine',engine)
-    page.evaluate('frame=>seek(atFrame(frame))',0 if engine=='native' else 231)
+    seek_frame=0 if engine=='native' else 231
+    began_seek=time.perf_counter()
+    page.evaluate('frame=>seek(atFrame(frame))', seek_frame)
     if engine=='rendered':
-        page.wait_for_function("renderedCurrent?.mastered&&!renderedCurrent.media.seeking",timeout=60000)
+        page.wait_for_function("frame=>renderedCurrent?.mastered&&!renderedCurrent.media.seeking&&"
+                               "Math.abs(renderedCurrent.start+renderedCurrent.media.currentTime-atFrame(frame))<.045",
+                               arg=seek_frame,timeout=60000)
     else:
-        page.wait_for_function('nativeState.prepared',timeout=30000)
+        page.wait_for_function('nativeState.prepared&&!nativeState.seeking',timeout=30000)
+    seek_ms=round(1000*(time.perf_counter()-began_seek),1)
     started=time.perf_counter()
     page.click('#playBtn')
     page.wait_for_function('isPlaying&&frameIndex(playhead)>252',timeout=60000)
@@ -89,6 +94,7 @@ def monitor(page,engine):
         mastered:renderedEnabled()?renderedCurrent?.mastered:nativeState.prepared})""")
     assert metrics['engine']==engine and metrics['mastered'] and metrics['livePlayers']==0,metrics
     page.click('#playBtn')
+    metrics['paused_seek_ready_ms']=seek_ms
     metrics['play_to_crossing_seconds']=round(time.perf_counter()-started,3)
     return metrics
 
@@ -135,7 +141,7 @@ def exercise_linked_editing(page, voice):
                for prop in ('mastering', 'volume', 'keys', 'fadeIn', 'fadeOut'))
     pasted = page.evaluate('JSON.stringify(state.tracks)')
     page.evaluate('frame=>seek(atFrame(frame+90))', paste_frame)
-    command(page, 'Timeline', 'Split at playhead')
+    command(page, 'Edit', 'Split at playhead')
     tails = page.evaluate("""frame=>state.tracks.flatMap(t=>t.clips)
         .filter(c=>frameIndex(c.position)===frame&&c.linkId)""", paste_frame+90)
     assert sorted(c['kind'] for c in tails) == ['audio', 'video']

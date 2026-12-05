@@ -233,12 +233,16 @@ def exercise_mastering(exe, results):
     with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR': str(preferences)}):
         with session(exe, results/'first', offline=True, project_path=document) as (page, _, _, errors):
             job = checkpoint_control(page, hdr, first, last)
-            page.wait_for_function("""async () => {
-                const job = (await request('jobs')).export;
-                if (job.status !== 'rendering') throw Error(job.error || 'Export stopped before the second scene');
-                return job.segment === 2;
-            }""", timeout=240000)
-            record_cancel_control(page, results/'cancel-control.jsonl', 'second scene', 2)
+            deadline=time.monotonic()+240
+            while time.monotonic()<deadline:
+                job=page.evaluate("request('jobs').then(j=>j.export)")
+                assert job['status']=='rendering', job
+                if job.get('segment')==2:
+                    break
+                time.sleep(.1)
+            else:
+                raise TimeoutError('No verified first picture checkpoint before cancellation')
+            record_cancel_control(page, results/'cancel-control.jsonl', job['stage'], job['segment'])
             with page.expect_response(lambda response: response.url.endswith('/api/job/cancel')) as requested:
                 page.click('#cancelRender')
             assert requested.value.ok and requested.value.json()['cancelRequested']
