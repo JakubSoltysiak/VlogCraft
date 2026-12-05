@@ -150,7 +150,25 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $exportRecord = $nextRecord
           }
-          python tools/performance_record.py docs/benchmarks/studio-3.6.0-phase3b.json --historical-record $exportRecord
+          # The owner deferred hardware qualification. Validate the measurements against
+          # the source that actually produced them, including all earlier failure records.
+          $frozen = 'a4c36d7201ad53c627095a06938573f1fbdcfad0'
+          $record = 'docs/benchmarks/studio-3.6.0-phase3b.json'
+          $archive = 'build/qa/phase3-convergence'
+          New-Item -ItemType Directory -Force $archive | Out-Null
+          git archive --format=tar --output=build/qa/phase3-convergence.tar $frozen
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          tar -xf build/qa/phase3-convergence.tar -C $archive
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python "$archive/tools/performance_record.py" "$archive/$record" --historical-record $exportRecord
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $files = (Get-Content -Raw "$archive/$record" | ConvertFrom-Json).measurement_files.PSObject.Properties.Name
+          git diff --exit-code $frozen -- $files
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --quiet $frozen -- $record
+          if ($LASTEXITCODE -eq 1) {
+            python tools/performance_record.py $record --historical-record "$archive/$record"
+          }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/icon_assets.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -191,7 +209,7 @@ jobs:
           PYTHONUTF8: "1"
         run: python benchmarks/drain_stress.py --repeat 20
       - name: JavaScript timeline commands
-        run: node --test tests/timeline_commands.test.js tests/native_audio_worklet.test.js tests/native_clock.test.js tests/meter.test.js tests/recovery.test.js tests/flight_recorder.test.js tests/color_controls.test.js tests/motion_presets.test.js
+        run: node --test "tests/*.test.js"
   native-compile:
     runs-on: windows-2022
     timeout-minutes: 35
