@@ -203,7 +203,23 @@ def checkpoint_control(page, target, first, last):
     return submitted.value.json()['jobId']
 
 
-def exercise_mastering(exe, results, *, cancel_during_audio=False):
+def caption_delivery_pixels(path):
+    """Each frame's uniform source provides its own luma reference across PQ and SDR."""
+    import numpy as np
+    raw = subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-map','0:v:0',
+                                   '-vf','scale=320:180,format=gray','-f','rawvideo','-'])
+    frames = np.frombuffer(raw, np.uint8).reshape(-1,180,320).astype(np.int16)
+    masks = []
+    for frame in frames:
+        reference = np.median(frame[:, 12:28], axis=1)
+        masks.append(abs(frame - reference[:,None]) > 12)
+    visible = [int(mask.sum()) for mask in masks]
+    assert len(visible)==24 and min(visible[:12])>80 and max(visible[12:])<8, visible
+    y,x = np.nonzero(masks[4])
+    return dict(pixels=visible, box=[int(x.min()),int(y.min()),int(x.max()),int(y.max())])
+
+
+def exercise_mastering(exe, results, *, cancel_during_audio=False, with_captions=False):
     """Use installed controls, a new process and independent audio/picture meters."""
     from hdr10plus_export import probe_streams
     import mastering_dsp
@@ -219,12 +235,18 @@ def exercise_mastering(exe, results, *, cancel_during_audio=False):
     first, last = 0, 24
     count = timing.sample_at(last, timing.rate(60))
     state, sources = mastering_fixture(results)
+    if with_captions:
+        cue=dict(server.default_title(), textLayout='caption', text='Łódź 100%', titleAlign='lower',
+                 captionBackground=True, fontScale=.05, end=.2, fadeIn=0, fadeOut=0)
+        state['tracks'].insert(0,dict(server.make_track('video',3),role='captions',clips=[cue]))
     source_hashes = {path: digest(path) for path in sources}
     save(document, timing.encode(state), server.validate_document)
     sdr_state = deepcopy(state)
     sdr_state['name'] = 'Matched SDR'
     sdr_state['output'].pop('color')
     sdr_state['output'].update(width=160, height=90, encoder='libx264', preset='ultrafast', bitrate=0)
+    if with_captions:
+        sdr_state['output'].update(width=640,height=360)
     save(other, timing.encode(sdr_state), server.validate_document)
     preferences = results/'preferences'
     history = ProjectHistory(preferences)
@@ -233,6 +255,17 @@ def exercise_mastering(exe, results, *, cancel_during_audio=False):
     with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR': str(preferences)}):
         with session(exe, results/'first', offline=True, project_path=document) as (page, _, _, errors):
             job = checkpoint_control(page, hdr, first, last)
+            if with_captions:
+                page.click('#exportModal .dialog-actions [data-close=exportModal]')
+                cue_id = state['tracks'][0]['clips'][0]['id']
+                page.locator(f'[data-clip="{cue_id}"]').first.click()
+                page.fill('#graphicText','Live draft')
+                page.locator('#graphicEditForm [name=titleAlign]').select_option('center')
+                page.click('#graphicEditForm button[type=submit]')
+                page.wait_for_function("captionLane().clips[0].text==='Live draft'")
+                page.evaluate('flushSave()')
+                assert page.evaluate("request('jobs').then(j=>j.export.status)") == 'rendering'
+                page.click('#exportBtn')
             deadline=time.monotonic()+240
             while time.monotonic()<deadline:
                 progress=page.evaluate("request('jobs').then(j=>j.export)")
@@ -253,6 +286,9 @@ def exercise_mastering(exe, results, *, cancel_during_audio=False):
 
         updated_state = deepcopy(state)
         updated_state['output']['mastering']['limiter']['ceilingDbtp'] = -10
+        if with_captions:
+            updated_state['tracks'][0]['clips'][0].update(text='Revised',titleAlign='center')
+            updated_state['output']['captionBurnIn'] = False
         save(document, timing.encode(updated_state), server.validate_document)
         with session(exe, results/'reopen', offline=True, project_path=document) as (page, _, _, errors):
             assert page.evaluate('state.output.mastering.limiter.ceilingDbtp') == -10
@@ -320,6 +356,11 @@ def exercise_mastering(exe, results, *, cancel_during_audio=False):
            'cancelled_before_publication': True, 'cancel_requested_stage': progress['stage'],
            'owned_survivors': 0, 'original_sources_unchanged': True,
            'hdr10plus_sha256': digest(hdr).hex(), 'sdr_sha256': digest(sdr).hex()}
+    if with_captions:
+        row['caption_coverage'] = {name:caption_delivery_pixels(path) for name,path in [('pq',hdr),('sdr',sdr)]}
+        # Different project resolutions and transfers allow a small difference at thin edges.
+        boxes = [entry['box'] for entry in row['caption_coverage'].values()]
+        assert max(abs(a-b) for a,b in zip(*boxes)) <= 6, boxes
     (results/'audio-delivery.json').write_text(json.dumps(row, indent=2)+'\n', encoding='utf-8')
     print(json.dumps(row))
 
@@ -335,12 +376,15 @@ if __name__ == '__main__':
                         help='Generate matched mastered HDR10+ and SDR deliveries, including cancel and resume')
     parser.add_argument('--cancel-during-audio', action='store_true',
                         help='Cancel while the continuous original-timeline audio is being prepared')
+    parser.add_argument('--captions',action='store_true',help='Include a frozen caption on the first 12 pictures')
     args = parser.parse_args()
+    if args.captions and not args.audio_mastering:
+        parser.error('--captions requires --audio-mastering')
     if args.cancel_during_audio and not args.audio_mastering:
         parser.error('--cancel-during-audio requires --audio-mastering')
     if args.audio_mastering:
         if args.camera_repair_project or args.raster_overlap or args.x265_pool != 2:
             parser.error('Choose the generated audio-mastering fixture or the existing checkpoint options')
-        exercise_mastering(args.exe, args.results, cancel_during_audio=args.cancel_during_audio)
+        exercise_mastering(args.exe, args.results, cancel_during_audio=args.cancel_during_audio, with_captions=args.captions)
     else:
         exercise(args.exe, args.results, args.camera_repair_project, args.x265_pool, args.raster_overlap)
