@@ -1,5 +1,18 @@
 # VlogCraft Studio development qualification
 
+## December 5 audio mastering
+
+Draft [#29](https://github.com/JakubSoltysiak/VlogCraft/pull/29) is stacked on the practical editing branch at `b0925c64`. The Windows development MSI was built from `acd87ad3fd37f2f770f1322094cc5f41cd27458d`. The [mastering guide and measurements](docs/AUDIO_MASTERING.md) give the processing order, fixtures, raw PCM identities, timing results and reproduction commands.
+
+| Check on the final candidate | Observed result |
+| --- | --- |
+| Regression and installation | All 434 offline Python tests passed in 146.397 seconds with the Windows native/WARP tests enabled. The installed application source passed the original 433 in 146.889 seconds. All 60 JavaScript tests and all 68 installed bundle checks passed. Install and uninstall used the separate development product. The daily installation, shortcut targets and protected MSI passed identity checks. |
+| Editing and monitoring | The installed WebView authored and reopened clip and track normalization, compression, frozen music ducking and final protection. The level-step fixture measured −7.52 dB settled reduction and a return to unity. Manual automation, markers, linked move/split editing, shortcut focus and Undo/Redo checks passed. Native and Composited replayed from the end, paused, resumed and sought backward to frame four. |
+| Numerical continuity | At 30000/1001 fps, native PCM and decoded Composited FLAC matched the continuous reference across the eight-second window and a seek inside processing. With mastering bypassed, 429,229 samples per channel matched frozen PR #28 byte for byte. |
+| Independent programme and delivery metering | An intersample overload of +8.2 dBTP measured −2.5 dBTP in protected PCM and −2.2 dBTP in decoded AAC at a −1 dBTP ceiling. A ten-second synthesized narration reached −18.0 LUFS from −21.0 LUFS. |
+| SDR and HDR10+ | Matched exports each presented 24 pictures and 19,200 audio sample positions per channel. Decoded audio matched exactly and measured −2.7 dBTP. Independent inspection verified 24 Main10 PQ pictures and 24 HDR10+ records. A fresh editor resumed one accepted picture checkpoint with the job's frozen audio recipe after a project switch. |
+| Remaining scope | Flat mono/stereo sequences are qualified within the documented input and duration bounds. Subjective listening, device-loopback gap measurements, deeper/dense seeks and multichannel mastering remain open. The Phase 3 campaigns retain their existing acceptance gates. |
+
 ## December 5 practical editing tools
 
 Draft #28 is based on PR #27 at `a4c36d7201ad53c627095a06938573f1fbdcfad0`. The Windows development MSI packages source `fe294281a043ff99ccc31893bf2976b17f67bce4`. Later verification changes extend the test driver and documentation. [Command map and editing behavior](docs/EDITING_TOOLS.md).
