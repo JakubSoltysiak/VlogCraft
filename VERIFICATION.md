@@ -1,5 +1,23 @@
 # VlogCraft Studio development qualification
 
+## December 5 practical editing tools
+
+Draft #28 is based on PR #27 at `a4c36d7201ad53c627095a06938573f1fbdcfad0`. The Windows development MSI packages source `fe294281a043ff99ccc31893bf2976b17f67bce4`. Later verification changes extend the test driver and documentation. [Command map and editing behavior](docs/EDITING_TOOLS.md).
+
+| Check | Observed result |
+|---|---|
+| Regression suites | All 57 JavaScript tests passed. Offline Python discovery ran 416 tests in 148.791 s with one optional worker test skipped. Running that same test with the available WARP worker passed in 11.164 s. |
+| Visible Windows editor | WebView2 reported a 1467 × 864 CSS-pixel client at physical 175% scaling. The installed editor created, moved, renamed, navigated, deleted, undid and restored markers. Exact tick positions 60,060 and 224,224 survived a fresh host at 30000/1001 fps. Navigation preserved the edit revision and history depth. |
+| Clipboard and focus | A context-menu copy followed by Edit → Paste placed both trimmed picture and camera sound at frame 45 with a fresh link. Keyboard Cut, Undo and collision rejection preserved unrelated music. Insert mode moved linked pairs together. Text Cut/Copy/Paste, shortcut conflicts, effective menu and help labels, restart and restore defaults passed. The verified bundle also passed focused Delete, Escape, Duplicate and injected IME composition. |
+| Preview and export | Playback advanced on the generated edit. Original and automatic verified proxy players both reached source time 0.500499 s at pasted frame 55. The 320 × 180 SDR export decoded to exactly 120 pictures and 192,192 mono sample positions. Samples at frames 10, 37, 55 and 105 checked camera, empty canvas, pasted camera and photograph. The 550 Hz camera tone was present only in the two sampled camera intervals. The independent 220 Hz music was present in all four. All three source SHA-256 values matched. |
+| Workspace and switching | Installed WebView2 exercised the seven menus, layout presets, zoom and resizing, and fresh-host layout persistence. Native Windows project dialogs passed Save/Discard/Cancel, and an export in the first project delivered all 240 pictures while a second window opened. The successful switch invalidated the clip clipboard. Reopening the second file showed its own marker list. |
+| Layout coverage | Marker dialogs were exercised at emulated 1366 × 768 and 1920 × 1080 client sizes. Workspace checks also used 2560 × 1440 and emulated 100%, 125%, 150% and 200% scale factors. These are separate from the workstation's physical 175% setting. [Markers at 1366](docs/editing-tools/markers-1366.png) · [Shortcut settings at 1920](docs/editing-tools/shortcuts-1920.png). |
+| Installer and cleanup | Development MSI SHA-256 `f4288bcf5a8d8637766491494ac7b5cddfcaa4f225121133fbc18064e4f242e3`, 286,509,211 bytes, product `{AE290715-D60F-47CE-A676-9874C3E805AF}`. All 64 bundle checks passed. Install, both development shortcuts, clean shutdown and uninstall passed alongside the daily product. Its registration, executable and shortcut targets matched before and after. The protected daily MSI retained SHA-256 `94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d`. |
+
+Two early source-test observations required correction. The first export observer returned while the encoder still reported rendering. Its failure path cancelled the test export and required forced cleanup of that owned session. Zero owned processes survived. The second observation decoded the completed export but expected a black gap. The renderer specifies RGB (16, 19, 26). The corrected test waits for terminal export status, compares the gap to the specified canvas and checks the photograph independently. The final installed and combined bundle workflows passed with normal process release. The tests used generated media.
+
+The remaining Phase 3A, 3B and 3C campaigns are deferred by the owner. This qualification covers the everyday editing workflow and bounded SDR output. [Deferred evidence and unchanged acceptance gates](docs/phase3-upstream-convergence.md).
+
 ## December 4 upstream fixes and cross-phase qualification
 
 Two independent UHD60 camera comparisons preserved final MP4 bytes, source PTS/DTS, canonical pixels, rejected and accepted quality receipts, HDR10+ and original audio. A fresh owner extended the camera excerpt to 360 pictures. Another verified the last seven pictures of the saved vlog through its final sample. The matched WebView test delivered 2,304 validated HTTP range responses per arm. Physical playback remains below the repeatability gate. [Run results, installer scope and remaining qualifications](docs/phase3-upstream-convergence.md)

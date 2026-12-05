@@ -14,6 +14,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'benchmarks'))
 from windows_session import session
+from windows_monitor_paths import observe
 
 
 def ffmpeg(*args):
@@ -66,6 +67,59 @@ def export_project(page,dest):
         if job['status']!='rendering' or time.monotonic()>deadline:break
         time.sleep(.2)
     assert job['status']=='done',job
+
+
+def verify_preview_sources(page):
+    """Use the monitor's actual media player at a frame inside the pasted camera clip."""
+    aid=page.evaluate("state.tracks.flatMap(t=>t.clips).find(c=>c.kind==='video'&&frameIndex(c.position)===45).assetId")
+    page.evaluate("assetId=>request('proxy','POST',{assetId})",aid)
+    page.wait_for_function('assetId=>readyProxies.has(assetId)',arg=aid,timeout=60000)
+    observations={}
+    for mode,representation in [('original','0'),('auto','1')]:
+        page.select_option('#previewSource',mode)
+        page.evaluate('seek(atFrame(55))')
+        page.wait_for_function("""([id,rep])=>{
+          const m=document.querySelector('#previewLayers video');
+          if(!m?.currentSrc || !m.readyState || m.seeking)return false;
+          const u=new URL(m.currentSrc);
+          return u.pathname.endsWith('/'+id) && u.searchParams.get('proxy')===rep &&
+            Math.abs(m.currentTime-atFrame(15))<1/sequenceRate();
+        }""",arg=[aid,representation])
+        seen=observe(page,'#previewLayers video')
+        assert seen['representation']==representation and seen['meanRGB']>30,seen
+        observations[mode]=round(seen['time'],6)
+    return observations
+
+
+def verify_keyboard_focus(page):
+    photo_id,clip_id=page.evaluate("""()=>{
+      const photo=state.assets.find(a=>a.kind==='image');
+      return [photo.id,state.tracks.flatMap(t=>t.clips).find(c=>c.assetId===photo.id).id];
+    }""")
+    picture=page.locator(f'[data-clip="{clip_id}"]')
+    original=page.evaluate('JSON.stringify(state.tracks)')
+    picture.click()
+    card=page.locator(f'[data-asset="{photo_id}"] [data-select]')
+    card.click()
+    page.keyboard.press('Delete')
+    assert page.evaluate('JSON.stringify(state.tracks)')==original
+    assert page.evaluate('librarySelection.size')==1
+    page.keyboard.press('Escape')
+    assert page.evaluate('librarySelection.size')==0
+    picture.click()
+    page.locator('#timelineScroller').focus()
+    page.keyboard.press('Control+d')
+    assert page.evaluate('JSON.stringify(state.tracks)')!=original
+    page.keyboard.press('Control+z')
+    assert page.evaluate('JSON.stringify(state.tracks)')==original
+    picture.click()
+    page.locator('#timelineScroller').focus()
+    page.locator('#timelineScroller').dispatch_event('keydown',dict(key='Delete',isComposing=True,bubbles=True))
+    assert page.evaluate('JSON.stringify(state.tracks)')==original
+    page.keyboard.press('Delete')
+    assert not picture.count()
+    page.keyboard.press('Control+z')
+    assert page.evaluate('JSON.stringify(state.tracks)')==original
 
 
 def main(executable,results):
@@ -123,7 +177,19 @@ def main(executable,results):
         page.evaluate('seek(atFrame(45))')
         page.keyboard.press('Control+v')
         assert page.evaluate('JSON.stringify(state.tracks)')==pasted
-        assert page.locator('#toast').is_visible()
+        assert page.locator('#toast.warn').is_visible()
+        page.click('#autoAppendMedia')
+        assert page.locator('#autoAppendMedia').get_attribute('aria-pressed')=='false'
+        page.evaluate('seek(0)')
+        command(page,'Edit','Paste clips')
+        assert page.evaluate("""()=>{const clips=state.tracks.flatMap(t=>t.clips);
+          return clips.filter(c=>c.linkId&&frameIndex(c.position)===30).length===2 &&
+            clips.filter(c=>c.linkId&&frameIndex(c.position)===0).length===2 &&
+            clips.find(c=>c.kind==='audio'&&!c.linkId).position===0;
+        }""")
+        command(page,'Edit','Undo')
+        assert page.evaluate('JSON.stringify(state.tracks)')==pasted
+        page.click('#autoAppendMedia')
         page.locator('#timelineScroller').focus()
         page.evaluate('seek(atFrame(15))')
         page.keyboard.press('m')
@@ -207,13 +273,16 @@ def main(executable,results):
         page.click('#resetShortcuts')
         assert page.inner_text('[data-bind=addMarker]')=='M'
         page.keyboard.press('Escape')
+        verify_keyboard_focus(page)
+        preview=verify_preview_sources(page)
         dest=results/'edited.mp4'
         export_project(page,dest)
         assert not errors,errors
     export=verify_export(dest)
     assert hashes==[hashlib.sha256(p.read_bytes()).digest() for p in files]
     print(json.dumps(dict(display=display,emulated_viewports=[[1366,768],[1920,1080]],export=export,
-                          marker_ticks=[m['positionTick'] for m in markers],unchanged_sources=len(files))))
+                          preview_source_seconds=preview,marker_ticks=[m['positionTick'] for m in markers],
+                          unchanged_sources=len(files))))
 
 
 if __name__=='__main__':

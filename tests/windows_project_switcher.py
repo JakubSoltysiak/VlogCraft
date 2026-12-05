@@ -188,6 +188,14 @@ def run(exe,results):
         assert all(p.is_file() for p in (owner,moved,new,duplicate))
         assert not errors,errors
         report.append('restart, unpin, remove and clear confirmation')
+    with session(exe,results/'other-markers',offline=True,project_path=moved) as (page,_,__,errors):
+        page.click('#menuTimeline')
+        page.get_by_role('menuitem',name='Timeline markers…',exact=True).click()
+        assert page.locator('#timelineMarkerList li').count()==1
+        assert 'Other project only' in page.inner_text('#timelineMarkerList')
+        page.keyboard.press('Escape')
+        assert page.evaluate("!!clipboardReason('paste')") and not errors
+        report.append('independent markers and empty clip clipboard in the reopened second project')
     (results/'project-switcher.json').write_text(json.dumps(report,indent=2))
 
 

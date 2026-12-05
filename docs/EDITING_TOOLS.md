@@ -34,3 +34,7 @@ The clipboard lives in the project window. A successful project switch clears it
 Open **Help → Keyboard shortcuts…**, search by command, context or key, then select the displayed binding and press the replacement keys. Clear removes the binding and Restore defaults restores all original bindings. If two commands could receive the same chord, the editor names the conflict. Commands with no assigned keys remain available in their menus.
 
 The command menu, keyboard guide, toolbar hints and context menu read the effective bindings. Preferences are stored in the user's existing editor profile. Focused text fields, native dialogs, menu navigation, IME composition and ordinary text clipboard operations retain their local keyboard behavior. Source Monitor In/Out and local control navigation remain contextual controls.
+
+### Windows development qualification
+
+The installed editor was tested offline using generated camera, photograph and music sources. Review the saved fractional-rate edit, decoded output measurements, installer identity and retained test failures in the [qualification record](../VERIFICATION.md#december-5-practical-editing-tools). [Marker list](editing-tools/markers-1366.png) · [Shortcut settings](editing-tools/shortcuts-1920.png) · [Feature draft](https://github.com/JakubSoltysiak/VlogCraft/pull/28).
