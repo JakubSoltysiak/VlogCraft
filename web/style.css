@@ -118,3 +118,9 @@
 .drop-invalid .drop-insertion-line>span {color:#ffd5c3;border-color:#ae6d55}
 
 .boundary-badge{position:absolute;bottom:4px;z-index:4;height:19px;min-width:16px;padding:0;border:1px solid #c3b0fd;border-radius:4px;background:#523d75;color:#fff;font-size:13px;line-height:1;box-shadow:0 1px 4px #0009}.boundary-badge:hover{background:#7253a1}.audio-row .boundary-badge{border-color:#79d9c6;background:#235c56}
+
+[data-master-section] .property-actions {flex-wrap:wrap}
+[data-master-progress][hidden], [data-master-receipt]:empty, [data-master-warning]:empty {display:none}
+[data-master-progress] progress {max-width:45%;accent-color:var(--blue)}
+[data-master-warning] {color:var(--orange)}
+.mastering-envelope {display:block;width:100%;height:auto;color:var(--cyan)}

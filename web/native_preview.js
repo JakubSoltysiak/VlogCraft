@@ -202,6 +202,7 @@ async function nativePrepare(){
  nativeState.prepared=false;nativeState.pendingSeek=null;nativeState.prepareSeek=null;nativeState.seeking=false;
  nativeState.activeSeek=null;nativeState.scrubbing=false;nativeState.scrubRequest=null;
  nativeState.busy=(async()=>{
+  await Promise.resolve();
   let signature,frame,result;
   do{
    await flushSave();

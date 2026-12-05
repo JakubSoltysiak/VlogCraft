@@ -192,8 +192,16 @@ class Controller:
   end=min(total,frame+timing.nearest(8*fps));samples=timing.sample_at(end,fps)-timing.sample_at(frame,fps)
   folder=tempfile.TemporaryDirectory(prefix='pcm-',dir=self.cache)
   try:
-   root=Path(folder.name);cmd=render_engine.segment_command(state,float(frame/fps),float(end/fps),root/'audio.wav',root,'preview','audio')
-   cmd=cmd[:-1]+['-f','s16le','pipe:1']
+   root=Path(folder.name)
+   from mastering_settings import active
+   if active(state):
+    import mastering_dsp
+    cmd=mastering_dsp.command(state,timing.sample_at(frame,fps),timing.sample_at(end,fps),
+                              None,pipe=True,graph_path=root/'programme.ffgraph',
+                              cancelled=lambda:self.closed or self.generation!=generation or self.snapshot is not snapshot)
+   else:
+    cmd=render_engine.segment_command(state,float(frame/fps),float(end/fps),root/'audio.wav',root,'preview','audio')
+    cmd=cmd[:-1]+['-f','s16le','pipe:1']
    with self.guard:
     if self.closed or generation!=self.generation or self.snapshot is not snapshot:raise ValueError('Obsolete native audio preparation')
     if sum(p.poll() is None for p in self.audio_processes)>=2:raise ValueError('Native PCM stream budget is busy')

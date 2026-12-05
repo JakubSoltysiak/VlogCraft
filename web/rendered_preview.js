@@ -1,17 +1,30 @@
 let renderedTarget=0;
 let renderedEpoch=0,renderedRequest=0,renderedCurrent=null,renderedNext=null,renderedLoading=false;
 function renderedEnabled(){return $('playbackEngine')?.value==='rendered';}
+function connectProgram(item){
+  if(!item.mastered){mixSource(item.media,{},1);return;}
+  if(!mixer||strips.has(item.media))return;
+  const source=mixer.createMediaElementSource(item.media);
+  source.connect(bus);
+  strips.set(item.media,{source});
+}
 function releaseProgram(item){
   if(!item)return;
-  item.media.pause();releaseStrip(item.media);item.media.removeAttribute('src');item.media.load();item.media.remove();
+  item.media.onended=null;item.media.pause();releaseStrip(item.media);item.media.removeAttribute('src');item.media.load();item.media.remove();
 }
 function invalidateRendered(){
   renderedEpoch++;renderedRequest++;renderedLoading=false;
   releaseProgram(renderedCurrent);releaseProgram(renderedNext);renderedCurrent=renderedNext=null;
 }
-function renderedClock(){return renderedCurrent&&!renderedCurrent.media.seeking?Math.min(renderedCurrent.end,renderedCurrent.start+renderedCurrent.media.currentTime):playhead;}
+function renderedClock(){
+  const item=renderedCurrent;
+  if(!item||item.media.seeking||playhead<item.start||playhead>=item.end)return playhead;
+  return Math.min(item.end,item.start+item.media.currentTime);
+}
 function pauseRendered(){renderedCurrent?.media.pause();}
 async function fetchProgram(at,epoch){
+  // Let a synchronous edit finish registering its save before freezing the range.
+  await Promise.resolve();
   if(modified>persisted)await flushSave();
   const frame=Math.min(frameIndex(at),Math.max(0,frameIndex(duration())-1));
   let info=await request('preview','POST',{frame,width:Number($('programResolution').value),proxies:useProxies});
@@ -53,8 +66,8 @@ async function loadProgram(at){
       playhead=Math.min(item.end,duration());positionPlayhead();
       if(playhead>=duration()-1e-6)stopPlayback();else void loadProgram(playhead);
     };
-    mixSource(item.media,{},1);
-    $('programPreviewStatus').textContent='Composited · '+item.media.videoHeight+'p'+(state.output.color?' · SDR tone-mapped monitor'+(state.output.color.output==='hdr10'?' · export remains HDR10 PQ':''):'');
+    connectProgram(item);
+    $('programPreviewStatus').textContent='Composited · '+item.media.videoHeight+'p'+(typeof hasMastering==='function'&&hasMastering()?' · Mastered programme':'')+(item.mastered&&masteredHdrSource&&!state.output.color?' · SDR monitor':'')+(state.output.color?' · SDR tone-mapped monitor'+(state.output.color.output==='hdr10'?' · export remains HDR10 PQ':''):'');
     if(isPlaying)await item.media.play();
   }catch(error){
     if(epoch===renderedEpoch&&serial===renderedRequest){
@@ -70,10 +83,11 @@ function renderedPreview(force){
   if(!duration())return true;
   const item=renderedCurrent;
   if(!item||playhead<item.start-1e-6||playhead>=item.end-1e-6){
+    item?.media.pause();
     if(!renderedLoading)void loadProgram(playhead);
     return true;
   }
-  mixSource(item.media,{},1);
+  connectProgram(item);
   if(force && Math.abs(item.media.currentTime-(playhead-item.start))>.001)item.media.currentTime=playhead-item.start;
   if(isPlaying&&item.media.paused&&!renderedLoading&&!item.media.ended)void item.media.play().catch(e=>toast(e.message,true));
   if(!isPlaying)item.media.pause();

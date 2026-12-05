@@ -7,6 +7,7 @@ function chosenClip(id){return id===selectedId || (multiple.has(selectedId)&&mul
 function commitEdit(command,args={},ids=editingIds(),prepare){
   try{
     const change=['nest','expand'].includes(command)?nestEdit(state.tracks,ids,command,sequenceRate(),uid):editTimeline(state.tracks,state.assets,sequenceRate(),ids,command,args,uid);
+    masteringEditGuard(change.tracks,state.output,state.assets);
     prepare?.(change);
     snapshot();state.tracks=change.tracks;multiple=new Set(change.ids);selectedId=change.ids[0]||null;
     redraw();save();return true;

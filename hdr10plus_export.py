@@ -22,6 +22,9 @@ AUDIO_FIELDS = ('codec_name','profile','channels','channel_layout','sample_rate'
 
 
 def timeline_source(state):
+    from mastering_settings import active
+    if active(state):
+        raise ValueError('Audio mastering requires an edited HDR10+ master. Select the authored export.')
     entries = [(track,clip) for track in state['tracks'] for clip in track['clips']]
     if len(entries)!=1 or entries[0][1]['kind']!='video':
         raise ValueError('HDR10+ preservation requires exactly one unedited video clip')

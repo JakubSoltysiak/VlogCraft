@@ -6,11 +6,19 @@ import worker_process
 import numpy as np
 
 
-def filters(clip):
+def filters(clip, mastering_compressor=None):
     chain=[]
     if clip.get('bass',0):chain.append(f"bass=f=160:g={clip['bass']}")
     if clip.get('treble',0):chain.append(f"treble=f=4200:g={clip['treble']}")
-    if clip.get('compress',1)>1:
+    if mastering_compressor:
+        compressor=mastering_compressor
+        threshold=10**(compressor['thresholdDb']/20)
+        knee=10**(compressor['kneeDb']/20)
+        makeup=10**(compressor['makeupDb']/20)
+        chain.append(f"acompressor=threshold={threshold:.12g}:ratio={compressor['ratio']}:"
+                     f"attack={compressor['attackMs']}:release={compressor['releaseMs']}:"
+                     f"knee={knee:.12g}:makeup={makeup:.12g}:link=maximum:detection=rms")
+    elif clip.get('compress',1)>1:
         chain.append(f"acompressor=threshold=0.1259:ratio={clip['compress']}:attack=5:release=120")
     pan=clip.get('pan',0)
     if pan:

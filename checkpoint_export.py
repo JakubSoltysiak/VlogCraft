@@ -53,7 +53,7 @@ POLICY = 'main10-all-pictures-roi-v1'
 ROI = 'addroi=x=0:y=0:w=iw:h=ih:qoffset=-1/10:clear=1'
 HEX = re.compile('[0-9a-f]{64}')
 PACKET_HASH = re.compile('SHA256:[0-9a-fA-F]{64}')
-AUDIO_CLIP_KEYS = {'volume', 'audioDetached', 'bass', 'treble', 'pan', 'compress'}
+AUDIO_CLIP_KEYS = {'volume', 'audioDetached', 'bass', 'treble', 'pan', 'compress', 'mastering'}
 ENCODE_FIELDS = ('width', 'height', 'fps', 'encoder', 'preset', 'crf', 'bitrate', 'color')
 VIDEO_MODULES = (
     'checkpoint_export', 'main10_quality', 'animation', 'color_management', 'grading', 'hdr_layers',
@@ -234,7 +234,11 @@ def picture_project(state):
                                            if name != 'audio'}
             clips.append(picture)
         tracks.append({'id': track['id'], 'type': 'video', 'clips': clips})
-    return {**state, 'tracks': tracks}
+    output={key:value for key,value in state['output'].items() if key!='mastering'}
+    projected={**state, 'output':output, 'tracks':tracks}
+    if render_engine.mastered_clock(state):
+        projected['_masteredClock']=True
+    return projected
 
 
 def slots_for(state, count, frame_range=None, grid=GRID):
@@ -875,6 +879,13 @@ def assemble(state, slots, staged, proofs, work, authoring, cancelled, progress,
                                   runner, cancelled), final_audit_seconds=perf_counter()-began,
                    verified_pictures=count, hdr10plus_pictures=count, continuous_decode_pictures=count,
                    joins=[slot.first for slot in slots[1:]], clock='1/120000')
+    from mastering_settings import get
+    limiter=get(state['output'],'limiter')
+    if limiter:
+        from mastering_dsp import verify_peak
+        metrics['masteringPCM']=verify_peak(pcm,limiter['ceilingDbtp'],cancelled=cancelled)
+        metrics['masteringMeasurement']={**verify_peak(candidate,limiter['ceilingDbtp'],cancelled=cancelled),
+                                         'ceilingDbtp':limiter['ceilingDbtp']}
     return candidate, metrics
 
 
@@ -903,6 +914,10 @@ def audio_graph_scenes(state, first, last):
 def bind_sources(state, picture_tracks, audio_scenes):
     ids = {clip.get('assetId') for tracks in picture_tracks for track in tracks for clip in track['clips']}
     ids.update(clip['assetId'] for _, _, clips in audio_scenes for _, clip in clips)
+    from mastering_settings import active
+    if active(state):
+        from programme_dependencies import recipe
+        ids.update(asset['id'] for asset in recipe(state)['assets'])
     assets = [dict(asset, path=str(Path(asset['path']).resolve(strict=True))) if asset['id'] in ids else asset
               for asset in state['assets']]
     sources = {Path(asset['path']) for asset in assets if asset['id'] in ids}
@@ -910,6 +925,12 @@ def bind_sources(state, picture_tracks, audio_scenes):
 
 
 def pcm_recipe(state, first, last, pins, audio_scenes):
+    from mastering_settings import active
+    if active(state):
+        from programme_dependencies import recipe
+        programme=recipe(state)
+        return {'programme':programme,'range':[first,last],
+                'originals':{asset['id']:pins[asset['path']] for asset in programme['assets']}}
     assets = {asset['id']: asset for asset in state['assets']}
     dependencies = set()
     scenes = []
@@ -960,6 +981,8 @@ def summarize(report):
             'frames': picture_count, 'verifiedFrames': picture_count, 'verifiedHdr10PlusFrames': picture_count,
             'verifiedAudioSamples': audio_count, 'minimumRawPsnrDb': minimum,
             'reusedCheckpoints': report['reused_checkpoints'], 'repairedCheckpoints': report['repaired_checkpoints']}
+    if 'masteringMeasurement' in report:
+        result['masteringMeasurement']=report['masteringMeasurement']
     overlap = report.get('raster_overlap')
     if overlap is not None:
         result.update(checkpointRasterOverlap=True, rasterOverlapCheckpoints=overlap['overlapped'],
@@ -1030,7 +1053,9 @@ def export(state, destination, profile, runtime, *, cancelled, progress, publish
                         route = 'indexed-camera'
                 recipes.append(slot_recipe(picture, slot, tracks, pins, fonts, video_tools,
                                            native if route == 'indexed-camera' else None, grid, route, x265_pool))
-            audio_spec = {'code': module_pins(AUDIO_MODULES), 'tools': settings,
+            from mastering_settings import active
+            modules=AUDIO_MODULES+(('mastering_dsp','mastering_settings','programme_dependencies') if active(state) else ())
+            audio_spec = {'code': module_pins(modules), 'tools': settings,
                           'timeline': pcm_recipe(state, first, last, pins, audio_scenes)}
             delivery = {'range': [first,last], 'policy': POLICY,
                         'slot_keys': [identity(recipe) for recipe in recipes], 'pcm_key': identity(audio_spec),

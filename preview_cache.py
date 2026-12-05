@@ -108,7 +108,7 @@ class PreviewCache:
             job={'id':key,'status':'queued','percent':0,'firstFrame':first,'lastFrame':last,
                  'start':float(first/rate),'end':float(last/rate),'fps':str(rate),
                  'cancel':threading.Event(),'process':None,'path':self.folder/(key+'.mp4'),
-                 'error':None,'_width':width}
+                 'error':None,'_width':width,'mastered':'_programme' in snapshot}
             self.jobs[key]=job
             if self._restore(job):
                 self.counters['hits']+=1;self.counters['diskHits']+=1;self._prune()
@@ -159,7 +159,9 @@ class PreviewCache:
                 work=Path(directory);dest=work/'program.mp4'
                 render_engine.render_range(state,job['start'],job['end'],dest,work,'preview',
                                            lambda command,cwd:self._execute(job,command,cwd),
-                                           lambda name:job.update(_stage=name))
+                                           lambda name:job.update(_stage=name),
+                                           **({'programme':state['_programme'], 'cancelled':job['cancel'].is_set}
+                                              if '_programme' in state else {}))
                 size=dest.stat().st_size
                 if size>self.max_bytes:raise ValueError('Preview cache budget exceeded; choose a lower monitor resolution')
                 if self.render_folder is None:

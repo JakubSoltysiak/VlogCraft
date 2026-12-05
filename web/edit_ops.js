@@ -1,3 +1,35 @@
+function masteringRecipe(owner,effect){
+  const recipe=owner?.mastering?.[effect];
+  if(!recipe||recipe.enabled===false)return null;
+  if(effect==='normalization'&&recipe.gainDb===0)return null;
+  if(effect==='compressor'&&recipe.ratio===1&&recipe.makeupDb===0)return null;
+  return recipe;
+}
+
+function masteringActive(project){
+  function tracksActive(tracks){
+    return tracks.some(track=>masteringRecipe(track,'normalization')||masteringRecipe(track,'duck')||
+      track.clips.some(clip=>masteringRecipe(clip,'normalization')||masteringRecipe(clip,'compressor')||
+        (clip.kind==='sequence'&&tracksActive(clip.children))));
+  }
+  return !!(masteringRecipe(project?.output,'limiter')||(project&&tracksActive(project.tracks)));
+}
+
+function masteringEditGuard(tracks,output,assetList){
+  if(tracks.some(t=>masteringRecipe(t,'normalization')&&t.clips.some(c=>masteringRecipe(c,'normalization'))))
+    throw Error('Bypass normalization on the incoming clip or destination track before moving it there.');
+  if(!masteringActive({tracks,output}))return;
+  if(tracks.some(t=>t.clips.some(c=>c.kind==='sequence')))
+    throw Error('Bypass mastering before nesting tracks.');
+  const assets=new Map(assetList.map(asset=>[asset.id,asset]));
+  if(tracks.some(t=>t.clips.some(c=>{
+    if(c.audioDetached)return false;
+    const asset=assets.get(c.assetId);
+    return asset?.hasAudio&&((asset.audioChannels!=null&&![1,2].includes(asset.audioChannels))||
+      (asset.audioChannelLayout&&!['mono','stereo','unknown'].includes(asset.audioChannelLayout)));
+  })))throw Error('Mastering requires mono or stereo source audio. Bypass mastering before placing this source.');
+}
+
 function timelineEditEntries(tracks) {
   return tracks.flatMap(track=>track.clips.map(clip=>({track,clip})));
 }
@@ -349,6 +381,7 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
         if(!dest){dest={id:makeId(),type:'audio',name:'Camera audio',muted:false,hidden:false,locked:false,volume:1,clips:[]};result.push(dest);}
         const audio=structuredClone(c);audio.id=makeId();audio.kind='audio';audio.linkId=c.linkId=makeId();c.audioDetached=true;
         delete audio.transitionIn;
+        delete c.mastering;
         dest.clips.push(audio);nextIds.push(c.id,audio.id);break;
       }
       default:throw Error('Unknown timeline operation');
@@ -359,4 +392,4 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
 function interpolate(keys,fallback,time){
   return typeof curveValue==='function'?curveValue(keys,fallback,time):fallback;
 }
-if(typeof module!=='undefined')module.exports={editTimeline,captureTimelineClips};
+if(typeof module!=='undefined')module.exports={editTimeline,captureTimelineClips,masteringEditGuard,masteringActive};

@@ -41,6 +41,8 @@ import source_frames
 import proxy_clock
 import sequences
 import grading
+import mastering_settings
+import mastering_analysis
 import encoders
 import timeline_proposal
 import ai_bridge
@@ -60,6 +62,7 @@ MEDIA=WORK/'media'; THUMBS=WORK/'thumbnails'; PROXIES=WORK/'proxies'; REVIEWS=WO
 AI_UNDO=WORK/'ai_undo.json'
 import preview_cache
 PROGRAM_PREVIEW=preview_cache.PreviewCache(WORK/'preview-cache')
+MASTERING_ANALYSIS=mastering_analysis.Jobs()
 NATIVE_PLAYBACK=None
 PERFORMANCE_DIAGNOSTICS=None
 LOCK=threading.RLock(); UPLOAD_LOCK=threading.RLock(); JOB_LOCK=threading.RLock()
@@ -246,6 +249,8 @@ def relink_asset(aid,path):
         if asset['kind']!='audio' and not meta['width']:raise ValueError('Replacement has no video')
         if any(c['kind']=='audio' for c in used) and not meta['hasAudio']:raise ValueError('Replacement has no audio stream')
         asset.update(meta,path=str(path),size=path.stat().st_size,name=path.name,cacheId=uuid.uuid4().hex)
+        if mastering_settings.active(new):
+            mastering_settings.validate_project(new,STATE)
         save_state(new)
     CACHE_WORKERS.submit(cache_media,asset)
     return asset
@@ -316,7 +321,7 @@ def validate_markers(markers):
     return checked
 
 
-def validate_state(d, base=None):
+def validate_state(d, base=None, *, _nested=False):
     if base is None:base=STATE
     if not isinstance(d,dict):raise ValueError('Project must be an object')
     tracks=d.get('tracks')
@@ -342,6 +347,10 @@ def validate_state(d, base=None):
         color=t.get('color','#ad95da' if t['type']=='audio' else '#79b4de')
         if not isinstance(color,str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',color):raise ValueError('Invalid track color')
         out['color']=color
+        if 'mastering' in t:
+            checked = mastering_settings.validated_settings(t['mastering'], 'track')
+            if checked:
+                out['mastering'] = checked
         for src in items:
             if not isinstance(src,dict):raise ValueError('Invalid clip')
             cid=str(src.get('id',uuid.uuid4().hex))[:64]
@@ -350,7 +359,9 @@ def validate_state(d, base=None):
             kind=src.get('kind');asset=assets.get(src.get('assetId'))
             if kind=='sequence':
                 if t['type']!='video':raise ValueError('Place nested sequences on a video track')
-                children=validate_state({'tracks':src.get('children')},base)['tracks']
+                if 'mastering' in src:
+                    raise ValueError('Mastering requires source audio on a flat timeline')
+                children=validate_state({'tracks':src.get('children')},base,_nested=True)['tracks']
                 extent=max((engine.clip_finish(c) for child in children for c in child['clips']),default=0)
                 if extent<=0:raise ValueError('Empty nested sequence')
                 out['clips'].append({'id':cid,'kind':'sequence','assetId':None,'children':children,
@@ -429,6 +440,10 @@ def validate_state(d, base=None):
                          titleAlign=src.get('titleAlign','center') if src.get('titleAlign') in ('center','lower') else 'center',
                          fontScale=_number(src.get('fontScale',.048),'Title size',.01,.15))
             if kind=='title' and isinstance(src.get('captionFor'),str):c['captionFor']=src['captionFor'][:64]
+            if 'mastering' in src:
+                checked = mastering_settings.validated_settings(src['mastering'], 'clip')
+                if checked:
+                    c['mastering'] = checked
             out['clips'].append(c)
         new.append(out)
     result['tracks']=new
@@ -443,6 +458,10 @@ def validate_state(d, base=None):
     if encoder not in encoders.NAMES:raise ValueError('Unknown video encoder')
     result['output']={'width':w,'height':h,'fps':fps,'crf':crf,'preset':preset,'encoder':encoder,
                       'bitrate':_number(output.get('bitrate',0),'Video bitrate',0,2000)}
+    if 'mastering' in output:
+        checked = mastering_settings.validated_settings(output['mastering'], 'master')
+        if checked:
+            result['output']['mastering'] = checked
     if output.get('defaultMotion') is not None:
         result['output']['defaultMotion']=animation.validate_default_motion(output['defaultMotion'])
     for key,track_type in (('defaultVideoTransition','video'),('defaultAudioTransition','audio')):
@@ -464,6 +483,8 @@ def validate_state(d, base=None):
         import color_management
         result['output']['color']=color_management.validate_output(output['color'])
         if result['output']['color']['output']=='hdr10' and encoder!='libx265':raise ValueError('Managed HDR10 output currently requires HEVC CPU (libx265)')
+    if not _nested:
+        mastering_settings.validate_project(result, base)
     return result
 
 def client_state():
@@ -642,16 +663,59 @@ def stop_background_jobs():
                 except ProcessLookupError:
                     pass
         thread = EXPORT_THREAD
-    if thread:
-        thread.join(timeout=10)
-        if thread.is_alive():
-            with JOB_LOCK:
-                process = CURRENT_PROCESS['export']
-                if process and process.poll() is None:
-                    process.kill()
-            thread.join(timeout=3)
+    try:
+        MASTERING_ANALYSIS.close()
+    finally:
+        if thread:
+            thread.join(timeout=10)
             if thread.is_alive():
-                raise TimeoutError('The export owner did not finish draining before shutdown')
+                with JOB_LOCK:
+                    process = CURRENT_PROCESS['export']
+                    if process and process.poll() is None:
+                        process.kill()
+                thread.join(timeout=3)
+                if thread.is_alive():
+                    raise TimeoutError('The export owner did not finish draining before shutdown')
+
+def mastering_context(epoch):
+    if DESKTOP_RECOVERY:
+        DESKTOP_RECOVERY.model.check_epoch(epoch)
+    return str(PROJECT), epoch
+
+
+def check_mastering_edit(snapshot, data, context):
+    scope, target, effect = data.get('scope'), data.get('target'), data.get('effect')
+    if not isinstance(scope, str) or not isinstance(effect, str) or effect not in mastering_settings.SCOPES.get(scope, ()):
+        raise ValueError('Unknown mastering effect or scope')
+    owner, _ = mastering_analysis.find(snapshot, scope, target)
+    action = data.get('action')
+    prior = owner.get('mastering', {}).get(effect)
+    if action == 'apply':
+        if effect in ('normalization', 'duck'):
+            recipe = MASTERING_ANALYSIS.receipt(snapshot, data, context)
+        else:
+            recipe = mastering_settings.recipe_for(effect, data.get('recipe'))
+    elif action == 'bypass' and prior:
+        recipe = {**prior, 'enabled': False}
+    elif action == 'enable' and prior:
+        stale = mastering_analysis.freshness(snapshot, scope, target, effect, prior)
+        if stale:
+            raise ValueError(stale)
+        recipe = {name: value for name, value in prior.items() if name != 'enabled'}
+    elif action == 'remove':
+        recipe = None
+    else:
+        raise ValueError('Choose an authored mastering effect')
+    candidate = deepcopy(snapshot)
+    updated, _ = mastering_analysis.find(candidate, scope, target)
+    mastering_settings.set_recipe(updated, effect, recipe)
+    validated = validate_state(candidate, snapshot)
+    if action in ('apply', 'enable') and mastering_settings.active(validated):
+        import mastering_dsp
+        mastering_dsp.admit(validated, cancelled=lambda: MASTERING_ANALYSIS.closed)
+    saved_owner, _ = mastering_analysis.find(validated, scope, target)
+    return {'mastering': saved_owner.get('mastering')}
+
 
 def exec_process(command,cwd,which):
     if CANCEL[which].is_set():raise RuntimeError('Cancelled')
@@ -863,6 +927,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
             job_status('export',stage=name,message=EXPORT_STAGES[name][0],segment=index,segments=count,
                        _start=start,_end=end,_first=first,_frames=last-first,_activity=time.monotonic(),
                        stageFraction=0,fps=None,encoder='libx264' if review else snapshot['output'].get('encoder','libx264'))
+        mastering_measurement={}
         def publish(part,target):
             if delivery in AUTHORED_DELIVERIES:
                 import hdr10plus_master
@@ -883,6 +948,12 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
                                         CANCEL['export'].is_set,own_analysis)
                 if CANCEL['export'].is_set():raise RuntimeError('Export cancelled')
                 part=authored
+            from mastering_settings import get
+            limiter=get(snapshot['output'],'limiter')
+            if limiter and delivery in AUTHORED_DELIVERIES:
+                from mastering_dsp import verify_peak
+                mastering_measurement.update(verify_peak(part,limiter['ceilingDbtp'],cancelled=CANCEL['export'].is_set),
+                                            ceilingDbtp=limiter['ceilingDbtp'])
             if mixed and comparison is not None:
                 from mixed_project_delivery import protect_comparison_master
                 protect_comparison_master(target,comparison)
@@ -891,7 +962,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
             return engine.render(snapshot,dest,temp,review=review,cancelled=CANCEL['export'].is_set,
                                  audio_bitrate='384k' if delivery=='youtube-hdr' else '192k',
                                  popen=lambda c,d:exec_process(c,d,'export'),
-                                 on_stage=stage,publish=publish)
+                                 on_stage=stage,publish=publish,on_audio_measurement=mastering_measurement.update)
         def deliver_native():
             from hdr10plus_fast import author_options
             from native_project_render import export_native
@@ -941,6 +1012,8 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
             deliver()
         message='Verified edited HDR10+ master completed' if authored_frames else 'Export completed'+fallback
         terminal=dict(status='done',percent=100,path=str(dest),message=message)
+        if mastering_measurement:
+            terminal['masteringMeasurement']=mastering_measurement
     except Exception as ex:
         terminal=dict(status='cancelled' if CANCEL['export'].is_set() else 'error',error=str(ex),message='Export stopped')
     try:
@@ -1261,6 +1334,11 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/storage':
                 with LOCK:snapshot=deepcopy(STATE)
                 return self.json_response({'bytes':storage_usage(snapshot)})
+            if path=='/api/audio/mastering/job':
+                query = parse_qs(parsed.query)
+                ident = query.get('id', [''])[0]
+                epoch = int(query.get('epoch', ['0'])[0])
+                return self.json_response(MASTERING_ANALYSIS.find(ident, mastering_context(epoch)).snapshot())
             if path=='/api/jobs':
                 with JOB_LOCK:jobs=deepcopy(JOBS);jobs['proxy']['queued']=len(PROXY_QUEUE)
                 export = jobs['export']
@@ -1462,6 +1540,28 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_response(200);self.send_header('Content-Type','application/octet-stream')
                 self.send_header('X-Grid-Size',str(len(values)));self.send_header('Content-Length',str(len(raw)));self.end_headers()
                 self.wfile.write(raw);return
+            if path.startswith('/api/audio/mastering/'):
+                epoch = data.get('epoch', 0)
+                if type(epoch) is not int:
+                    raise ValueError('Invalid mastering project revision')
+                with LOCK:
+                    context = mastering_context(epoch)
+                    snap = deepcopy(STATE)
+                if path.endswith('/start'):
+                    return self.json_response(MASTERING_ANALYSIS.start(snap, data, context))
+                if path.endswith('/cancel'):
+                    job = MASTERING_ANALYSIS.find(data.get('id'), context)
+                    job.cancel()
+                    return self.json_response(job.snapshot())
+                if path.endswith('/validate'):
+                    return self.json_response(check_mastering_edit(snap, data, context))
+                if path.endswith('/freshness'):
+                    scope, target = data.get('scope'), data.get('target')
+                    owner, _ = mastering_analysis.find(snap, scope, target, unlocked=False)
+                    warnings = {effect: mastering_analysis.freshness(snap, scope, target, effect, recipe)
+                                for effect, recipe in owner.get('mastering', {}).items()
+                                if effect in ('normalization', 'duck')}
+                    return self.json_response({'warnings': warnings})
             if path=='/api/audio/analyze':
                 import audio_edit
                 with LOCK:snap=deepcopy(STATE)
@@ -1618,6 +1718,10 @@ class Handler(BaseHTTPRequestHandler):
                     delivery not in {'render','hdr10plus-copy',*AUTHORED_DELIVERIES,*HDR_DELIVERY_PROFILES} or
                     (review and delivery!='render')):
                     raise ValueError('Unknown export delivery mode')
+                from mastering_settings import active
+                if active(snap) and any(key in data for key in ('experimentalFirstExport','comparisonMaster',
+                                          'experimentalMixedExport','experimentalMixedFirstExport')):
+                    raise ValueError('Audio mastering requires the managed or checkpoint HDR10+ export')
                 authored_frames=0
                 if delivery in AUTHORED_DELIVERIES or delivery in HDR_DELIVERY_PROFILES:
                     import hdr10plus_master
@@ -1626,6 +1730,9 @@ class Handler(BaseHTTPRequestHandler):
                     if not isinstance(settings,dict) or set(settings)-allowed:
                         raise ValueError('Invalid HDR10+ export settings')
                     profile=HDR_DELIVERY_PROFILES.get(delivery,{})
+                    export_rate=profile.get('fps',settings.get('fps',snap['output']['fps']))
+                    if active(snap) and timing.rate(export_rate)!=timing.rate(snap['output']['fps']):
+                        raise ValueError('Choose an export at the mastered sequence frame rate')
                     snap['output']=validate_state({'tracks':snap['tracks'],
                                                    'output':{**snap['output'],**settings,**profile}},snap)['output']
                     authored=delivery in AUTHORED_DELIVERIES
@@ -1634,7 +1741,8 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError('The required HEVC CPU encoder is unavailable')
                     if authored:authored_frames=frame_count
                 if review:
-                    snap['output'].update(width=1280,height=720,fps=24,crf=27,preset='veryfast')
+                    review_rate=snap['output']['fps'] if active(snap) else 24
+                    snap['output'].update(width=1280,height=720,fps=review_rate,crf=27,preset='veryfast')
                     dest=REVIEWS/f'Kenya_Review_{uuid.uuid4().hex[:10]}.mp4'
                 else:
                     save_to=data.get('path') or choose_save_path()

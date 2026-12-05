@@ -79,7 +79,11 @@ function setupWorkspace(saved, shortcutOverrides) {
   function choose(name){
     Object.assign(prefs,{preset:name,media:name==='Edit',inspector:name!=='Export'});delete prefs.timelineHeight;
     applyLayout();persist();
-    if(name==='Audio')document.querySelector('.audio-row')?.scrollIntoView({block:'nearest'});
+    if(name==='Audio'){
+      workspaceGroups.delete('AUDIO MIX');
+      document.querySelector('.audio-row')?.scrollIntoView({block:'nearest'});
+      document.querySelector('[data-tab="project"]').click();
+    }else if(state)renderInspector();
     if(name==='Color'||name==='Audio'){
       const group=[...document.querySelectorAll('.inspector-group')].find(n=>n.firstChild.textContent===(name==='Audio'?'audio mix':'composition'));
       if(group)group.open=true;
