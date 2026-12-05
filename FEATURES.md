@@ -2,6 +2,7 @@
 
 | Integrated development capability | Current verification |
 |---|---|
+| Titles and manual captions | Installed Windows development editor passed authoring, SRT/plain WebVTT round trips, cache invalidation, SDR and bounded UHD60 HDR10+ burn-in. One flat caption lane, English and Polish, explicit tone-mapped HDR monitoring. Rich subtitles and embedded tracks remain open. [Workflow and measurements](docs/TITLES_AND_CAPTIONS.md) |
 | Audio mastering | Implemented on draft #29 for flat mono/stereo sequences. Clip and track LUFS, clip compressor, frozen activity ducking and final true-peak protection use original-timeline audio. A 124.124-second edit passed exact PCM and bounded SDR/HDR10+ delivery checks. The editor explains the 64-contributor limit after subsequent edits. Installed output tests retain open proxy seam and buffered transport-tail findings. [Audio workspace guide](docs/AUDIO_MASTERING.md) and [verification record](VERIFICATION.md). |
 | Project timeline markers | Implemented and tested in the editing-tools development package. Absolute integer ticks, a zoom-aware ruler, editable list, marker navigation, undo/redo, save/reopen and recovery coverage. |
 | Same-project clip clipboard | Implemented and tested for supported video, photo, audio, title and linked selections. Placement validates locks, routes, source handles, collisions and transition associations. Nested selections and partial transition or caption associations are rejected. |
