@@ -18,7 +18,7 @@ import uuid
 import numpy as np
 
 import mastering_settings as settings
-from preview_dependencies import file_identity
+from programme_dependencies import audio_source_identity as file_identity
 import timing
 import timeline_transitions
 import worker_process

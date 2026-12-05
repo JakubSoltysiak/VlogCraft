@@ -160,9 +160,10 @@ def save_state(candidate=None):
         STATE.update(new)
 
 def probe(path):
+    from audio_edit import wave_format
     p=worker_process.run(['ffprobe','-v','error','-show_entries',
                       'format=format_name,duration,start_time:stream=time_base,start_pts,duration_ts,avg_frame_rate,codec_type,codec_name,profile,width,height,r_frame_rate,channels,channel_layout,sample_rate,sample_aspect_ratio,bits_per_raw_sample,color_transfer,color_primaries,color_space,color_range,pix_fmt:stream_side_data',
-                      '-of','json',str(path)],capture_output=True,text=True,timeout=75,
+                      '-of','json',*wave_format(path),str(path)],capture_output=True,text=True,timeout=75,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     if p.returncode:raise ValueError(f'FFprobe could not read {Path(path).name}: {p.stderr[-500:]}')
     info=json.loads(p.stdout);streams=info.get('streams',[])

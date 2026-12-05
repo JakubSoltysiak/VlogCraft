@@ -181,6 +181,11 @@ def main(executable,root):
         assert not page.evaluate('hasMastering()')
         before=page.evaluate(manual,clip)
         page.select_option('#workspacePreset','Audio')
+        page.evaluate('id=>openTrackMastering(id)',voice)
+        apply(page,'track','normalization',analysis=True)
+        report['foreground_track']=page.evaluate("id=>trackById(id).mastering.normalization",voice)
+        panel(page,'track','normalization').locator('[data-master-action=bypass]').click()
+        page.wait_for_function("id=>trackById(id).mastering?.normalization?.enabled===false",arg=voice)
         page.locator(f'[data-clip="{clip}"]').click()
         page.locator('[data-tab="clip"]').click()
         apply(page,'clip','normalization',analysis=True)
@@ -227,9 +232,44 @@ def main(executable,root):
     print(json.dumps(report))
 
 
+def repeat_monitor(executable,root,authored):
+    root=root.resolve()
+    root.mkdir(parents=True,exist_ok=False)
+    os.environ['VLOGCRAFT_PREFERENCES_DIR']=str(root/'prefs')
+    project=root/'Replay study.vlogcraft'
+    shutil.copyfile(authored,project)
+    observed={}
+    with session(executable,root/'replay',project_path=project,offline=True) as (page,_,__,errors):
+        for engine in ('rendered','native'):
+            page.select_option('#playbackEngine',engine)
+            page.evaluate('seek(atFrame(frameIndex(duration())-12))')
+            ready=('nativeState.prepared&&!nativeState.seeking' if engine=='native' else
+                   'renderedCurrent?.mastered&&!renderedCurrent.media.seeking&&'
+                   'Math.abs(renderedCurrent.start+renderedCurrent.media.currentTime-playhead)<.045')
+            page.wait_for_function(ready,timeout=60000)
+            page.click('#playBtn')
+            page.wait_for_function('!isPlaying&&frameIndex(playhead)>=frameIndex(duration())-1',timeout=30000)
+            page.click('#playBtn')
+            page.wait_for_function('isPlaying&&frameIndex(playhead)>=6&&frameIndex(playhead)<70',timeout=30000)
+            page.click('#playBtn')
+            paused=page.evaluate('playhead')
+            page.click('#playBtn')
+            page.wait_for_function('p=>isPlaying&&playhead>p+.1',arg=paused)
+            page.click('#playBtn')
+            page.evaluate('seek(atFrame(4))')
+            page.wait_for_function(ready,timeout=30000)
+            observed[engine]=page.evaluate("({replayed:true,paused:true,seekFrame:frameIndex(playhead)})")
+        assert not errors,errors
+    print(json.dumps(observed))
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable',type=Path)
     parser.add_argument('results',type=Path)
+    parser.add_argument('--replay-study',type=Path,help='Copy an existing generated mastered study to verify end replay and pause/resume')
     args=parser.parse_args()
-    main(args.executable,args.results)
+    if args.replay_study:
+        repeat_monitor(args.executable,args.results,args.replay_study)
+    else:
+        main(args.executable,args.results)

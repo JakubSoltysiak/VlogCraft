@@ -158,7 +158,7 @@ def _media_input(cmd, path, kind, at, speed, dur, fps, media_type):
         # Serial decoding avoids a reproduced multi-input FFmpeg drain stall.
         # Keep preroll intact so held VFR and fractional-frame cuts remain correct.
         cmd.extend(['-ss',_num(media_seek_microseconds(at)/1_000_000),'-noaccurate_seek',
-                    '-threads','1','-an' if media_type=='video' else '-vn','-i',str(path)])
+                    '-threads','1','-an' if media_type=='video' else '-vn',*audio_edit.wave_format(path),'-i',str(path)])
 
 def _fade_video(clip, start, dur):
     fi=float(clip.get('fadeIn',0)); fo=float(clip.get('fadeOut',0))
@@ -406,7 +406,7 @@ def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage
     if programme is not None:
         codec=['-c:a','flac','-strict','experimental']
     if stage:stage('segment-mux')
-    runner(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-y','-i',str(video),'-i',str(audio),
+    runner(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-y','-i',str(video),'-f','wav','-i',str(audio),
             '-map','0:v:0','-map','1:a:0','-c:v','copy',*codec,'-movie_timescale','120000',
             '-video_track_timescale','120000','-movflags','+faststart',str(target)],str(jobdir))
     video.unlink(missing_ok=True);audio.unlink(missing_ok=True)
@@ -485,7 +485,7 @@ def finish_segments(state, output, jobdir, segments, parts, *, review=False, on_
                                          graph_path=jobdir/'programme.ffgraph',cancelled=cancelled),str(jobdir))
             if limiter:
                 mastering_dsp.verify_peak(pcm,limiter['ceilingDbtp'],cancelled=cancelled)
-            programme_input=['-i',str(pcm),'-map','0:v:0','-map','1:a:0']
+            programme_input=['-f','wav','-i',str(pcm),'-map','0:v:0','-map','1:a:0']
             color_timescale=['-movie_timescale','120000','-video_track_timescale','120000']
         if on_stage:on_stage('final-mux',len(segments),len(segments),0,segments[-1][1],fps)
         runner(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-y',

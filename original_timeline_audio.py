@@ -97,7 +97,7 @@ def render_pcm(state, first, last, target, work, runner, cancelled):
 
 
 def encode_aac(pcm, target, runner, work):
-    runner(['ffmpeg', '-v', 'error', '-nostdin', '-n', '-i', pcm, '-map', '0:a:0',
+    runner(['ffmpeg', '-v', 'error', '-nostdin', '-n', '-f', 'wav', '-i', pcm, '-map', '0:a:0',
             '-c:a', 'aac', '-b:a', '192k', '-movie_timescale', '120000', '-movflags', '+faststart', target], work)
 
 

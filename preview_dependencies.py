@@ -62,10 +62,10 @@ def project(state,first,last,width,proxy_paths=None):
     if active(state):
         # The picture projection may use proxies and only includes local clips.
         # Programme dynamics need original assets and preceding track history.
-        from programme_dependencies import recipe
+        from programme_dependencies import audio_source_identity, recipe
         programme=recipe(state)
         payload.extend(['mastered-flac-v1',dsp_version,programme,
-                        [file_identity(asset['path']) for asset in programme['assets']]])
+                        [audio_source_identity(asset['path']) for asset in programme['assets']]])
     if output.get('color') and any(clip['kind']=='image' for track in tracks for clip in track['clips']):
         payload.append('managed-still-icc-v1')
     key=hashlib.sha256(json.dumps(payload,sort_keys=True,allow_nan=False).encode()).hexdigest()

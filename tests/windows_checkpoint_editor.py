@@ -235,14 +235,14 @@ def exercise_mastering(exe, results):
             job = checkpoint_control(page, hdr, first, last)
             deadline=time.monotonic()+240
             while time.monotonic()<deadline:
-                job=page.evaluate("request('jobs').then(j=>j.export)")
-                assert job['status']=='rendering', job
-                if job.get('segment')==2:
+                progress=page.evaluate("request('jobs').then(j=>j.export)")
+                assert progress['status']=='rendering', progress
+                if progress.get('segment')==2:
                     break
                 time.sleep(.1)
             else:
                 raise TimeoutError('No verified first picture checkpoint before cancellation')
-            record_cancel_control(page, results/'cancel-control.jsonl', job['stage'], job['segment'])
+            record_cancel_control(page, results/'cancel-control.jsonl', progress['stage'], progress['segment'])
             with page.expect_response(lambda response: response.url.endswith('/api/job/cancel')) as requested:
                 page.click('#cancelRender')
             assert requested.value.ok and requested.value.json()['cancelRequested']

@@ -81,7 +81,7 @@ def _capture(args, cancelled, activity, *, timeout=None):
 
 def _audio_stream(path, cancelled):
     args = ['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries',
-            'stream=channels,channel_layout', '-of', 'json', str(path)]
+            'stream=channels,channel_layout', '-of', 'json', *audio_edit.wave_format(path), str(path)]
     try:
         code, stdout, _ = _capture(args, cancelled, 'Audio source inspection', timeout=10)
         if code:
@@ -101,10 +101,13 @@ def source_channels(path, *, cancelled=lambda: False):
     _check_cancelled(cancelled, 'Audio source inspection')
     path = Path(path)
     try:
-        info = path.stat()
+        from programme_dependencies import audio_source_identity
+        identity=audio_source_identity(path,cancelled=cancelled)
+        if identity[1] is None:
+            raise FileNotFoundError(path)
     except OSError as error:
         raise ValueError(f'Audio source {path.name} is unavailable') from error
-    key = path, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino
+    key = tuple(identity)
     with _source_cache_lock:
         channels = _source_cache.get(key)
         if channels is not None:
@@ -277,7 +280,7 @@ def command(state, first_sample, last_sample, target, *, floating=False, pipe=Fa
             # Keep each input seek fixed at its authored source trim for every range.
             if source_start:
                 args += ['-ss', f'{source_start/SAMPLE_RATE:.9f}']
-            args += ['-threads', '1', '-vn', '-sn', '-dn', '-i', str(asset['path'])]
+            args += ['-threads', '1', '-vn', '-sn', '-dn', *audio_edit.wave_format(asset['path']), '-i', str(asset['path'])]
             clip_gain = None if normalization else mastering_settings.get(clip, 'normalization')
             labels.append(_clip(filters, index, clip, first, last, channels, clip_gain))
             index += 1
@@ -337,7 +340,7 @@ def measure_command(path, *, first_sample=None, last_sample=None, gain_db=None):
              "[loud]ebur128@loudness=framelog=verbose[measure];"
              "[peak]apad=pad_len=64,ebur128@peaks=peak=sample+true:framelog=verbose,anullsink")
     return ['ffmpeg', '-hide_banner', '-nostdin', '-nostats', '-v', 'info', '-xerror',
-            '-threads', '1', '-vn', '-sn', '-dn', '-i', str(path), '-filter_complex_threads', '1',
+            '-threads', '1', '-vn', '-sn', '-dn', *audio_edit.wave_format(path), '-i', str(path), '-filter_complex_threads', '1',
             '-filter_complex', graph, '-map', '[measure]', '-stats_period', '10', '-progress', 'pipe:1',
             '-f', 'null', '-']
 

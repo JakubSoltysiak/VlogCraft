@@ -112,6 +112,20 @@ class AnalysisTests(unittest.TestCase):
             self.jobs.receipt(self.state, data, CONTEXT)
 
     @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'FFmpeg needed')
+    def test_same_size_rewrite_with_restored_mtime_invalidates_applied_measurement(self):
+        clip=self.add_clip('changed',self.music,amplitude=.25)
+        self.assertTrue(server.probe(Path(self.state['assets'][0]['path']))['hasAudio'])
+        _,result=self.measure('clip',clip['id'])
+        path=Path(self.state['assets'][0]['path'])
+        before=path.stat()
+        with path.open('r+b') as out:
+            out.seek(-256,os.SEEK_END)
+            out.write(bytes(256))
+        os.utime(path,ns=(before.st_atime_ns,before.st_mtime_ns))
+        self.assertIn('changed',analysis.freshness(self.state,'clip',clip['id'],
+                                                    'normalization',result['recipe']))
+
+    @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'FFmpeg needed')
     def test_track_sums_overlap_and_loudness_reports_constraints(self):
         clip = self.add_clip('one', self.music, at=.6, channels=2)
         _, single = self.measure('track', self.music['id'])

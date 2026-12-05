@@ -1,9 +1,23 @@
 """Audio analysis reads fixed-duration PCM blocks from the original streams."""
+from pathlib import Path
 import math
 import subprocess
 import worker_process
 
 import numpy as np
+
+
+def wave_format(path):
+    """Periodic PCM can outscore the WAV probe as MPEG-TS. Confirm the container header."""
+    path=Path(path)
+    if path.suffix.lower() not in ('.wav','.wave'):
+        return []
+    try:
+        with path.open('rb') as source:
+            header=source.read(12)
+    except OSError:
+        return []
+    return ['-f','wav'] if header[:4] in (b'RIFF',b'RF64',b'BW64',b'RIFX') and header[8:]==b'WAVE' else []
 
 
 def filters(clip, mastering_compressor=None):
@@ -30,7 +44,7 @@ def filters(clip, mastering_compressor=None):
 
 
 def blocks(path,start,end,rate,channels,block_samples):
-    args=['ffmpeg','-nostdin','-v','error','-ss',str(start),'-i',str(path),'-t',str(end-start),
+    args=['ffmpeg','-nostdin','-v','error','-ss',str(start),*wave_format(path),'-i',str(path),'-t',str(end-start),
           '-map','0:a:0','-vn','-ar',str(rate),'-ac',str(channels),'-f','f32le','pipe:1']
     with worker_process.popen(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                               creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
