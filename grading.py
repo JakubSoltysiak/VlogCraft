@@ -194,7 +194,12 @@ def filter_for(clip, state, jobdir):
             with NamedTemporaryFile(mode='w', encoding='ascii', dir=jobdir, delete=False) as file:
                 temporary = Path(file.name)
                 file.write(f'LUT_3D_SIZE {len(values)}\n')
-                np.savetxt(file, values.reshape(-1, 3), fmt='%.7f')
+                # Preserve the historical text precision and row order. Write a bounded
+                # block per call instead of passing every RGB row through the file wrapper.
+                rows = values.reshape(-1, 3)
+                for first in range(0, len(rows), 4096):
+                    block = rows[first:first + 4096].tolist()
+                    file.write(''.join('%.7f %.7f %.7f\n' % (r, g, b) for r, g, b in block))
             os.replace(temporary, path)
         finally:
             if temporary is not None:

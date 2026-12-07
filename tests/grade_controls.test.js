@@ -264,4 +264,7 @@ test('grade table failures retry, and invalidated requests cannot later install 
   assert.equal(table.data.length, 24);
   assert.equal(payloads[2].projectId, 'different');
   assert.equal(payloads[2].lutStrength, 0);
+  assert.equal(context.gradeTable({grade: 'neutral', look: {}}, player), null);
+  assert.equal(player.gradeLookup, null);
+  assert.equal(payloads.length, 3);
 });

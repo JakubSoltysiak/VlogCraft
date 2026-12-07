@@ -36,6 +36,11 @@ function invalidateGradeSession() {
 }
 
 function gradeTable(clip, player) {
+  // Neutral video needs no lookup, even when a previous frame used a grade.
+  if (!clip.lutId && (!clip.look || !Object.keys(clip.look).length)) {
+    player.gradeLookup = null;
+    return null;
+  }
   const {look, lutId, lutStrength} = gradeValues(clip);
   const owner = gradeOwner();
   const ownerKey = JSON.stringify(owner);

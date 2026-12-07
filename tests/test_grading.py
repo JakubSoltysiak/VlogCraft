@@ -157,6 +157,15 @@ class GradeTests(unittest.TestCase):
             result = grading.filter_for(clip, {'luts': {ident: entry}}, root)
             self.assertIn('interp=trilinear', result)
             self.assertEqual(len(list(root.glob('grade_*.cube'))), 1)
+            graded = dict(clip, look=LOOK)
+            expression = grading.filter_for(graded, {'luts': {ident: entry}}, root)
+            actual = root / expression.split('file=', 1)[1].split(':', 1)[0]
+            values = grading.table(LOOK, ident, {ident: entry}, .5)
+            expected = root / 'historical.cube'
+            with expected.open('w', encoding='ascii') as handle:
+                handle.write(f'LUT_3D_SIZE {len(values)}\n')
+                np.savetxt(handle, values.reshape(-1, 3), fmt='%.7f')
+            self.assertEqual(expected.read_bytes(), actual.read_bytes())
             for strength in (0, .5):
                 clip['lutStrength'] = strength
                 with self.assertRaisesRegex(ValueError, 'Missing project LUT'):
