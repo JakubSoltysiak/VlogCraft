@@ -78,6 +78,10 @@ class GradeDraftTests(unittest.TestCase):
         restored=server.validate_document(json.loads(path.read_bytes()))
         clip=restored['tracks'][1]['clips'][0]
         for field,value in self.grade.items():self.assertEqual(clip[field],value)
+        for malformed in ([], {'':{}}, {self.grade['lutId']:{'size':2,'data':''}}):
+            rejected=deepcopy(state)
+            rejected['luts']=malformed
+            with self.assertRaisesRegex(ValueError,'LUT'):server.validate_document(timing.encode(rejected))
         for bad in (True,-.01,1.01,'1'):
             snapshot=deepcopy(state)
             snapshot['tracks'][1]['clips'][0]['lutStrength']=bad

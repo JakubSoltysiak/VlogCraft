@@ -556,8 +556,15 @@ def validate_document(document):
     if document.get('version')==4:document=timing.decode(document)
     if document.get('version')==2:document=migrate_v2(document)
     if document.get('version')!=3:raise ValueError('Unsupported project version')
-    for ident,entry in document.get('luts',{}).items():
-        grading.validate_lut(ident,document['luts'])
+    library=document.get('luts',{})
+    if not isinstance(library,dict):
+        raise ValueError('The project LUT library must be a collection of embedded 3D LUTs')
+    for ident,entry in library.items():
+        if not isinstance(ident,str) or not re.fullmatch(r'[0-9a-f]{64}',ident):
+            raise ValueError('Invalid embedded LUT content identifier')
+        if not isinstance(entry,dict) or not isinstance(entry.get('name'),str):
+            raise ValueError('Invalid embedded LUT display name')
+        grading.validate_lut(ident,library)
     assets=document.get('assets')
     if not isinstance(assets,list):raise ValueError('Missing media inventory')
     known=set()
