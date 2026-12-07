@@ -19,7 +19,6 @@ from hdr10plus_bitstream import probe_streams
 from project_store import save
 import server
 import timing
-from windows_editing_tools import export_project
 from windows_session import session
 
 
@@ -79,7 +78,7 @@ def wait_for_startup(page,pid):
     raise TimeoutError('Project startup media workers did not become idle')
 
 
-def timed_export(page,output):
+def timed_export(page,output,poll_ms=25):
     page.evaluate("p=>request('export','POST',{path:p})",str(output))
     until=time.monotonic()+120
     while time.monotonic()<until:
@@ -87,11 +86,40 @@ def timed_export(page,output):
         if job['status']!='rendering':
             assert job['status']=='done',job
             return job.get('elapsedSeconds')
-        time.sleep(.025)
+        time.sleep(poll_ms / 1000)
     raise TimeoutError('UHD grading control did not finish')
 
 
-def measure(exe,fixture,results,modes,settled=False):
+def trial_state(base, ident, mode):
+    state=deepcopy(base)
+    clip=state['tracks'][1]['clips'][0]
+    if mode!='neutral':
+        clip.update(lutId=ident,look={'red':[0,.18,.60,.7,1],'midtones':[.12,-.08]})
+        if mode=='half':clip['lutStrength']=.5
+    return state
+
+
+def prepare_preview(page, row):
+    delays=[]
+    for frame in (0,33,7,47):
+        start=time.perf_counter()
+        response=page.evaluate("frame=>request('program/frame','POST',{frame})",frame)
+        assert response['frame']==frame and response['image'].startswith('data:image/png;')
+        delays.append(time.perf_counter()-start)
+    row['reference_seconds']=delays
+    start=time.perf_counter()
+    status=page.evaluate("request('preview','POST',{frame:33,width:960,proxies:false,foreground:true})")
+    while status['status'] in ('queued','rendering'):
+        if time.perf_counter()-start>120:raise TimeoutError(status['status'])
+        page.wait_for_timeout(40)
+        status=page.evaluate("id=>request('preview/status?id='+id)",status['id'])
+    assert status['status']=='ready',status
+    row['cold_preview_seek_seconds']=time.perf_counter()-start
+    row['preview_range']=[status['firstFrame'],status['lastFrame']]
+    assert row['preview_range']==[0,48]
+
+
+def measure(exe,fixture,results,modes,settled=False,poll_ms=25):
     results.mkdir(parents=True,exist_ok=False)
     base,ident,source=study(fixture)
     digest=sha256(source.read_bytes()).hexdigest()
@@ -99,11 +127,7 @@ def measure(exe,fixture,results,modes,settled=False):
     for number,mode in enumerate(modes):
         case=results/(str(number)+'-'+mode)
         case.mkdir()
-        state=deepcopy(base)
-        clip=state['tracks'][1]['clips'][0]
-        if mode!='neutral':
-            clip.update(lutId=ident,look={'red':[0,.18,.60,.7,1],'midtones':[.12,-.08]})
-            if mode=='half':clip['lutStrength']=.5
+        state=trial_state(base,ident,mode)
         project=case/'Grade profile.vlogcraft'
         save(project,timing.encode(state),server.validate_document)
         row={'mode':mode,'trial':number,'source_sha256':digest}
@@ -114,29 +138,11 @@ def measure(exe,fixture,results,modes,settled=False):
             mem=threading.Thread(target=sample_memory,args=(host.pid,stop,usage))
             mem.start()
             try:
-                delays=[]
-                for frame in (0,33,7,47):
-                    start=time.perf_counter()
-                    response=page.evaluate("frame=>request('program/frame','POST',{frame})",frame)
-                    assert response['frame']==frame and response['image'].startswith('data:image/png;')
-                    delays.append(time.perf_counter()-start)
-                row['reference_seconds']=delays
-                start=time.perf_counter()
-                status=page.evaluate("request('preview','POST',{frame:33,width:960,proxies:false,foreground:true})")
-                while status['status'] in ('queued','rendering'):
-                    if time.perf_counter()-start>120:raise TimeoutError(status['status'])
-                    page.wait_for_timeout(40)
-                    status=page.evaluate("id=>request('preview/status?id='+id)",status['id'])
-                assert status['status']=='ready',status
-                row['cold_preview_seek_seconds']=time.perf_counter()-start
-                row['preview_range']=[status['firstFrame'],status['lastFrame']]
-                assert row['preview_range']==[0,48]
+                prepare_preview(page,row)
                 start=time.perf_counter()
                 output=case/'output.mp4'
-                if settled:
-                    row['reported_export_seconds']=timed_export(page,output)
-                else:
-                    export_project(page,output)
+                row['reported_export_seconds']=timed_export(page,output,poll_ms)
+                row['poll_interval_ms']=poll_ms
                 row['export_seconds']=time.perf_counter()-start
                 assert not errors,errors
             finally:
@@ -165,6 +171,8 @@ if __name__=='__main__':
     parser.add_argument('fixture',type=Path)
     parser.add_argument('results',type=Path)
     parser.add_argument('modes',nargs='+',choices=['neutral','legacy','half'])
-    parser.add_argument('--settled',action='store_true',help='Wait for startup media workers and poll export at 25 ms')
+    parser.add_argument('--settled',action='store_true',help='Wait for startup media workers before Reference preparation')
+    parser.add_argument('--poll-ms', type=int, default=25, help='Completion polling interval for either startup policy')
     args=parser.parse_args()
-    measure(args.exe.resolve(),args.fixture.resolve(),args.results.resolve(),args.modes,args.settled)
+    if args.poll_ms <= 0: parser.error('--poll-ms must be positive')
+    measure(args.exe.resolve(),args.fixture.resolve(),args.results.resolve(),args.modes,args.settled,args.poll_ms)
