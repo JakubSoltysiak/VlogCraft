@@ -1,5 +1,7 @@
 # VlogCraft Studio for Windows
 
+Select a shot and choose **Clip → Color grade…** to adjust curves, blend an embedded LUT and compare the paused frame with the saved grade. [Supported SDR workflow and verification](docs/GRADING_CURVES_AND_LUTS.md).
+
 The editing feature branch adds titles, lower thirds and manually timed captions. [Author captions, import a local subtitle file and export sidecars or burned-in video](docs/TITLES_AND_CAPTIONS.md).
 
 For a Windows source ZIP, extract the whole archive and run `INSTALL_WINDOWS_DEPS.cmd` once, then `START_WINDOWS.cmd`. Setup installs runtime packages in the extracted folder. Subsequent starts work offline. See [English setup](README_EN.md) or [instrukcja po polsku](README_PL.md).
