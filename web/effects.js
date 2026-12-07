@@ -15,7 +15,7 @@ function liveEffects(player,c){
   const transform='translate('+animated(c,'x')*100+'%,'+animated(c,'y')*100+'%) rotate('+animated(c,'rotation')+'deg) scale('+animated(c,'scale')+')';
   const color=(gradeFilters[c.grade]||'')+' brightness('+Math.max(0,1+animated(c,'brightness'))+') contrast('+animated(c,'contrast')+') saturate('+animated(c,'saturation')+')';
   let surface=m;
-  const lut=gradeTable(c);
+  const lut=gradeTable(c,player);
   if((c.chroma||lut) && (m.videoWidth||m.naturalWidth) && (m.readyState===undefined||m.readyState>=2)){
     if(!player.keySurface){
       player.keySurface=document.createElement('canvas');player.keySurface.className='key-surface';player.wrap.appendChild(player.keySurface);

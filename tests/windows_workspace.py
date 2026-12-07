@@ -95,7 +95,7 @@ def verify_workspace(page, results):
     assert page.locator('details[open] [data-prop=duration]').is_visible()
     command('Clip','Transform and effects')
     assert page.locator('details[open] [data-prop=scale]').is_visible()
-    command('Clip','Color curves, wheels and LUT…')
+    command('Clip','Color grade…')
     page.wait_for_selector('dialog[open] #rgbCurve')
     page.keyboard.press('Escape')
     command('Clip','Source monitor…')

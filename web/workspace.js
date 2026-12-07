@@ -21,7 +21,7 @@ function groupInspector() {
       group.className='inspector-group';
       const summary=document.createElement('summary');summary.textContent=key.toLowerCase();
       group.append(summary);node.replaceWith(group);
-      group.open=workspaceGroups.get(key) ?? (key==='TIMING' || (workspacePreset==='Audio'&&key==='AUDIO MIX'));
+      group.open=workspaceGroups.get(key) ?? (key==='TIMING' || (workspacePreset==='Audio'&&key==='AUDIO MIX') || (workspacePreset==='Color'&&key==='COLOR GRADE'));
       const details=group;
       details.addEventListener('toggle',()=>{if(details.isConnected)workspaceGroups.set(key,details.open);});
     }else if(group)group.append(node);
@@ -51,6 +51,8 @@ function setupWorkspace(saved, shortcutOverrides) {
   scopeShortcut.setAttribute('aria-label','Color workspace scope');
   for(const o of $('scopeChoice').options)scopeShortcut.add(new Option(o.text,o.value));
   scopeLabel.append(scopeShortcut);presetTools.append(scopeLabel);
+  const gradeShortcut=quick(presetTools,'colorWorkspaceGrade','Color grade…');
+  gradeShortcut.onclick=gradeDialog;
   scopeShortcut.onchange=()=>{$('scopeChoice').value=scopeShortcut.value;$('scopeChoice').dispatchEvent(new Event('change'));};
   $('scopeChoice').addEventListener('change',()=>scopeShortcut.value=$('scopeChoice').value);
   const delivery=quick(presetTools,'deliveryWorkspace','Delivery settings and job progress…');
@@ -85,7 +87,7 @@ function setupWorkspace(saved, shortcutOverrides) {
       document.querySelector('[data-tab="project"]').click();
     }else if(state)renderInspector();
     if(name==='Color'||name==='Audio'){
-      const group=[...document.querySelectorAll('.inspector-group')].find(n=>n.firstChild.textContent===(name==='Audio'?'audio mix':'composition'));
+      const group=[...document.querySelectorAll('.inspector-group')].find(n=>n.firstChild.textContent===(name==='Audio'?'audio mix':'color grade'));
       if(group)group.open=true;
     }
     if(name==='Export')$('exportBtn').click();
@@ -112,7 +114,7 @@ function setupWorkspace(saved, shortcutOverrides) {
   const show=(key,label)=>action('toggle-'+key,label,()=>{prefs[key]=!prefs[key];applyLayout();persist();});
   const placement=label=>action(label.startsWith('Overwrite')?'sourceOverwrite':'sourceInsert',label,()=>{sourceMonitor(asset());if($('sourcePlacement'))$('sourcePlacement').value=label.startsWith('Overwrite')?'overwrite':'insert';},sourceReason);
   const clearSelection=()=>{librarySelection.clear();syncLibrarySelection();select(null);};
-  const monitorItems=[choice('playbackEngine','Playback engine'),native('referenceButton','Reference frame'),choice('previewSource','Preview media'),choice('scopeChoice','Paused scopes')];
+  const monitorItems=[choice('playbackEngine','Playback engine'),native('referenceButton','Reference frame (original media)'),choice('previewSource','Preview media'),choice('scopeChoice','Paused scopes')];
   const tracks=[native('addVideoTrack','Add video track'),native('addAudioTrack','Add audio track'),native('addTitle','Insert title',titleTrackReason),
     action('addLowerThird','Insert lower third',()=>void addTitle('lower'),titleTrackReason),
     action('addCaption','Add caption at playhead',()=>void addCaption(),addCaptionReason)];
@@ -141,7 +143,9 @@ function setupWorkspace(saved, shortcutOverrides) {
     Clip:[action('clipProperties','Clip properties',()=>inspect('timing'),single),action('sourceMonitor','Source monitor…',()=>sourceMonitor(asset()),sourceReason),
       action('clipTiming','Trim and source timing',()=>inspect('timing'),single),native('motionPresetsBtn','Motion presets…'),native('boundaryBtn','Transitions…'),
       action('clipTransform','Transform and effects',()=>inspect('composition'),()=>single()||(clip()?.track.type==='video'?'':'Select a picture clip')),
-      action('clipGrade','Color curves, wheels and LUT…',gradeDialog,()=>single()||(clip()?.track.type==='video'&&clip()?.clip.kind!=='title'?'':'Select a video or photo')),
+      action('clipGrade','Color grade…',gradeDialog,gradeOpenReason),
+      action('clipCopyGrade','Copy color grade',copyColorGrade,()=>gradeClipboardReason('copy')),
+      action('clipPasteGrade','Paste color grade',pasteColorGrade,()=>gradeClipboardReason('paste')),
       action('clipAudio','Audio adjustments',()=>inspect('audio mix'),()=>single()||(clip()?.clip.kind==='audio'||assetById(clip()?.clip.assetId)?.hasAudio?'':'Select a clip with audio'))],
     View:[...['Edit','Color','Audio','Export'].map(name=>action('layout'+name,name+' workspace',()=>choose(name))),
       show('media','Toggle Media Library'),show('inspector','Toggle Inspector'),...monitorItems,
