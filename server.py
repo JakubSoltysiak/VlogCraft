@@ -68,6 +68,9 @@ MASTERING_ANALYSIS=mastering_analysis.Jobs()
 NATIVE_PLAYBACK=None
 PERFORMANCE_DIAGNOSTICS=None
 LOCK=threading.RLock(); UPLOAD_LOCK=threading.RLock(); JOB_LOCK=threading.RLock()
+# Each open project owns a server. Scope asynchronous grade actions to that lifetime.
+GRADE_PROJECT_ID=uuid.uuid4().hex
+GRADE_FRAME_LOCK=threading.Lock()
 VIDEO={'.mp4','.mov','.mkv','.m4v','.avi','.wmv','.webm','.mpg','.mpeg','.mts','.m2ts'}
 IMAGE={'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'}
 AUDIO={'.wav','.mp3','.m4a','.aac','.flac','.ogg','.opus','.wma'}
@@ -441,8 +444,11 @@ def validate_state(d, base=None, *, _nested=False):
             if kind=='video' and src.get('audioDetached'):c['audioDetached']=True
             if src.get('look'):c['look']=grading.validate(src['look'])
             if src.get('lutId'):
-                if src['lutId'] not in base.get('luts',{}):raise ValueError('Missing project LUT')
+                grading.validate_lut(src['lutId'],base.get('luts',{}))
                 c['lutId']=src['lutId']
+            if 'lutStrength' in src:
+                strength=grading.validate_strength(src['lutStrength'])
+                if src.get('lutId') and strength!=1:c['lutStrength']=strength
             if 'keys' in src:c['keys']=animation.validate(src['keys'])
             if src.get('transitionIn'):
                 import timeline_transitions
@@ -532,6 +538,7 @@ def client_state():
     with LOCK:
         snapshot={k:deepcopy(v) for k,v in STATE.items() if k!='luts'}
         snapshot['luts']={k:{'name':v['name'],'size':v['size']} for k,v in STATE.get('luts',{}).items()}
+        snapshot['projectId']=GRADE_PROJECT_ID
     for asset in snapshot['assets']:asset['missing']=not Path(asset['path']).is_file()
     snapshot['desktop']=DESKTOP_ACTION is not None
     snapshot['recovered']=RECOVERED
@@ -550,7 +557,7 @@ def validate_document(document):
     if document.get('version')==2:document=migrate_v2(document)
     if document.get('version')!=3:raise ValueError('Unsupported project version')
     for ident,entry in document.get('luts',{}).items():
-        grading.unpack(ident,entry['size'],entry['data'])
+        grading.validate_lut(ident,document['luts'])
     assets=document.get('assets')
     if not isinstance(assets,list):raise ValueError('Missing media inventory')
     known=set()
@@ -1297,6 +1304,70 @@ def prepare_proposal(proposal,base):
     return checked,audit
 
 
+def reference_frame(snap, frame):
+    """Render a private project snapshot through the original-backed Reference route."""
+    fps=timing.rate(snap['output']['fps'])
+    if type(frame) is not int or frame<0:raise ValueError('Invalid sequence frame')
+    total=timing.frame_at(engine.sequence_duration(snap),fps)
+    if frame>=total:raise ValueError('Seek inside the sequence')
+    out=snap['output'];scale=min(1,960/max(out['width'],out['height']))
+    snap['_textCanvas'] = (out['width'], out['height'])
+    out.update(width=max(2,round(out['width']*scale/2)*2),height=max(2,round(out['height']*scale/2)*2))
+    with tempfile.TemporaryDirectory(prefix='monitor-',dir=WORK) as directory:
+        jobdir=Path(directory);dest=jobdir/'program.png'
+        cmd=engine.segment_command(snap,float(frame/fps),float((frame+1)/fps),dest,jobdir,'frame')
+        engine._run(cmd,str(jobdir))
+        import base64
+        return {'frame':frame,'image':'data:image/png;base64,'+base64.b64encode(dest.read_bytes()).decode('ascii')}
+
+
+def check_grade_context(data, *, required=False, check_revision=False):
+    if (required or 'projectId' in data) and data.get('projectId')!=GRADE_PROJECT_ID:
+        raise ValueError('This grading request belongs to a different project. Reopen Color grade.')
+    if check_revision and (type(data.get('revision')) is not int or data['revision']<0):
+        raise ValueError('Invalid grade edit revision')
+    if DESKTOP_RECOVERY and ('epoch' in data or required):
+        model=DESKTOP_RECOVERY.model
+        epoch=data.get('epoch')
+        if type(epoch) is not int:raise ValueError('Invalid grading view')
+        with model.guard:
+            model.check_epoch(epoch)
+            if check_revision and data['revision']!=model.saved.get(epoch,0):
+                raise ValueError('The project changed. Save the current edit and retry.')
+
+
+def check_grade_targets(state, data, audition):
+    raw=data.get('grade')
+    if not isinstance(raw,dict) or set(raw)-{'grade','look','lutId','lutStrength'}:
+        raise ValueError('Invalid creative grade')
+    preset=raw.get('grade','neutral')
+    if not isinstance(preset,str) or preset not in engine.GRADES:raise ValueError('Unknown creative preset')
+    look=grading.validate(raw.get('look',{}))
+    ident=raw.get('lutId')
+    grading.validate_lut(ident,state.get('luts',{}))
+    strength=grading.validate_strength(raw.get('lutStrength',1))
+    managed=bool(state['output'].get('color'))
+    if managed and (audition or preset!='neutral' or look or ident):
+        raise ValueError('Creative grades require the legacy SDR pipeline. Clear the creative grade to use managed color.')
+    ids=[data.get('clipId')] if audition else data.get('clipIds')
+    if not isinstance(ids,list) or not ids or not all(isinstance(cid,str) and cid for cid in ids) or len(set(ids))!=len(ids):
+        raise ValueError('Choose distinct video or image clips to grade')
+    wanted=set(ids)
+    targets=[(t,c) for t in state['tracks'] for c in t['clips'] if c['id'] in wanted]
+    if len(targets)!=len(ids) or any(t['type']!='video' or c['kind'] not in ('image','video') or
+            t.get('locked') or c.get('locked') for t,c in targets):
+        raise ValueError('Select only unlocked media video or image clips in this project.')
+    if audition:
+        track,clip=targets[0]
+        fps=timing.rate(state['output']['fps'])
+        frame=data.get('frame')
+        if type(frame) is not int or frame<0:raise ValueError('Invalid sequence frame')
+        visible,_=engine.active_clips(state,float(frame/fps),float((frame+1)/fps))
+        if not any(owner is track and layer is clip for owner,layer in visible):
+            raise ValueError('The selected clip is hidden or outside this frame. Show its track and seek inside the clip.')
+        clip.update(grade=preset,look=look,lutId=ident,lutStrength=strength)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version='VlogCraftStudio/'+VERSION
     protocol_version='HTTP/1.1'
@@ -1595,15 +1666,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response(PROGRAM_PREVIEW.prepare(snap,data.get('frame'),data.get('width',1280),proxies,
                                                                foreground=data.get('foreground') is True))
             if path=='/api/lut/import':
+                with LOCK:check_grade_context(data)
                 ident,entry=grading.import_cube(data['text'],str(data.get('name','LUT')))
                 with LOCK:
+                    check_grade_context(data)
                     new=deepcopy(STATE);new.setdefault('luts',{})[ident]=entry;save_state(new)
                 return self.json_response({'id':ident,'name':entry['name'],'size':entry['size']})
             if path=='/api/grade/table':
                 look=grading.validate(data.get('look',{}));ident=data.get('lutId')
-                with LOCK:library=STATE.get('luts',{})
-                if ident and ident not in library:raise ValueError('Unknown LUT')
-                values=grading.table(look,ident,library)
+                with LOCK:
+                    check_grade_context(data)
+                    library=STATE.get('luts',{})
+                values=grading.table(look,ident,library,grading.validate_strength(data.get('lutStrength',1)))
                 raw=(values*255+.5).astype('uint8').tobytes()
                 self.send_response(200);self.send_header('Content-Type','application/octet-stream')
                 self.send_header('X-Grid-Size',str(len(values)));self.send_header('Content-Length',str(len(raw)));self.end_headers()
@@ -1636,20 +1710,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response(audio_edit.analysis(snap,data))
             if path=='/api/program/frame':
                 with LOCK:snap=deepcopy(STATE)
-                fps=timing.rate(snap['output']['fps'])
-                frame=data.get('frame')
-                if type(frame) is not int or frame<0:raise ValueError('Invalid sequence frame')
-                total=timing.frame_at(engine.sequence_duration(snap),fps)
-                if frame>=total:raise ValueError('Seek inside the sequence')
-                out=snap['output'];scale=min(1,960/max(out['width'],out['height']))
-                snap['_textCanvas'] = (out['width'], out['height'])
-                out.update(width=max(2,round(out['width']*scale/2)*2),height=max(2,round(out['height']*scale/2)*2))
-                with tempfile.TemporaryDirectory(prefix='monitor-',dir=WORK) as directory:
-                    jobdir=Path(directory);dest=jobdir/'program.png'
-                    cmd=engine.segment_command(snap,float(frame/fps),float((frame+1)/fps),dest,jobdir,'frame')
-                    engine._run(cmd,str(jobdir))
-                    import base64
-                    return self.json_response({'frame':frame,'image':'data:image/png;base64,'+base64.b64encode(dest.read_bytes()).decode('ascii')})
+                return self.json_response(reference_frame(snap,data.get('frame')))
+            if path in ('/api/grade/frame','/api/grade/check'):
+                audition=path.endswith('/frame')
+                if audition and not GRADE_FRAME_LOCK.acquire(blocking=False):
+                    raise ValueError('A grade frame is already rendering. Retry the preview.')
+                try:
+                    with LOCK:
+                        check_grade_context(data, required=True, check_revision=True)
+                        snap=deepcopy(STATE) if audition else STATE
+                        check_grade_targets(snap,data,audition)
+                    if not audition:return self.json_response({'ok':True})
+                    result=reference_frame(snap,data.get('frame'))
+                    with LOCK:check_grade_context(data, required=True, check_revision=True)
+                    return self.json_response(dict(result,projectId=GRADE_PROJECT_ID,revision=data['revision']))
+                finally:
+                    if audition:GRADE_FRAME_LOCK.release()
             if path=='/api/transition/check':
                 import timeline_transitions
                 edits=data.get('edits')
