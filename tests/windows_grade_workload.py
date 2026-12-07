@@ -59,7 +59,39 @@ def sample_memory(pid,stop,peaks):
         stop.wait(.1)
 
 
-def measure(exe,fixture,results,modes):
+def wait_for_startup(page,pid):
+    """Allow source/thumbnail startup media workers to finish before the paired clock."""
+    page.evaluate('document.fonts.ready.then(()=>true)')
+    owner=psutil.Process(pid)
+    until=time.monotonic()+35
+    quiet=None
+    while time.monotonic()<until:
+        running=False
+        for proc in owner.children(recursive=True):
+            try:
+                running|=proc.name().lower() in ('ffmpeg.exe','ffprobe.exe')
+            except psutil.NoSuchProcess:
+                pass
+        now=time.monotonic()
+        quiet=None if running else (quiet or now)
+        if quiet and now-quiet>=1:return
+        time.sleep(.1)
+    raise TimeoutError('Project startup media workers did not become idle')
+
+
+def timed_export(page,output):
+    page.evaluate("p=>request('export','POST',{path:p})",str(output))
+    until=time.monotonic()+120
+    while time.monotonic()<until:
+        job=page.evaluate("request('jobs').then(j=>j.export)")
+        if job['status']!='rendering':
+            assert job['status']=='done',job
+            return job.get('elapsedSeconds')
+        time.sleep(.025)
+    raise TimeoutError('UHD grading control did not finish')
+
+
+def measure(exe,fixture,results,modes,settled=False):
     results.mkdir(parents=True,exist_ok=False)
     base,ident,source=study(fixture)
     digest=sha256(source.read_bytes()).hexdigest()
@@ -76,6 +108,7 @@ def measure(exe,fixture,results,modes):
         save(project,timing.encode(state),server.validate_document)
         row={'mode':mode,'trial':number,'source_sha256':digest}
         with session(exe,case/'session',project_path=project,offline=True) as (page,host,_,errors):
+            if settled:wait_for_startup(page,host.pid)
             stop=threading.Event()
             usage=[]
             mem=threading.Thread(target=sample_memory,args=(host.pid,stop,usage))
@@ -100,7 +133,10 @@ def measure(exe,fixture,results,modes):
                 assert row['preview_range']==[0,48]
                 start=time.perf_counter()
                 output=case/'output.mp4'
-                export_project(page,output)
+                if settled:
+                    row['reported_export_seconds']=timed_export(page,output)
+                else:
+                    export_project(page,output)
                 row['export_seconds']=time.perf_counter()-start
                 assert not errors,errors
             finally:
@@ -129,5 +165,6 @@ if __name__=='__main__':
     parser.add_argument('fixture',type=Path)
     parser.add_argument('results',type=Path)
     parser.add_argument('modes',nargs='+',choices=['neutral','legacy','half'])
+    parser.add_argument('--settled',action='store_true',help='Wait for startup media workers and poll export at 25 ms')
     args=parser.parse_args()
-    measure(args.exe.resolve(),args.fixture.resolve(),args.results.resolve(),args.modes)
+    measure(args.exe.resolve(),args.fixture.resolve(),args.results.resolve(),args.modes,args.settled)

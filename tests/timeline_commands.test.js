@@ -55,7 +55,14 @@ test('lock and handle conflicts reject atomically',()=>{
 test('selected clips can link and unlink without changing source times',()=>{
   const linked=run(sequence(),['A','C'],'link',{}).tracks;
   assert.equal(linked[0].clips[0].linkId,linked[0].clips[2].linkId);
-  assert.equal(run(linked,['A'],'duplicate',{}).ids.length,2);
+  const authored={grade:'warm',look:{blue:[0,.3,.2,.77,1]},lutId:'project-lut',lutStrength:.45};
+  Object.assign(linked[0].clips[0],structuredClone(authored));
+  const duplicate=run(linked,['A'],'duplicate',{});
+  assert.equal(duplicate.ids.length,2);
+  const copy=duplicate.tracks[0].clips.find(c=>c.id===duplicate.ids[0]);
+  for(const [key,value] of Object.entries(authored))assert.deepEqual(copy[key],value);
+  copy.look.blue[1]=.9;
+  assert.equal(linked[0].clips[0].look.blue[1],.3);
   const independent=run(linked,['A'],'unlink',{}).tracks;
   assert.equal(run(independent,['A'],'delete',{}).tracks[0].clips.length,2);
 });
@@ -147,7 +154,7 @@ test('a downstream transition moves intact and insertion through its cut or hand
 const clipboardAssets=[...assets,photo,music];
 function clipboardFixture(){
   const tracks=withSoundtrack();
-  Object.assign(tracks[0].clips[1],{opacity:.7,look:{temperature:.2},keys:{scale:[{time:.25,value:1.2,mode:'smooth'}]}});
+  Object.assign(tracks[0].clips[1],{opacity:.7,grade:'warm',look:{red:[0,.6,.4,.7,1]},lutId:'project-lut',lutStrength:.5,keys:{scale:[{time:.25,value:1.2,mode:'smooth'}]}});
   tracks[0].clips.push({...clip('still',45,0,15),assetId:photo.id,kind:'image'});
   tracks.push({id:'overlay',type:'video',name:'Overlay',clips:[]});
   return tracks;

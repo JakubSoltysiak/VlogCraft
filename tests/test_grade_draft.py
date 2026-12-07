@@ -78,6 +78,12 @@ class GradeDraftTests(unittest.TestCase):
         restored=server.validate_document(json.loads(path.read_bytes()))
         clip=restored['tracks'][1]['clips'][0]
         for field,value in self.grade.items():self.assertEqual(clip[field],value)
+        # A damaged primary must recover the full grade and its portable table from the backup.
+        project_store.save(path,timing.encode(self.state),server.validate_document)
+        path.write_bytes(b'{')
+        recovered,used_backup=project_store.load(path,server.validate_document)
+        self.assertTrue(used_backup)
+        self.assertEqual(restored,recovered)
         for malformed in ([], {'':{}}, {self.grade['lutId']:{'size':2,'data':''}}):
             rejected=deepcopy(state)
             rejected['luts']=malformed
