@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -7,6 +8,19 @@ import unittest
 import numpy as np
 import render_engine as engine
 import server
+
+
+def retain_mismatch(directory, frame, expected, actual, error):
+    """Retain only generated fixture pixels and provenance when a CI comparison fails."""
+    from PIL import Image
+    directory.mkdir(parents=True, exist_ok=True)
+    for name, pixels in [('segmented', expected), ('continuous', actual)]:
+        Image.fromarray(pixels.astype(np.uint8)).save(directory/f'{name}-{frame}.png')
+    receipt = {'frame': frame, 'mean_absolute_rgb_error': float(error),
+               'checkout': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+               'source': 'generated 128x72 testsrc2, sine, rotation, warm preset and title',
+               'ffmpeg': subprocess.check_output(['ffmpeg', '-version'],text=True).splitlines()[0]}
+    (directory/'comparison.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
 
 
 class ContinuousPreviewTests(unittest.TestCase):
@@ -37,7 +51,14 @@ class ContinuousPreviewTests(unittest.TestCase):
             expected,actual=video(segmented),video(continuous)
             self.assertEqual(actual.shape,expected.shape)
             for n in (0,2,3,5,6,12,17,18,23):
-                self.assertLess(np.mean(np.abs(actual[n]-expected[n])),7,(n,'range compositor mismatch'))
+                error = np.mean(np.abs(actual[n]-expected[n]))
+                try:
+                    self.assertLess(error,7,(n,'range compositor mismatch'))
+                except AssertionError:
+                    directory = os.environ.get('VLOGCRAFT_PREVIEW_FAILURE_DIR')
+                    if directory:
+                        retain_mismatch(Path(directory),n,expected[n],actual[n],error)
+                    raise
             raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(continuous),'-vn','-ac','1','-f','f32le','-'])
             pcm=np.frombuffer(raw,np.float32)
             rms=lambda lo,hi:float(np.sqrt(np.mean(pcm[int(lo*48000):int(hi*48000)]**2)))

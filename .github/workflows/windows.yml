@@ -194,16 +194,25 @@ jobs:
       - name: Python regression
         env:
           PYTHONUTF8: "1"
+          VLOGCRAFT_PREVIEW_FAILURE_DIR: build/qa/preview-mismatch/standard
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Offline Python regression (loopback only)
         shell: pwsh
         env:
           PYTHONUTF8: "1"
           VLOGCRAFT_OFFLINE_TEST: "1"
+          VLOGCRAFT_PREVIEW_FAILURE_DIR: build/qa/preview-mismatch/offline
         run: |
           $env:PYTHONPATH = Join-Path (Get-Location) 'tests/offline_guard'
           python -m unittest discover -s tests -p "test_*.py" -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain generated continuous-preview mismatch
+        if: failure() && hashFiles('build/qa/preview-mismatch/**/comparison.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: continuous-preview-mismatch
+          path: build/qa/preview-mismatch
+          if-no-files-found: error
       - name: Historical render-drain stress (20 decoded repetitions)
         env:
           PYTHONUTF8: "1"
