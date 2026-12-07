@@ -9,6 +9,7 @@ import numpy as np
 
 from export_raster_options import constant_still
 import color_management
+import grading
 import hdr10plus_export
 from hdr10plus_bitstream import codec_configuration, length_size, packet_records
 import hdr_render
@@ -82,6 +83,9 @@ def compile_mixed(state, work):
     spans = tuple(render_engine.frame_spans(flat, fps))
     if not spans or spans[0][0] != 0 or not 2 <= spans[-1][1] <= MAX_FRAMES or len(spans) > MAX_SPANS:
         raise Ineligible("Mixed qualification exceeds the picture or original span budget")
+    video, _ = render_engine.active_clips(flat, 0, float(spans[-1][1]/fps))
+    if any(grading.creative_active(clip) for _, clip in video):
+        raise Ineligible(grading.MANAGED_ERROR)
     assets = {asset["id"]: asset for asset in flat["assets"]}
     pictures, _ = timeline_transitions.plan(flat)
     routes, selected = [], []

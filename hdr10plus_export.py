@@ -3,6 +3,7 @@ from fractions import Fraction
 from itertools import zip_longest
 from pathlib import Path
 
+import grading
 import timing
 from hdr10plus_bitstream import (
     codec_configuration, conformance_issues, length_size, packet_records, probe_streams, sample_metadata,
@@ -33,8 +34,8 @@ def timeline_source(state):
         raise ValueError('HDR10+ preservation requires the original video and audio')
     if any(t.get('solo') for t in state['tracks']) and not track.get('solo'):
         raise ValueError('HDR10+ preservation requires audible original audio')
-    if any(clip.get(key,value)!=value for key,value in NEUTRAL.items()) or any(
-        clip.get(key) for key in ('inputColor','keys','look','lutId','transitionIn')
+    if grading.creative_active(clip) or any(clip.get(key,value)!=value for key,value in NEUTRAL.items()) or any(
+        clip.get(key) for key in ('inputColor','keys','transitionIn')
     ):
         raise ValueError('HDR10+ preservation cannot apply effects, trims, retiming or audio edits')
     asset = next(a for a in state['assets'] if a['id']==clip['assetId'])
