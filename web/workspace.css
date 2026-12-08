@@ -782,7 +782,14 @@ body:not([data-workspace=Color]) .preset-tools :is(label, #colorWorkspaceGrade),
 }
 :is(#commandMenu, #timelineClipboardMenu) button:hover { background: var(--hover); }
 :is(#commandMenu, #timelineClipboardMenu) button:focus-visible { outline-offset: -2px; background: var(--hover); }
-:is(#commandMenu, #timelineClipboardMenu) button[aria-disabled=true] { color: var(--secondary); }
+:is(#commandMenu, #timelineClipboardMenu) button[aria-disabled=true] {
+  color: var(--muted);
+  background: transparent;
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  :is(#commandMenu, #timelineClipboardMenu) button[aria-disabled=true] { color: GrayText; }
+}
 :is(#commandMenu, #timelineClipboardMenu) small { font-size: 10px; color: var(--secondary); text-align: right; }
 #commandMenu kbd { margin-left: auto; color: var(--secondary); font: 11px Consolas, monospace; }
 .menu-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 7px; font-size: 12px; }

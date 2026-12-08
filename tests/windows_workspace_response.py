@@ -10,6 +10,7 @@ from windows_session import session
 
 
 def run(exe, results, srgb_fallback=False, cohort=False, project_control=False):
+    cohort = cohort or project_control
     results = results.resolve()
     results.mkdir(parents=True, exist_ok=False)
     os.environ['VLOGCRAFT_PREFERENCES_DIR'] = str(results/'preferences')
@@ -122,7 +123,7 @@ if __name__=='__main__':
     parser.add_argument('results',type=Path)
     parser.add_argument('--srgb-fallback',action='store_true',help='Measure the shipped sRGB palette fallback')
     parser.add_argument('--cohort',action='store_true',help='Measure cold readiness, early switches and 60 seconds of natural idle')
-    parser.add_argument('--project-control',action='store_true',help='Run the separate sequence-only Inspector diagnostic')
+    parser.add_argument('--project-control',action='store_true',help='Run the separate diagnostic with Inspector contents hidden')
     args=parser.parse_args()
     run(args.exe,args.results,args.srgb_fallback,args.cohort,args.project_control)
 

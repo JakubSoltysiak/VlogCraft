@@ -153,6 +153,7 @@ def run(exe, results, media, refined=False):
         page.locator('[data-tab=project]').click()
         page.locator('#inspectorContent').screenshot(path=str(results/'project.png'))
         page.click('#exportBtn')
+        page.wait_for_function("!$('startRender').disabled",timeout=30000)
         page.locator('.export-dialog').screenshot(path=str(results/'export.png'),
             mask=[page.locator('#exportPath')],mask_color='#252525')
         page.keyboard.press('Escape')

@@ -615,7 +615,7 @@ dialog::backdrop { background: rgb(0 0 0 / 72%); }
 .inspector-content, .dialog-body, .motion-dialog { scroll-padding-block: 12px; }
 input:invalid:user-invalid { border-color: var(--danger); }
 :where(button,[role=button]) svg { transition: opacity 90ms linear; }
-:where(button:enabled,[role=button]:not([aria-disabled=true])):active svg { opacity: .8; }
+:where(button:enabled,[role=button]):not([aria-disabled=true]):active svg { opacity: .8; }
 @media (max-width: 720px) {
   .ai-columns { grid-template-columns: minmax(0, 1fr); }
   .dialog-top, .dialog-body, .dialog-actions { padding: 12px; }

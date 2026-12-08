@@ -51,8 +51,8 @@ def run(exe,media,results):
                 ratio=(light+.05)/(dark+.05)
                 report['contrast'].append(dict(selector=selector,property=prop,fg=fg,bg=bg,ratio=round(ratio,2)))
                 assert ratio >= (4.5 if prop=='color' else 3), report['contrast'][-1]
-        contrast([('#menuEdit','color'),('#exportBtn','color'),('#searchAssets','color'),
-                  ('#searchAssets','borderTopColor'),('.panel-heading h2','color'),
+        contrast([('#menuEdit','color'),('#exportBtn','color'),('#linkBtn','color'),
+                  ('.panel-heading h2','color'),
                   ('.workspace-nav button[aria-current=true]','color')])
         report['oklch']=page.evaluate("CSS.supports('color','oklch(50% 0 0)')")
         assert report['oklch']
@@ -71,6 +71,7 @@ def run(exe,media,results):
         data=page.evaluate("p=>request('import','POST',{paths:[p],autoProxy:false})",str(media.resolve()))
         assert not data['errors']
         page.evaluate(SETUP,{'assets':data['assets'],'seconds':5,'cut':1})
+        contrast([('#searchAssets','color'),('#searchAssets','borderTopColor')])
         page.locator('#playbackEngine').select_option('native')
         page.wait_for_function('nativeState.prepared&&nativeState.metrics?.completed_frames>0',timeout=30000)
         hwnd=ctypes.c_void_p(owned_window(proc))

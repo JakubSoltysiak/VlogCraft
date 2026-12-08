@@ -117,6 +117,16 @@ def run(exe,root,baseline=False):
         page.emulate_media(forced_colors='none')
         page.keyboard.press('Escape')
         assert page.evaluate("document.activeElement.id")== 'exportBtn'
+        history=page.evaluate("JSON.stringify([state.tracks,undoStack,redoStack])")
+        page.evaluate("select(null)")
+        page.click('#menuEdit')
+        report['disabled']['duplicate']=disabled(page,'#duplicateBtn',root,'duplicate',not baseline)
+        page.keyboard.press('Escape')
+        tile=page.locator('.track-clip').first
+        tile.click(button='right')
+        report['disabled']['paste']=disabled(page,'#timelineClipboardMenu [aria-label="Paste clips at playhead"]',root,'paste',not baseline)
+        page.keyboard.press('Escape')
+        assert page.evaluate("JSON.stringify([state.tracks,undoStack,redoStack])")==history
         menu('Tools','Local performance diagnostics…')
         report['disabled']['recommendation']=disabled(page,'#performanceApply',root,'recommendation',not baseline)
         page.keyboard.press('Escape')

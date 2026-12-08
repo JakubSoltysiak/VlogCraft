@@ -89,6 +89,17 @@ def run(executable, results):
         page.wait_for_timeout(250)
         metrics['layouts']['minimum-request'] = viewport(page)
         capture('minimum')
+        metrics['minimum_track_access']=page.locator('.timeline-scroller').evaluate("""s=>{
+            const top=s.scrollTop,last=s.querySelectorAll('.track-head');
+            s.scrollTop=s.scrollHeight;
+            const bottom=last[last.length-1].getBoundingClientRect().bottom;
+            const edge=s.getBoundingClientRect().top+s.clientHeight;
+            const result={scrollRange:s.scrollHeight-s.clientHeight,lastTrackBottom:bottom,visibleBottom:edge};
+            s.scrollTop=top;
+            return result;
+        }""")
+        access=metrics['minimum_track_access']
+        assert access['lastTrackBottom']<=access['visibleBottom']+1,access
         for width,height in ((1366,768),(1920,1080),(2560,1440)):
             page.set_viewport_size(dict(width=width,height=height))
             settled(page)
