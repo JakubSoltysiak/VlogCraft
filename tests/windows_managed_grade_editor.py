@@ -32,7 +32,7 @@ def make_projects(root):
     original = root/'Generated neutral patches.mp4'
     ffmpeg('-f','lavfi','-i','color=0x787878:s=640x360:r=30000/1001:d=1.5',
            '-f','lavfi','-i','sine=frequency=550:sample_rate=48000:duration=1.5',
-           '-vf','drawbox=x=w/2:y=0:w=w/2:h=h:color=0xa2a2a2:t=fill,format=yuv420p',
+           '-vf','drawbox=x=iw/2:y=0:w=iw/2:h=ih:color=0xa2a2a2:t=fill,format=yuv420p',
            '-c:v','libx264','-c:a','aac','-shortest',original)
     state = server.default_state()
     state['name'] = 'Managed luminance study'
