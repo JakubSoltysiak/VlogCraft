@@ -107,9 +107,11 @@ def motion_source(cid):
 
 
 def clip_length(clip):return engine.clip_length(clip)
+DEFAULT_TRACK_HEIGHT = 56
+
 def make_track(kind, index):
     return {'id':uuid.uuid4().hex,'name':f'{"V" if kind=="video" else "A"}{index} · '+('Video' if kind=='video' else 'Audio'),
-            'type':kind,'muted':False,'hidden':False,'locked':False,'volume':1.0,'clips':[]}
+            'type':kind,'muted':False,'hidden':False,'locked':False,'volume':1.0,'height':DEFAULT_TRACK_HEIGHT,'clips':[]}
 
 def default_state():
     v2,v1,a2,a1=[make_track(k,i) for k,i in [('video',2),('video',1),('audio',2),('audio',1)]]
@@ -369,7 +371,7 @@ def validate_state(d, base=None, *, _nested=False):
             if 'captionStyle' in t:
                 out['captionStyle'] = captions.style(t['captionStyle'])
         out['solo']=bool(t.get('solo',False))
-        out['height']=int(_number(t.get('height',67),'Track height',42,150))
+        out['height']=int(_number(t.get('height',DEFAULT_TRACK_HEIGHT),'Track height',42,150))
         color=t.get('color','#ad95da' if t['type']=='audio' else '#79b4de')
         if not isinstance(color,str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',color):raise ValueError('Invalid track color')
         out['color']=color
@@ -1532,6 +1534,8 @@ class Handler(BaseHTTPRequestHandler):
                 with LOCK:
                     jobs['readyProxies']=[a['id'] for a in STATE['assets'] if proxy_path(a).is_file()]
                     jobs['readyAudio']=[a['id'] for a in STATE['assets'] if (THUMBS/(cache_id(a)+'.flac')).is_file()]
+                    jobs['readyWaveforms']=[cache_id(a) for a in STATE['assets']
+                                            if a.get('hasAudio') and (THUMBS/(cache_id(a)+'.wave.png')).is_file()]
                 return self.json_response(jobs)
             if path.startswith('/audio/'):
                 aid=path.rsplit('/',1)[-1]
@@ -1591,7 +1595,7 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/' or path=='/index.html':return self.file_response(WEB/'index.html','text/html; charset=utf-8')
             if path in ('/branding/vlogcraft-approved.ico',*(f'/branding/vlogcraft-{n}.png' for n in (16,24,32,48,64,128,256))):
                 return self.file_response(WEB/path.lstrip('/'))
-            if path in ('/app.js','/captions.js','/color.js','/workspace.js','/shortcuts.js','/markers.js','/markers.css','/clip_clipboard.js','/workspace.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
+            if path in ('/app.js','/captions.js','/color.js','/workspace.js','/shortcuts.js','/markers.js','/markers.css','/clip_clipboard.js','/workspace.css','/inspector.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
                 return self.file_response(WEB/path.lstrip('/'))
             return self.json_response({'error':'Not found'},404)
         except (BrokenPipeError,ConnectionAbortedError,ConnectionResetError):return

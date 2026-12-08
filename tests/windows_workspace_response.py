@@ -9,12 +9,27 @@ from windows_workspace import slates
 from windows_session import session
 
 
-def run(exe, results, srgb_fallback=False):
+def run(exe, results, srgb_fallback=False, cohort=False, project_control=False):
     results = results.resolve()
     results.mkdir(parents=True, exist_ok=False)
     os.environ['VLOGCRAFT_PREFERENCES_DIR'] = str(results/'preferences')
     sources = slates(results/'generated')
     with session(exe,results/'session',offline=True) as (page,proc,_,errors):
+        cdp=page.context.new_cdp_session(page)
+        cdp.send('Performance.enable')
+        def snapshot():
+            tree={}
+            for p in [psutil.Process(proc.pid),*psutil.Process(proc.pid).children(recursive=True)]:
+                try:
+                    role=next((v[7:] for v in p.cmdline() if v.startswith('--type=')),p.name())
+                    item=tree.setdefault(role,[0,0,0]);m=p.memory_info()
+                    item[0]+=1;item[1]+=m.rss;item[2]+=m.private
+                except (psutil.NoSuchProcess,psutil.AccessDenied):
+                    continue
+            metrics={m['name']:m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
+            return dict(processes=tree,js_heap_used=metrics['JSHeapUsedSize'],
+                        js_heap_total=metrics['JSHeapTotalSize'],dom=cdp.send('Memory.getDOMCounters'))
+        cold = snapshot() if cohort else None
         if srgb_fallback:
             # Exercise the shipped fallback values without changing media, native
             # settings or the installed stylesheet. Only the palette @supports rule moves.
@@ -44,23 +59,19 @@ def run(exe, results, srgb_fallback=False):
         }""")
         page.wait_for_function("!$('toast').classList.contains('visible')")
         page.wait_for_timeout(2000)
-        cdp=page.context.new_cdp_session(page)
-        cdp.send('Performance.enable')
-        def snapshot():
-            tree={}
-            for p in [psutil.Process(proc.pid),*psutil.Process(proc.pid).children(recursive=True)]:
-                try:
-                    role=next((v[7:] for v in p.cmdline() if v.startswith('--type=')),p.name())
-                    item=tree.setdefault(role,[0,0,0]);m=p.memory_info()
-                    item[0]+=1;item[1]+=m.rss;item[2]+=m.private
-                except (psutil.NoSuchProcess,psutil.AccessDenied):
-                    continue
-            metrics={m['name']:m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
-            return dict(processes=tree,js_heap_used=metrics['JSHeapUsedSize'],
-                        js_heap_total=metrics['JSHeapTotalSize'],dom=cdp.send('Memory.getDOMCounters'))
         observations={'baseline':snapshot(),'samples':[],'srgb_fallback':srgb_fallback}
         if srgb_fallback:
             observations['palette_byte_max_delta']=diff
+        if cohort:
+            observations.update(cold_ready=cold, launch_seconds=page._vlogcraft_launch_seconds,
+                viewport=page.evaluate('({width:innerWidth,height:innerHeight,dpr:devicePixelRatio})'),
+                webview=cdp.send('Browser.getVersion')['product'],control=project_control)
+        if project_control:
+            # Isolate the pixels contributed by the changing Inspector. All editor render
+            # handlers still run, layout dimensions stay intact and both arms show zero
+            # Inspector controls. This diagnostic is separate from as-shipped acceptance.
+            mask=page.add_style_tag(content='.inspector-panel > * {visibility:hidden !important}')
+            page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
         for cycle in range(12):
             for name in ('Color','Audio','Edit'):
                 timing=page.evaluate("""async name=>{
@@ -72,10 +83,21 @@ def run(exe, results, srgb_fallback=False):
                   return {sync_ms:sync,present_ms:performance.now()-t,nodes:document.querySelectorAll('*').length};
                 }""",name)
                 observations['samples'].append(dict(cycle=cycle,preset=name,**timing))
+                if cohort and cycle==0:
+                    observations['first_'+name.lower()]=snapshot()
             if cycle in (1,5,11):
                 observations[f'cycle_{cycle}']=snapshot()
         page.wait_for_timeout(3000)
         observations['settled']=snapshot()
+        if cohort:
+            page.wait_for_timeout(57000)
+            observations['idle_60s']=snapshot()
+            observations['visible_controls']=page.locator('#inspectorContent').evaluate(
+                "e=>[...e.querySelectorAll('input,button,select,textarea')].filter(n=>n.getClientRects().length && getComputedStyle(n).visibility==='visible').length")
+
+        if project_control:
+            assert observations['visible_controls']==0
+            mask.evaluate('el=>el.remove()')
         observations['thumbs']=thumbs
         observations['thumbnail_styles']=page.locator('.track-clip .clip-bg').first.evaluate("""el=>{
           const s=getComputedStyle(el),u=s.backgroundImage;
@@ -99,6 +121,8 @@ if __name__=='__main__':
     parser.add_argument('exe',type=Path)
     parser.add_argument('results',type=Path)
     parser.add_argument('--srgb-fallback',action='store_true',help='Measure the shipped sRGB palette fallback')
+    parser.add_argument('--cohort',action='store_true',help='Measure cold readiness, early switches and 60 seconds of natural idle')
+    parser.add_argument('--project-control',action='store_true',help='Run the separate sequence-only Inspector diagnostic')
     args=parser.parse_args()
-    run(args.exe,args.results,args.srgb_fallback)
+    run(args.exe,args.results,args.srgb_fallback,args.cohort,args.project_control)
 

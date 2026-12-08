@@ -259,29 +259,42 @@ class WindowsRecovery:
         self.handlers=[]
 
     def show(self,text,retry=False):
-        from System.Windows.Forms import (Button, DockStyle, FlatStyle, FlowDirection,
-                                         FlowLayoutPanel, Label, Padding, SystemInformation)
-        from System.Drawing import Color, Size, SystemColors
+        from System.Windows.Forms import (AnchorStyles, AutoSizeMode, Button, DockStyle, FlatStyle,
+                                         FlowDirection, FlowLayoutPanel, Label, Padding,
+                                         SystemInformation, TableLayoutPanel)
+        from System.Drawing import Color, Font, FontStyle, Size, SystemColors
 
         if self.overlay is None:
-            panel = FlowLayoutPanel()
+            panel = TableLayoutPanel()
             panel.Dock = DockStyle.Fill
-            panel.FlowDirection = FlowDirection.TopDown
-            panel.WrapContents = False
+            panel.ColumnCount = 1
+            panel.RowCount = 1
             panel.AutoScroll = True
-            panel.Padding = Padding(24)
             panel.AccessibleName = 'Editor recovery'
             contrast = SystemInformation.HighContrast
             panel.BackColor = SystemColors.Window if contrast else Color.Black
             panel.ForeColor = SystemColors.WindowText if contrast else Color.FromArgb(238, 238, 238)
 
+            card = FlowLayoutPanel()
+            card.FlowDirection = FlowDirection.TopDown
+            card.WrapContents = False
+            card.Anchor = getattr(AnchorStyles, 'None')
+            card.AutoSize = True
+            card.AutoSizeMode = AutoSizeMode.GrowAndShrink
+            card.Padding = Padding(24)
+            card.BackColor = SystemColors.Window if contrast else Color.FromArgb(20, 20, 20)
+            panel.Controls.Add(card, 0, 0)
+
             heading = Label()
+            heading_font = Font(panel.Font.FontFamily, panel.Font.Size + 3, FontStyle.Bold)
+            heading.Font = heading_font
+            panel.Disposed += lambda sender, event: heading_font.Dispose()
             heading.Text = 'Editor recovery'
             heading.AutoSize = True
             heading.Margin = Padding(0, 0, 0, 12)
             label = Label()
             label.AutoSize = True
-            label.MaximumSize = Size(520, 0)
+            label.MaximumSize = Size(440, 0)
             label.Margin = Padding(0, 0, 0, 16)
 
             button = Button()
@@ -291,11 +304,12 @@ class WindowsRecovery:
             button.Padding = Padding(8, 3, 8, 3)
             button.FlatStyle = FlatStyle.System if contrast else FlatStyle.Flat
             if not contrast:
-                button.BackColor = Color.FromArgb(20, 20, 20)
-                button.FlatAppearance.BorderColor = Color.FromArgb(119, 119, 119)
+                button.BackColor = Color.FromArgb(238, 238, 238)
+                button.ForeColor = Color.Black
+                button.FlatAppearance.BorderColor = Color.FromArgb(238, 238, 238)
             button.Click += lambda s,e: self.recover(self.last_failure_browser, manual=True)
             for control in (heading, label, button):
-                panel.Controls.Add(control)
+                card.Controls.Add(control)
             self.window.native.Controls.Add(panel)
             self.overlay = panel, label, button
 

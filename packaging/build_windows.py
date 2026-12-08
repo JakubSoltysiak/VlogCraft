@@ -154,11 +154,15 @@ def build(wix,experimental_native=False,experimental_project_export=False,develo
     # MSI owns the dialog text and paints it black. Reserve its white text area.
     from PIL import Image, ImageDraw
     for variable, size, rail, logo_size in (
-        ('WixUIBannerBmp', (493, 58), (429, 0, 492, 57), 40),
-        ('WixUIDialogBmp', (493, 312), (0, 0, 150, 311), 96),
+        ('WixUIBannerBmp', (493, 58), (429, 0, 492, 57), 36),
+        ('WixUIDialogBmp', (493, 312), (0, 0, 150, 311), 88),
     ):
         bitmap = Image.new('RGB', size, 'white')
-        ImageDraw.Draw(bitmap).rectangle(rail, fill='black')
+        draw = ImageDraw.Draw(bitmap)
+        draw.rectangle(rail, fill='black')
+        # Separate the brand rail from the OS-owned text field at native bitmap size.
+        edge = rail[0] if rail[0] else rail[2]
+        draw.line((edge, rail[1], edge, rail[3]), fill=(57, 57, 57))
         with Image.open(ROOT/'web/branding/vlogcraft-256.png') as source:
             logo = source.convert('RGBA').resize((logo_size, logo_size), Image.Resampling.LANCZOS)
         x = (rail[0] + rail[2] + 1 - logo_size) // 2

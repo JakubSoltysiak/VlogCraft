@@ -8,7 +8,7 @@ function openMotion() {
   dialog.className='motion-dialog';
   dialog.setAttribute('aria-labelledby','motionAnalysisHeading');
   dialog.innerHTML=`<h2 id="motionAnalysisHeading">Motion analysis</h2><div class="property"><label for="motionMode">Operation</label><select id="motionMode"><option value="stabilize">Stabilize camera translation</option><option value="stabilizeRotation">Stabilize translation and rotation</option><option value="track">Track a detail onto another layer</option></select></div>
-    <div id="motionFrame"><img alt="First source frame"><i hidden></i></div>
+    <div id="motionFrame"><img alt="First source frame"><i aria-hidden="true" hidden></i></div>
     <div class="property" id="motionStrength"><label for="motionSmoothing">Smoothing strength</label><input id="motionSmoothing" type="range" min="0" max="1" step=".05" value=".8"></div>
     <div class="property" id="motionTarget" hidden><label for="motionTargetLayer">Attach movement to</label><select id="motionTargetLayer">${targets.map(c=>`<option value="${c.id}">${esc(c.text||assetById(c.assetId)?.name||'Layer')} · ${timecode(c.position)}</option>`).join('')}</select></div>
     <p id="motionInfo" class="dialog-note" role="status"></p><div class="property-actions"><button class="button secondary" id="motionClose">Close</button><button class="button primary" id="motionRun">Analyze</button><button class="button primary" id="motionApply" hidden>Apply keyframes</button></div>`;
@@ -18,6 +18,7 @@ function openMotion() {
   image.src='/api/motion/frame?clip='+encodeURIComponent(clip.id)+'&v='+encodeURIComponent(clip.start);
   function reset(){
     result=null;$('motionApply').hidden=true;
+    cross.hidden=mode.value!=='track'||!point;
     $('motionStrength').hidden=mode.value==='track';$('motionTarget').hidden=mode.value!=='track';
     $('motionInfo').textContent=mode.value!=='track'?'Estimate camera movement, smooth it and zoom to compensate for shifted edges.':
       targets.length?'Click a high-contrast detail in the first source frame.':'Add an overlapping title or image on another video track first.';

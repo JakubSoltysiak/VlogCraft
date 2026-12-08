@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VlogCraft Studio</title><link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" href="branding/vlogcraft-approved.ico"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="project_switcher.css"><link rel="stylesheet" href="markers.css"><link rel="stylesheet" href="workspace.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VlogCraft Studio</title><link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" href="branding/vlogcraft-approved.ico"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="project_switcher.css"><link rel="stylesheet" href="markers.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="inspector.css"></head>
 <body>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
@@ -23,6 +23,8 @@
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 5h7l2 3h9v12H3V5Z"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+<symbol id="i-media" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="15" height="14" rx="2"/><path d="M6.5 3.5h13a2 2 0 0 1 2 2v12M3 16l4-4 3 3 2-2 5 5"/><circle cx="13.5" cy="10" r=".75"/></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 11-3-3 3 3 0 013 3zm12-2a3 3 0 11-3-3 3 3 0 013 3z"/></symbol>
 <symbol id="i-skip-start" viewBox="0 0 24 24"><path d="M5 5v14M19 6l-9 6 9 6z"/></symbol>
 <symbol id="i-frame-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
@@ -45,7 +47,7 @@
     <button class="icon-btn" id="performanceBtn" title="Local performance diagnostics" aria-label="Local performance diagnostics"><svg aria-hidden="true"><use href="#i-settings"/></svg></button>
     <button class="icon-btn" id="helpBtn" title="Shortcuts" aria-label="Shortcuts"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
     <button id="aiBtn" class="button ai-btn"><svg aria-hidden="true"><use href="#i-ai"/></svg> AI Director</button>
-    <button id="exportBtn" class="button primary"><svg aria-hidden="true"><use href="#i-export"/></svg> Export</button>
+    <button id="exportBtn" class="button secondary"><svg aria-hidden="true"><use href="#i-export"/></svg> Export</button>
   </div>
 </header>
 <div class="workspace-bar">
@@ -59,23 +61,33 @@
   <div class="workspace-details"><span id="projectTitle"></span><span id="renderRes"></span></div>
 </div>
 <main class="workspace">
-  <section class="panel media-panel" id="mediaLibrary" data-edit-area="library" aria-labelledby="libraryHeading" tabindex="-1">
+  <section class="panel media-panel" id="mediaLibrary" data-edit-area="library" data-library-state="empty" aria-labelledby="libraryHeading" tabindex="-1">
     <div class="panel-heading"><h2 id="libraryHeading">Media Library</h2><span id="mediaCount"></span></div>
     <div class="library-controls">
-      <div class="library-actions">
-        <button id="linkBtn" class="button secondary"><svg aria-hidden="true"><use href="#i-link"/></svg> Link files</button>
-        <button id="dropBtn" class="button small-icon" title="Copy files into the project" aria-label="Copy files into the project"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
-        <input id="fileInput" type="file" multiple accept="video/*,audio/*,image/*,.mkv,.mts,.m2ts,.flac" hidden>
+      <div class="library-welcome" id="libraryWelcome">
+        <div class="library-welcome-icon" aria-hidden="true"><svg><use href="#i-media"/></svg></div>
+        <h3>No media yet</h3>
+        <p>Drop video, audio or images here, or choose files to get started.</p>
       </div>
-      <div class="search-row"><input id="searchAssets" type="search" aria-label="Search media" placeholder="Search media…" autocomplete="off"><select id="assetFilter" aria-label="Media type"><option value="all">All</option><option value="video">Video</option><option value="image">Image</option><option value="audio">Audio</option></select></div>
+      <div class="library-actions" id="libraryActions">
+        <button id="linkBtn" class="button primary" title="Import and link to original files"><svg aria-hidden="true"><use href="#i-upload"/></svg> Import media…</button>
+        <button id="dropBtn" class="library-quiet-action" title="Import a copy into the project’s media folder"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Import a copy…</span></button>
+      </div>
     </div>
-    <div class="library-options">
-      <label>View <select id="libraryView" class="compact-select"><option value="grid">Grid</option><option value="list">List</option></select></label>
-      <label><input type="checkbox" id="showRemovedMedia"> Removed</label>
-      <button type="button" id="libraryRemove" class="text-button" title="Change which media appear in this project" disabled>Remove selected</button>
+    <input id="fileInput" type="file" multiple accept="video/*,audio/*,image/*,.mkv,.mts,.m2ts,.flac" hidden>
+    <div class="library-browser" id="libraryBrowser" hidden>
+      <label class="library-search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="searchAssets" type="search" aria-label="Search media" placeholder="Search media…" autocomplete="off"></label>
+      <div class="library-options">
+        <select id="assetFilter" class="compact-select" aria-label="Media type"><option value="all">All types</option><option value="video">Video</option><option value="image">Image</option><option value="audio">Audio</option></select>
+        <select id="libraryView" class="compact-select" aria-label="Library layout"><option value="grid">Grid</option><option value="list">List</option></select>
+        <button type="button" id="libraryRemove" class="icon-btn" title="Remove selected media" aria-label="Remove selected media" disabled hidden><svg aria-hidden="true"><use id="librarySelectionIcon" href="#i-trash"/></svg></button>
+      </div>
     </div>
-    <div class="media-list" id="assetList" tabindex="-1"><div class="empty-media">Drop clips here or link files to get started.</div></div>
-    <div class="library-footer"><span id="diskHint"></span><button class="text-button" id="stopProxy" hidden>Cancel proxy</button></div>
+    <div class="media-list" id="assetList" tabindex="-1" hidden></div>
+    <div class="library-footer">
+      <label id="libraryArchive" class="library-archive" hidden><input type="checkbox" id="showRemovedMedia"> Show removed items</label>
+      <span id="diskHint"></span><button class="text-button" id="stopProxy" hidden>Cancel proxy</button>
+    </div>
   </section>
   <div id="libraryResize" role="separator" tabindex="0" aria-label="Resize Media Library" aria-controls="mediaLibrary" aria-orientation="vertical"></div>
   <section class="panel viewer-panel" aria-labelledby="programHeading">
@@ -96,7 +108,11 @@
         <img id="referenceImage" hidden alt="Reference program frame"><span id="referenceColorLabel" hidden>Reference · SDR tone-mapped monitor</span>
         <canvas id="scopeCanvas" width="210" height="102" hidden aria-label="Paused program frame scope"></canvas>
         <span id="programPreviewStatus" hidden role="status"></span>
-        <div class="empty-preview" id="emptyPreview"><h2>Empty sequence</h2><p>Drag media to the timeline to start editing.</p><button class="button secondary" id="firstImport">Import footage</button></div>
+        <div class="empty-preview" id="emptyPreview">
+          <div class="empty-preview-icon" aria-hidden="true"><svg><use href="#i-film"/></svg></div>
+          <h2>Empty sequence</h2><p id="emptyPreviewHint">Import media to begin editing.</p>
+          <button class="button primary" id="firstImport"><svg aria-hidden="true"><use href="#i-upload"/></svg> Import media…</button>
+        </div>
       </div>
     </div>
     <div class="viewer-transport">
@@ -125,21 +141,28 @@
   <div class="timeline-toolbar">
     <h2 class="timeline-title" id="timelineHeading">Timeline</h2>
     <div class="timeline-tools">
-      <button id="undoBtn" class="tool" title="Undo" aria-label="Undo"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
-      <button id="redoBtn" class="tool" title="Redo" aria-label="Redo"><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
-      <span class="timeline-tool-divider" aria-hidden="true"></span>
-      <button id="splitBtn" class="tool" title="Split at playhead" aria-label="Split at playhead"><svg aria-hidden="true"><use href="#i-scissors"/></svg><span>Split</span></button>
-      <button id="editCommands" class="tool">Advanced edits…</button>
-      <button id="duplicateBtn" class="tool" title="Duplicate selection" aria-label="Duplicate selection"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
-      <button id="deleteBtn" class="tool" title="Delete selected clip" aria-label="Delete selected clip"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
-      <span class="timeline-tool-divider" aria-hidden="true"></span>
-      <button id="snapBtn" class="tool active" title="Toggle snapping. Hold Shift to bypass during a drag." aria-label="Timeline snapping" aria-pressed="true"><svg aria-hidden="true"><use href="#i-magnet"/></svg></button>
-      <select id="snapGrid" class="compact-select" aria-label="Timeline snap interval" title="Time grid and existing clip edges"><option value="edges">Clip edges</option><option value="frame">Frames</option><option value=".5">0.5 s grid</option><option value="1">1 s grid</option><option value="5">5 s grid</option><option value="10">10 s grid</option></select>
-      <button id="autoAppendMedia" type="button" class="tool active" aria-pressed="true" aria-label="Append imported media"><span aria-hidden="true">Append</span></button>
-      <button id="addVideoTrack" class="tool add-track">Add video track</button><button id="addAudioTrack" class="tool add-track">Add audio track</button>
-      <button id="motionPresetsBtn" class="tool">Motion presets…</button><button id="boundaryBtn" class="tool" draggable="true" title="Apply transitions. Drag to a cut to select it.">Transitions…</button><button id="addTitle" class="tool add-track title-track">Insert title</button>
+      <div class="timeline-command-group" role="group" aria-label="History">
+        <button id="undoBtn" class="tool" title="Undo" aria-label="Undo"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <button id="redoBtn" class="tool" title="Redo" aria-label="Redo"><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
+      </div>
+      <div class="timeline-command-group" role="group" aria-label="Edit clips">
+        <button id="splitBtn" class="tool" title="Split at playhead" aria-label="Split at playhead"><svg aria-hidden="true"><use href="#i-scissors"/></svg><span>Split</span></button>
+        <button id="editCommands" class="tool">Advanced edits…</button>
+        <button id="duplicateBtn" class="tool" title="Duplicate selection" aria-label="Duplicate selection"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+        <button id="deleteBtn" class="tool" title="Delete selected clip" aria-label="Delete selected clip"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+        <button id="motionPresetsBtn" class="tool">Motion presets…</button><button id="boundaryBtn" class="tool" draggable="true" title="Apply transitions. Drag to a cut to select it.">Transitions…</button>
+      </div>
+      <div class="timeline-command-group" role="group" aria-label="Snapping and insertion">
+        <button id="snapBtn" class="tool active" title="Toggle snapping. Hold Shift to bypass during a drag." aria-label="Timeline snapping" aria-pressed="true"><svg aria-hidden="true"><use href="#i-magnet"/></svg></button>
+        <select id="snapGrid" class="compact-select" aria-label="Timeline snap interval" title="Time grid and existing clip edges"><option value="edges">Clip edges</option><option value="frame">Frames</option><option value=".5">0.5 s grid</option><option value="1">1 s grid</option><option value="5">5 s grid</option><option value="10">10 s grid</option></select>
+        <button id="autoAppendMedia" type="button" class="tool active" title="Append imported media to the timeline" aria-pressed="true" aria-label="Append imported media"><span aria-hidden="true">Append</span></button>
+      </div>
+      <div class="timeline-command-group timeline-track-tools" role="group" aria-label="Add tracks and titles">
+        <button id="addVideoTrack" class="tool add-track">Add video track</button><button id="addAudioTrack" class="tool add-track">Add audio track</button>
+        <button id="addTitle" class="tool add-track title-track">Insert title</button>
+      </div>
     </div>
-    <div class="zoom-controls"><button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button><input id="timelineZoom" type="range" min="14" max="190" value="70" aria-label="Timeline zoom"><button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button><span id="zoomLabel">70 px/s</span></div>
+    <div class="zoom-controls" role="group" aria-label="Timeline zoom controls"><button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button><input id="timelineZoom" type="range" min="14" max="190" value="70" aria-label="Timeline zoom"><button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button><span id="zoomLabel">70 px/s</span></div>
   </div>
   <div class="timeline-scroller" id="timelineScroller" tabindex="0" aria-label="Timeline tracks"><div class="timeline-content" id="timelineContent"></div></div>
   <div class="timeline-bottom">

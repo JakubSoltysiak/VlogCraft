@@ -1,6 +1,25 @@
 /* Desktop commands and media job feedback. The server owns paths and cache state. */
 let linking = false;
 let readyProxies = new Set(),readyAudio=new Set();
+let readyWaveforms = new Set();
+
+function waveformImage(id,version) {
+  return readyWaveforms.has(version) ? 'url("/wave/'+encodeURIComponent(id)+'?v='+encodeURIComponent(version)+'")' : 'none';
+}
+
+function updateReadyWaveforms(versions) {
+  const next=new Set(versions);
+  if(next.size===readyWaveforms.size && [...next].every(version=>readyWaveforms.has(version)))return;
+  const previous=readyWaveforms;
+  readyWaveforms=next;
+  // Update only painted strips; keep pointer capture, focus and timeline nodes intact.
+  for(const strip of $('timelineContent').querySelectorAll('[data-wave-version]')){
+    const {waveId,waveVersion}=strip.dataset;
+    if(next.has(waveVersion)!==previous.has(waveVersion))
+      strip.style.backgroundImage=waveformImage(waveId,waveVersion);
+  }
+}
+
 function audioUrl(id){return readyAudio.has(id)?'/audio/'+id+'?v='+(assetById(id)?.cacheId||id):seekUrl(id);}
 let useProxies = localStorage.getItem('useProxies') !== 'false';
 
@@ -15,7 +34,7 @@ async function importNative(paths) {
     for (const path of paths) {
       if (transferStop) break;
       const name = path.split(/[\\/]/).pop();
-      transferUI('Linking media', name, 100 * imported / paths.length);
+      transferUI('Importing media…', name, 100 * imported / paths.length);
       $('transferStats').textContent = (imported + 1) + ' / ' + paths.length;
       const result = await request('import', 'POST', {paths:[path], autoProxy:useProxies});
       errors.push(...result.errors);
@@ -26,7 +45,7 @@ async function importNative(paths) {
       imported++;
     }
     await flushSave();
-    toast(errors[0] || (transferStop ? 'Import stopped' : 'Linked ' + imported + ' file(s)'), !!errors.length);
+    toast(errors[0] || (transferStop ? 'Import stopped' : `Imported ${imported} linked ${imported===1?'file':'files'}`), !!errors.length);
   } catch (error) {
     toast(error.message, true);
   } finally {
@@ -54,6 +73,7 @@ async function watchMediaJobs() {
   try {
     const jobs = await request('jobs');
     const proxy = jobs.proxy;
+    updateReadyWaveforms(jobs.readyWaveforms||[]);
     const audio=new Set(jobs.readyAudio||[]),audioChanged=[...audio].some(id=>!readyAudio.has(id));
     readyAudio=audio;
     if(audioChanged)for(const [id,media] of audioPlayers){const c=programTracks.flatMap(t=>t.clips).find(c=>c.id===id);
@@ -64,7 +84,7 @@ async function watchMediaJobs() {
     readyProxies = ready;
     if (changed && useProxies) refreshPlayers();
     $('diskHint').textContent = proxy.status === 'rendering' ? 'Proxy ' + proxy.percent + '% · ' + proxy.queued + ' queued'
-      : proxy.status === 'error' ? 'Proxy failed' : ready.size + ' proxies';
+      : proxy.status === 'error' ? 'Proxy failed' : ready.size ? ready.size + (ready.size===1?' proxy':' proxies') : '';
     $('diskHint').title = proxy.error || proxy.message || '';
     $('stopProxy').hidden = proxy.status !== 'rendering';
   } catch (error) {
@@ -88,7 +108,7 @@ function setupStudio() {
       try { const result = await request('desktop','POST',{action:'media'}); if(result.paths.length) await importNative(result.paths); }
       catch(error) { toast(error.message,true); }
     };
-    document.querySelector('.drop-card p').textContent = 'Link original files to this project.';
+    document.querySelector('.drop-card p').textContent = 'Studio links to the original files.';
   }
   $('assetList').addEventListener('click', async e => {
     const id = e.target.closest('[data-relink]')?.dataset.relink;

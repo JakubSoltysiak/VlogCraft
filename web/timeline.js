@@ -90,7 +90,7 @@ function trackSettings(t){
     <div class="property-actions"><button class="button secondary track-mastering" type="button">Mastering…</button><button class="button secondary track-settings-cancel" type="button">Cancel</button><button class="button primary">Save</button></div>
   </form>`;
   document.body.appendChild(dialog);const form=dialog.querySelector('form'),f=form.elements;
-  f.name.value=t.name;f.color.value=t.color||defaultTrackColor(t.type);f.height.value=t.height||67;
+  f.name.value=t.name;f.color.value=t.color||defaultTrackColor(t.type);f.height.value=t.height??defaultTrackHeight;
   f.gain.value=t.volume;f.solo.checked=!!t.solo;
   state.tracks.forEach((track,i)=>{if(t.type===track.type&&track.role!=='captions')f.order.add(new Option((i+1)+' · '+track.name,String(i),false,track===t));});
   form.querySelector('.track-settings-cancel').onclick=()=>dialog.close();

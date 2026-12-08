@@ -8,6 +8,11 @@
   --overlay-edge: rgb(255 255 255 / 25%);
   --radius: 6px;
   --dialog-radius: 10px;
+  --control-radius: 5px;
+  --control-height: 30px;
+  --field-bg: #101010;
+  --secondary-action: #1d1d1d;
+  --focus-keyline: #111111;
   --base: #000000;
   --surface: #0a0a0a;
   --raised: #141414;
@@ -28,6 +33,9 @@
 @supports (color: oklch(50% 0 0)) {
   :root {
     --base: oklch(0.0000% 0 0);
+    --field-bg: oklch(17.3042% 0 0);
+    --secondary-action: oklch(23.0750% 0 0);
+    --focus-keyline: oklch(17.7638% 0 0);
     --surface: oklch(14.4788% 0 0);
     --raised: oklch(19.1251% 0 0);
     --hover: oklch(24.3535% 0 0);
@@ -92,33 +100,33 @@ h1,h2,h3,h4,p { margin: 0; }
   align-items: center;
   justify-content: center;
 }
-.icon-btn:hover { background: var(--hover); color: var(--text); }
+.icon-btn:hover:enabled { background: var(--hover); color: var(--text); }
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   white-space: nowrap;
   font-weight: 600;
   font-size: 13px;
   padding: 4px 10px;
-  border: 1px solid var(--control-edge);
-  background: var(--raised);
+  border: 1px solid var(--line);
+  background: var(--secondary-action);
   color: var(--text);
-  min-height: 30px;
+  min-height: var(--control-height);
 }
 .button:hover:not(:disabled) { background: var(--hover); border-color: var(--control-edge); }
 .button svg { width: 15px; height: 15px; }
 .button.primary { background: var(--text); border-color: var(--text); color: var(--base); }
-.button.primary:hover { background: #fff; color: #000; border-color: #fff; }
+.button.primary:hover:enabled { background: #fff; color: #000; border-color: #fff; }
 .ai-btn { background: var(--surface); color: var(--text); border-color: var(--line); }
 .ai-btn svg { color: var(--text); }
-.ai-btn:hover { background: var(--hover); }
-.secondary { background: var(--raised); }
+.ai-btn:hover:enabled { background: var(--hover); }
+.button.secondary { background: var(--secondary-action); }
 .small-icon { padding: 9px; width: 36px; }
 .text-button { background: transparent; color: var(--text); border: 0; padding: 5px; font: 12px/1.4 var(--ui-font); }
-.text-button:hover { color: var(--text); text-decoration: underline; }
+.text-button:hover:enabled { color: var(--text); text-decoration: underline; }
 .prop-asset {
   display: flex;
   gap: 10px;
@@ -426,9 +434,12 @@ h1,h2,h3,h4,p { margin: 0; }
 #motionFrame i {
   position: absolute;
   pointer-events: none;
-  border: 2px solid var(--line);
-  width: 13px;
-  height: 13px;
+  /* The analysis frame can contain any luminance. Two opposing rails
+     keep a precise, hollow sample point visible without tinting the picture. */
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px black, inset 0 0 0 1px black;
+  width: 15px;
+  height: 15px;
   transform: translate(-50%,-50%);
 }
 .key-surface { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -553,7 +564,7 @@ h1,h2,h3,h4,p { margin: 0; }
 .mastering-envelope { display: block; width: 100%; height: auto; color: var(--text); }
 .button.primary:not(:disabled):active { background: var(--accent); color: var(--base); }
 .button.danger { color: var(--danger); border-color: var(--danger); }
-.button:active { background: var(--pressed); }
+.button:enabled:active { background: var(--pressed); }
 [aria-invalid="true"],.grading-dialog [aria-invalid="true"] { border-color: var(--danger); }
 .eyebrow,.section-kicker { font: 600 12px/1.4 var(--ui-font); color: var(--muted); }
 .dialog-body button:not(.button) { color: var(--text); }
@@ -561,15 +572,34 @@ h1,h2,h3,h4,p { margin: 0; }
 /* Shared controls inside native dialogs, inspector groups and existing overlay forms. */
 button, a, input, select, progress, meter { accent-color: var(--accent); }
 button, select, input, textarea { font-variant-numeric: tabular-nums; }
-button:not([class]), select, input:not([type]), input:is([type=text],[type=number],[type=search],[type=email],[type=password]), textarea {
-  color: var(--text); background-color: var(--surface); border: 1px solid var(--control-edge);
+select, input:not([type]), input:is([type=text],[type=number],[type=search],[type=email],[type=password]), textarea {
+  color: var(--text); background-color: var(--field-bg); border: 1px solid var(--control-edge);
   border-radius: 4px; padding: 4px 7px; min-height: 28px;
 }
+button:not([class]) {
+  min-height: var(--control-height); padding: 4px 9px; border-radius: var(--control-radius);
+  color: var(--text); background: var(--secondary-action); border: 1px solid var(--line);
+}
+button:not([class]):enabled:hover { background: var(--hover); border-color: var(--control-edge); }
+/* Disabled is an interaction state shared by all action variants, including
+   ID-styled timeline and export buttons. Preserve native keyboard semantics. */
+button:disabled {
+  color: var(--disabled) !important; background: var(--surface) !important;
+  border-color: var(--divider) !important; box-shadow: none !important;
+  text-decoration: none !important; cursor: not-allowed;
+}
+button:disabled svg { color: inherit; opacity: 1; }
 ::placeholder { color: var(--muted); opacity: 1; }
 input[type=checkbox], input[type=radio] { inline-size: 15px; block-size: 15px; }
 a, .linkish { color: var(--accent); text-underline-offset: .16em; }
 :is(button,a,summary,[tabindex],input,select,textarea):focus-visible {
   outline: 2px solid var(--focus); outline-offset: -2px;
+}
+/* The dark rail separates the focus ring from a light primary fill.
+   Both rails stay inside the target when a toolbar or footer clips overflow. */
+.button.primary:focus-visible, button[data-primary-action]:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: -4px;
+  box-shadow: inset 0 0 0 5px var(--focus-keyline);
 }
 ::selection { color: var(--text); background: var(--selected); }
 :root { scrollbar-color: var(--control-edge) var(--surface); }
@@ -585,7 +615,7 @@ dialog::backdrop { background: rgb(0 0 0 / 72%); }
 .inspector-content, .dialog-body, .motion-dialog { scroll-padding-block: 12px; }
 input:invalid:user-invalid { border-color: var(--danger); }
 :where(button,[role=button]) svg { transition: opacity 90ms linear; }
-:where(button,[role=button]):active svg { opacity: .8; }
+:where(button:enabled,[role=button]:not([aria-disabled=true])):active svg { opacity: .8; }
 @media (max-width: 720px) {
   .ai-columns { grid-template-columns: minmax(0, 1fr); }
   .dialog-top, .dialog-body, .dialog-actions { padding: 12px; }
@@ -595,6 +625,8 @@ input:invalid:user-invalid { border-color: var(--danger); }
 }
 @media (forced-colors: active) {
   :focus-visible { outline: 2px solid Highlight !important; }
+  .button.primary:focus-visible, button[data-primary-action]:focus-visible { outline-offset: -3px; box-shadow: none; }
+  button:disabled { color: GrayText !important; background: ButtonFace !important; border-color: GrayText !important; }
   [aria-pressed=true], [aria-selected=true], .track-clip.selected { border: 2px solid Highlight; }
   input, select, textarea, button { border-color: ButtonText; }
   .playhead { border-color: Highlight; }

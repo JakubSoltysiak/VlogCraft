@@ -42,6 +42,17 @@ def controls(hwnd):
     return found
 
 
+def painted_welcome(image):
+    """Require the branded rail, colored mark, light body and painted body text."""
+    small=image.convert('RGB').resize((160,110))
+    rail=list(small.crop((5,8,47,89)).getdata())
+    body=list(small.crop((55,8,150,86)).getdata())
+    return (sum(max(px)<42 for px in rail)>len(rail)*.45
+            and sum(max(px)-min(px)>55 for px in rail)>25
+            and sum(min(px)>212 for px in body)>len(body)*.50
+            and sum(max(px)<145 for px in body)>55)
+
+
 def run(package,folder):
     package=package.resolve(strict=True)
     identity=msi_properties(package)
@@ -65,7 +76,13 @@ def run(package,folder):
                     return next((h for h,k,t in items if k=='Button' and t.lower() in words and user.IsWindowEnabled(wintypes.HWND(h))),None)
                 cancel=button({'cancel','anuluj'})
                 if not captured and cancel and button({'next','next >','dalej','dalej >'}):
-                    ImageGrab.grab(window=hwnd).save(folder/'welcome.png')
+                    # The welcome controls can be enabled before Windows has painted
+                    # the bitmap and text. Wait for content before dismissing the page.
+                    user.RedrawWindow(wintypes.HWND(hwnd),None,None,0x0181)
+                    frame=ImageGrab.grab(window=hwnd)
+                    if not painted_welcome(frame):
+                        continue
+                    frame.save(folder/'welcome.png')
                     captured=True
                     # Deliver the standard button command to the MSI dialog after it is ready.
                     # WM_CLOSE can hide the installer frame without cancelling its action.

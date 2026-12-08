@@ -76,7 +76,7 @@ function bindInputColor(){
  if(aspectControl)aspectControl.value=c.inputColor?.pixelAspect||'source';
  const change=()=>{
   const hit=sel();if(!hit||hit.track.locked||hit.clip.locked)return;
-  if(!state.output.color){toast('Apply a managed color setup in Export before overriding input color.',true);renderInspector();return;}
+  if(!state.output.color){toast('Apply a managed color setup in Export before overriding input color.',true);renderInspector(true);return;}
   snapshot();const profile=profileControl.value;
   const range=rangeControl?.value||(profile==='srgb'?'full':'auto'),pixelAspect=aspectControl?.value||'source';
   if(profile||range!=='auto'||pixelAspect!=='source')hit.clip.inputColor={profile:profile||'source',range,pixelAspect};else delete hit.clip.inputColor;

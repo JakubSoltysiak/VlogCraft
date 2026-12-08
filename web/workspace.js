@@ -1,5 +1,9 @@
 /* Layout and command presentation. Editing, transport and export keep their own handlers. */
-const workspaceGroups = new Map();
+const inspectorViews = new Map();
+const inspectorDrafts = new Map();
+const inspectorDraftFields = '#sequenceAspect, #sequenceWidth, #sequenceHeight, #graphicEditForm :is(input, select, textarea), '+
+  '#curveKeyList, #curveTime, #curveValue, #curveMode, #curveHandles';
+let renderedInspector;
 const workspaceNames = ['Edit', 'Color', 'Audio', 'Export'];
 let workspacePreset = 'Edit';
 
@@ -7,17 +11,115 @@ function sequenceSummary() {
   const rows = [['Frame size', state.output.width+' × '+state.output.height],
     ['Frame rate', rateLabel(state.output.fps)+' fps'], ['Duration', timecode(duration())],
     ['Tracks', state.tracks.length], ['Media', state.assets.length-(state.output.removedMedia||[]).length]];
-  return '<h3>'+esc(state.name)+'</h3><dl class="sequence-summary">'+rows.map(([key,value])=>
-    '<dt>'+key+'</dt><dd>'+esc(String(value))+'</dd>').join('')+'</dl>';
+  return '<div class="inspector-identity"><h3>'+esc(state.name)+'</h3><p>Select a timeline clip to edit its properties.</p></div>'+
+    '<dl class="sequence-summary">'+rows.map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(String(value))+'</dd>').join('')+'</dl>';
 }
 
-function groupInspector(html){
+function inspectorFields(host){
+  return Array.from(host.querySelectorAll(inspectorDraftFields),field=>[field.id||field.name,field]);
+}
+
+function inspectorFieldValue(field){
+  return field.type==='checkbox'?field.checked:field.value;
+}
+
+function inspectorDisclosures(host){
+  return Array.from(host.querySelectorAll('.inspector-group details'),detail=>[
+    detail.id||detail.dataset.masterSection||detail.firstElementChild.textContent,detail
+  ]);
+}
+
+function inspectorFocus(host){
+  const active=document.activeElement;
+  if(!host.contains(active))return null;
+  const key=active.id||active.name;
+  const section=active.matches('summary')?active.parentElement.dataset.section:null;
+  if(!key&&!section)return null;
+  return {key,section,start:active.selectionStart,end:active.selectionEnd,direction:active.selectionDirection};
+}
+
+function restoreInspectorFocus(host,focus){
+  if(!focus)return;
+  const target=focus.section?Array.from(host.querySelectorAll('.inspector-group'))
+    .find(group=>group.dataset.section===focus.section)?.firstElementChild:
+    Array.from(host.querySelectorAll('[id], #graphicEditForm [name]')).find(el=>(el.id||el.name)===focus.key);
+  const enclosing=target?.matches('summary')?target.parentElement.parentElement:target;
+  if(!target||enclosing?.closest('details:not([open]), [hidden], .inspector-closed')||target.disabled)return;
+  target.focus({preventScroll:true});
+  if(Number.isInteger(focus.start)&&target.selectionStart!==null)
+    target.setSelectionRange(focus.start,focus.end,focus.direction);
+}
+
+function rememberInspectorView(){
+  if(!renderedInspector)return;
+  const host=$('inspectorContent');
+  const {name,context,baseline,groups}=renderedInspector;
+  const previous=inspectorViews.get(name);
+  const focus=inspectorFocus(host);
+  inspectorViews.set(name,{key:context.key,scroll:host.scrollTop,focus:
+    focus||(previous?.key===context.key?previous.focus:null),
+    sections:new Map(groups.map(group=>[group.dataset.section,group.open])),
+    disclosures:new Map(inspectorDisclosures(host).map(([key,detail])=>[key,detail.open]))});
+  const fields=new Map();
+  for(const [key,field] of inspectorFields(host)){
+    const original=baseline.get(key),value=inspectorFieldValue(field);
+    if(value!==original)fields.set(key,{original,value});
+  }
+  inspectorDrafts.set(context.tab,{key:context.key,clip:context.clip,animation:context.animation,fields});
+}
+
+function orderInspectorGroups(host,groups,sections){
+  const priority=workspacePreset==='Audio'?['TRACK MASTERING','FINAL MIX']:
+    workspacePreset==='Color'?['COLOR GRADE']:[];
+  const ordered=[...priority.map(key=>groups.find(group=>group.dataset.section===key)).filter(Boolean),
+    ...groups.filter(group=>!priority.includes(group.dataset.section))];
+  let next=null;
+  for(const group of ordered.slice().reverse()){
+    const key=group.dataset.section;
+    group.open=sections?.get(key)??(priority.includes(key)||
+      ['PROJECT','SEQUENCE','DURATION','STORAGE','TIMING','COMPOSITION','TEXT','COLOR GRADE'].includes(key)||
+      (workspacePreset==='Audio'&&key==='AUDIO MIX'));
+    if(group.parentNode!==host||group.nextElementSibling!==next)host.insertBefore(group,next);
+    next=group;
+  }
+}
+
+function groupInspector(html,context,bind,refresh=false){
+  const host=$('inspectorContent');
+  if(renderedInspector?.context.project!==context.project){
+    renderedInspector=null;
+    inspectorDrafts.clear();
+    inspectorViews.clear();
+  }
+  const name=workspacePreset+'/'+context.tab;
+  const liveFocus=inspectorFocus(host);
+  const before=renderedInspector;
+  const changingView=before?.name!==name;
+  const sameMarkup=!refresh&&before?.html===html&&Object.keys(context).every(key=>before.context[key]===context[key]);
+  if(sameMarkup&&!changingView)return;
+  rememberInspectorView();
+  const saved=inspectorViews.get(name);
+  if(sameMarkup){
+    orderInspectorGroups(host,before.groups,saved?.sections);
+    before.name=name;
+  }else{
+    mountInspector(host,html,context,bind,name,saved);
+  }
+  for(const [key,detail] of inspectorDisclosures(host)){
+    const open=saved?.disclosures.get(key);
+    if(open!==undefined&&open!==detail.open)detail.open=open;
+  }
+  // Preserve focus through an in-place refresh. Workspace commands keep keyboard
+  // focus on their trigger, while a programmatic return can restore an editor field.
+  if(liveFocus&&before?.context.key===context.key)restoreInspectorFocus(host,liveFocus);
+  else if(changingView&&document.activeElement===document.body&&saved?.key===context.key)restoreInspectorFocus(host,saved.focus);
+  host.scrollTop=saved?.key===context.key?saved.scroll:0;
+}
+
+function mountInspector(host,html,context,bind,name,saved){
   const template=document.createElement('template');
   template.innerHTML=html;
   const content=document.createDocumentFragment();
-  const audioProject=workspacePreset==='Audio'&&insTab==='project';
-  const colorClip=workspacePreset==='Color'&&insTab==='clip';
-  const priority=audioProject?['TRACK MASTERING','FINAL MIX']:colorClip?['COLOR GRADE']:[];
   const groups=[];
   let group;
   for(const node of [...template.content.childNodes]){
@@ -27,25 +129,35 @@ function groupInspector(html){
       group.className='inspector-group';
       group.dataset.section=key;
       const summary=document.createElement('summary');
-      summary.textContent=key.toLowerCase();
+      summary.textContent=node.dataset.title||key[0]+key.slice(1).toLowerCase();
       group.append(summary);
-      const initiallyOpen=key==='TIMING'||key==='SEQUENCE'||key==='TRACK MASTERING'||key==='FINAL MIX'||
-        (workspacePreset==='Audio'&&key==='AUDIO MIX')||priority.includes(key);
-      group.open=workspaceGroups.get(key)??initiallyOpen;
-      const details=group;
-      details.addEventListener('toggle',()=>{if(details.isConnected)workspaceGroups.set(key,details.open);});
       groups.push(group);
     }else (group||content).append(node);
   }
-  if(priority.length){
-    const rank=section=>{
-      const index=priority.indexOf(section.dataset.section);
-      return index<0?priority.length:index;
-    };
-    groups.sort((a,b)=>rank(a)-rank(b));
+  orderInspectorGroups(content,groups,saved?.sections);
+  host.replaceChildren(content);
+  bind();
+  const baseline=new Map();
+  const cached=inspectorDrafts.get(context.tab);
+  const draft=cached?.key===context.key?cached:null;
+  if(cached&&!draft)inspectorDrafts.delete(context.tab);
+  const sameCurve=draft?.clip===context.clip&&draft?.animation===context.animation;
+  for(const [key,field] of inspectorFields(host)){
+    const original=inspectorFieldValue(field),entry=draft?.fields.get(key);
+    baseline.set(key,original);
+    if((!key.startsWith('curve')||sameCurve)&&entry?.original===original&&!field.disabled&&!field.readOnly){
+      if(field.type==='checkbox')field.checked=entry.value;
+      else field.value=entry.value;
+    }
   }
-  content.append(...groups);
-  $('inspectorContent').replaceChildren(content);
+  const aspect=$('sequenceAspect');
+  if(aspect)$('sequenceCustom').hidden=aspect.value!=='custom';
+  const curveMode=$('curveMode');
+  if(curveMode){
+    $('curveHandlesRow').hidden=curveMode.value!=='bezier';
+    $('keySet').textContent=$('curveKeyList').value===''?'Add key':'Update key';
+  }
+  renderedInspector={name,context,html,baseline,groups};
 }
 
 function setupWorkspace(saved, shortcutOverrides) {
@@ -61,7 +173,7 @@ function setupWorkspace(saved, shortcutOverrides) {
   const quick=(host,id,label)=>{
     const b=title('button',label);b.type='button';b.id=id;b.className='menu-trigger';host.append(b);return b;
   };
-  const add=quick(document.querySelector('.timeline-tools'),'quickTrack','+ Track');
+  const add=quick(document.querySelector('.timeline-track-tools'),'quickTrack','+ Track');
   const monitor=quick(document.querySelector('.monitor-controls'),'monitorSettings','');
   monitor.innerHTML=svg('settings')+'<span>Options</span>';
   monitor.querySelector('svg').setAttribute('aria-hidden','true');
@@ -102,23 +214,21 @@ function setupWorkspace(saved, shortcutOverrides) {
     grid.classList.toggle('media-closed',!prefs.media);grid.classList.toggle('inspector-closed',!prefs.inspector);
     grid.style.setProperty('--library-width',prefs.libraryWidth?prefs.libraryWidth+'px':'');
     grid.style.setProperty('--inspector-width',prefs.inspectorWidth?prefs.inspectorWidth+'px':'');
-    $('timelinePane').style.setProperty('--timeline-height',prefs.timelineHeight?prefs.timelineHeight+'px':prefs.preset==='Audio'?'46vh':'36vh');
+    $('timelinePane').style.setProperty('--timeline-height',prefs.timelineHeight?prefs.timelineHeight+'px':prefs.preset==='Audio'?'46vh':'var(--default-timeline-height)');
     nativeState.geometryDirty=true;sizeMonitor();
   }
+  const workspaceTabs=new Map([['Color','clip'],['Audio','project']]);
   function choose(name){
-    Object.assign(prefs,{preset:name,media:name==='Edit',inspector:name!=='Export'});delete prefs.timelineHeight;
+    rememberInspectorView();
+    workspaceTabs.set(workspacePreset,insTab);
+    Object.assign(prefs,{preset:name,media:name==='Edit',inspector:name!=='Export'});
     applyLayout();persist();
-    if(name==='Audio'){
-      for(const key of ['TRACK MASTERING','FINAL MIX'])workspaceGroups.delete(key);
-      document.querySelector('[data-tab="project"]').click();
-      document.querySelector('.audio-row')?.scrollIntoView({block:'nearest'});
-      $('inspectorContent').scrollTop=0;
-    }else if(name==='Color'){
-      workspaceGroups.delete('COLOR GRADE');
-      document.querySelector('[data-tab="clip"]').click();
-      $('inspectorContent').scrollTop=0;
-    }else if(state)renderInspector();
     if(name==='Export')$('exportBtn').click();
+    else if(state){
+      insTab=workspaceTabs.get(name)||'clip';
+      syncInspectorTabs();
+      renderInspector();
+    }
   }
   preset.onchange=()=>choose(preset.value);
   for(const [index,button] of workspaceButtons.entries()){
@@ -135,6 +245,7 @@ function setupWorkspace(saved, shortcutOverrides) {
   function resetLayout(){
     delete prefs.libraryWidth;
     delete prefs.inspectorWidth;
+    delete prefs.timelineHeight;
     choose('Edit');
   }
   function inspect(section){
@@ -142,7 +253,10 @@ function setupWorkspace(saved, shortcutOverrides) {
     document.querySelector('[data-tab="clip"]').click();
     const groups=[...document.querySelectorAll('.inspector-group')];
     const target=groups.find(n=>n.dataset.section===section.toUpperCase());
-    if(section==='timing'&&sel()?.clip.textLayout)$('graphicFirst')?.focus();
+    if(section==='timing'&&sel()?.clip.textLayout){
+      const field=$('graphicFirst');
+      if(field){field.closest('.inspector-group').open=true;field.focus();}
+    }
     else if(target){target.open=true;target.firstChild.focus();}
     else document.querySelector('[data-tab="clip"]').focus();
   }
@@ -164,7 +278,7 @@ function setupWorkspace(saved, shortcutOverrides) {
     action('addCaption','Add caption at playhead',()=>void addCaption(),addCaptionReason)];
   const menus={
     File:[desk('new','New project…'),desk('open','Open project…'),action('save','Save project',()=>flushSave()),desk('save-as','Save as…'),
-      click('projectMenu','Project switcher…',desktop),click('linkBtn','Link media…'),click('dropBtn','Copy media into project…'),click('exportBtn','Export…')],
+      click('projectMenu','Project switcher…',desktop),click('linkBtn','Import media…'),click('dropBtn','Import a copy…'),click('exportBtn','Export…')],
     Edit:[click('undoBtn','Undo',()=>undoStack.length?'':'No edits to undo'),click('redoBtn','Redo',()=>redoStack.length?'':'No edits to redo'),
       click('splitBtn','Split at playhead',editable),native('duplicateBtn','Duplicate clips',editable),
       action('copyClips','Copy clips',()=>copyTimelineClips(),()=>clipboardReason('copy')),
@@ -328,4 +442,9 @@ function setupWorkspace(saved, shortcutOverrides) {
   library.addEventListener('pointerup',remember);
   library.addEventListener('keyup',e=>{if(['Home','End','ArrowLeft','ArrowRight'].includes(e.key))remember();});
   applyLayout();
+  if(workspaceTabs.has(workspacePreset)){
+    insTab=workspaceTabs.get(workspacePreset);
+    syncInspectorTabs();
+    renderInspector();
+  }
 }
