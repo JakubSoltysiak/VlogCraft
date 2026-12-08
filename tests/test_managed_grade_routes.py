@@ -91,6 +91,11 @@ class ManagedCurveRoutes(unittest.TestCase):
         def key():
             return preview_dependencies.project(self.state,0,1,128)[0]
         active = key()
+        later = {**deepcopy(self.clip), 'id':'after-range', 'position':2}
+        self.state['tracks'][1]['clips'].append(later)
+        later['managedGrade']['luminanceCurveNits'][0] = 45
+        self.assertEqual(active, key(), 'editing another range should reuse this preview')
+        self.state['tracks'][1]['clips'].pop()
         self.clip['managedGrade']['luminanceCurveNits'][0] += .000001
         self.assertNotEqual(active,key())
         self.clip['managedGrade']['enabled'] = False
