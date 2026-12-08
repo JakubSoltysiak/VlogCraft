@@ -40,9 +40,19 @@ The browser stylesheet specifies resolved sRGB fallbacks and equivalent OKLCH co
 | Viewport sizing | The Windows WebView has a stable client area. Flex/grid, container queries and the measured preview rectangle size the editor. Browser emulation is identified separately from physical window measurements. |
 | Asset compositing | The transparent approved mark composites normally. Multiply would lose its color against black. Media uses normal compositing except for explicitly authored project effects. |
 
+## Control hierarchy and task density
+
+Import media is the primary action in a new Library. In the Windows editor it links originals by path. Import a copy uses the project’s media folder. When the Library contains media, search, type and view controls appear. Removed items and selection actions stay beside the items they affect. A filtered Library offers a way to clear its filters. Export keeps its place in the command bar and gains its light fill when the sequence contains work.
+
+A primary action uses soft white against black. Secondary buttons use a dark neutral fill and a subtle edge. Icon actions sit on the panel surface at rest. An active toggle carries an indicator as well as color. Editable fields have a distinct dark well and a stronger boundary. Use the same disabled treatment across all button variants and keep native disabled attributes intact. Light primary buttons use opposing inset rails so keyboard focus remains visible inside clipped toolbars and dialog footers. Forced colors delegates the ring and disabled text to Windows.
+
+Group Inspector fields by what the editor can change together. Keep canvas and frame rate together, use tabular numbers for units and readouts, and put storage in its own disclosure. Retain the selected shot, drafts, scroll position and section disclosures across workspace switches. Reuse mounted controls when the selected entity and rendered data are identical. Invalidate retained draft values when the project, clip or underlying saved value changes.
+
+Timeline commands are grouped by edit, snap/insert, track and zoom. The initial density uses 56 CSS pixels per track. Explicit saved heights take precedence. At constrained heights the timeline and panels remain resizable and scrollable. A waveform appears when the cache for that media version is ready. A completed cache can update its visible strips without rebuilding the timeline. Analysis overlays use two opposing strokes where they cross arbitrary picture content. Keep those strokes outside the authored image.
+
 ## Ownership and extension
 
-`web/style.css` owns semantic tokens, shared fields, dialogs, grading and workflow surfaces. `web/workspace.css` owns editor layout, timeline, transport and contextual panels. `web/project_switcher.css` and `web/markers.css` share those tokens. Use the existing command handler when placing an action in a menu or workspace. Keep application decisions keyboard-operable. For destructive, remote or project-mutating actions, preserve the explicit choice and await its result before acting.
+`web/style.css` owns semantic tokens, shared fields, grading and dialogs. `web/workspace.css` owns the command bar, workspace navigation, Library, timeline and transport. `web/inspector.css` aligns property rows, readouts, animation fields and mastering controls. Project switching and markers share the same tokens. Reuse the existing command handler when placing an action in a menu or workspace. Unavailable menu items can retain keyboard focus to explain the reason. Keep their pointer feedback quiet and their command guards active. Preserve the explicit choice before applying remote, destructive or project-mutating actions.
 
 The media pipeline owns preview and export pixels, color interpretation, wheels, scopes, user-defined track colors and text styling. Keep theme filters, opacity changes and blends away from media-bearing ancestors. A missing or unsupported route must retain its original admission check and explanation.
 

@@ -1,13 +1,17 @@
 """Link a real fragmented MP4 across the 4 GiB offset boundary in the installed WebView."""
 import argparse
+import ctypes
+from ctypes import wintypes
 import hashlib
 import json
 import os
 from pathlib import Path
 import struct
 import subprocess
+import threading
+import time
 
-
+from windows_installer_welcome import controls, windows
 from test_studio import mark_sparse
 from windows_workspace import session
 
@@ -46,6 +50,32 @@ def sparse_camera(folder):
     return seed,path
 
 
+def observe_drop_close(process, receipt):
+    """Answer only the owned editor's explicit stop-active-jobs question."""
+    user=ctypes.WinDLL('user32',use_last_error=True)
+    user.GetDlgCtrlID.argtypes=[wintypes.HWND]
+    user.PostMessageW.argtypes=[wintypes.HWND,wintypes.UINT,wintypes.WPARAM,wintypes.LPARAM]
+    deadline=time.monotonic()+18
+    while process.poll() is None and time.monotonic()<deadline:
+        for hwnd in windows(process.pid,include_owned_dialogs=True):
+            title=ctypes.create_unicode_buffer(256)
+            user.GetWindowTextW(wintypes.HWND(hwnd),title,256)
+            if title.value in ('Save failed','Close project'):
+                receipt['unexpected_save_question']=True
+                return
+            if title.value!='Background work':
+                continue
+            children=controls(wintypes.HWND(hwnd))
+            if not any(text=='Stop active jobs and close this project?' for _,_,text in children):
+                continue
+            ok=next((handle for handle,kind,_ in children
+                     if kind=='Button' and user.GetDlgCtrlID(wintypes.HWND(handle))==1),None)
+            if ok:
+                receipt['confirmed_stop_active_jobs']=bool(user.PostMessageW(wintypes.HWND(ok),0x00F5,0,0))
+                return
+        time.sleep(.05)
+
+
 def run(exe,folder):
     folder=folder.resolve()
     folder.mkdir(parents=True,exist_ok=False)
@@ -62,7 +92,8 @@ def run(exe,folder):
     comparison=frame(seed)
     assert len(comparison)==320*180*3 and frame(asset)==comparison
     project=folder/'Window and drop study.vlogcraft'
-    with session(exe,folder/'session',project_path=project,offline=True) as (page,_,__,errors):
+    receipt={'confirmed_stop_active_jobs':False,'unexpected_save_question':False}
+    with session(exe,folder/'session',project_path=project,offline=True) as (page,process,_,errors):
         dev=page.context.new_cdp_session(page)
         drop=dict(items=[],files=[str(asset)],dragOperationsMask=1)
         for event in ('dragEnter','dragOver','drop'):
@@ -77,9 +108,18 @@ def run(exe,folder):
           return v?.readyState>=2 && !v.seeking && new URL(v.currentSrc).searchParams.get('proxy')==='0'
             && Math.abs(v.currentTime-1.75)<.05}""",timeout=30000)
         assert not errors,errors
+        jobs=page.evaluate("request('jobs')")
+        receipt['active_at_last_seek']=sorted(k for k,v in jobs.items()
+            if isinstance(v,dict) and v.get('status')=='rendering')
+        (folder/'import-and-seek.json').write_text(json.dumps({'bytes':asset.stat().st_size,
+            'source_sha256':original,'late_picture_matches':True,'close':receipt}),encoding='utf8')
+        observer=threading.Thread(target=observe_drop_close,args=(process,receipt),daemon=True)
+        observer.start()
+    observer.join(2)
+    assert not observer.is_alive() and not receipt['unexpected_save_question'],receipt
     assert digest(asset)==original
     report=dict(file_bytes=asset.stat().st_size,last_video_packet_offset=int(last['pos']),pictures=120,
-                late_picture_matches=True,source_sha256=original,no_copy=True)
+                late_picture_matches=True,source_sha256=original,no_copy=True,close=receipt)
     (folder/'results.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 
 

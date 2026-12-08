@@ -2,6 +2,10 @@
 
 Draft [PR #33](https://github.com/JakubSoltysiak/VlogCraft/pull/33) is stacked on PR #32 at `aa70e2ea14e183b5006cdd950b41e048aab8e358`. PR #26 remains the daily installation. This page records the UI branch's installed evidence. The [design system](UI_DESIGN_SYSTEM.md) describes the palette, component ownership and ten craftsmanship rules.
 
+## Second design pass
+
+The subsequent refinement compares against this installed application at `384eeb2`. It reorganizes control emphasis, the Library, Inspector and timeline, corrects the actual painted focus and tracking indicators, and measures three fresh build pairs. The original published installer screenshot was a uniform gray frame. The replacement at the original gallery path is a fresh capture from the same starting MSI. The refinement report records the failed evidence and both installer identities. [Second-pass qualification](UI_REFINEMENT.md)
+
 ## What moved
 
 The command bar keeps project switching and Export available beside the existing menus. A separate row selects Edit, Color, Audio and Export. The Program Monitor retains its aspect ratio between the resizable Library and Inspector. The timeline groups snapping, insertion and track actions. Follow and zoom stay with the timeline. Color brings the selected shot's grade to the top of the Inspector. Audio opens track mastering and the final mix. Switching workspaces preserves the project, edit history and selected clips.

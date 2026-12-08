@@ -1,0 +1,6919 @@
+{
+  "candidate": {
+    "source": "d139334f5bd43749aad83e90ade25785d5bd2058",
+    "msi": "d49cc4711969c49d081494f94a782dceaeb17da8883ab35b65426fa728af1973",
+    "exe": "7b78709a48a33280e41144420af3e929ddef8c5a80e243bc143b535bf91ba02e",
+    "ffmpeg": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0"
+  },
+  "baseline": {
+    "source": "384eeb2c9113f273a5f1b7a2914e957576ab06c4",
+    "msi": "72ec043f0702d3f48ce2670d0015da7296c28c4a39916a4d27e87f5e63becb66",
+    "exe": "370dedd71fc0b75cc127722e2dc30f38a8766640e51f45e0ff7c153fdbdd1785"
+  },
+  "order": [
+    "pair1-before",
+    "pair1-after",
+    "pair2-after",
+    "pair2-before",
+    "pair3-before",
+    "pair3-after"
+  ],
+  "role_values": [
+    "process_count",
+    "working_set_bytes",
+    "private_bytes"
+  ],
+  "present_ms": "WebView elapsed to second animation frame; physical scanout unmeasured",
+  "controls": "Separate zero-visible-Inspector diagnostic; all layout and mount code runs.",
+  "arms": {
+    "pair1-before": {
+      "viewport": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "runtime": "Edg/158.0.4370.61",
+      "launch_seconds": 5.808,
+      "visible_controls": 4,
+      "thumbnail": {
+        "hasImage": true,
+        "width": 279,
+        "height": 54,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "thumbnail_responses": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "snapshots": {
+        "cold": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              132403200,
+              867012608
+            ],
+            "msedgewebview2.exe": [
+              1,
+              108732416,
+              33452032
+            ],
+            "crashpad-handler": [
+              1,
+              10805248,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              493113344,
+              480739328
+            ],
+            "utility": [
+              2,
+              64684032,
+              23748608
+            ],
+            "renderer": [
+              1,
+              83722240,
+              37171200
+            ]
+          },
+          "js_heap_used": 2628876,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 4,
+            "nodes": 2182,
+            "jsEventListeners": 209
+          }
+        },
+        "post_import": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134770688,
+              869388288
+            ],
+            "msedgewebview2.exe": [
+              1,
+              121749504,
+              41000960
+            ],
+            "crashpad-handler": [
+              1,
+              10801152,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              652664832,
+              648450048
+            ],
+            "utility": [
+              2,
+              64925696,
+              23769088
+            ],
+            "renderer": [
+              1,
+              115564544,
+              63451136
+            ]
+          },
+          "js_heap_used": 3493092,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 4,
+            "nodes": 10873,
+            "jsEventListeners": 1388
+          }
+        },
+        "first_color": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134815744,
+              869400576
+            ],
+            "msedgewebview2.exe": [
+              1,
+              121782272,
+              41029632
+            ],
+            "crashpad-handler": [
+              1,
+              10801152,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              674672640,
+              703942656
+            ],
+            "utility": [
+              2,
+              64925696,
+              23769088
+            ],
+            "renderer": [
+              1,
+              118075392,
+              65347584
+            ]
+          },
+          "js_heap_used": 3584732,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 4,
+            "nodes": 11534,
+            "jsEventListeners": 1477
+          }
+        },
+        "first_audio": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134832128,
+              869400576
+            ],
+            "msedgewebview2.exe": [
+              1,
+              122032128,
+              41152512
+            ],
+            "crashpad-handler": [
+              1,
+              10801152,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              713977856,
+              739459072
+            ],
+            "utility": [
+              2,
+              64925696,
+              23769088
+            ],
+            "renderer": [
+              1,
+              119496704,
+              66625536
+            ]
+          },
+          "js_heap_used": 3662832,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 4,
+            "nodes": 12019,
+            "jsEventListeners": 1507
+          }
+        },
+        "first_edit": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134848512,
+              869466112
+            ],
+            "msedgewebview2.exe": [
+              1,
+              122650624,
+              41758720
+            ],
+            "crashpad-handler": [
+              1,
+              10801152,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              790892544,
+              794841088
+            ],
+            "utility": [
+              2,
+              64925696,
+              23769088
+            ],
+            "renderer": [
+              1,
+              120950784,
+              67776512
+            ]
+          },
+          "js_heap_used": 3682600,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 4,
+            "nodes": 12256,
+            "jsEventListeners": 1513
+          }
+        },
+        "cycles_2": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134905856,
+              869474304
+            ],
+            "msedgewebview2.exe": [
+              1,
+              122925056,
+              42029056
+            ],
+            "crashpad-handler": [
+              1,
+              10801152,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              803500032,
+              795136000
+            ],
+            "utility": [
+              2,
+              64974848,
+              23773184
+            ],
+            "renderer": [
+              1,
+              124559360,
+              71446528
+            ]
+          },
+          "js_heap_used": 3790404,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 4,
+            "nodes": 13641,
+            "jsEventListeners": 1638
+          }
+        },
+        "cycles_6": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135262208,
+              869896192
+            ],
+            "msedgewebview2.exe": [
+              1,
+              123432960,
+              42536960
+            ],
+            "crashpad-handler": [
+              1,
+              10801152,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              804065280,
+              795283456
+            ],
+            "utility": [
+              2,
+              65019904,
+              23814144
+            ],
+            "renderer": [
+              1,
+              139718656,
+              86941696
+            ]
+          },
+          "js_heap_used": 4191000,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 19181,
+            "jsEventListeners": 2138
+          }
+        },
+        "cycles_12": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135606272,
+              870240256
+            ],
+            "msedgewebview2.exe": [
+              1,
+              122966016,
+              42037248
+            ],
+            "crashpad-handler": [
+              1,
+              10801152,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              803205120,
+              793759744
+            ],
+            "utility": [
+              2,
+              65015808,
+              23810048
+            ],
+            "renderer": [
+              1,
+              162529280,
+              109133824
+            ]
+          },
+          "js_heap_used": 4730392,
+          "js_heap_total": 6623232,
+          "dom": {
+            "documents": 4,
+            "nodes": 27491,
+            "jsEventListeners": 2888
+          }
+        },
+        "idle_3s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135667712,
+              870244352
+            ],
+            "msedgewebview2.exe": [
+              1,
+              123101184,
+              42172416
+            ],
+            "crashpad-handler": [
+              1,
+              10801152,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              770633728,
+              750043136
+            ],
+            "utility": [
+              2,
+              65019904,
+              23810048
+            ],
+            "renderer": [
+              1,
+              162480128,
+              109252608
+            ]
+          },
+          "js_heap_used": 4738144,
+          "js_heap_total": 6623232,
+          "dom": {
+            "documents": 4,
+            "nodes": 27493,
+            "jsEventListeners": 2888
+          }
+        },
+        "idle_60s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              136736768,
+              871198720
+            ],
+            "msedgewebview2.exe": [
+              1,
+              126758912,
+              40333312
+            ],
+            "crashpad-handler": [
+              1,
+              13692928,
+              3383296
+            ],
+            "gpu-process": [
+              1,
+              220327936,
+              192790528
+            ],
+            "utility": [
+              2,
+              64569344,
+              22573056
+            ],
+            "renderer": [
+              1,
+              126947328,
+              71380992
+            ]
+          },
+          "js_heap_used": 2758256,
+          "js_heap_total": 3477504,
+          "dom": {
+            "documents": 2,
+            "nodes": 2745,
+            "jsEventListeners": 248
+          }
+        }
+      },
+      "summary_mib": {
+        "cold": {
+          "private": 1378.01,
+          "rss": 852.07,
+          "gpu": 458.47,
+          "renderer": 35.45,
+          "heap": 2.51,
+          "documents": 4,
+          "nodes": 2182,
+          "jsEventListeners": 209
+        },
+        "post_import": {
+          "private": 1572.5,
+          "rss": 1049.5,
+          "gpu": 618.41,
+          "renderer": 60.51,
+          "heap": 3.33,
+          "documents": 4,
+          "nodes": 10873,
+          "jsEventListeners": 1388
+        },
+        "first_color": {
+          "private": 1627.27,
+          "rss": 1072.95,
+          "gpu": 671.33,
+          "renderer": 62.32,
+          "heap": 3.42,
+          "documents": 4,
+          "nodes": 11534,
+          "jsEventListeners": 1477
+        },
+        "first_audio": {
+          "private": 1662.48,
+          "rss": 1112.05,
+          "gpu": 705.2,
+          "renderer": 63.54,
+          "heap": 3.49,
+          "documents": 4,
+          "nodes": 12019,
+          "jsEventListeners": 1507
+        },
+        "first_edit": {
+          "private": 1717.03,
+          "rss": 1187.39,
+          "gpu": 758.02,
+          "renderer": 64.64,
+          "heap": 3.51,
+          "documents": 4,
+          "nodes": 12256,
+          "jsEventListeners": 1513
+        },
+        "cycles_2": {
+          "private": 1721.08,
+          "rss": 1203.22,
+          "gpu": 758.3,
+          "renderer": 68.14,
+          "heap": 3.61,
+          "documents": 4,
+          "nodes": 13641,
+          "jsEventListeners": 1638
+        },
+        "cycles_6": {
+          "private": 1736.93,
+          "rss": 1219.08,
+          "gpu": 758.44,
+          "renderer": 82.91,
+          "heap": 4.0,
+          "documents": 4,
+          "nodes": 19181,
+          "jsEventListeners": 2138
+        },
+        "cycles_12": {
+          "private": 1756.48,
+          "rss": 1239.89,
+          "gpu": 756.99,
+          "renderer": 104.08,
+          "heap": 4.51,
+          "documents": 4,
+          "nodes": 27491,
+          "jsEventListeners": 2888
+        },
+        "idle_3s": {
+          "private": 1715.04,
+          "rss": 1208.98,
+          "gpu": 715.3,
+          "renderer": 104.19,
+          "heap": 4.52,
+          "documents": 4,
+          "nodes": 27493,
+          "jsEventListeners": 2888
+        },
+        "idle_60s": {
+          "private": 1145.99,
+          "rss": 657.11,
+          "gpu": 183.86,
+          "renderer": 68.07,
+          "heap": 2.63,
+          "documents": 2,
+          "nodes": 2745,
+          "jsEventListeners": 248
+        }
+      },
+      "switches": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 11.100000023841858,
+          "present_ms": 23.600000023841858,
+          "nodes": 1076
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 13.399999976158142,
+          "present_ms": 27,
+          "nodes": 1019
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 8.5,
+          "present_ms": 27.699999928474426,
+          "nodes": 945
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 9.5,
+          "present_ms": 24,
+          "nodes": 1076
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 7,
+          "present_ms": 20.200000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 8.099999904632568,
+          "present_ms": 19.399999976158142,
+          "nodes": 945
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 8.700000047683716,
+          "present_ms": 21.90000009536743,
+          "nodes": 1076
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 7.299999952316284,
+          "present_ms": 18,
+          "nodes": 1019
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 19,
+          "nodes": 945
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 12.299999952316284,
+          "present_ms": 28.59999990463257,
+          "nodes": 1076
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 8.200000047683716,
+          "present_ms": 19.800000071525574,
+          "nodes": 1019
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 22.800000071525574,
+          "nodes": 945
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 10.299999952316284,
+          "present_ms": 29.100000023841858,
+          "nodes": 1076
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 10.700000047683716,
+          "present_ms": 27.800000071525574,
+          "nodes": 1019
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 10.300000071525574,
+          "present_ms": 28.100000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 11.700000047683716,
+          "present_ms": 29.300000071525574,
+          "nodes": 1076
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 10.5,
+          "present_ms": 26.100000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 14.600000023841858,
+          "present_ms": 30.799999952316284,
+          "nodes": 945
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 13.199999928474426,
+          "present_ms": 34.299999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 15.600000023841858,
+          "present_ms": 40.5,
+          "nodes": 1019
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 13.900000095367432,
+          "present_ms": 29.800000071525574,
+          "nodes": 945
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 13.300000071525574,
+          "present_ms": 34.90000009536743,
+          "nodes": 1076
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 12.100000023841858,
+          "present_ms": 25.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 10,
+          "present_ms": 19.800000071525574,
+          "nodes": 945
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 21.199999928474426,
+          "present_ms": 35.699999928474426,
+          "nodes": 1076
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 10.399999976158142,
+          "present_ms": 25.100000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 12.800000071525574,
+          "present_ms": 25.100000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 16.40000009536743,
+          "present_ms": 35,
+          "nodes": 1076
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 12.700000047683716,
+          "present_ms": 37.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 24.399999976158142,
+          "present_ms": 45.39999997615814,
+          "nodes": 945
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 13.899999976158142,
+          "present_ms": 34,
+          "nodes": 1076
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 12.199999928474426,
+          "present_ms": 30.199999928474426,
+          "nodes": 1019
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 10.600000023841858,
+          "present_ms": 25.399999976158142,
+          "nodes": 945
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 11.700000047683716,
+          "present_ms": 27.100000023841858,
+          "nodes": 1076
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 8.700000047683716,
+          "present_ms": 19,
+          "nodes": 1019
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 7.599999904632568,
+          "present_ms": 21.5,
+          "nodes": 945
+        }
+      ],
+      "timing_ms": {
+        "sync_ms": {
+          "median": 10.9,
+          "maximum": 24.4
+        },
+        "present_ms": {
+          "median": 27.05,
+          "maximum": 45.4
+        }
+      }
+    },
+    "pair1-after": {
+      "viewport": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "runtime": "Edg/158.0.4370.61",
+      "launch_seconds": 2.939,
+      "visible_controls": 36,
+      "thumbnail": {
+        "hasImage": true,
+        "width": 279,
+        "height": 45,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "thumbnail_responses": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "snapshots": {
+        "cold": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              132145152,
+              866811904
+            ],
+            "msedgewebview2.exe": [
+              1,
+              106217472,
+              31997952
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              486912000,
+              478281728
+            ],
+            "utility": [
+              2,
+              62431232,
+              22126592
+            ],
+            "renderer": [
+              1,
+              82968576,
+              36761600
+            ]
+          },
+          "js_heap_used": 2643356,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 4,
+            "nodes": 2244,
+            "jsEventListeners": 208
+          }
+        },
+        "post_import": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134492160,
+              869203968
+            ],
+            "msedgewebview2.exe": [
+              1,
+              117948416,
+              36970496
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              591495168,
+              589504512
+            ],
+            "utility": [
+              2,
+              62652416,
+              22147072
+            ],
+            "renderer": [
+              1,
+              114880512,
+              62844928
+            ]
+          },
+          "js_heap_used": 3583608,
+          "js_heap_total": 5836800,
+          "dom": {
+            "documents": 4,
+            "nodes": 9733,
+            "jsEventListeners": 1013
+          }
+        },
+        "first_color": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134516736,
+              869277696
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118427648,
+              37392384
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              597102592,
+              593870848
+            ],
+            "utility": [
+              2,
+              62652416,
+              22147072
+            ],
+            "renderer": [
+              1,
+              116830208,
+              64409600
+            ]
+          },
+          "js_heap_used": 3689208,
+          "js_heap_total": 5836800,
+          "dom": {
+            "documents": 4,
+            "nodes": 9755,
+            "jsEventListeners": 1013
+          }
+        },
+        "first_audio": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134533120,
+              869277696
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118824960,
+              37699584
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              626253824,
+              620183552
+            ],
+            "utility": [
+              2,
+              62652416,
+              22147072
+            ],
+            "renderer": [
+              1,
+              118673408,
+              65855488
+            ]
+          },
+          "js_heap_used": 3794640,
+          "js_heap_total": 5836800,
+          "dom": {
+            "documents": 4,
+            "nodes": 10289,
+            "jsEventListeners": 1040
+          }
+        },
+        "first_edit": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134549504,
+              869277696
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119246848,
+              38113280
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              732971008,
+              715948032
+            ],
+            "utility": [
+              2,
+              62652416,
+              22147072
+            ],
+            "renderer": [
+              1,
+              120659968,
+              68280320
+            ]
+          },
+          "js_heap_used": 3843612,
+          "js_heap_total": 5836800,
+          "dom": {
+            "documents": 4,
+            "nodes": 10945,
+            "jsEventListeners": 1101
+          }
+        },
+        "cycles_2": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134602752,
+              869347328
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119361536,
+              38227968
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              741171200,
+              723980288
+            ],
+            "utility": [
+              2,
+              62652416,
+              22147072
+            ],
+            "renderer": [
+              1,
+              125120512,
+              72192000
+            ]
+          },
+          "js_heap_used": 4010816,
+          "js_heap_total": 5836800,
+          "dom": {
+            "documents": 4,
+            "nodes": 12157,
+            "jsEventListeners": 1189
+          }
+        },
+        "cycles_6": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134828032,
+              869564416
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119721984,
+              38588416
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              754241536,
+              736829440
+            ],
+            "utility": [
+              2,
+              62693376,
+              22188032
+            ],
+            "renderer": [
+              1,
+              142782464,
+              89964544
+            ]
+          },
+          "js_heap_used": 4656948,
+          "js_heap_total": 6361088,
+          "dom": {
+            "documents": 4,
+            "nodes": 17005,
+            "jsEventListeners": 1541
+          }
+        },
+        "cycles_12": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135168000,
+              869920768
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120262656,
+              39120896
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              752910336,
+              735236096
+            ],
+            "utility": [
+              2,
+              62693376,
+              22188032
+            ],
+            "renderer": [
+              1,
+              170020864,
+              116371456
+            ]
+          },
+          "js_heap_used": 2742196,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 3195,
+            "jsEventListeners": 302
+          }
+        },
+        "idle_3s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135237632,
+              869990400
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120352768,
+              39182336
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              748761088,
+              729206784
+            ],
+            "utility": [
+              2,
+              62754816,
+              22196224
+            ],
+            "renderer": [
+              1,
+              169893888,
+              116338688
+            ]
+          },
+          "js_heap_used": 2755184,
+          "js_heap_total": 5312512,
+          "dom": {
+            "documents": 2,
+            "nodes": 3195,
+            "jsEventListeners": 302
+          }
+        },
+        "idle_60s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              136413184,
+              871215104
+            ],
+            "msedgewebview2.exe": [
+              1,
+              124600320,
+              38957056
+            ],
+            "crashpad-handler": [
+              1,
+              13672448,
+              3399680
+            ],
+            "gpu-process": [
+              1,
+              177864704,
+              152645632
+            ],
+            "utility": [
+              2,
+              62451712,
+              21069824
+            ],
+            "renderer": [
+              1,
+              131006464,
+              75354112
+            ]
+          },
+          "js_heap_used": 2836436,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 2,
+            "nodes": 3195,
+            "jsEventListeners": 302
+          }
+        }
+      },
+      "summary_mib": {
+        "cold": {
+          "private": 1372.16,
+          "rss": 840.62,
+          "gpu": 456.12,
+          "renderer": 35.06,
+          "heap": 2.52,
+          "documents": 4,
+          "nodes": 2244,
+          "jsEventListeners": 208
+        },
+        "post_import": {
+          "private": 1510.14,
+          "rss": 984.42,
+          "gpu": 562.2,
+          "renderer": 59.93,
+          "heap": 3.42,
+          "documents": 4,
+          "nodes": 9733,
+          "jsEventListeners": 1013
+        },
+        "first_color": {
+          "private": 1516.27,
+          "rss": 992.11,
+          "gpu": 566.36,
+          "renderer": 61.43,
+          "heap": 3.52,
+          "documents": 4,
+          "nodes": 9755,
+          "jsEventListeners": 1013
+        },
+        "first_audio": {
+          "private": 1543.04,
+          "rss": 1022.06,
+          "gpu": 591.45,
+          "renderer": 62.8,
+          "heap": 3.62,
+          "documents": 4,
+          "nodes": 10289,
+          "jsEventListeners": 1040
+        },
+        "first_edit": {
+          "private": 1637.07,
+          "rss": 1126.15,
+          "gpu": 682.78,
+          "renderer": 65.12,
+          "heap": 3.67,
+          "documents": 4,
+          "nodes": 10945,
+          "jsEventListeners": 1101
+        },
+        "cycles_2": {
+          "private": 1648.64,
+          "rss": 1138.38,
+          "gpu": 690.44,
+          "renderer": 68.85,
+          "heap": 3.83,
+          "documents": 4,
+          "nodes": 12157,
+          "jsEventListeners": 1189
+        },
+        "cycles_6": {
+          "private": 1678.43,
+          "rss": 1168.29,
+          "gpu": 702.7,
+          "renderer": 85.8,
+          "heap": 4.44,
+          "documents": 4,
+          "nodes": 17005,
+          "jsEventListeners": 1541
+        },
+        "cycles_12": {
+          "private": 1702.95,
+          "rss": 1193.84,
+          "gpu": 701.18,
+          "renderer": 110.98,
+          "heap": 2.62,
+          "documents": 2,
+          "nodes": 3195,
+          "jsEventListeners": 302
+        },
+        "idle_3s": {
+          "private": 1697.3,
+          "rss": 1189.97,
+          "gpu": 695.43,
+          "renderer": 110.95,
+          "heap": 2.63,
+          "documents": 2,
+          "nodes": 3195,
+          "jsEventListeners": 302
+        },
+        "idle_60s": {
+          "private": 1108.78,
+          "rss": 616.08,
+          "gpu": 145.57,
+          "renderer": 71.86,
+          "heap": 2.71,
+          "documents": 2,
+          "nodes": 3195,
+          "jsEventListeners": 302
+        }
+      },
+      "switches": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 9.299999952316284,
+          "present_ms": 20.600000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 16.100000023841858,
+          "present_ms": 33.700000047683716,
+          "nodes": 1058
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 16.799999952316284,
+          "present_ms": 36.5,
+          "nodes": 1100
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 8.399999976158142,
+          "present_ms": 19.59999990463257,
+          "nodes": 1100
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 8.900000095367432,
+          "present_ms": 23,
+          "nodes": 1058
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 15.199999928474426,
+          "present_ms": 31.399999976158142,
+          "nodes": 1100
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 7.600000023841858,
+          "present_ms": 17.199999928474426,
+          "nodes": 1100
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 8.900000095367432,
+          "present_ms": 20.600000023841858,
+          "nodes": 1058
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 13.599999904632568,
+          "present_ms": 31.09999990463257,
+          "nodes": 1100
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 9.300000071525574,
+          "present_ms": 19.90000009536743,
+          "nodes": 1100
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 10.600000023841858,
+          "present_ms": 25.600000023841858,
+          "nodes": 1058
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 15,
+          "present_ms": 34.39999997615814,
+          "nodes": 1100
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 12.300000071525574,
+          "present_ms": 28.899999976158142,
+          "nodes": 1100
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 13.600000023841858,
+          "present_ms": 31.200000047683716,
+          "nodes": 1058
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 17,
+          "present_ms": 36.700000047683716,
+          "nodes": 1100
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 9.5,
+          "present_ms": 21,
+          "nodes": 1100
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 8.700000047683716,
+          "present_ms": 20.299999952316284,
+          "nodes": 1058
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 13.600000023841858,
+          "present_ms": 28.40000009536743,
+          "nodes": 1100
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 7.700000047683716,
+          "present_ms": 16.600000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 8.699999928474426,
+          "present_ms": 21.199999928474426,
+          "nodes": 1058
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 12.100000023841858,
+          "present_ms": 27.200000047683716,
+          "nodes": 1100
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 18.300000071525574,
+          "nodes": 1100
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 9.899999976158142,
+          "present_ms": 25.100000023841858,
+          "nodes": 1058
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 13.699999928474426,
+          "present_ms": 29.199999928474426,
+          "nodes": 1100
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 8.100000023841858,
+          "present_ms": 18.399999976158142,
+          "nodes": 1100
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 8.800000071525574,
+          "present_ms": 23.600000023841858,
+          "nodes": 1058
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 14.400000095367432,
+          "present_ms": 33,
+          "nodes": 1100
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 8,
+          "present_ms": 19,
+          "nodes": 1100
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 10.199999928474426,
+          "present_ms": 21.899999976158142,
+          "nodes": 1058
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 13.100000023841858,
+          "present_ms": 30.199999928474426,
+          "nodes": 1100
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 9.799999952316284,
+          "present_ms": 23.199999928474426,
+          "nodes": 1100
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 9.799999952316284,
+          "present_ms": 22.399999976158142,
+          "nodes": 1058
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 13.700000047683716,
+          "present_ms": 30.600000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 9.100000023841858,
+          "present_ms": 20.600000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 10.5,
+          "present_ms": 26.299999952316284,
+          "nodes": 1058
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 15.399999976158142,
+          "present_ms": 34,
+          "nodes": 1100
+        }
+      ],
+      "timing_ms": {
+        "sync_ms": {
+          "median": 10.05,
+          "maximum": 17
+        },
+        "present_ms": {
+          "median": 24.35,
+          "maximum": 36.7
+        }
+      }
+    },
+    "pair2-after": {
+      "viewport": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "runtime": "Edg/158.0.4370.61",
+      "launch_seconds": 2.816,
+      "visible_controls": 36,
+      "thumbnail": {
+        "hasImage": true,
+        "width": 279,
+        "height": 45,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "thumbnail_responses": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "snapshots": {
+        "cold": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              132509696,
+              867024896
+            ],
+            "msedgewebview2.exe": [
+              1,
+              106311680,
+              33112064
+            ],
+            "crashpad-handler": [
+              1,
+              10780672,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              212459520,
+              246804480
+            ],
+            "utility": [
+              2,
+              62349312,
+              22052864
+            ],
+            "renderer": [
+              1,
+              82038784,
+              35999744
+            ]
+          },
+          "js_heap_used": 2644456,
+          "js_heap_total": 4263936,
+          "dom": {
+            "documents": 4,
+            "nodes": 2244,
+            "jsEventListeners": 208
+          }
+        },
+        "post_import": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135000064,
+              869564416
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118628352,
+              38789120
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              563286016,
+              551112704
+            ],
+            "utility": [
+              2,
+              62373888,
+              21950464
+            ],
+            "renderer": [
+              1,
+              115359744,
+              64012288
+            ]
+          },
+          "js_heap_used": 3600396,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 9743,
+            "jsEventListeners": 1013
+          }
+        },
+        "first_color": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135020544,
+              869634048
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119029760,
+              39153664
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              566296576,
+              555548672
+            ],
+            "utility": [
+              2,
+              62373888,
+              21950464
+            ],
+            "renderer": [
+              1,
+              117030912,
+              65347584
+            ]
+          },
+          "js_heap_used": 3705872,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 9765,
+            "jsEventListeners": 1013
+          }
+        },
+        "first_audio": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135036928,
+              869634048
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119459840,
+              39473152
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              628240384,
+              666427392
+            ],
+            "utility": [
+              2,
+              62373888,
+              21950464
+            ],
+            "renderer": [
+              1,
+              118804480,
+              66793472
+            ]
+          },
+          "js_heap_used": 3811316,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 10299,
+            "jsEventListeners": 1040
+          }
+        },
+        "first_edit": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135069696,
+              869634048
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119754752,
+              39759872
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              739373056,
+              719060992
+            ],
+            "utility": [
+              2,
+              62373888,
+              21950464
+            ],
+            "renderer": [
+              1,
+              120913920,
+              69083136
+            ]
+          },
+          "js_heap_used": 3864556,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 10955,
+            "jsEventListeners": 1101
+          }
+        },
+        "cycles_2": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135131136,
+              869703680
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119828480,
+              39833600
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              739549184,
+              719179776
+            ],
+            "utility": [
+              2,
+              62373888,
+              21950464
+            ],
+            "renderer": [
+              1,
+              125403136,
+              73306112
+            ]
+          },
+          "js_heap_used": 4031788,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 12167,
+            "jsEventListeners": 1189
+          }
+        },
+        "cycles_6": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135430144,
+              870055936
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120287232,
+              40275968
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              748716032,
+              728104960
+            ],
+            "utility": [
+              2,
+              62423040,
+              21991424
+            ],
+            "renderer": [
+              1,
+              142794752,
+              90165248
+            ]
+          },
+          "js_heap_used": 4678036,
+          "js_heap_total": 6623232,
+          "dom": {
+            "documents": 4,
+            "nodes": 17015,
+            "jsEventListeners": 1541
+          }
+        },
+        "cycles_12": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135778304,
+              870408192
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120877056,
+              40865792
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              747917312,
+              726970368
+            ],
+            "utility": [
+              2,
+              62423040,
+              21991424
+            ],
+            "renderer": [
+              1,
+              169951232,
+              116498432
+            ]
+          },
+          "js_heap_used": 2743256,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 3195,
+            "jsEventListeners": 302
+          }
+        },
+        "idle_3s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135901184,
+              870473728
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119619584,
+              39538688
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2830336
+            ],
+            "gpu-process": [
+              1,
+              743845888,
+              721526784
+            ],
+            "utility": [
+              2,
+              62484480,
+              21999616
+            ],
+            "renderer": [
+              1,
+              169730048,
+              116473856
+            ]
+          },
+          "js_heap_used": 2753600,
+          "js_heap_total": 5312512,
+          "dom": {
+            "documents": 2,
+            "nodes": 3195,
+            "jsEventListeners": 302
+          }
+        },
+        "idle_60s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              137007104,
+              871399424
+            ],
+            "msedgewebview2.exe": [
+              1,
+              124375040,
+              38866944
+            ],
+            "crashpad-handler": [
+              1,
+              13680640,
+              3395584
+            ],
+            "gpu-process": [
+              1,
+              176508928,
+              146948096
+            ],
+            "utility": [
+              2,
+              62267392,
+              20975616
+            ],
+            "renderer": [
+              1,
+              131551232,
+              76382208
+            ]
+          },
+          "js_heap_used": 2841176,
+          "js_heap_total": 3477504,
+          "dom": {
+            "documents": 2,
+            "nodes": 3195,
+            "jsEventListeners": 302
+          }
+        }
+      },
+      "summary_mib": {
+        "cold": {
+          "private": 1151.87,
+          "rss": 578.36,
+          "gpu": 235.37,
+          "renderer": 34.33,
+          "heap": 2.52,
+          "documents": 4,
+          "nodes": 2244,
+          "jsEventListeners": 208
+        },
+        "post_import": {
+          "private": 1476.54,
+          "rss": 958.85,
+          "gpu": 525.58,
+          "renderer": 61.05,
+          "heap": 3.43,
+          "documents": 4,
+          "nodes": 9743,
+          "jsEventListeners": 1013
+        },
+        "first_color": {
+          "private": 1482.45,
+          "rss": 963.71,
+          "gpu": 529.81,
+          "renderer": 62.32,
+          "heap": 3.53,
+          "documents": 4,
+          "nodes": 9765,
+          "jsEventListeners": 1013
+        },
+        "first_audio": {
+          "private": 1589.88,
+          "rss": 1024.91,
+          "gpu": 635.55,
+          "renderer": 63.7,
+          "heap": 3.63,
+          "documents": 4,
+          "nodes": 10299,
+          "jsEventListeners": 1040
+        },
+        "first_edit": {
+          "private": 1642.53,
+          "rss": 1133.21,
+          "gpu": 685.75,
+          "renderer": 65.88,
+          "heap": 3.69,
+          "documents": 4,
+          "nodes": 10955,
+          "jsEventListeners": 1101
+        },
+        "cycles_2": {
+          "private": 1646.81,
+          "rss": 1137.79,
+          "gpu": 685.86,
+          "renderer": 69.91,
+          "heap": 3.85,
+          "documents": 4,
+          "nodes": 12167,
+          "jsEventListeners": 1189
+        },
+        "cycles_6": {
+          "private": 1672.2,
+          "rss": 1163.89,
+          "gpu": 694.38,
+          "renderer": 85.99,
+          "heap": 4.46,
+          "documents": 4,
+          "nodes": 17015,
+          "jsEventListeners": 1541
+        },
+        "cycles_12": {
+          "private": 1697.12,
+          "rss": 1189.92,
+          "gpu": 693.29,
+          "renderer": 111.1,
+          "heap": 2.62,
+          "documents": 2,
+          "nodes": 3195,
+          "jsEventListeners": 302
+        },
+        "idle_3s": {
+          "private": 1690.71,
+          "rss": 1184.8,
+          "gpu": 688.1,
+          "renderer": 111.08,
+          "heap": 2.63,
+          "documents": 2,
+          "nodes": 3195,
+          "jsEventListeners": 302
+        },
+        "idle_60s": {
+          "private": 1104.32,
+          "rss": 615.49,
+          "gpu": 140.14,
+          "renderer": 72.84,
+          "heap": 2.71,
+          "documents": 2,
+          "nodes": 3195,
+          "jsEventListeners": 302
+        }
+      },
+      "switches": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 8.5,
+          "present_ms": 18.200000047683716,
+          "nodes": 1100
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 14.800000071525574,
+          "present_ms": 29.700000047683716,
+          "nodes": 1058
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 12.600000023841858,
+          "present_ms": 27.800000071525574,
+          "nodes": 1100
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 6.599999904632568,
+          "present_ms": 16.799999952316284,
+          "nodes": 1100
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 8.400000095367432,
+          "present_ms": 17.90000009536743,
+          "nodes": 1058
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 12.799999952316284,
+          "present_ms": 29.699999928474426,
+          "nodes": 1100
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 6,
+          "present_ms": 15.400000095367432,
+          "nodes": 1100
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 8,
+          "present_ms": 18.299999952316284,
+          "nodes": 1058
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 12.5,
+          "present_ms": 26.699999928474426,
+          "nodes": 1100
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 19.300000071525574,
+          "nodes": 1100
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 9.799999952316284,
+          "present_ms": 24.5,
+          "nodes": 1058
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 11.5,
+          "present_ms": 25.600000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 7.100000023841858,
+          "present_ms": 16.5,
+          "nodes": 1100
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 8.799999952316284,
+          "present_ms": 21.200000047683716,
+          "nodes": 1058
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 11.5,
+          "present_ms": 25.100000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 8.799999952316284,
+          "present_ms": 18.299999952316284,
+          "nodes": 1100
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 9.5,
+          "present_ms": 23,
+          "nodes": 1058
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 11.5,
+          "present_ms": 27.800000071525574,
+          "nodes": 1100
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 6.400000095367432,
+          "present_ms": 16,
+          "nodes": 1100
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 7.700000047683716,
+          "present_ms": 17.899999976158142,
+          "nodes": 1058
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 11.399999976158142,
+          "present_ms": 26.100000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 7.399999976158142,
+          "present_ms": 16.899999976158142,
+          "nodes": 1100
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 8.800000071525574,
+          "present_ms": 19.800000071525574,
+          "nodes": 1058
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 12.299999952316284,
+          "present_ms": 28.100000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 10.400000095367432,
+          "present_ms": 22,
+          "nodes": 1100
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 10,
+          "present_ms": 24.100000023841858,
+          "nodes": 1058
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 15.600000023841858,
+          "present_ms": 31.40000009536743,
+          "nodes": 1100
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 9.799999952316284,
+          "present_ms": 20.5,
+          "nodes": 1100
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 9.900000095367432,
+          "present_ms": 24.800000071525574,
+          "nodes": 1058
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 14,
+          "present_ms": 31.100000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 8.400000095367432,
+          "present_ms": 20.800000071525574,
+          "nodes": 1100
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 8.100000023841858,
+          "present_ms": 19.600000023841858,
+          "nodes": 1058
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 13.399999976158142,
+          "present_ms": 28.899999976158142,
+          "nodes": 1100
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 9,
+          "present_ms": 21.100000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 9.700000047683716,
+          "present_ms": 21.700000047683716,
+          "nodes": 1058
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 13,
+          "present_ms": 32.39999997615814,
+          "nodes": 1100
+        }
+      ],
+      "timing_ms": {
+        "sync_ms": {
+          "median": 9.75,
+          "maximum": 15.6
+        },
+        "present_ms": {
+          "median": 21.85,
+          "maximum": 32.4
+        }
+      }
+    },
+    "pair2-before": {
+      "viewport": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "runtime": "Edg/158.0.4370.61",
+      "launch_seconds": 4.731,
+      "visible_controls": 4,
+      "thumbnail": {
+        "hasImage": true,
+        "width": 279,
+        "height": 54,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "thumbnail_responses": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "snapshots": {
+        "cold": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              132505600,
+              867291136
+            ],
+            "msedgewebview2.exe": [
+              1,
+              106594304,
+              32899072
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              401928192,
+              388341760
+            ],
+            "utility": [
+              2,
+              62361600,
+              22044672
+            ],
+            "renderer": [
+              1,
+              82440192,
+              35999744
+            ]
+          },
+          "js_heap_used": 2628936,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 4,
+            "nodes": 2181,
+            "jsEventListeners": 208
+          }
+        },
+        "post_import": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135045120,
+              869699584
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118616064,
+              38682624
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              591048704,
+              579858432
+            ],
+            "utility": [
+              2,
+              62672896,
+              22147072
+            ],
+            "renderer": [
+              1,
+              105431040,
+              52477952
+            ]
+          },
+          "js_heap_used": 3024324,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 6873,
+            "jsEventListeners": 840
+          }
+        },
+        "first_color": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135061504,
+              869699584
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118689792,
+              38752256
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              617750528,
+              621240320
+            ],
+            "utility": [
+              2,
+              62672896,
+              22147072
+            ],
+            "renderer": [
+              1,
+              106995712,
+              53997568
+            ]
+          },
+          "js_heap_used": 3113240,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 7533,
+            "jsEventListeners": 929
+          }
+        },
+        "first_audio": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135077888,
+              869699584
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118972416,
+              38883328
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              636084224,
+              655716352
+            ],
+            "utility": [
+              2,
+              62672896,
+              22147072
+            ],
+            "renderer": [
+              1,
+              108240896,
+              55226368
+            ]
+          },
+          "js_heap_used": 3191736,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 8018,
+            "jsEventListeners": 959
+          }
+        },
+        "first_edit": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135094272,
+              869699584
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119541760,
+              39452672
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              695742464,
+              753885184
+            ],
+            "utility": [
+              2,
+              62672896,
+              22147072
+            ],
+            "renderer": [
+              1,
+              109477888,
+              56332288
+            ]
+          },
+          "js_heap_used": 3211516,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 8255,
+            "jsEventListeners": 965
+          }
+        },
+        "cycles_2": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135151616,
+              869777408
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119808000,
+              39714816
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              771780608,
+              754176000
+            ],
+            "utility": [
+              2,
+              62672896,
+              22147072
+            ],
+            "renderer": [
+              1,
+              112877568,
+              59961344
+            ]
+          },
+          "js_heap_used": 3319296,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 9640,
+            "jsEventListeners": 1090
+          }
+        },
+        "cycles_6": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135405568,
+              869994496
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120188928,
+              40095744
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              775020544,
+              754376704
+            ],
+            "utility": [
+              2,
+              62726144,
+              22208512
+            ],
+            "renderer": [
+              1,
+              119275520,
+              65486848
+            ]
+          },
+          "js_heap_used": 2923284,
+          "js_heap_total": 4001792,
+          "dom": {
+            "documents": 2,
+            "nodes": 6632,
+            "jsEventListeners": 617
+          }
+        },
+        "cycles_12": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135753728,
+              870342656
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120270848,
+              40120320
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2826240
+            ],
+            "gpu-process": [
+              1,
+              774123520,
+              752857088
+            ],
+            "utility": [
+              2,
+              62783488,
+              22216704
+            ],
+            "renderer": [
+              1,
+              125247488,
+              70787072
+            ]
+          },
+          "js_heap_used": 3224808,
+          "js_heap_total": 4788224,
+          "dom": {
+            "documents": 2,
+            "nodes": 14473,
+            "jsEventListeners": 1346
+          }
+        },
+        "idle_3s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135847936,
+              870412288
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120614912,
+              40275968
+            ],
+            "crashpad-handler": [
+              1,
+              10821632,
+              2875392
+            ],
+            "gpu-process": [
+              1,
+              763297792,
+              740659200
+            ],
+            "utility": [
+              2,
+              63700992,
+              22425600
+            ],
+            "renderer": [
+              1,
+              125620224,
+              71131136
+            ]
+          },
+          "js_heap_used": 3232560,
+          "js_heap_total": 4788224,
+          "dom": {
+            "documents": 2,
+            "nodes": 14475,
+            "jsEventListeners": 1346
+          }
+        },
+        "idle_60s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              136929280,
+              871333888
+            ],
+            "msedgewebview2.exe": [
+              1,
+              124571648,
+              38809600
+            ],
+            "crashpad-handler": [
+              1,
+              13705216,
+              3395584
+            ],
+            "gpu-process": [
+              1,
+              212226048,
+              182005760
+            ],
+            "utility": [
+              2,
+              63361024,
+              21278720
+            ],
+            "renderer": [
+              1,
+              112504832,
+              57143296
+            ]
+          },
+          "js_heap_used": 2783664,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 2,
+            "nodes": 2755,
+            "jsEventListeners": 248
+          }
+        }
+      },
+      "summary_mib": {
+        "cold": {
+          "private": 1286.89,
+          "rss": 759.7,
+          "gpu": 370.35,
+          "renderer": 34.33,
+          "heap": 2.51,
+          "documents": 4,
+          "nodes": 2181,
+          "jsEventListeners": 208
+        },
+        "post_import": {
+          "private": 1493.16,
+          "rss": 976.17,
+          "gpu": 553.0,
+          "renderer": 50.05,
+          "heap": 2.88,
+          "documents": 2,
+          "nodes": 6873,
+          "jsEventListeners": 840
+        },
+        "first_color": {
+          "private": 1534.14,
+          "rss": 1003.21,
+          "gpu": 592.46,
+          "renderer": 51.5,
+          "heap": 2.97,
+          "documents": 2,
+          "nodes": 7533,
+          "jsEventListeners": 929
+        },
+        "first_audio": {
+          "private": 1568.32,
+          "rss": 1022.17,
+          "gpu": 625.34,
+          "renderer": 52.67,
+          "heap": 3.04,
+          "documents": 2,
+          "nodes": 8018,
+          "jsEventListeners": 959
+        },
+        "first_edit": {
+          "private": 1663.54,
+          "rss": 1080.8,
+          "gpu": 718.96,
+          "renderer": 53.72,
+          "heap": 3.06,
+          "documents": 2,
+          "nodes": 8255,
+          "jsEventListeners": 965
+        },
+        "cycles_2": {
+          "private": 1667.6,
+          "rss": 1156.87,
+          "gpu": 719.24,
+          "renderer": 57.18,
+          "heap": 3.17,
+          "documents": 2,
+          "nodes": 9640,
+          "jsEventListeners": 1090
+        },
+        "cycles_6": {
+          "private": 1673.69,
+          "rss": 1166.71,
+          "gpu": 719.43,
+          "renderer": 62.45,
+          "heap": 2.79,
+          "documents": 2,
+          "nodes": 6632,
+          "jsEventListeners": 617
+        },
+        "cycles_12": {
+          "private": 1677.66,
+          "rss": 1172.02,
+          "gpu": 717.98,
+          "renderer": 67.51,
+          "heap": 3.08,
+          "documents": 2,
+          "nodes": 14473,
+          "jsEventListeners": 1346
+        },
+        "idle_3s": {
+          "private": 1666.81,
+          "rss": 1163.39,
+          "gpu": 706.35,
+          "renderer": 67.84,
+          "heap": 3.08,
+          "documents": 2,
+          "nodes": 14475,
+          "jsEventListeners": 1346
+        },
+        "idle_60s": {
+          "private": 1119.58,
+          "rss": 632.57,
+          "gpu": 173.57,
+          "renderer": 54.5,
+          "heap": 2.65,
+          "documents": 2,
+          "nodes": 2755,
+          "jsEventListeners": 248
+        }
+      },
+      "switches": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 9.600000023841858,
+          "present_ms": 23.90000009536743,
+          "nodes": 1076
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 12.299999952316284,
+          "present_ms": 26.399999976158142,
+          "nodes": 1019
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 10.599999904632568,
+          "present_ms": 27.699999928474426,
+          "nodes": 945
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 14.700000047683716,
+          "present_ms": 42.90000009536743,
+          "nodes": 1076
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 10.700000047683716,
+          "present_ms": 28.200000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 9,
+          "present_ms": 25,
+          "nodes": 945
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 8.900000095367432,
+          "present_ms": 24.40000009536743,
+          "nodes": 1076
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 8.899999976158142,
+          "present_ms": 24.200000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 8.300000071525574,
+          "present_ms": 17.40000009536743,
+          "nodes": 945
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 10.399999976158142,
+          "present_ms": 25.100000023841858,
+          "nodes": 1076
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 9.600000023841858,
+          "present_ms": 22,
+          "nodes": 1019
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 10.699999928474426,
+          "present_ms": 20.09999990463257,
+          "nodes": 945
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 10.799999952316284,
+          "present_ms": 25.399999976158142,
+          "nodes": 1076
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 7.399999976158142,
+          "present_ms": 19.800000071525574,
+          "nodes": 1019
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 8,
+          "present_ms": 16.90000009536743,
+          "nodes": 945
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 11.099999904632568,
+          "present_ms": 28.699999928474426,
+          "nodes": 1076
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 8.599999904632568,
+          "present_ms": 20,
+          "nodes": 1019
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 11.399999976158142,
+          "present_ms": 25.800000071525574,
+          "nodes": 945
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 8.699999928474426,
+          "present_ms": 27,
+          "nodes": 1076
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 10,
+          "present_ms": 21.600000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 11.700000047683716,
+          "present_ms": 26,
+          "nodes": 945
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 9.200000047683716,
+          "present_ms": 21.799999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 7.899999976158142,
+          "present_ms": 22.5,
+          "nodes": 1019
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 10.299999952316284,
+          "present_ms": 24.299999952316284,
+          "nodes": 945
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 9.700000047683716,
+          "present_ms": 22.5,
+          "nodes": 1076
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 8.200000047683716,
+          "present_ms": 18.300000071525574,
+          "nodes": 1019
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 9.200000047683716,
+          "present_ms": 25,
+          "nodes": 945
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 7.799999952316284,
+          "present_ms": 22.299999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 9.299999952316284,
+          "present_ms": 22.100000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 8.199999928474426,
+          "present_ms": 17.600000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 11.799999952316284,
+          "present_ms": 32.199999928474426,
+          "nodes": 1076
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 9.200000047683716,
+          "present_ms": 21.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 9.5,
+          "present_ms": 22.5,
+          "nodes": 945
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 10,
+          "present_ms": 24.399999976158142,
+          "nodes": 1076
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 8.799999952316284,
+          "present_ms": 23.600000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 9.299999952316284,
+          "present_ms": 24.299999952316284,
+          "nodes": 945
+        }
+      ],
+      "timing_ms": {
+        "sync_ms": {
+          "median": 9.4,
+          "maximum": 14.7
+        },
+        "present_ms": {
+          "median": 24.05,
+          "maximum": 42.9
+        }
+      }
+    },
+    "pair3-before": {
+      "viewport": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "runtime": "Edg/158.0.4370.61",
+      "launch_seconds": 2.821,
+      "visible_controls": 4,
+      "thumbnail": {
+        "hasImage": true,
+        "width": 279,
+        "height": 54,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "thumbnail_responses": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "snapshots": {
+        "cold": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              132079616,
+              866611200
+            ],
+            "msedgewebview2.exe": [
+              1,
+              106041344,
+              31809536
+            ],
+            "crashpad-handler": [
+              1,
+              10768384,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              392192000,
+              401252352
+            ],
+            "utility": [
+              2,
+              62267392,
+              22024192
+            ],
+            "renderer": [
+              1,
+              82784256,
+              37679104
+            ]
+          },
+          "js_heap_used": 2625600,
+          "js_heap_total": 4526080,
+          "dom": {
+            "documents": 4,
+            "nodes": 2181,
+            "jsEventListeners": 208
+          }
+        },
+        "post_import": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135061504,
+              869523456
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118734848,
+              37793792
+            ],
+            "crashpad-handler": [
+              1,
+              10764288,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              652668928,
+              649236480
+            ],
+            "utility": [
+              2,
+              62492672,
+              22052864
+            ],
+            "renderer": [
+              1,
+              114741248,
+              63152128
+            ]
+          },
+          "js_heap_used": 3497064,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 10873,
+            "jsEventListeners": 1387
+          }
+        },
+        "first_color": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135090176,
+              869601280
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118898688,
+              37953536
+            ],
+            "crashpad-handler": [
+              1,
+              10764288,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              693432320,
+              689868800
+            ],
+            "utility": [
+              2,
+              62492672,
+              22052864
+            ],
+            "renderer": [
+              1,
+              117133312,
+              65101824
+            ]
+          },
+          "js_heap_used": 3584840,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 11533,
+            "jsEventListeners": 1476
+          }
+        },
+        "first_audio": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135118848,
+              869605376
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119324672,
+              38232064
+            ],
+            "crashpad-handler": [
+              1,
+              10764288,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              695697408,
+              725139456
+            ],
+            "utility": [
+              2,
+              62492672,
+              22052864
+            ],
+            "renderer": [
+              1,
+              118558720,
+              66424832
+            ]
+          },
+          "js_heap_used": 3662700,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 12018,
+            "jsEventListeners": 1506
+          }
+        },
+        "first_edit": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135135232,
+              869605376
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119926784,
+              38830080
+            ],
+            "crashpad-handler": [
+              1,
+              10764288,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              782118912,
+              783130624
+            ],
+            "utility": [
+              2,
+              62492672,
+              22052864
+            ],
+            "renderer": [
+              1,
+              119709696,
+              67719168
+            ]
+          },
+          "js_heap_used": 3682480,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 12255,
+            "jsEventListeners": 1512
+          }
+        },
+        "cycles_2": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135188480,
+              869675008
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120131584,
+              39034880
+            ],
+            "crashpad-handler": [
+              1,
+              10764288,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              787894272,
+              783400960
+            ],
+            "utility": [
+              2,
+              62492672,
+              22052864
+            ],
+            "renderer": [
+              1,
+              123437056,
+              71344128
+            ]
+          },
+          "js_heap_used": 3790272,
+          "js_heap_total": 6098944,
+          "dom": {
+            "documents": 4,
+            "nodes": 13640,
+            "jsEventListeners": 1637
+          }
+        },
+        "cycles_6": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135409664,
+              869888000
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120741888,
+              39636992
+            ],
+            "crashpad-handler": [
+              1,
+              10764288,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              790618112,
+              783618048
+            ],
+            "utility": [
+              2,
+              62533632,
+              22093824
+            ],
+            "renderer": [
+              1,
+              138293248,
+              86237184
+            ]
+          },
+          "js_heap_used": 4190872,
+          "js_heap_total": 6361088,
+          "dom": {
+            "documents": 4,
+            "nodes": 19180,
+            "jsEventListeners": 2137
+          }
+        },
+        "cycles_12": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135753728,
+              870240256
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120320000,
+              39170048
+            ],
+            "crashpad-handler": [
+              1,
+              10764288,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              778809344,
+              769355776
+            ],
+            "utility": [
+              2,
+              62533632,
+              22093824
+            ],
+            "renderer": [
+              1,
+              161071104,
+              108494848
+            ]
+          },
+          "js_heap_used": 4730256,
+          "js_heap_total": 6885376,
+          "dom": {
+            "documents": 4,
+            "nodes": 27490,
+            "jsEventListeners": 2887
+          }
+        },
+        "idle_3s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135823360,
+              870309888
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120422400,
+              40275968
+            ],
+            "crashpad-handler": [
+              1,
+              10764288,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              760049664,
+              741249024
+            ],
+            "utility": [
+              2,
+              62590976,
+              22097920
+            ],
+            "renderer": [
+              1,
+              161042432,
+              108892160
+            ]
+          },
+          "js_heap_used": 4738008,
+          "js_heap_total": 6885376,
+          "dom": {
+            "documents": 4,
+            "nodes": 27492,
+            "jsEventListeners": 2887
+          }
+        },
+        "idle_60s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              136892416,
+              871206912
+            ],
+            "msedgewebview2.exe": [
+              1,
+              124379136,
+              38752256
+            ],
+            "crashpad-handler": [
+              1,
+              13672448,
+              3387392
+            ],
+            "gpu-process": [
+              1,
+              211091456,
+              182165504
+            ],
+            "utility": [
+              2,
+              62238720,
+              20946944
+            ],
+            "renderer": [
+              1,
+              126119936,
+              71163904
+            ]
+          },
+          "js_heap_used": 2756040,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 2,
+            "nodes": 2744,
+            "jsEventListeners": 248
+          }
+        }
+      },
+      "summary_mib": {
+        "cold": {
+          "private": 1299.09,
+          "rss": 749.71,
+          "gpu": 382.66,
+          "renderer": 35.93,
+          "heap": 2.5,
+          "documents": 4,
+          "nodes": 2181,
+          "jsEventListeners": 208
+        },
+        "post_import": {
+          "private": 1568.39,
+          "rss": 1043.76,
+          "gpu": 619.16,
+          "renderer": 60.23,
+          "heap": 3.34,
+          "documents": 4,
+          "nodes": 10873,
+          "jsEventListeners": 1387
+        },
+        "first_color": {
+          "private": 1609.23,
+          "rss": 1085.1,
+          "gpu": 657.91,
+          "renderer": 62.09,
+          "heap": 3.42,
+          "documents": 4,
+          "nodes": 11533,
+          "jsEventListeners": 1476
+        },
+        "first_audio": {
+          "private": 1644.4,
+          "rss": 1089.05,
+          "gpu": 691.55,
+          "renderer": 63.35,
+          "heap": 3.49,
+          "documents": 4,
+          "nodes": 12018,
+          "jsEventListeners": 1506
+        },
+        "first_edit": {
+          "private": 1701.51,
+          "rss": 1173.16,
+          "gpu": 746.85,
+          "renderer": 64.58,
+          "heap": 3.51,
+          "documents": 4,
+          "nodes": 12255,
+          "jsEventListeners": 1512
+        },
+        "cycles_2": {
+          "private": 1705.48,
+          "rss": 1182.47,
+          "gpu": 747.11,
+          "renderer": 68.04,
+          "heap": 3.61,
+          "documents": 4,
+          "nodes": 13640,
+          "jsEventListeners": 1637
+        },
+        "cycles_6": {
+          "private": 1720.71,
+          "rss": 1200.07,
+          "gpu": 747.32,
+          "renderer": 82.24,
+          "heap": 4.0,
+          "documents": 4,
+          "nodes": 19180,
+          "jsEventListeners": 2137
+        },
+        "cycles_12": {
+          "private": 1728.23,
+          "rss": 1210.45,
+          "gpu": 733.71,
+          "renderer": 103.47,
+          "heap": 4.51,
+          "documents": 4,
+          "nodes": 27490,
+          "jsEventListeners": 2887
+        },
+        "idle_3s": {
+          "private": 1702.93,
+          "rss": 1192.75,
+          "gpu": 706.91,
+          "renderer": 103.85,
+          "heap": 4.52,
+          "documents": 4,
+          "nodes": 27492,
+          "jsEventListeners": 2887
+        },
+        "idle_60s": {
+          "private": 1132.61,
+          "rss": 643.15,
+          "gpu": 173.73,
+          "renderer": 67.87,
+          "heap": 2.63,
+          "documents": 2,
+          "nodes": 2744,
+          "jsEventListeners": 248
+        }
+      },
+      "switches": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 9.200000047683716,
+          "present_ms": 21.600000023841858,
+          "nodes": 1076
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 9.600000023841858,
+          "present_ms": 24.800000071525574,
+          "nodes": 1019
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 10.899999976158142,
+          "present_ms": 24.699999928474426,
+          "nodes": 945
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 9,
+          "present_ms": 22.799999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 7.099999904632568,
+          "present_ms": 17.799999952316284,
+          "nodes": 1019
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 8.200000047683716,
+          "present_ms": 25,
+          "nodes": 945
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 7.699999928474426,
+          "present_ms": 21,
+          "nodes": 1076
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 6.899999976158142,
+          "present_ms": 17.200000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 8.899999976158142,
+          "present_ms": 23.100000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 9.299999952316284,
+          "present_ms": 22.699999928474426,
+          "nodes": 1076
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 8.399999976158142,
+          "present_ms": 20.600000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 9.399999976158142,
+          "present_ms": 20.199999928474426,
+          "nodes": 945
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 11.300000071525574,
+          "present_ms": 24.90000009536743,
+          "nodes": 1076
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 9,
+          "present_ms": 21,
+          "nodes": 1019
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 9.799999952316284,
+          "present_ms": 24.59999990463257,
+          "nodes": 945
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 9,
+          "present_ms": 24.799999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 8.300000071525574,
+          "present_ms": 19.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 20,
+          "nodes": 945
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 22.299999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 8.199999928474426,
+          "present_ms": 18.100000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 17.200000047683716,
+          "nodes": 945
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 10.399999976158142,
+          "present_ms": 24.600000023841858,
+          "nodes": 1076
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 8,
+          "present_ms": 20.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 8.899999976158142,
+          "present_ms": 17.800000071525574,
+          "nodes": 945
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 12.399999976158142,
+          "present_ms": 28.899999976158142,
+          "nodes": 1076
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 9.600000023841858,
+          "present_ms": 24.100000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 19.200000047683716,
+          "nodes": 945
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 10.699999928474426,
+          "present_ms": 25.399999976158142,
+          "nodes": 1076
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 9.699999928474426,
+          "present_ms": 25.100000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 7.100000023841858,
+          "present_ms": 17.800000071525574,
+          "nodes": 945
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 10.700000047683716,
+          "present_ms": 26.200000047683716,
+          "nodes": 1076
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 7.699999928474426,
+          "present_ms": 18.799999952316284,
+          "nodes": 1019
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 17.40000009536743,
+          "nodes": 945
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 10.5,
+          "present_ms": 24.5,
+          "nodes": 1076
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 8.899999976158142,
+          "present_ms": 21.5,
+          "nodes": 1019
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 7.799999952316284,
+          "present_ms": 21.199999928474426,
+          "nodes": 945
+        }
+      ],
+      "timing_ms": {
+        "sync_ms": {
+          "median": 8.9,
+          "maximum": 12.4
+        },
+        "present_ms": {
+          "median": 21.55,
+          "maximum": 28.9
+        }
+      }
+    },
+    "pair3-after": {
+      "viewport": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "runtime": "Edg/158.0.4370.61",
+      "launch_seconds": 5.246,
+      "visible_controls": 36,
+      "thumbnail": {
+        "hasImage": true,
+        "width": 279,
+        "height": 45,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "thumbnail_responses": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "snapshots": {
+        "cold": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              132288512,
+              866918400
+            ],
+            "msedgewebview2.exe": [
+              1,
+              106577920,
+              31838208
+            ],
+            "crashpad-handler": [
+              1,
+              10780672,
+              2834432
+            ],
+            "gpu-process": [
+              1,
+              395063296,
+              376934400
+            ],
+            "utility": [
+              2,
+              62435328,
+              22126592
+            ],
+            "renderer": [
+              1,
+              83951616,
+              37507072
+            ]
+          },
+          "js_heap_used": 2662752,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 4,
+            "nodes": 2244,
+            "jsEventListeners": 208
+          }
+        },
+        "post_import": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134569984,
+              869195776
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118607872,
+              38674432
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2834432
+            ],
+            "gpu-process": [
+              1,
+              573505536,
+              566218752
+            ],
+            "utility": [
+              2,
+              62685184,
+              22212608
+            ],
+            "renderer": [
+              1,
+              107421696,
+              54771712
+            ]
+          },
+          "js_heap_used": 3114716,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 5738,
+            "jsEventListeners": 577
+          }
+        },
+        "first_color": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134590464,
+              869199872
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118837248,
+              38866944
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2834432
+            ],
+            "gpu-process": [
+              1,
+              576647168,
+              570859520
+            ],
+            "utility": [
+              2,
+              62685184,
+              22212608
+            ],
+            "renderer": [
+              1,
+              108085248,
+              55599104
+            ]
+          },
+          "js_heap_used": 3221276,
+          "js_heap_total": 5312512,
+          "dom": {
+            "documents": 2,
+            "nodes": 5760,
+            "jsEventListeners": 577
+          }
+        },
+        "first_audio": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134606848,
+              869265408
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119222272,
+              39133184
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2834432
+            ],
+            "gpu-process": [
+              1,
+              655396864,
+              661856256
+            ],
+            "utility": [
+              2,
+              62685184,
+              22212608
+            ],
+            "renderer": [
+              1,
+              109268992,
+              56406016
+            ]
+          },
+          "js_heap_used": 3327304,
+          "js_heap_total": 5312512,
+          "dom": {
+            "documents": 2,
+            "nodes": 6294,
+            "jsEventListeners": 604
+          }
+        },
+        "first_edit": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134631424,
+              869265408
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119537664,
+              39444480
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2834432
+            ],
+            "gpu-process": [
+              1,
+              706367488,
+              715268096
+            ],
+            "utility": [
+              2,
+              62685184,
+              22212608
+            ],
+            "renderer": [
+              1,
+              110952448,
+              58421248
+            ]
+          },
+          "js_heap_used": 3376300,
+          "js_heap_total": 5312512,
+          "dom": {
+            "documents": 2,
+            "nodes": 6950,
+            "jsEventListeners": 665
+          }
+        },
+        "cycles_2": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134684672,
+              869335040
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119685120,
+              39600128
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2834432
+            ],
+            "gpu-process": [
+              1,
+              732217344,
+              715354112
+            ],
+            "utility": [
+              2,
+              62726144,
+              22253568
+            ],
+            "renderer": [
+              1,
+              115097600,
+              62746624
+            ]
+          },
+          "js_heap_used": 3543560,
+          "js_heap_total": 5312512,
+          "dom": {
+            "documents": 2,
+            "nodes": 8162,
+            "jsEventListeners": 753
+          }
+        },
+        "cycles_6": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134922240,
+              869556224
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120020992,
+              39915520
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2834432
+            ],
+            "gpu-process": [
+              1,
+              745332736,
+              728264704
+            ],
+            "utility": [
+              2,
+              62726144,
+              22253568
+            ],
+            "renderer": [
+              1,
+              117821440,
+              63946752
+            ]
+          },
+          "js_heap_used": 2922160,
+          "js_heap_total": 4788224,
+          "dom": {
+            "documents": 2,
+            "nodes": 4954,
+            "jsEventListeners": 417
+          }
+        },
+        "cycles_12": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135340032,
+              870043648
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120668160,
+              40538112
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2834432
+            ],
+            "gpu-process": [
+              1,
+              744030208,
+              726642688
+            ],
+            "utility": [
+              2,
+              62783488,
+              22257664
+            ],
+            "renderer": [
+              1,
+              128507904,
+              74964992
+            ]
+          },
+          "js_heap_used": 2988688,
+          "js_heap_total": 5312512,
+          "dom": {
+            "documents": 2,
+            "nodes": 5597,
+            "jsEventListeners": 478
+          }
+        },
+        "idle_3s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135409664,
+              870113280
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120721408,
+              40591360
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2834432
+            ],
+            "gpu-process": [
+              1,
+              740392960,
+              722046976
+            ],
+            "utility": [
+              2,
+              62787584,
+              22257664
+            ],
+            "renderer": [
+              1,
+              128274432,
+              74928128
+            ]
+          },
+          "js_heap_used": 2999268,
+          "js_heap_total": 5312512,
+          "dom": {
+            "documents": 2,
+            "nodes": 5597,
+            "jsEventListeners": 478
+          }
+        },
+        "idle_60s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              136855552,
+              871337984
+            ],
+            "msedgewebview2.exe": [
+              1,
+              124784640,
+              39059456
+            ],
+            "crashpad-handler": [
+              1,
+              13709312,
+              3407872
+            ],
+            "gpu-process": [
+              1,
+              178274304,
+              151060480
+            ],
+            "utility": [
+              2,
+              63148032,
+              21299200
+            ],
+            "renderer": [
+              1,
+              115552256,
+              60096512
+            ]
+          },
+          "js_heap_used": 2848072,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 2,
+            "nodes": 3195,
+            "jsEventListeners": 302
+          }
+        }
+      },
+      "summary_mib": {
+        "cold": {
+          "private": 1276.17,
+          "rss": 754.45,
+          "gpu": 359.47,
+          "renderer": 35.77,
+          "heap": 2.54,
+          "documents": 4,
+          "nodes": 2244,
+          "jsEventListeners": 208
+        },
+        "post_import": {
+          "private": 1481.92,
+          "rss": 960.89,
+          "gpu": 539.99,
+          "renderer": 52.23,
+          "heap": 2.97,
+          "documents": 2,
+          "nodes": 5738,
+          "jsEventListeners": 577
+        },
+        "first_color": {
+          "private": 1487.32,
+          "rss": 964.76,
+          "gpu": 544.41,
+          "renderer": 53.02,
+          "heap": 3.07,
+          "documents": 2,
+          "nodes": 5760,
+          "jsEventListeners": 577
+        },
+        "first_audio": {
+          "private": 1575.19,
+          "rss": 1041.37,
+          "gpu": 631.2,
+          "renderer": 53.79,
+          "heap": 3.17,
+          "documents": 2,
+          "nodes": 6294,
+          "jsEventListeners": 604
+        },
+        "first_edit": {
+          "private": 1628.35,
+          "rss": 1091.91,
+          "gpu": 682.13,
+          "renderer": 55.71,
+          "heap": 3.22,
+          "documents": 2,
+          "nodes": 6950,
+          "jsEventListeners": 665
+        },
+        "cycles_2": {
+          "private": 1632.81,
+          "rss": 1120.75,
+          "gpu": 682.21,
+          "renderer": 59.84,
+          "heap": 3.38,
+          "documents": 2,
+          "nodes": 8162,
+          "jsEventListeners": 753
+        },
+        "cycles_6": {
+          "private": 1646.78,
+          "rss": 1136.4,
+          "gpu": 694.53,
+          "renderer": 60.98,
+          "heap": 2.79,
+          "documents": 2,
+          "nodes": 4954,
+          "jsEventListeners": 417
+        },
+        "cycles_12": {
+          "private": 1656.8,
+          "rss": 1146.42,
+          "gpu": 692.98,
+          "renderer": 71.49,
+          "heap": 2.85,
+          "documents": 2,
+          "nodes": 5597,
+          "jsEventListeners": 478
+        },
+        "idle_3s": {
+          "private": 1652.5,
+          "rss": 1142.85,
+          "gpu": 688.6,
+          "renderer": 71.46,
+          "heap": 2.86,
+          "documents": 2,
+          "nodes": 5597,
+          "jsEventListeners": 478
+        },
+        "idle_60s": {
+          "private": 1093.16,
+          "rss": 603.03,
+          "gpu": 144.06,
+          "renderer": 57.31,
+          "heap": 2.72,
+          "documents": 2,
+          "nodes": 3195,
+          "jsEventListeners": 302
+        }
+      },
+      "switches": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 10.699999928474426,
+          "present_ms": 21.799999952316284,
+          "nodes": 1100
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 16.100000023841858,
+          "present_ms": 32.299999952316284,
+          "nodes": 1058
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 16.399999976158142,
+          "present_ms": 33.5,
+          "nodes": 1100
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 13,
+          "present_ms": 23.399999976158142,
+          "nodes": 1100
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 11.699999928474426,
+          "present_ms": 28.5,
+          "nodes": 1058
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 14.799999952316284,
+          "present_ms": 31,
+          "nodes": 1100
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 9.300000071525574,
+          "present_ms": 20.700000047683716,
+          "nodes": 1100
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 10,
+          "present_ms": 25.299999952316284,
+          "nodes": 1058
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 17.600000023841858,
+          "present_ms": 35.10000002384186,
+          "nodes": 1100
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 10.100000023841858,
+          "present_ms": 22,
+          "nodes": 1100
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 9.700000047683716,
+          "present_ms": 28.300000071525574,
+          "nodes": 1058
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 13.399999976158142,
+          "present_ms": 30.199999928474426,
+          "nodes": 1100
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 12,
+          "present_ms": 25.699999928474426,
+          "nodes": 1100
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 9.200000047683716,
+          "present_ms": 20,
+          "nodes": 1058
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 15.600000023841858,
+          "present_ms": 31.899999976158142,
+          "nodes": 1100
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 9.099999904632568,
+          "present_ms": 24.299999952316284,
+          "nodes": 1100
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 10.899999976158142,
+          "present_ms": 25.199999928474426,
+          "nodes": 1058
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 14.100000023841858,
+          "present_ms": 32.700000047683716,
+          "nodes": 1100
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 8.799999952316284,
+          "present_ms": 21.799999952316284,
+          "nodes": 1100
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 12.5,
+          "present_ms": 29.5,
+          "nodes": 1058
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 17.399999976158142,
+          "present_ms": 35.59999990463257,
+          "nodes": 1100
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 13.399999976158142,
+          "present_ms": 26.600000023841858,
+          "nodes": 1100
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 12.200000047683716,
+          "present_ms": 29,
+          "nodes": 1058
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 15.399999976158142,
+          "present_ms": 34.700000047683716,
+          "nodes": 1100
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 12.100000023841858,
+          "present_ms": 26.399999976158142,
+          "nodes": 1100
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 11.899999976158142,
+          "present_ms": 25,
+          "nodes": 1058
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 17.600000023841858,
+          "present_ms": 37.299999952316284,
+          "nodes": 1100
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 13.700000047683716,
+          "present_ms": 32.300000071525574,
+          "nodes": 1100
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 11.299999952316284,
+          "present_ms": 24.09999990463257,
+          "nodes": 1058
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 17,
+          "present_ms": 35.60000002384186,
+          "nodes": 1100
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 12.399999976158142,
+          "present_ms": 24,
+          "nodes": 1100
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 13,
+          "present_ms": 27.100000023841858,
+          "nodes": 1058
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 14.600000023841858,
+          "present_ms": 32.300000071525574,
+          "nodes": 1100
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 19.299999952316284,
+          "nodes": 1100
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 9.399999976158142,
+          "present_ms": 21.5,
+          "nodes": 1058
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 11.800000071525574,
+          "present_ms": 29,
+          "nodes": 1100
+        }
+      ],
+      "timing_ms": {
+        "sync_ms": {
+          "median": 12.3,
+          "maximum": 17.6
+        },
+        "present_ms": {
+          "median": 27.7,
+          "maximum": 37.3
+        }
+      }
+    },
+    "after-control": {
+      "viewport": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "runtime": "Edg/158.0.4370.61",
+      "launch_seconds": 2.802,
+      "visible_controls": 0,
+      "thumbnail": {
+        "hasImage": true,
+        "width": 279,
+        "height": 45,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "thumbnail_responses": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "snapshots": {
+        "cold": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              132259840,
+              866848768
+            ],
+            "msedgewebview2.exe": [
+              1,
+              105635840,
+              31584256
+            ],
+            "crashpad-handler": [
+              1,
+              10797056,
+              2842624
+            ],
+            "gpu-process": [
+              1,
+              385667072,
+              374337536
+            ],
+            "utility": [
+              2,
+              62361600,
+              22163456
+            ],
+            "renderer": [
+              1,
+              83349504,
+              37183488
+            ]
+          },
+          "js_heap_used": 2643612,
+          "js_heap_total": 4526080,
+          "dom": {
+            "documents": 4,
+            "nodes": 2244,
+            "jsEventListeners": 208
+          }
+        },
+        "post_import": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134545408,
+              869097472
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118308864,
+              38514688
+            ],
+            "crashpad-handler": [
+              1,
+              10792960,
+              2842624
+            ],
+            "gpu-process": [
+              1,
+              604966912,
+              610271232
+            ],
+            "utility": [
+              2,
+              62603264,
+              22188032
+            ],
+            "renderer": [
+              1,
+              108752896,
+              55726080
+            ]
+          },
+          "js_heap_used": 3128092,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 2,
+            "nodes": 5490,
+            "jsEventListeners": 563
+          }
+        },
+        "first_color": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134569984,
+              869097472
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118542336,
+              38711296
+            ],
+            "crashpad-handler": [
+              1,
+              10792960,
+              2842624
+            ],
+            "gpu-process": [
+              1,
+              610836480,
+              613527552
+            ],
+            "utility": [
+              2,
+              62603264,
+              22188032
+            ],
+            "renderer": [
+              1,
+              108793856,
+              55373824
+            ]
+          },
+          "js_heap_used": 3264236,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 2,
+            "nodes": 5516,
+            "jsEventListeners": 565
+          }
+        },
+        "first_audio": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134594560,
+              869097472
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118890496,
+              39030784
+            ],
+            "crashpad-handler": [
+              1,
+              10792960,
+              2842624
+            ],
+            "gpu-process": [
+              1,
+              640847872,
+              639623168
+            ],
+            "utility": [
+              2,
+              62603264,
+              22188032
+            ],
+            "renderer": [
+              1,
+              109502464,
+              55848960
+            ]
+          },
+          "js_heap_used": 3361732,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 2,
+            "nodes": 6050,
+            "jsEventListeners": 592
+          }
+        },
+        "first_edit": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134610944,
+              869163008
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119205888,
+              39337984
+            ],
+            "crashpad-handler": [
+              1,
+              10792960,
+              2842624
+            ],
+            "gpu-process": [
+              1,
+              715358208,
+              703389696
+            ],
+            "utility": [
+              2,
+              62603264,
+              22188032
+            ],
+            "renderer": [
+              1,
+              111054848,
+              57561088
+            ]
+          },
+          "js_heap_used": 3410796,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 2,
+            "nodes": 6706,
+            "jsEventListeners": 653
+          }
+        },
+        "cycles_2": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134664192,
+              869167104
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119357440,
+              39489536
+            ],
+            "crashpad-handler": [
+              1,
+              10792960,
+              2842624
+            ],
+            "gpu-process": [
+              1,
+              715436032,
+              703434752
+            ],
+            "utility": [
+              2,
+              62644224,
+              22228992
+            ],
+            "renderer": [
+              1,
+              114843648,
+              61526016
+            ]
+          },
+          "js_heap_used": 3578712,
+          "js_heap_total": 5574656,
+          "dom": {
+            "documents": 2,
+            "nodes": 7918,
+            "jsEventListeners": 741
+          }
+        },
+        "cycles_6": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              134897664,
+              869392384
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119578624,
+              39710720
+            ],
+            "crashpad-handler": [
+              1,
+              10792960,
+              2842624
+            ],
+            "gpu-process": [
+              1,
+              720318464,
+              708308992
+            ],
+            "utility": [
+              2,
+              62648320,
+              22228992
+            ],
+            "renderer": [
+              1,
+              118398976,
+              64258048
+            ]
+          },
+          "js_heap_used": 2930532,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 4957,
+            "jsEventListeners": 419
+          }
+        },
+        "cycles_12": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135229440,
+              869740544
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120242176,
+              40374272
+            ],
+            "crashpad-handler": [
+              1,
+              10792960,
+              2842624
+            ],
+            "gpu-process": [
+              1,
+              718954496,
+              706719744
+            ],
+            "utility": [
+              2,
+              62656512,
+              22228992
+            ],
+            "renderer": [
+              1,
+              129445888,
+              75079680
+            ]
+          },
+          "js_heap_used": 2937160,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 4957,
+            "jsEventListeners": 419
+          }
+        },
+        "idle_3s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135294976,
+              869806080
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120344576,
+              40443904
+            ],
+            "crashpad-handler": [
+              1,
+              10792960,
+              2842624
+            ],
+            "gpu-process": [
+              1,
+              714080256,
+              699998208
+            ],
+            "utility": [
+              2,
+              62722048,
+              22228992
+            ],
+            "renderer": [
+              1,
+              129265664,
+              75059200
+            ]
+          },
+          "js_heap_used": 2947472,
+          "js_heap_total": 5050368,
+          "dom": {
+            "documents": 2,
+            "nodes": 4957,
+            "jsEventListeners": 419
+          }
+        },
+        "idle_60s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              136450048,
+              870936576
+            ],
+            "msedgewebview2.exe": [
+              1,
+              124039168,
+              38678528
+            ],
+            "crashpad-handler": [
+              1,
+              13692928,
+              3399680
+            ],
+            "gpu-process": [
+              1,
+              173568000,
+              148758528
+            ],
+            "utility": [
+              2,
+              62357504,
+              21049344
+            ],
+            "renderer": [
+              1,
+              116195328,
+              60477440
+            ]
+          },
+          "js_heap_used": 2850944,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 2,
+            "nodes": 3198,
+            "jsEventListeners": 304
+          }
+        }
+      },
+      "summary_mib": {
+        "cold": {
+          "private": 1273.12,
+          "rss": 743.93,
+          "gpu": 357.0,
+          "renderer": 35.46,
+          "heap": 2.52,
+          "documents": 4,
+          "nodes": 2244,
+          "jsEventListeners": 208
+        },
+        "post_import": {
+          "private": 1524.58,
+          "rss": 991.79,
+          "gpu": 582.0,
+          "renderer": 53.14,
+          "heap": 2.98,
+          "documents": 2,
+          "nodes": 5490,
+          "jsEventListeners": 563
+        },
+        "first_color": {
+          "private": 1527.54,
+          "rss": 997.68,
+          "gpu": 585.11,
+          "renderer": 52.81,
+          "heap": 3.11,
+          "documents": 2,
+          "nodes": 5516,
+          "jsEventListeners": 565
+        },
+        "first_audio": {
+          "private": 1553.18,
+          "rss": 1027.33,
+          "gpu": 609.99,
+          "renderer": 53.26,
+          "heap": 3.21,
+          "documents": 2,
+          "nodes": 6050,
+          "jsEventListeners": 592
+        },
+        "first_edit": {
+          "private": 1615.98,
+          "rss": 1100.18,
+          "gpu": 670.8,
+          "renderer": 54.89,
+          "heap": 3.25,
+          "documents": 2,
+          "nodes": 6706,
+          "jsEventListeners": 653
+        },
+        "cycles_2": {
+          "private": 1620.0,
+          "rss": 1104.11,
+          "gpu": 670.85,
+          "renderer": 58.68,
+          "heap": 3.41,
+          "documents": 2,
+          "nodes": 7918,
+          "jsEventListeners": 741
+        },
+        "cycles_6": {
+          "private": 1627.68,
+          "rss": 1112.59,
+          "gpu": 675.5,
+          "renderer": 61.28,
+          "heap": 2.79,
+          "documents": 2,
+          "nodes": 4957,
+          "jsEventListeners": 419
+        },
+        "cycles_12": {
+          "private": 1637.45,
+          "rss": 1122.78,
+          "gpu": 673.98,
+          "renderer": 71.6,
+          "heap": 2.8,
+          "documents": 2,
+          "nodes": 4957,
+          "jsEventListeners": 419
+        },
+        "idle_3s": {
+          "private": 1631.14,
+          "rss": 1118.18,
+          "gpu": 667.57,
+          "renderer": 71.58,
+          "heap": 2.81,
+          "documents": 2,
+          "nodes": 4957,
+          "jsEventListeners": 419
+        },
+        "idle_60s": {
+          "private": 1090.34,
+          "rss": 597.29,
+          "gpu": 141.87,
+          "renderer": 57.68,
+          "heap": 2.72,
+          "documents": 2,
+          "nodes": 3198,
+          "jsEventListeners": 304
+        }
+      },
+      "switches": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 7.899999976158142,
+          "present_ms": 16.800000071525574,
+          "nodes": 1101
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 16.800000071525574,
+          "present_ms": 32.700000047683716,
+          "nodes": 1059
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 17.399999976158142,
+          "present_ms": 36.300000071525574,
+          "nodes": 1101
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 19.199999928474426,
+          "nodes": 1101
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 11.399999976158142,
+          "present_ms": 30.5,
+          "nodes": 1059
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 20.399999976158142,
+          "present_ms": 40,
+          "nodes": 1101
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 6.399999976158142,
+          "present_ms": 15,
+          "nodes": 1101
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 11.600000023841858,
+          "present_ms": 27.899999976158142,
+          "nodes": 1059
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 13.600000023841858,
+          "present_ms": 28.200000047683716,
+          "nodes": 1101
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 10.5,
+          "present_ms": 22.399999976158142,
+          "nodes": 1101
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 8.699999928474426,
+          "present_ms": 18,
+          "nodes": 1059
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 12,
+          "present_ms": 29.799999952316284,
+          "nodes": 1101
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 9.5,
+          "present_ms": 21.899999976158142,
+          "nodes": 1101
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 8.700000047683716,
+          "present_ms": 19.700000047683716,
+          "nodes": 1059
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 14.100000023841858,
+          "present_ms": 29.5,
+          "nodes": 1101
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 8,
+          "present_ms": 20.600000023841858,
+          "nodes": 1101
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 7.699999928474426,
+          "present_ms": 20.09999990463257,
+          "nodes": 1059
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 18.100000023841858,
+          "present_ms": 35.800000071525574,
+          "nodes": 1101
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 6.899999976158142,
+          "present_ms": 18.899999976158142,
+          "nodes": 1101
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 8,
+          "present_ms": 17.90000009536743,
+          "nodes": 1059
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 12.299999952316284,
+          "present_ms": 26.200000047683716,
+          "nodes": 1101
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 8.5,
+          "present_ms": 17.800000071525574,
+          "nodes": 1101
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 7.899999976158142,
+          "present_ms": 18.399999976158142,
+          "nodes": 1059
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 12.299999952316284,
+          "present_ms": 27.799999952316284,
+          "nodes": 1101
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 8.899999976158142,
+          "present_ms": 18.600000023841858,
+          "nodes": 1101
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 9.899999976158142,
+          "present_ms": 24,
+          "nodes": 1059
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 13,
+          "present_ms": 31.5,
+          "nodes": 1101
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 11.699999928474426,
+          "present_ms": 24.59999990463257,
+          "nodes": 1101
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 9.600000023841858,
+          "present_ms": 24.299999952316284,
+          "nodes": 1059
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 13.899999976158142,
+          "present_ms": 30.600000023841858,
+          "nodes": 1101
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 11.299999952316284,
+          "present_ms": 25.699999928474426,
+          "nodes": 1101
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 9.299999952316284,
+          "present_ms": 21.899999976158142,
+          "nodes": 1059
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 14.599999904632568,
+          "present_ms": 29.299999952316284,
+          "nodes": 1101
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 8.5,
+          "present_ms": 17.90000009536743,
+          "nodes": 1101
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 8.399999976158142,
+          "present_ms": 20.299999952316284,
+          "nodes": 1059
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 14.200000047683716,
+          "present_ms": 29.5,
+          "nodes": 1101
+        }
+      ],
+      "timing_ms": {
+        "sync_ms": {
+          "median": 10.2,
+          "maximum": 20.4
+        },
+        "present_ms": {
+          "median": 24.15,
+          "maximum": 40
+        }
+      }
+    },
+    "before-control": {
+      "viewport": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "runtime": "Edg/158.0.4370.61",
+      "launch_seconds": 2.986,
+      "visible_controls": 0,
+      "thumbnail": {
+        "hasImage": true,
+        "width": 279,
+        "height": 54,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "thumbnail_responses": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "snapshots": {
+        "cold": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              132562944,
+              867119104
+            ],
+            "msedgewebview2.exe": [
+              1,
+              105844736,
+              31215616
+            ],
+            "crashpad-handler": [
+              1,
+              10776576,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              406278144,
+              393715712
+            ],
+            "utility": [
+              2,
+              62537728,
+              22261760
+            ],
+            "renderer": [
+              1,
+              83365888,
+              36585472
+            ]
+          },
+          "js_heap_used": 2640952,
+          "js_heap_total": 4263936,
+          "dom": {
+            "documents": 4,
+            "nodes": 2181,
+            "jsEventListeners": 208
+          }
+        },
+        "post_import": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135282688,
+              870031360
+            ],
+            "msedgewebview2.exe": [
+              1,
+              117714944,
+              36810752
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              649846784,
+              648962048
+            ],
+            "utility": [
+              2,
+              62513152,
+              22118400
+            ],
+            "renderer": [
+              1,
+              114909184,
+              64176128
+            ]
+          },
+          "js_heap_used": 3497324,
+          "js_heap_total": 6361088,
+          "dom": {
+            "documents": 4,
+            "nodes": 10872,
+            "jsEventListeners": 1387
+          }
+        },
+        "first_color": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135303168,
+              870035456
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118030336,
+              37122048
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              705327104,
+              705077248
+            ],
+            "utility": [
+              2,
+              62513152,
+              22118400
+            ],
+            "renderer": [
+              1,
+              117334016,
+              65929216
+            ]
+          },
+          "js_heap_used": 3611952,
+          "js_heap_total": 6361088,
+          "dom": {
+            "documents": 4,
+            "nodes": 11535,
+            "jsEventListeners": 1478
+          }
+        },
+        "first_audio": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135319552,
+              870035456
+            ],
+            "msedgewebview2.exe": [
+              1,
+              118321152,
+              37355520
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              707231744,
+              708485120
+            ],
+            "utility": [
+              2,
+              62513152,
+              22118400
+            ],
+            "renderer": [
+              1,
+              118677504,
+              67264512
+            ]
+          },
+          "js_heap_used": 3678728,
+          "js_heap_total": 6361088,
+          "dom": {
+            "documents": 4,
+            "nodes": 12020,
+            "jsEventListeners": 1508
+          }
+        },
+        "first_edit": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135364608,
+              870109184
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119087104,
+              38117376
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              740364288,
+              740581376
+            ],
+            "utility": [
+              2,
+              62513152,
+              22118400
+            ],
+            "renderer": [
+              1,
+              120057856,
+              68595712
+            ]
+          },
+          "js_heap_used": 3708632,
+          "js_heap_total": 6361088,
+          "dom": {
+            "documents": 4,
+            "nodes": 12258,
+            "jsEventListeners": 1514
+          }
+        },
+        "cycles_2": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135426048,
+              870178816
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119353344,
+              38383616
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              741609472,
+              740716544
+            ],
+            "utility": [
+              2,
+              62513152,
+              22118400
+            ],
+            "renderer": [
+              1,
+              123736064,
+              72290304
+            ]
+          },
+          "js_heap_used": 3814364,
+          "js_heap_total": 6361088,
+          "dom": {
+            "documents": 4,
+            "nodes": 13643,
+            "jsEventListeners": 1639
+          }
+        },
+        "cycles_6": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135655424,
+              870391808
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119754752,
+              38785024
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              744960000,
+              740917248
+            ],
+            "utility": [
+              2,
+              62566400,
+              22159360
+            ],
+            "renderer": [
+              1,
+              138764288,
+              87314432
+            ]
+          },
+          "js_heap_used": 4214192,
+          "js_heap_total": 6623232,
+          "dom": {
+            "documents": 4,
+            "nodes": 19183,
+            "jsEventListeners": 2139
+          }
+        },
+        "cycles_12": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              135979008,
+              870674432
+            ],
+            "msedgewebview2.exe": [
+              1,
+              120434688,
+              39464960
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              743706624,
+              739205120
+            ],
+            "utility": [
+              2,
+              62566400,
+              22159360
+            ],
+            "renderer": [
+              1,
+              161632256,
+              109371392
+            ]
+          },
+          "js_heap_used": 4753628,
+          "js_heap_total": 7147520,
+          "dom": {
+            "documents": 4,
+            "nodes": 27493,
+            "jsEventListeners": 2889
+          }
+        },
+        "idle_3s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              136056832,
+              870752256
+            ],
+            "msedgewebview2.exe": [
+              1,
+              119197696,
+              38195200
+            ],
+            "crashpad-handler": [
+              1,
+              10772480,
+              2822144
+            ],
+            "gpu-process": [
+              1,
+              702017536,
+              686739456
+            ],
+            "utility": [
+              2,
+              62636032,
+              22163456
+            ],
+            "renderer": [
+              1,
+              161816576,
+              109457408
+            ]
+          },
+          "js_heap_used": 4761380,
+          "js_heap_total": 7147520,
+          "dom": {
+            "documents": 4,
+            "nodes": 27495,
+            "jsEventListeners": 2889
+          }
+        },
+        "idle_60s": {
+          "processes": {
+            "VlogCraftStudio.exe": [
+              1,
+              137150464,
+              871759872
+            ],
+            "msedgewebview2.exe": [
+              1,
+              123658240,
+              38244352
+            ],
+            "crashpad-handler": [
+              1,
+              13656064,
+              3383296
+            ],
+            "gpu-process": [
+              1,
+              205950976,
+              181374976
+            ],
+            "utility": [
+              2,
+              62341120,
+              21110784
+            ],
+            "renderer": [
+              1,
+              126603264,
+              71733248
+            ]
+          },
+          "js_heap_used": 2770028,
+          "js_heap_total": 3739648,
+          "dom": {
+            "documents": 2,
+            "nodes": 2747,
+            "jsEventListeners": 250
+          }
+        }
+      },
+      "summary_mib": {
+        "cold": {
+          "private": 1291.01,
+          "rss": 764.24,
+          "gpu": 375.48,
+          "renderer": 34.89,
+          "heap": 2.52,
+          "documents": 4,
+          "nodes": 2181,
+          "jsEventListeners": 208
+        },
+        "post_import": {
+          "private": 1568.72,
+          "rss": 1040.5,
+          "gpu": 618.9,
+          "renderer": 61.2,
+          "heap": 3.34,
+          "documents": 4,
+          "nodes": 10872,
+          "jsEventListeners": 1387
+        },
+        "first_color": {
+          "private": 1624.21,
+          "rss": 1096.04,
+          "gpu": 672.41,
+          "renderer": 62.88,
+          "heap": 3.44,
+          "documents": 4,
+          "nodes": 11535,
+          "jsEventListeners": 1478
+        },
+        "first_audio": {
+          "private": 1628.95,
+          "rss": 1099.43,
+          "gpu": 675.66,
+          "renderer": 64.15,
+          "heap": 3.51,
+          "documents": 4,
+          "nodes": 12020,
+          "jsEventListeners": 1508
+        },
+        "first_edit": {
+          "private": 1661.63,
+          "rss": 1133.12,
+          "gpu": 706.27,
+          "renderer": 65.42,
+          "heap": 3.54,
+          "documents": 4,
+          "nodes": 12258,
+          "jsEventListeners": 1514
+        },
+        "cycles_2": {
+          "private": 1665.6,
+          "rss": 1138.12,
+          "gpu": 706.4,
+          "renderer": 68.94,
+          "heap": 3.64,
+          "documents": 4,
+          "nodes": 13643,
+          "jsEventListeners": 1639
+        },
+        "cycles_6": {
+          "private": 1680.75,
+          "rss": 1156.3,
+          "gpu": 706.59,
+          "renderer": 83.27,
+          "heap": 4.02,
+          "documents": 4,
+          "nodes": 19183,
+          "jsEventListeners": 2139
+        },
+        "cycles_12": {
+          "private": 1701.07,
+          "rss": 1177.88,
+          "gpu": 704.96,
+          "renderer": 104.3,
+          "heap": 4.53,
+          "documents": 4,
+          "nodes": 27493,
+          "jsEventListeners": 2889
+        },
+        "idle_3s": {
+          "private": 1649.98,
+          "rss": 1137.25,
+          "gpu": 654.93,
+          "renderer": 104.39,
+          "heap": 4.54,
+          "documents": 4,
+          "nodes": 27495,
+          "jsEventListeners": 2889
+        },
+        "idle_60s": {
+          "private": 1132.59,
+          "rss": 638.35,
+          "gpu": 172.97,
+          "renderer": 68.41,
+          "heap": 2.64,
+          "documents": 2,
+          "nodes": 2747,
+          "jsEventListeners": 250
+        }
+      },
+      "switches": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 8.899999976158142,
+          "present_ms": 21.59999990463257,
+          "nodes": 1077
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 10.299999952316284,
+          "present_ms": 22.899999976158142,
+          "nodes": 1020
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 9.799999952316284,
+          "present_ms": 23,
+          "nodes": 946
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 7.699999928474426,
+          "present_ms": 20,
+          "nodes": 1077
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 8.5,
+          "present_ms": 20.700000047683716,
+          "nodes": 1020
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 9.299999952316284,
+          "present_ms": 19.799999952316284,
+          "nodes": 946
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 10.5,
+          "present_ms": 25,
+          "nodes": 1077
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 8.799999952316284,
+          "present_ms": 18.899999976158142,
+          "nodes": 1020
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 9.800000071525574,
+          "present_ms": 22.800000071525574,
+          "nodes": 946
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 10.5,
+          "present_ms": 24.399999976158142,
+          "nodes": 1077
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 8.299999952316284,
+          "present_ms": 20.59999990463257,
+          "nodes": 1020
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 9.800000071525574,
+          "present_ms": 24.90000009536743,
+          "nodes": 946
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 9.5,
+          "present_ms": 25.09999990463257,
+          "nodes": 1077
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 8.900000095367432,
+          "present_ms": 19.700000047683716,
+          "nodes": 1020
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 9.5,
+          "present_ms": 25.200000047683716,
+          "nodes": 946
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 10.299999952316284,
+          "present_ms": 26.700000047683716,
+          "nodes": 1077
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 9.199999928474426,
+          "present_ms": 20.199999928474426,
+          "nodes": 1020
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 10.200000047683716,
+          "present_ms": 27.899999976158142,
+          "nodes": 946
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 7.400000095367432,
+          "present_ms": 21.100000023841858,
+          "nodes": 1077
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 8.399999976158142,
+          "present_ms": 19.399999976158142,
+          "nodes": 1020
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 11,
+          "present_ms": 25.200000047683716,
+          "nodes": 946
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 9.199999928474426,
+          "present_ms": 23.600000023841858,
+          "nodes": 1077
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 9.199999928474426,
+          "present_ms": 22,
+          "nodes": 1020
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 10.300000071525574,
+          "present_ms": 24.5,
+          "nodes": 946
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 10.5,
+          "present_ms": 25.200000047683716,
+          "nodes": 1077
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 8.699999928474426,
+          "present_ms": 20.399999976158142,
+          "nodes": 1020
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 11,
+          "present_ms": 25.199999928474426,
+          "nodes": 946
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 8.899999976158142,
+          "present_ms": 24,
+          "nodes": 1077
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 8.300000071525574,
+          "present_ms": 21.200000047683716,
+          "nodes": 1020
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 9.099999904632568,
+          "present_ms": 25,
+          "nodes": 946
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 9.300000071525574,
+          "present_ms": 25.300000071525574,
+          "nodes": 1077
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 9.300000071525574,
+          "present_ms": 20.700000047683716,
+          "nodes": 1020
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 10.200000047683716,
+          "present_ms": 23.40000009536743,
+          "nodes": 946
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 10.399999976158142,
+          "present_ms": 23.899999976158142,
+          "nodes": 1077
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 10,
+          "present_ms": 25.100000023841858,
+          "nodes": 1020
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 7.799999952316284,
+          "present_ms": 16.899999976158142,
+          "nodes": 946
+        }
+      ],
+      "timing_ms": {
+        "sync_ms": {
+          "median": 9.3,
+          "maximum": 11
+        },
+        "present_ms": {
+          "median": 23.2,
+          "maximum": 27.9
+        }
+      }
+    }
+  },
+  "focus_and_target": {
+    "before": {
+      "focus": {
+        "export": [
+          1.18,
+          1.18
+        ],
+        "dialog": [
+          1.18,
+          1.18
+        ]
+      },
+      "disabled": {
+        "loading_encoders": {
+          "rest": [
+            "oklch(0.949119 0 0)",
+            "oklch(0 0 0)",
+            "oklch(0.949119 0 0)",
+            "none"
+          ],
+          "hover": [
+            "rgb(255, 255, 255)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "none"
+          ],
+          "pressed": [
+            "rgb(255, 255, 255)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "none"
+          ]
+        },
+        "recommendation": {
+          "rest": [
+            "oklch(0.949119 0 0)",
+            "oklch(0 0 0)",
+            "oklch(0.949119 0 0)",
+            "none"
+          ],
+          "hover": [
+            "rgb(255, 255, 255)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "none"
+          ],
+          "pressed": [
+            "rgb(255, 255, 255)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "none"
+          ]
+        },
+        "approve": {
+          "rest": [
+            "oklch(0.949119 0 0)",
+            "oklch(0 0 0)",
+            "oklch(0.949119 0 0)",
+            "none"
+          ],
+          "hover": [
+            "rgb(255, 255, 255)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "none"
+          ],
+          "pressed": [
+            "rgb(255, 255, 255)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "none"
+          ]
+        },
+        "motion": {
+          "rest": [
+            "oklch(0.949119 0 0)",
+            "oklch(0 0 0)",
+            "oklch(0.949119 0 0)",
+            "none"
+          ],
+          "hover": [
+            "rgb(255, 255, 255)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "none"
+          ],
+          "pressed": [
+            "rgb(255, 255, 255)",
+            "rgb(0, 0, 0)",
+            "rgb(255, 255, 255)",
+            "none"
+          ]
+        }
+      },
+      "tracking": {
+        "black": [
+          0.312,
+          1209,
+          0
+        ],
+        "white": [
+          0.438,
+          0,
+          1369
+        ],
+        "gray": [
+          0.232,
+          0,
+          0
+        ],
+        "pattern": [
+          0.438,
+          0,
+          600
+        ]
+      },
+      "forced_colors": [
+        "solid",
+        "1.71429px",
+        true
+      ]
+    },
+    "after": {
+      "focus": {
+        "export": [
+          16.28,
+          16.28
+        ],
+        "dialog": [
+          16.28,
+          16.28
+        ]
+      },
+      "disabled": {
+        "loading_encoders": {
+          "rest": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ],
+          "hover": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ],
+          "pressed": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ]
+        },
+        "recommendation": {
+          "rest": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ],
+          "hover": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ],
+          "pressed": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ]
+        },
+        "approve": {
+          "rest": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ],
+          "hover": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ],
+          "pressed": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ]
+        },
+        "motion": {
+          "rest": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ],
+          "hover": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ],
+          "pressed": [
+            "oklch(0.144788 0 0)",
+            "oklch(0.562405 0 0)",
+            "rgba(255, 255, 255, 0.09)",
+            "none"
+          ]
+        }
+      },
+      "tracking": {
+        "black": [
+          0.312,
+          1233,
+          184
+        ],
+        "white": [
+          0.438,
+          93,
+          1232
+        ],
+        "gray": [
+          0.232,
+          185,
+          276
+        ],
+        "pattern": [
+          0.438,
+          183,
+          595
+        ]
+      },
+      "forced_colors": [
+        "solid",
+        "1.71429px",
+        true
+      ]
+    }
+  },
+  "layout": {
+    "before": {
+      "physical": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "track_headers": [
+        [
+          621.5357666015625,
+          687.9643402099609
+        ],
+        [
+          688.5357666015625,
+          754.9643402099609
+        ],
+        [
+          755.5357666015625,
+          821.9643402099609
+        ],
+        [
+          822.5357666015625,
+          888.9643402099609
+        ]
+      ],
+      "timeline": {
+        "x": 6.5714287757873535,
+        "y": 586.5357666015625,
+        "width": 1454.2857489585876,
+        "height": 241.892822265625
+      }
+    },
+    "after": {
+      "physical": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "track_headers": [
+        [
+          567.3392944335938,
+          622.7678680419922
+        ],
+        [
+          623.3392944335938,
+          678.7678680419922
+        ],
+        [
+          679.3392944335938,
+          734.7678680419922
+        ],
+        [
+          735.3392944335938,
+          790.7678680419922
+        ]
+      ],
+      "timeline": {
+        "x": 8.571429252624512,
+        "y": 540.3392944335938,
+        "width": 1450.2857484817505,
+        "height": 289.08929443359375
+      },
+      "waveform_pixels": 23207
+    }
+  }
+}

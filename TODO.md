@@ -15,8 +15,8 @@ PR #26 remains the daily editor. Phase 3A export, Phase 3B playback and Phase 3C
 **Owner's current milestone order**
 
 1. The first managed luminance transform completed its bounded installed qualification on PR #32. Its measured UHD rendering cost and supported input/output boundaries remain recorded.
-2. The complete editor interface redesign is on draft [PR #33](https://github.com/JakubSoltysiak/VlogCraft/pull/33). Track its installed coverage, display conditions and open visual gates in the [UI qualification report](docs/UI_QUALIFICATION.md).
-3. Next, implement broader managed RGB/LUT operations with independently measured color and preserved route admission. Track the redesigned WebView’s higher settled GPU/renderer private allocation and owner visual review as open UI follow-ups.
+2. The second design pass on [draft PR #33](https://github.com/JakubSoltysiak/VlogCraft/pull/33) gives the Library a clear import workflow, preserves Inspector drafts across workspaces, fits four default tracks in the qualified window and paints completed audio waveforms. The installed gallery includes real focus, disabled controls, motion targets and installer artwork. Owner design review and further physical accessibility coverage remain open. [Refinement and resource comparison](docs/UI_REFINEMENT.md) · [First-pass qualification](docs/UI_QUALIFICATION.md)
+3. Next, implement broader managed RGB/LUT operations with independently measured color and preserved route admission. Retain the earlier PR #32-to-#33 allocation finding and the separate immediate-baseline cohort for the refined workspace. Long-session GPU/renderer attribution and parity remain open.
 4. Continue the color, editing and release work in this roadmap. Camera Log/HLG interpretation, calibrated HDR presentation, long-form throughput, listening checks and release promotion retain their own gates.
 
 **Inherited editing milestones and acceptance boundaries**

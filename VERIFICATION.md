@@ -1,5 +1,13 @@
 # VlogCraft Studio development qualification
 
+## December 8 workspace refinement
+
+The final installed application source was `3eceecf61fec8523e52413660204445f1e1b6460`. Development MSI SHA-256 `1e245bdeca07054080df646e70efe3319917e059d01c693052b74388aa834f7e`. At physical 175% scaling the default four tracks fit, waveform ink was visible on both audio lanes, both tested primary focus rails measured 16.28:1, and all four selected tracking points landed within 0.44 CSS pixels. The previous installer image was captured before painting. Both installer galleries now show verified native Welcome screens. [Installed comparison and gallery](docs/UI_REFINEMENT.md)
+
+The immediate starting PR #33 installation and final MSI completed three alternating pairs plus one separate hidden-Inspector diagnostic per build. Private allocation after sixty seconds was 25, 11 and 43 MiB lower in the refined sessions. Peak switch latency increased in all three pairs. No natural-idle observation establishes a long-session ceiling. Owner aesthetic approval and broader physical accessibility coverage remain open. [All switch timings and per-role snapshots](docs/benchmarks/workspace-refinement.json) · [Retained intermediate MSI observations](docs/benchmarks/workspace-refinement-interim.json)
+
+The final source passed 101 JavaScript tests and 490 backend tests, followed by 490 tests under the offline guard. Native preview geometry had zero physical-pixel error across seven checks. The first large-file run timed out during close. The instrumented repeat confirmed the active proxy stop dialog, closed cleanly and verified the original 4,832,149,891-byte file hash. Forty final session receipts reported zero remaining owned processes. The original Development installation was restored after the final MSI was removed. Daily product, shortcuts and eight protected file hashes matched. [Integrated results](docs/benchmarks/workspace-refinement-verification.json)
+
 ## December 8 complete workspace redesign
 
 The installed UI candidate is `384eeb2c9113f273a5f1b7a2914e957576ab06c4` on draft PR #33, stacked on PR #32. Its isolated development MSI SHA-256 is `72ec043f0702d3f48ce2670d0015da7296c28c4a39916a4d27e87f5e63becb66`. The two installed Edit screenshots use identical generated footage and selection. Whole-window and detail images also cover Color, Audio, source placement, trimming, captions, grading, shortcuts, export states and native recovery. [Gallery and qualification](docs/UI_QUALIFICATION.md) · [Design system](docs/UI_DESIGN_SYSTEM.md)
