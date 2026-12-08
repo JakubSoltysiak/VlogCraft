@@ -271,6 +271,7 @@ function renderProjectInspector(){
 const field=(label,key,value,min,max,step=.1)=>`<div class="property"><label for="clip-${key}">${label}</label><input id="clip-${key}" data-prop="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${round(value)}"></div>`;
 const range=(label,key,value,min,max,step=.05,percent=true)=>`<div class="property"><label for="clip-${key}">${label}</label><div class="range-line"><input id="clip-${key}" data-prop="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output for="clip-${key}">${percent?Math.round(value*100)+'%':round(value)}</output></div></div>`;
 function renderInspector(refresh=false){
+ gradeDialogContextChanged();
  masteringSyncProject();
  const current=sel(), ids=editingIds();
  const context={project:state,tab:insTab,key:insTab==='project'?'project':ids.join('|'),
@@ -314,7 +315,7 @@ function renderInspector(refresh=false){
  if(t.type==='video'&&['video','image'].includes(kind)){
    const managed=!!state.output.color||managedGradeActive(c);
    const gradeState=managed
-     ? managedGradeReason({clip:c,asset:a}) || (managedGradeActive(c) ? 'Managed luminance curve active.' : 'Managed luminance curve inactive.')
+     ? managedGradeReason({clip:c,asset:a}) || (managedGradeActive(c) ? 'Managed color grade active.' : 'Managed color grade inactive.')
      : gradeIsActive(gradeValues(c)) ? 'Creative grade applied.' : 'Neutral creative grade.';
    html+='<div class="section-label">COLOR GRADE</div><button class="button secondary" id="gradeOpen">Color grade…</button>'+
      `<p class="grade-note">${esc(gradeState)}</p>`+inputColorControls(c,a);
@@ -401,7 +402,7 @@ function bindInspector(){
  $('deleteClipInspector')?.addEventListener('click',removeSelected);$('duplicateClipInspector')?.addEventListener('click',duplicateSelected);
  $('makeProxyBtn')?.addEventListener('click',async()=>{const c=sel()?.clip;if(!c)return;try{await request('proxy','POST',{assetId:c.assetId});toast('Building a local 720p proxy. Editing continues.');}catch(e){toast(e.message,true);}});
 }
-function select(id){multiple.clear();selectedId=id;gradeDialogContextChanged();document.querySelectorAll('[data-clip]').forEach(el=>el.classList.toggle('selected',el.dataset.clip===id));renderInspector();}
+function select(id){multiple.clear();selectedId=id;document.querySelectorAll('[data-clip]').forEach(el=>el.classList.toggle('selected',el.dataset.clip===id));renderInspector();}
 function tickStep(){const n=duration();if(n<25)return 2;if(n<60)return 5;if(n<180)return 10;if(n<600)return 30;return 60;}
 function defaultTrackColor(type){return type==='audio'?'#858585':'#a2a2a2';}
 function trackToggle(track,key,label,icon){
@@ -744,8 +745,8 @@ function textMonitorNeedsHdrChoice(){
 }
 function managedMonitorRefusal(){
  if(!managedGradeMonitor)return '';
- if(!state.output.color)return `Managed luminance curve requires a managed monitor. ${managedGradeSetup}`;
- if(nativeSelected())return 'Native GPU preview cannot show the managed luminance curve. Select Composited for an SDR tone-mapped monitor, or view a paused Reference frame.';
+ if(!state.output.color)return `The managed grade requires a managed monitor. ${managedGradeSetup}`;
+ if(nativeSelected())return 'Native GPU preview cannot show the managed grade. Select Composited for an SDR tone-mapped monitor, or view a paused Reference frame.';
  return '';
 }
 let managedMonitorBlocked=false;
@@ -1029,8 +1030,8 @@ async function browseExport(){
  return true;
 }
 async function startExport(){
- const curveRefusal=managedGradeDeliveryReason();
- if(curveRefusal)return toast(curveRefusal,true);
+ const gradeRefusal=managedGradeDeliveryReason();
+ if(gradeRefusal)return toast(gradeRefusal,true);
  const button=$('startRender'),project=state,overlay=activeOverlay;
  button.disabled=true;
  let started=false, restoreFocus=false;

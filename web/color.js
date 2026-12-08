@@ -35,7 +35,7 @@ function initColorControls(){
    redraw();updateManagedGradeExportNote();
    const message=color
     ? 'Managed color applied. Composited monitoring uses an SDR tone map.'
-    : managedGradeMonitor ? `Legacy SDR setup applied. The curve is saved. ${managedGradeSetup}` : 'Legacy SDR setup applied.';
+    : managedGradeMonitor ? `Legacy SDR setup applied. The managed grade is saved. ${managedGradeSetup}` : 'Legacy SDR setup applied.';
    toast(message, !color&&managedGradeMonitor);
   }catch(error){toast(error.message,true);}
  };

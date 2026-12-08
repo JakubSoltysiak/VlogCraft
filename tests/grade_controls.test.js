@@ -311,6 +311,209 @@ test('managed drafts ignore a stale completed render after project or draft chan
   assert.equal(context.modified, 0);
 });
 
+const managedLutId = 'c'.repeat(64);
+const managedLutUse = {id: managedLutId, interpretation: 'linear-rec2020-1000-v1', enabled: true, strength: .405};
+
+test('managed channels, LUT endpoints and local resets stay independent through audition and paste', async () => {
+  const f = fixture();
+  prepareManaged(f);
+  const {context, first, second, state, nodes, calls, history, change} = f;
+  state.luts[managedLutId] = {name: 'Linear.cube', size: 2};
+  first.managedGrade = {version: 1, enabled: true, luminanceCurveNits: [32, 125, 400]};
+  const before = structuredClone(first), other = structuredClone(second);
+  context.gradeDialog();
+  change('managedCurveChannel', 'master', 'onchange');
+  change('managedCurve100', 131.5);
+  nodes.get('managedCurve100').onkeydown({key: 'ArrowDown', preventDefault() {}});
+  change('managedCurveChannel', 'red', 'onchange');
+  change('managedCurve18', 45);
+  change('managedCurveChannel', 'green', 'onchange');
+  change('managedCurve400', 80);
+  assert.equal(nodes.get('gradeApply').disabled, true);
+  change('managedCurveChannel', 'blue', 'onchange');
+  change('managedCurve100', 81);
+  assert.match(nodes.get('gradeCommitStatus').textContent, /Green/);
+  change('managedCurveChannel', 'green', 'onchange');
+  nodes.get('managedResetChannel').onclick();
+  assert.equal(nodes.get('managedCurve400').value, 400);
+  change('managedCurveChannel', 'master', 'onchange');
+  assert.equal(nodes.get('managedCurve100').value, 130.5);
+  change('gradeLut', managedLutId, 'onchange');
+  assert.equal(nodes.get('gradeStrengthValue').value, 100);
+  const previewDraft = async () => {
+    nodes.get('gradePreview').onclick();
+    await settle();
+    return calls.at(-1).data.grade.managedGrade;
+  };
+  const full = await previewDraft();
+  assert.deepEqual(full, {version: 2, enabled: true, luminanceCurveNits: [32, 125, 400],
+    rgbCurves: {master: [18, 130.5, 400], red: [45, 100, 400], blue: [18, 81, 400]},
+    lut: {...managedLutUse, strength: 1}});
+  change('gradeStrengthValue', 0);
+  assert.deepEqual(await previewDraft(), {...full, lut: {...managedLutUse, strength: 0}});
+  nodes.get('managedLutEnabled').checked = false;
+  nodes.get('managedLutEnabled').onchange();
+  change('gradeStrengthValue', 40.5);
+  assert.deepEqual(await previewDraft(), {...full, lut: {...managedLutUse, enabled: false}});
+  nodes.get('managedRemoveLut').onclick();
+  assert.deepEqual(await previewDraft(), {...full, lut: null});
+  assert.deepEqual(first, before);
+  change('gradeLut', managedLutId, 'onchange');
+  change('gradeStrengthValue', 40.5);
+  await nodes.get('gradeApply').onclick();
+  const expected = {...full, lut: managedLutUse};
+  assert.deepEqual(plain(first), {...before, managedGrade: expected});
+  assert.equal(history.length, 1);
+  context.copyColorGrade();
+  context.ids = ['second'];
+  await context.pasteColorGrade();
+  assert.deepEqual(plain(second), {...other, managedGrade: expected});
+  context.gradeDialog();
+  nodes.get('gradeReset').onclick();
+  assert.equal(nodes.get('gradeLut').value, '');
+  assert.equal(nodes.get('managedCurve100').value, 100);
+  await nodes.get('gradeApply').onclick();
+  assert.deepEqual(plain(second), {...other, managedGrade: {
+    version: 2, enabled: false, luminanceCurveNits: [18, 100, 400], rgbCurves: {}, lut: null,
+  }});
+  assert.equal(history.length, 3);
+});
+
+test('an RGB operation or active LUT gates browser routes and a bypassed assignment still needs its asset', () => {
+  const f = fixture();
+  prepareManaged(f);
+  const {context, first, nodes, change} = f;
+  const neutral = {version: 2, enabled: true, luminanceCurveNits: [18, 100, 400], rgbCurves: {}, lut: null};
+  for (const [grade, active] of [
+    [neutral, false],
+    [{...neutral, rgbCurves: {blue: [18, 100, 400]}}, false],
+    [{...neutral, rgbCurves: {blue: [18, 101, 400]}}, true],
+    [{...neutral, lut: managedLutUse}, true],
+    [{...neutral, lut: {...managedLutUse, strength: 0}}, false],
+    [{...neutral, lut: {...managedLutUse, enabled: false}}, false],
+    [{...neutral, enabled: false, lut: managedLutUse}, false],
+    [{...neutral, enabled: false, lut: {...managedLutUse, interpretation: 'unknown'}}, true],
+  ]) assert.equal(context.managedGradeActive({managedGrade: grade}), active);
+  first.managedGrade = {...neutral, lut: {...managedLutUse, strength: 0}};
+  assert.match(context.gradeClipboardReason('copy'), /missing project LUT/);
+  context.gradeDialog();
+  assert.equal(nodes.get('gradeApply').disabled, true);
+  assert.match(nodes.get('gradeCommitStatus').textContent, /missing project LUT/);
+  change('gradeLut', '', 'onchange');
+  assert.equal(nodes.get('gradeApply').disabled, false);
+});
+
+test('a late managed import adds only to the same project library and preserves the next clip draft', async () => {
+  const f = fixture();
+  prepareManaged(f);
+  const {context, first, second, state, nodes, change, dialog, history} = f;
+  const started = deferred(), transfer = deferred();
+  context.request = (route, method, data) => {
+    assert.equal(route, 'lut/import');
+    assert.deepEqual(plain(data), {projectId: 'project', epoch: 5, name: 'Portable.cube',
+      text: 'cube data', interpretation: 'linear-rec2020-1000-v1'});
+    started.resolve();
+    return transfer.promise;
+  };
+  context.gradeDialog();
+  const input = nodes.get('importLut');
+  input.files = [{name: 'Portable.cube', size: 100, text: async () => 'cube data'}];
+  input.onchange();
+  const pending = nodes.get('gradeImport').onclick();
+  await started.promise;
+  const previousStatus = nodes.get('gradeImportStatus');
+  dialog().close();
+  context.ids = ['second'];
+  context.gradeDialog();
+  change('managedCurveChannel', 'blue', 'onchange');
+  change('managedCurve100', 87);
+  transfer.resolve({id: managedLutId, name: 'Portable.cube', size: 2});
+  await pending;
+  assert.equal(previousStatus.textContent, 'Importing LUT…');
+  assert.equal(nodes.get('gradeImportStatus').textContent, undefined);
+  assert.equal(nodes.get('gradeLut').value, '');
+  assert.equal(nodes.get('managedCurve100').value, '87');
+  assert.deepEqual(plain(state.luts[managedLutId]), {name: 'Portable.cube', size: 2});
+  assert.equal(first.managedGrade, undefined);
+  assert.equal(second.managedGrade, undefined);
+  assert.equal(history.length, 0);
+});
+
+test('returning to the workspace keeps the selected curve and LUT draft, then Cancel discards it', async () => {
+  const f = fixture();
+  prepareManaged(f);
+  const {context, first, state, nodes, calls, history, change, dialog} = f;
+  state.luts[managedLutId] = {name: 'Linear.cube', size: 2};
+  context.gradeDialog();
+  change('managedCurveChannel', 'green', 'onchange');
+  change('managedCurve400', 80);
+  assert.equal(nodes.get('gradeReturn').disabled, true);
+  change('managedCurve400', 456);
+  change('gradeLut', managedLutId, 'onchange');
+  change('gradeStrengthValue', 40.5);
+  nodes.get('managedLutEnabled').checked = false;
+  nodes.get('managedLutEnabled').onchange();
+  const pending = deferred();
+  context.request = async (route, method, data) => {
+    calls.push({route, data});
+    await pending.promise;
+    return {...data, image: 'obsolete-audition'};
+  };
+  nodes.get('gradePreview').onclick();
+  await settle();
+  const abandonedImage = nodes.get('gradePreviewImage');
+  nodes.get('gradeReturn').onclick();
+  assert.equal(dialog().open, false);
+  assert.equal(dialog().removed, true);
+  assert.equal(context.modified, 0);
+  assert.equal(history.length, 0);
+  assert.equal(first.managedGrade, undefined);
+  context.gradeDialogContextChanged();
+  context.gradeDialog();
+  pending.resolve();
+  await settle();
+  assert.equal(abandonedImage.hidden, true);
+  assert.equal(nodes.get('gradePreviewImage').hidden, true);
+  assert.equal(nodes.get('managedCurveChannel').value, 'green');
+  assert.equal(nodes.get('managedCurve400').value, 456);
+  assert.equal(nodes.get('gradeLut').value, managedLutId);
+  assert.equal(nodes.get('gradeStrengthValue').value, 40.5);
+  assert.equal(nodes.get('managedLutEnabled').checked, false);
+  assert.equal(calls.length, 1);
+  nodes.get('gradeCancel').onclick();
+  context.gradeDialog();
+  assert.equal(nodes.get('managedCurveChannel').value, 'luminance');
+  assert.equal(nodes.get('gradeLut').value, '');
+  assert.equal(nodes.get('managedCurve400').value, 400);
+});
+
+test('a retained managed draft is retired by changes to its selection, revision, route or project', () => {
+  for (const changeContext of [
+    ({context}) => { context.ids = ['second']; return () => { context.ids = ['first']; }; },
+    ({context}) => { context.modified++; return () => { context.modified--; }; },
+    ({state}) => { state.output.color.sdrWhiteNits = 203; return () => { state.output.color.sdrWhiteNits = 160; }; },
+    ({context, state}) => { context.state = {...state}; return () => { context.state = state; }; },
+    ({context}) => { context.recoveryEpoch++; return () => { context.recoveryEpoch--; }; },
+    ({context}) => { context.invalidateGradeSession(); return () => {}; },
+  ]) {
+    const f = fixture();
+    prepareManaged(f);
+    const {context, nodes, change, history} = f;
+    context.gradeDialog();
+    change('managedCurveChannel', 'red', 'onchange');
+    change('managedCurve100', 111);
+    nodes.get('gradeReturn').onclick();
+    const restore = changeContext(f);
+    context.gradeDialogContextChanged();
+    restore();
+    context.gradeDialog();
+    assert.equal(nodes.get('managedCurveChannel').value, 'luminance');
+    change('managedCurveChannel', 'red', 'onchange');
+    assert.equal(nodes.get('managedCurve100').value, 100);
+    assert.equal(history.length, 0);
+  }
+});
+
 test('library import can survive closing the dialog without applying to a clip or a switched project', async () => {
   for (const switchProject of [false, true]) {
     const {context, first, state, nodes, dialog} = fixture();

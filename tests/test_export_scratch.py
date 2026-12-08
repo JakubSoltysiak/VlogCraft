@@ -253,6 +253,42 @@ with export_scratch.create(work, destination):
             self.assertEqual(export_scratch.clear(root, []), 0)
             self.assertEqual(foreign.read_bytes(), b'owner file')
 
+    def test_managed_lut_scratch_is_reclaimed_without_accepting_arbitrary_tables(self):
+        token = 'ab' * 32
+        names = [f'managed_{token}.cube', f'lut_{token}_3840_gbrpf32le.raw',
+                 f'lut_{token}_640_gbrapf32le.raw']
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaisesRegex(RuntimeError, 'cancelled'):
+                with export_scratch.create(root, root/'film.mp4') as scratch:
+                    for name in names:
+                        (scratch/name).write_bytes(b'generated')
+                        (scratch/(name + '.writing-ab_1c2d3.tmp')).write_bytes(b'incomplete')
+                    (scratch/'vc-lut-write-q6_7k2ba.tmp').write_bytes(b'incomplete')
+                    raise RuntimeError('cancelled')
+            self.assertFalse(scratch.exists())
+            for name in ('vc-lut-write-family.cube', 'managed_landscape.cube', f'lut_{token}_3840_camera.raw',
+                         f'managed_{token}.cube.original.tmp'):
+                with self.subTest(name=name), export_scratch.create(root, root/'film.mp4') as scratch:
+                    foreign = scratch/name
+                    foreign.write_bytes(b'original')
+                self.assertEqual(export_scratch.clear(root, []), 0)
+                self.assertEqual(foreign.read_bytes(), b'original')
+
+    def test_long_managed_lut_name_in_registered_scratch(self):
+        from project_store import io_path
+
+        with tempfile.TemporaryDirectory(dir=io_path(tempfile.gettempdir())) as folder:
+            root = Path(tempfile.gettempdir()) / Path(folder).name
+            destination = root / ('d' * 120) / 'film.mp4'
+            destination.parent.mkdir()
+            with export_scratch.create(root, destination) as scratch:
+                atlas = scratch / ('lut_' + 'a' * 64 + '_3840_gbrapf32le.raw')
+                self.assertGreater(len(str(atlas)), 260)
+                io_path(atlas).write_bytes(b'generated')
+                self.assertTrue(export_scratch.owned_files(scratch))
+            self.assertFalse(scratch.exists())
+
     def test_cancelled_and_failed_jobs_clean_known_scratch(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

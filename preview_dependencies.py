@@ -40,8 +40,10 @@ def project(state,first,last,width,proxy_paths=None):
         item={k:deepcopy(track[k]) for k in ('id','type','hidden','muted','solo','volume') if k in track}
         item['clips']=[deepcopy(c) for c in track['clips'] if c['id'] in wanted]
         for clip in item['clips']:
-            if managed_grade.FIELD in clip and not managed_grade.active(clip):
-                del clip[managed_grade.FIELD]
+            if managed_grade.FIELD in clip:
+                managed_grade.validate_dependencies(clip,state.get('luts',{}))
+                if clip[managed_grade.FIELD]['version'] == 1 and not managed_grade.active(clip):
+                    del clip[managed_grade.FIELD]
             strength = clip.get('lutStrength')
             # Explicit full strength and the historical default have identical
             # render dependencies.
@@ -52,6 +54,11 @@ def project(state,first,last,width,proxy_paths=None):
         tracks.append(item)
     used={c['assetId'] for t in tracks for c in t['clips'] if c.get('assetId')}
     luts={c['lutId'] for t in tracks for c in t['clips'] if c.get('lutId')}
+    for track in tracks:
+        for clip in track['clips']:
+            lut = clip.get(managed_grade.FIELD, {}).get('lut')
+            if lut:
+                luts.add(lut['id'])
     assets=[];files=[]
     for original in state['assets']:
         if original['id'] not in used:continue
@@ -75,8 +82,9 @@ def project(state,first,last,width,proxy_paths=None):
     payload=[FORMAT,first,last,snapshot,files]
     from hdr_layers import canvas_text, text_fonts_for
     font_pins=text_fonts_for(clip for track in tracks for clip in track['clips'])
-    if any(managed_grade.FIELD in c for track in tracks for c in track['clips']):
-        payload.append(managed_grade.IMPLEMENTATION)
+    implementation=managed_grade_routes.implementation(tracks)
+    if implementation:
+        payload.append(implementation)
     if font_pins:
         snapshot['_textCanvas']=[output['width'],output['height']]
         snapshot['_textFonts']=font_pins

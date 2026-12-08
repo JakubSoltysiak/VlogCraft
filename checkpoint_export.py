@@ -310,6 +310,11 @@ def slot_recipe(state, slot, tracks, pins, fonts, tools, native, grid, camera_ro
             'range': [slot.first, slot.last], 'output': {key: state['output'][key] for key in ENCODE_FIELDS},
             'tracks': tracks, 'fonts': {str(path): pins[str(path)] for path in sorted(font_paths)},
             'assets': dependency, 'tools': tools, 'native': native, 'camera_route': camera_route}
+    # Positive-strength creative grades are refused in preflight. A bypassed
+    # assignment still references the hash of validated embedded LUT samples.
+    transform = managed_grade_routes.implementation(tracks)
+    if transform:
+        recipe['managedCreativeTransform'] = transform
     if any(canvas_text(clip) for track in tracks for clip in track['clips']):
         recipe['text_renderer'] = list(TEXT_RENDERER)
     if x265_pool != 2:

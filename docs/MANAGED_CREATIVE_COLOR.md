@@ -1,5 +1,9 @@
 # Managed creative color
 
+## Managed creative operations
+
+Version 1 defines the original luminance control. Version 2 extends the same software stage with Master RGB, Red, Green and Blue component curves and an explicitly interpreted 3D LUT. [Version 2 numerical and authoring contract](MANAGED_RGB_LUT.md)
+
 ## Version 1 luminance curve
 
 The curve works in the existing display-linear Rec.2020/D65 compositor. The RGB planes use FP32, with one working unit equal to 100 cd/m². PQ input uses the existing display EOTF. Rec.709 input uses the display-referred ideal-black BT.1886 interpretation and retains the project's SDR reference white (80–300 cd/m², default 100). The knot positions and gain policy are VlogCraft design decisions. [ITU-R BT.2100-3](https://www.itu.int/rec/R-REC-BT.2100-3-202502-I/en) · [OpenColorIO grading semantics by encoding](https://opencolorio.readthedocs.io/en/v2.4.2/api/grading_transforms.html).
