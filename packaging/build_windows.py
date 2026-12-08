@@ -151,6 +151,22 @@ def build(wix,experimental_native=False,experimental_project_export=False,develo
         registry = r'Software\VlogCraft\StudioDevelopment' if development_channel else r'Software\VlogCraft\Studio'
         element(c, 'RegistryValue', Root='HKCU', Key=registry, Name=label,
                 Type='integer', Value='1', KeyPath='yes')
+    # MSI owns the dialog text and paints it black. Reserve its white text area.
+    from PIL import Image, ImageDraw
+    for variable, size, rail, logo_size in (
+        ('WixUIBannerBmp', (493, 58), (429, 0, 492, 57), 40),
+        ('WixUIDialogBmp', (493, 312), (0, 0, 150, 311), 96),
+    ):
+        bitmap = Image.new('RGB', size, 'white')
+        ImageDraw.Draw(bitmap).rectangle(rail, fill='black')
+        with Image.open(ROOT/'web/branding/vlogcraft-256.png') as source:
+            logo = source.convert('RGBA').resize((logo_size, logo_size), Image.Resampling.LANCZOS)
+        x = (rail[0] + rail[2] + 1 - logo_size) // 2
+        y = (rail[1] + rail[3] + 1 - logo_size) // 2
+        bitmap.paste(logo, (x, y), logo)
+        path = BUILD / (variable + '.bmp')
+        bitmap.save(path)
+        element(product, 'WixVariable', Id=variable, Value=str(path))
     element(product, 'WixVariable', Id='WixUILicenseRtf', Value=str(ROOT/'packaging'/'notice.rtf'))
     element(product, 'UIRef', Id='WixUI_FeatureTree')
     source = BUILD / 'studio.wxs'

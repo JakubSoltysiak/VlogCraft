@@ -259,14 +259,53 @@ class WindowsRecovery:
         self.handlers=[]
 
     def show(self,text,retry=False):
-        from System.Windows.Forms import Panel,Label,Button,DockStyle
-        from System.Drawing import Color,Point,Size
+        from System.Windows.Forms import (Button, DockStyle, FlatStyle, FlowDirection,
+                                         FlowLayoutPanel, Label, Padding, SystemInformation)
+        from System.Drawing import Color, Size, SystemColors
+
         if self.overlay is None:
-            panel=Panel();panel.Dock=DockStyle.Fill;panel.BackColor=Color.FromArgb(17,25,36)
-            label=Label();label.Location=Point(40,80);label.Size=Size(800,110);label.ForeColor=Color.White
-            button=Button();button.Location=Point(40,210);button.Size=Size(220,44);button.Text='Retry editor';button.Click+=lambda s,e:self.recover(self.last_failure_browser,manual=True)
-            panel.Controls.Add(label);panel.Controls.Add(button);self.window.native.Controls.Add(panel);self.overlay=(panel,label,button)
-        panel,label,button=self.overlay;label.Text=text;button.Enabled=retry;panel.Visible=True;panel.BringToFront()
+            panel = FlowLayoutPanel()
+            panel.Dock = DockStyle.Fill
+            panel.FlowDirection = FlowDirection.TopDown
+            panel.WrapContents = False
+            panel.AutoScroll = True
+            panel.Padding = Padding(24)
+            panel.AccessibleName = 'Editor recovery'
+            contrast = SystemInformation.HighContrast
+            panel.BackColor = SystemColors.Window if contrast else Color.Black
+            panel.ForeColor = SystemColors.WindowText if contrast else Color.FromArgb(238, 238, 238)
+
+            heading = Label()
+            heading.Text = 'Editor recovery'
+            heading.AutoSize = True
+            heading.Margin = Padding(0, 0, 0, 12)
+            label = Label()
+            label.AutoSize = True
+            label.MaximumSize = Size(520, 0)
+            label.Margin = Padding(0, 0, 0, 16)
+
+            button = Button()
+            button.Text = 'Retry editor'
+            button.AccessibleName = button.Text
+            button.AutoSize = True
+            button.Padding = Padding(8, 3, 8, 3)
+            button.FlatStyle = FlatStyle.System if contrast else FlatStyle.Flat
+            if not contrast:
+                button.BackColor = Color.FromArgb(20, 20, 20)
+                button.FlatAppearance.BorderColor = Color.FromArgb(119, 119, 119)
+            button.Click += lambda s,e: self.recover(self.last_failure_browser, manual=True)
+            for control in (heading, label, button):
+                panel.Controls.Add(control)
+            self.window.native.Controls.Add(panel)
+            self.overlay = panel, label, button
+
+        panel, label, button = self.overlay
+        label.Text = text
+        button.Enabled = retry
+        panel.Visible = True
+        panel.BringToFront()
+        if retry:
+            button.Focus()
 
     def recover(self,browser=False,manual=False):
         if self.model.closing:return

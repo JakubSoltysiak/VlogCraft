@@ -65,7 +65,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     from desktop_recovery import RecoveryBridge,WindowsRecovery
     recovery_bridge=RecoveryBridge()
     window = webview.create_window(APP_NAME + ' • ' + project.stem, url, width=1480,
-                                   height=900, min_size=(960, 640), background_color='#111924',js_api=recovery_bridge)
+                                   height=900, min_size=(960, 640), background_color='#000000',js_api=recovery_bridge)
     configure_window(window, observe_web_responses=observe_web_responses)
     webview.settings['ALLOW_DOWNLOADS'] = True
     webview.settings['ALLOW_FILE_URLS'] = False
@@ -130,7 +130,11 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
                                server.validate_document, project_document)
     def remember_window():
         from ctypes import wintypes
-        ctypes.windll.user32.SetPropW(wintypes.HWND(window.native.Handle.ToInt64()),
+        hwnd = wintypes.HWND(window.native.Handle.ToInt64())
+        dark_frame = wintypes.BOOL(True)
+        # Opt the standard title bar into the Windows application theme.
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(dark_frame), ctypes.sizeof(dark_frame))
+        ctypes.windll.user32.SetPropW(hwnd,
                                      'VlogCraftStudio.' + project_key(project), wintypes.HANDLE(1))
         if explicit:
             projects.history.visit(project)

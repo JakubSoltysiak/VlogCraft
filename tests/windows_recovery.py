@@ -79,6 +79,9 @@ def main(a):
   page.evaluate('stopPlayback()')
   # Fourth failure inside one minute exercises the automatic-attempt budget and real Retry button.
   owned_role('renderer').terminate();status=wait_ready(epoch,phase='failed')
+  from PIL import ImageGrab
+  from window_geometry import owned_window
+  ImageGrab.grab(window=owned_window(proc)).save(a.results/'native-recovery.png')
   clicked=[];family={proc.pid,*[p.pid for p in psutil.Process(proc.pid).children(recursive=True)]}
   def click(hwnd,_):
    pid=ctypes.c_ulong();ctypes.windll.user32.GetWindowThreadProcessId(hwnd,ctypes.byref(pid))
