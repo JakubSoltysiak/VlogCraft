@@ -214,7 +214,6 @@ function renderInspector(){masteringSyncProject();let html='';if(insTab==='proje
  html+=field('Rotation (degrees)','rotation',c.rotation??0,-360,360,1)+effectControls(c);
  html+='<div class="prop-row">'+field('Horizontal offset','x',c.x,-2,2,.01)+field('Vertical offset','y',c.y,-2,2,.01)+'</div>';
  html+=`<div class="property"><label>Fit</label><select data-prop="fit"><option value="contain" ${c.fit==='contain'?'selected':''}>Fit entire frame</option><option value="cover" ${c.fit==='cover'?'selected':''}>Fill / crop</option></select></div>`;
- html+=`<div class="property"><label>Color grade</label><select data-prop="grade">${['neutral','warm','cool','vivid','cinematic','mono'].map(x=>`<option value="${x}" ${c.grade===x?'selected':''}>${x.toUpperCase()}</option>`).join('')}</select></div>`;
  }
  if(kind==='title'&&!c.textLayout){
    html+='<div class="section-label">TYPOGRAPHY</div>'+range('Text size','fontScale',c.fontScale,.01,.15,.005,false)+`<div class="property"><label>Color</label><select data-prop="color">${[...new Set([...textColors,c.color])].map(x=>`<option ${x===c.color?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>`;
@@ -227,7 +226,12 @@ function renderInspector(){masteringSyncProject();let html='';if(insTab==='proje
    html+=range('Opacity','opacity',c.opacity,0,1,.01)+field('Horizontal offset','x',c.x,-2,2,.01)+field('Vertical offset','y',c.y,-2,2,.01);
    if(state.output.color)html+=range('Scale','scale',c.scale,.1,3,.05,false)+field('Rotation (degrees)','rotation',c.rotation??0,-360,360,1)+effectControls(c);
  }
- if(t.type==='video'&&kind!=='title')html+='<button class="button secondary" id="gradeOpen">Curves, wheels &amp; LUT</button>';
+ if(t.type==='video'&&['video','image'].includes(kind)){
+   const gradeReason=managedGradeReason();
+   html+='<div class="section-label">COLOR GRADE</div><button class="button secondary" id="gradeOpen">Color grade…</button>';
+   if(gradeReason)html+='<p class="grade-note">'+esc(gradeReason)+'</p>';
+   else html+='<p class="grade-note">'+(gradeIsActive(gradeValues(c))?'Creative grade applied.':'Neutral creative grade.')+'</p>';
+ }
  if((a?.hasAudio||kind==='audio'))html+='<div class="section-label">AUDIO MIX</div>'+range('Source volume','volume',c.volume,0,3,.05)+(!c.audioDetached?mixerControls(c,t):'');
  if(a?.kind==='video'&&a.hasAudio){
    const audioFormat=[a.audioSampleRate?Number(a.audioSampleRate)/1000+' kHz':'',a.audioChannelLayout||''].filter(Boolean).join(' · ');
@@ -295,7 +299,7 @@ function renderInspector(){masteringSyncProject();let html='';if(insTab==='proje
  $('deleteClipInspector')?.addEventListener('click',removeSelected);$('duplicateClipInspector')?.addEventListener('click',duplicateSelected);
  $('makeProxyBtn')?.addEventListener('click',async()=>{const c=sel()?.clip;if(!c)return;try{await request('proxy','POST',{assetId:c.assetId});toast('Building a local 720p proxy. Editing continues.');}catch(e){toast(e.message,true);}});
 }
-function select(id){multiple.clear();selectedId=id;document.querySelectorAll('[data-clip]').forEach(el=>el.classList.toggle('selected',el.dataset.clip===id));renderInspector();}
+function select(id){multiple.clear();selectedId=id;gradeDialogContextChanged();document.querySelectorAll('[data-clip]').forEach(el=>el.classList.toggle('selected',el.dataset.clip===id));renderInspector();}
 function tickStep(){const n=duration();if(n<25)return 2;if(n<60)return 5;if(n<180)return 10;if(n<600)return 30;return 60;}
 function renderTimeline(scrollOnly=false){if(!scrollOnly)rebuildIndex();const total=Math.max(24,duration()+6,timelineMarkerEnd()+6);const canvas=Math.max(1500,Math.ceil(total*zoom)+100);const step=tickStep();
  const viewport=$('timelineScroller');
@@ -584,6 +588,7 @@ function makePlayer(c,t,z){const a=assetById(c.assetId);if(!a)return null;const 
  const media=a.kind==='image'?document.createElement('img'):(prepared?.media||sourceVideo(c));
  if(a.kind==='image')media.src='/media/'+a.id;if(media.tagName==='VIDEO'){media.preload='metadata';media.playsInline=true;media.autoplay=false;media.muted=false;media.disablePictureInPicture=true;}media.style.objectFit=c.fit==='cover'?'cover':'contain';wrap.appendChild(media);$('previewLayers').appendChild(wrap);return {media,wrap,clipId:c.id,aId:a.id};}
 function syncPreview(force=false,scrubbing=false){if(!state)return;
+ if(force)gradeDialogContextChanged();
  if(textMonitorNeedsHdrChoice()){
    if(renderedEnabled()){
      $('playbackEngine').value='interactive';

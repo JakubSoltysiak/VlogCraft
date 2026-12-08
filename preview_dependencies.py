@@ -35,6 +35,12 @@ def project(state,first,last,width,proxy_paths=None):
         # Retain empty solo tracks: global solo semantics still affect this range.
         item={k:deepcopy(track[k]) for k in ('id','type','hidden','muted','solo','volume') if k in track}
         item['clips']=[deepcopy(c) for c in track['clips'] if c['id'] in wanted]
+        for clip in item['clips']:
+            strength = clip.get('lutStrength')
+            # Explicit full strength and the historical default have identical
+            # render dependencies.
+            if type(strength) in (float, int) and strength == 1:
+                clip.pop('lutStrength')
         if track.get('role')=='captions' and not item['clips']:
             continue
         tracks.append(item)

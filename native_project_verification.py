@@ -7,6 +7,7 @@ import re
 import numpy as np
 
 import color_management
+import grading
 import hdr10plus_export
 from hdr10plus_index import SIDE_DATA
 import hdr_render
@@ -49,6 +50,8 @@ def eligible(state,program,*,camera_range=False,qualification=False,camera_raste
     for key in ("position","start","volume","audioDetached","bass","treble","pan","compress","hdrExposure"):
         neutral.pop(key)
     for _,clip in video:
+        if grading.creative_active(clip):
+            raise Ineligible(grading.MANAGED_ERROR)
         if (clip["kind"]!="video" or clip.get("transitionIn") or
             any(clip.get(name,value)!=value for name,value in neutral.items()) or
             set(clip.get("keys",{}))-{"volume"} or clip.get("hdrExposure",0) not in (0,.2) or

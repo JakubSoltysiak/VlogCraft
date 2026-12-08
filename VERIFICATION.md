@@ -1,5 +1,24 @@
 # VlogCraft Studio development qualification
 
+## December 8 installed settled neutral export closeout
+
+**No material regression demonstrated for the 48-picture UHD60 control.** The six predeclared settled pairs yielded candidate/parent geometric mean time ratios of 1.000423 for the job receipt and 1.005168 for the client. Their one-sided 95% upper bounds were 1.046456 and 1.051428, below the 1.052632 margin. All 36 installed ordinary-package exports matched the expected decoded pictures, 38,400 presented stereo samples per channel, input hash and zero owned survivors. The renderer and qualified MSI retain application identity `c9ec0a5`. The two-pair December 7 failure and the inherited CI picture-17 observation remain recorded. [Installed timings, stage attribution and remaining limits](docs/GRADING_EXPORT_CLOSEOUT.md).
+
+## December 7 installed legacy SDR grading
+
+The isolated development MSI passed the physical curves, embedded LUT, saved/draft, grade clipboard and frozen SDR export workflows at 175% scaling on Windows 11 Pro build 26300. The offline Python suite passed **463/463** in **163.177 s**, including the installed native project worker on WARP. All **83 JavaScript tests** and **69 package checks** passed. Targeted checks also recovered the entire grade and LUT from a damaged primary project and preserved the authored grade through linked copy/paste and duplication.
+
+| Check | Measured result |
+|---|---|
+| Saved and draft at the same source picture | Saved RGB (126, 125, 0), draft RGB (77, 118, 59). Both matched their original-backed references exactly. The caption stayed visible. |
+| Composited and regular SDR delivery | Graded Composited measured 54.702 dB. Frozen export after a later edit and project switch measured 49.744 dB. A new export used the new settings at 47.708 dB. Largest interior patch error across these tests was one 8-bit RGB code. |
+| Audio and originals | All 285 pictures and 456,456 presented samples per channel survived both exports. Canonical PCM and decoded AAC hashes matched across the grades. Four generated source files retained their hashes. |
+| Preserved managed control | 24/24 UHD60 Main10 PQ pictures and 24 independently checked HDR10+ records. Worst picture 65.36 dB, 19,200 audio samples per channel. Text appeared on frames 0–11. The frozen job reused one checkpoint. Creative grade admission remains closed on managed SDR and HDR. |
+| Bounded performance | For immediate-start UHD60 export, neutral measured 1.112 vs 1.111 s and the full grade 10.147 vs 9.894 s (candidate vs parent). Settled full grade measured 9.758 vs 10.275 s. Settled neutral measured 1.216 vs 1.100 s and triggered the December 8 investigation. All 46 measured exports retained matching decoded video per grade and identical audio. All 58 installed session receipts recorded zero surviving owned processes. |
+| Physically tested application | Corrected application `c9ec0a5a4030a207005fd9f56b6e0c73047f603e`, MSI SHA-256 `36302e09be143ad3274c8befa8ab17d02b624f06fd68056d38e8a94531ce9d21`. The earlier candidate and its slower timing trials are retained in the grading report. |
+
+[Owner workflow, support boundaries and timing comparisons](docs/GRADING_CURVES_AND_LUTS.md) · [Complete roadmap](TODO.md).
+
 ## December 5 installed titles and manual captions
 
 The separate development MSI passed the flat title/caption workflow on Windows build 26300 at 175% physical scaling. The offline suite passed **454/454 Python tests** in 190.831 s with the packaged D3D11 worker configured for WARP. All 76 JavaScript tests and 69 installed bundle checks passed. The development installer completed its isolated install/uninstall checks. The protected daily MSI retained SHA-256 `94e4410e642e59b351686fa9e190a4157bb64aeac49532a49827f60c1dcc185d`.

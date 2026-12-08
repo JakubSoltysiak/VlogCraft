@@ -1,20 +1,112 @@
-const gradeCache=new Map();
-function gradeTable(c){
-  if(!c.lutId&&!Object.keys(c.look||{}).length)return null;
-  const key=JSON.stringify([c.lutId||null,c.look||{}]);
-  if(!gradeCache.has(key)){
-    if(gradeCache.size>8)gradeCache.delete(gradeCache.keys().next().value);
-    gradeCache.set(key,null);
-    fetch('/api/grade/table',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lutId:c.lutId,look:c.look||{}})})
-      .then(async r=>{if(!r.ok)throw Error('Could not load color transform');
-        gradeCache.set(key,{key,n:Number(r.headers.get('X-Grid-Size')),data:new Uint8Array(await r.arrayBuffer())});
-        syncPreview(true);
-      }).catch(e=>toast(e.message,true));
+const gradeAxis = [0, .25, .5, .75, 1];
+const gradeChannels = {master: '#e8edef', red: '#ed8e8f', green: '#91d0ac', blue: '#91b9ed'};
+const gradeBands = ['shadows', 'midtones', 'highlights'];
+const gradePresets = ['neutral', 'warm', 'cool', 'vivid', 'cinematic', 'mono'];
+const gradeLabel = value => value[0].toUpperCase()+value.slice(1);
+const gradeCache = new Map();
+let gradeCacheOwner, gradeClipboard, activeGradeDialog;
+
+function gradeValues(clip = {}) {
+  const look = {};
+  for (const key of [...Object.keys(gradeChannels), ...gradeBands]) {
+    const values = clip.look?.[key];
+    const identity = Object.hasOwn(gradeChannels, key) ? gradeAxis : [0, 0];
+    if (values?.some((value, i) => value !== identity[i])) look[key] = values.slice();
   }
-  return gradeCache.get(key);
+  const lutId = clip.lutId || null;
+  return {grade: clip.grade || 'neutral', look, lutId, lutStrength: lutId ? clip.lutStrength ?? 1 : 1};
 }
-function sampleLookup(data,i,table){
-  const {n,data:lut}=table;
+
+function gradeIsActive(grade) {
+  return grade.grade !== 'neutral' || !!grade.lutId || Object.keys(grade.look).length > 0;
+}
+
+function gradeOwner() {
+  return {projectId: state?.projectId, epoch: recoveryEpoch};
+}
+
+function gradeOwnerMatches(owner) {
+  return state?.projectId === owner.projectId && recoveryEpoch === owner.epoch;
+}
+
+function invalidateGradeSession() {
+  gradeClipboard = null;
+  gradeCache.clear();
+  activeGradeDialog?.close();
+}
+
+function gradeTable(clip, player) {
+  // Neutral video needs no lookup, even when a previous frame used a grade.
+  if (!clip.lutId && (!clip.look || !Object.keys(clip.look).length)) {
+    player.gradeLookup = null;
+    return null;
+  }
+  const {look, lutId, lutStrength} = gradeValues(clip);
+  const owner = gradeOwner();
+  const ownerKey = JSON.stringify(owner);
+  if (gradeCacheOwner !== ownerKey) {
+    gradeCache.clear();
+    gradeCacheOwner = ownerKey;
+  }
+  if (!lutId && !Object.keys(look).length) {
+    player.gradeLookup = null;
+    return null;
+  }
+  const key = JSON.stringify([ownerKey, lutId, lutStrength, look]);
+  if (player.gradeLookup?.key === key) return player.gradeLookup;
+  player.gradeLookup = null;
+  let entry = gradeCache.get(key);
+  if (entry?.status === 'ready') {
+    gradeCache.delete(key);
+    gradeCache.set(key, entry);
+    return player.gradeLookup = entry.table;
+  }
+  if (entry?.status === 'pending' || (entry?.status === 'failed' && Date.now() < entry.retryAt)) return null;
+  if (!entry && gradeCache.size >= 8) {
+    const candidate = [...gradeCache].find(([, item]) => item.status !== 'pending');
+    if (!candidate) return null;
+    gradeCache.delete(candidate[0]);
+  }
+  const previouslyFailed = entry?.status === 'failed';
+  entry = {status: 'pending'};
+  gradeCache.set(key, entry);
+  const owned = () => gradeCache.get(key) === entry && gradeOwnerMatches(owner);
+  fetch('/api/grade/table', {
+    method: 'POST', cache: 'no-store', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({...owner, look, lutId, lutStrength}),
+  }).then(async response => {
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      throw Error(error?.error || 'Could not load the color transform');
+    }
+    const n = Number(response.headers.get('X-Grid-Size'));
+    const data = new Uint8Array(await response.arrayBuffer());
+    if (!Number.isInteger(n) || n < 2 || n > 65 || data.length !== 3*n**3) throw Error('Invalid color transform response');
+    if (!owned()) return;
+    entry.status = 'ready';
+    entry.table = {key, n, data};
+    // Refresh live layers only. A table request must never launch a Reference render.
+    if (playersStillUseInteractive()) {
+      for (const {c} of getActiveClips()) {
+        const live = activePlayers.get(c.id);
+        if (live?.media) liveEffects(live, c);
+      }
+    }
+  }).catch(error => {
+    if (!owned()) return;
+    entry.status = 'failed';
+    entry.retryAt = Date.now()+1500;
+    if (!previouslyFailed && playersStillUseInteractive()) toast(error.message, true);
+  });
+  return null;
+}
+
+function playersStillUseInteractive() {
+  return $('playbackEngine').value === 'interactive' && !state.output.color;
+}
+
+function sampleLookup(data, i, table) {
+  const {n, data:lut} = table;
   const r=data[i]*(n-1)/255,g=data[i+1]*(n-1)/255,b=data[i+2]*(n-1)/255;
   const x=Math.min(n-2,Math.floor(r)),y=Math.min(n-2,Math.floor(g)),z=Math.min(n-2,Math.floor(b));
   const tx=r-x,ty=g-y,tz=b-z,base=3*(x+n*(y+n*z));
@@ -25,44 +117,554 @@ function sampleLookup(data,i,table){
     data[i+c]=lo*(1-tz)+hi*tz;
   }
 }
-function gradeDialog(){
-  const {clip:c,track}=sel();if(track.locked||c.locked)return toast('Unlock the clip to grade it',true);
-  const dlg=document.createElement('dialog');dlg.className='motion-dialog grading-dialog';
-  const working=structuredClone(c.look||{});let lutId=c.lutId||null;
-  dlg.innerHTML='<h2>Color grade</h2><div class="grade-grid"><section><label>RGB curve <select class="compact-select" id="curveChannel"><option>master</option><option>red</option><option>green</option><option>blue</option></select></label><canvas id="rgbCurve" width="260" height="160" title="Drag a control point to adjust its output"></canvas></section><section><label>Color balance</label><div class="wheels"></div></section></div><div class="property"><label>3D LUT</label><select id="gradeLut"></select><input type="file" id="importLut" accept=".cube" aria-label="Import SDR cube LUT"></div><div class="property-actions"><button class="button secondary" id="gradeCancel">Cancel</button><button class="button secondary" id="gradeReset">Reset grade</button><button class="button primary" id="gradeApply">Apply grade</button></div>';
-  document.body.appendChild(dlg);
-  const curve=$('rgbCurve'),ctx=curve.getContext('2d'),channels=$('curveChannel'),axis=[0,.25,.5,.75,1];
-  const gradient={master:'#e8edef',red:'#ed8e8f',green:'#91d0ac',blue:'#91b9ed'};
-  function draw(){
-    const values=working[channels.value]||axis;
-    ctx.fillStyle='#101820';ctx.fillRect(0,0,260,160);ctx.lineWidth=1;ctx.strokeStyle='#344452';
-    for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(6+i*62,5);ctx.lineTo(6+i*62,155);ctx.moveTo(6,5+i*37.5);ctx.lineTo(254,5+i*37.5);ctx.stroke();}
-    ctx.strokeStyle=gradient[channels.value];ctx.beginPath();values.forEach((v,i)=>{const x=6+i*62,y=155-v*150;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
-    ctx.fillStyle=ctx.strokeStyle;values.forEach((v,i)=>{ctx.beginPath();ctx.arc(6+62*i,155-v*150,4,0,2*Math.PI);ctx.fill();});
-  }
-  channels.onchange=draw;
-  curve.onpointerdown=e=>{curve.setPointerCapture(e.pointerId);const rect=curve.getBoundingClientRect();const i=clamp(Math.round(((e.clientX-rect.left)/rect.width*260-6)/62),0,4);
-    const change=ev=>{const values=working[channels.value]||axis.slice();values[i]=clamp((155-160*(ev.clientY-rect.top)/rect.height)/150,0,1);working[channels.value]=values;draw();};change(e);curve.onpointermove=change;
-    curve.onpointerup=curve.onpointercancel=()=>curve.onpointermove=null;};
-  function wheels(){
-    const host=dlg.querySelector('.wheels');host.replaceChildren();
-    for(const band of ['shadows','midtones','highlights']){
-      const label=document.createElement('label');label.textContent=band;const disc=document.createElement('div'),dot=document.createElement('i');
-      disc.className='color-wheel';disc.title='Drag to shift '+band+' color';disc.append(dot);label.append(disc);host.append(label);
-      const paint=()=>{const [x,y]=working[band]||[0,0];dot.style.left=(50+48*x)+'%';dot.style.top=(50+48*y)+'%';};paint();
-      disc.onpointerdown=e=>{disc.setPointerCapture(e.pointerId);const rect=disc.getBoundingClientRect();
-        const update=ev=>{let x=2*(ev.clientX-rect.left)/rect.width-1,y=2*(ev.clientY-rect.top)/rect.height-1,r=Math.max(1,Math.hypot(x,y));working[band]=[x/r,y/r];paint();};update(e);disc.onpointermove=update;disc.onpointerup=disc.onpointercancel=()=>disc.onpointermove=null;};
+
+function gradeTargets(ids) {
+  if (!ids.length) throw Error('Select video or photo clips on the timeline');
+  return ids.map(id => {
+    const track = state.tracks.find(track => track.clips.some(clip => clip.id === id));
+    const clip = track?.clips.find(clip => clip.id === id);
+    const asset = clip && assetById(clip.assetId);
+    if (track?.type !== 'video' || !['video', 'image'].includes(clip.kind) || asset?.kind !== clip.kind) {
+      throw Error('Select only media video or photo clips. Audio, titles, captions and nested sequences are ineligible.');
     }
-  }
-  function choices(){const menu=$('gradeLut');menu.replaceChildren(new Option('None',''),...Object.entries(state.luts||{}).map(([k,v])=>new Option(v.name,k)));menu.value=lutId||'';}
-  $('gradeLut').onchange=e=>{lutId=e.target.value||null;};
-  $('importLut').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{
-    const r=await request('lut/import','POST',{name:file.name,text:await file.text()});state.luts??={};state.luts[r.id]={name:r.name,size:r.size};lutId=r.id;if(dlg.open)choices();
-  }catch(err){toast(err.message,true);}};
-  $('gradeCancel').onclick=()=>dlg.close();$('gradeReset').onclick=()=>{for(const k of Object.keys(working))delete working[k];lutId=null;choices();wheels();draw();};
-  $('gradeApply').onclick=()=>{snapshot();c.look=working;c.lutId=lutId;redraw();save();dlg.close();};
-  dlg.onclose=()=>dlg.remove();choices();wheels();draw();dlg.showModal();
+    if (track.locked || clip.locked) throw Error('Unlock every selected clip and track first');
+    return {clip, track, asset};
+  });
 }
+
+function gradeOpenReason() {
+  if (editingIds().length !== 1) return 'Select one video or photo clip';
+  try { gradeTargets(editingIds()); return ''; }
+  catch (error) { return error.message; }
+}
+
+function managedGradeReason() {
+  if (!state.output.color) return '';
+  const mode = state.output.color.output === 'hdr10' ? 'Managed HDR' : 'Managed SDR';
+  return `${mode} supports technical color controls. Creative presets, curves, wheels and LUTs require legacy SDR.`;
+}
+
+function gradeClipboardArgs(operation) {
+  const managed = managedGradeReason();
+  if (managed) throw Error(managed);
+  const ids = editingIds();
+  if (operation === 'copy' && ids.length !== 1) throw Error('Select one video or photo clip to copy its color grade');
+  const targets = gradeTargets(ids);
+  if (operation === 'paste' && (!gradeClipboard || !gradeOwnerMatches(gradeClipboard.owner))) {
+    throw Error('Copy a color grade in this project first');
+  }
+  const grade = operation === 'copy' ? gradeValues(targets[0].clip) : gradeClipboard.grade;
+  if (grade.lutId && !Object.hasOwn(state.luts || {}, grade.lutId)) throw Error('The saved grade references a missing project LUT');
+  return {ids, grade};
+}
+
+function gradeClipboardReason(operation) {
+  try { gradeClipboardArgs(operation); return ''; }
+  catch (error) { return error.message; }
+}
+
+function copyColorGrade() {
+  try {
+    const {grade} = gradeClipboardArgs('copy');
+    gradeClipboard = {owner: gradeOwner(), grade};
+    toast('Copied creative preset, curves, wheels and project LUT with its strength.');
+  } catch (error) { toast(error.message, true); }
+}
+
+async function gradeAtRevision(context) {
+  const current = () => state === context.project && gradeOwnerMatches(context) && modified === context.revision;
+  if (!current()) throw Error('The project changed. Try the grade operation again.');
+  if (modified > persisted) await flushSave();
+  if (!current()) throw Error('The project changed. Try the grade operation again.');
+  if (persisted < context.revision) throw Error('Save the current project changes and try again.');
+}
+
+function gradeContext() {
+  return {project: state, ...gradeOwner(), revision: modified};
+}
+
+async function commitColorGrade(ids, grade, stillSelected) {
+  const context = gradeContext();
+  const payload = {projectId: context.projectId, epoch: context.epoch, revision: context.revision, clipIds: ids, grade};
+  await gradeAtRevision(context);
+  if (!stillSelected()) throw Error('The clip selection changed. Try again.');
+  await request('grade/check', 'POST', payload);
+  if (state !== context.project || !gradeOwnerMatches(context) || modified !== context.revision || !stillSelected()) {
+    throw Error('The project or clip selection changed. Try again.');
+  }
+  const targets = gradeTargets(ids);
+  if (targets.every(({clip}) => JSON.stringify(gradeValues(clip)) === JSON.stringify(gradeValues(grade)))) return false;
+  snapshot();
+  for (const {clip} of targets) {
+    clip.grade = grade.grade;
+    clip.look = structuredClone(grade.look);
+    clip.lutId = grade.lutId;
+    if (grade.lutId) clip.lutStrength = grade.lutStrength;
+    else delete clip.lutStrength;
+  }
+  save();
+  redraw();
+  return true;
+}
+
+async function pasteColorGrade() {
+  try {
+    const {ids, grade} = gradeClipboardArgs('paste');
+    const copied = gradeClipboard;
+    const sameSelection = () => copied === gradeClipboard && ids.length === editingIds().length && ids.every(id => chosenClip(id));
+    const changed = await commitColorGrade(ids, grade, sameSelection);
+    toast(changed ? `Pasted color grade to ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'}. Other effects and audio were kept.` : 'The selected clips already have this color grade.');
+  } catch (error) { toast(error.message, true); }
+}
+
+// Across dialog closures, keep one running render and only the most recent request.
+function createGradePreviewQueue(render) {
+  let running = false, queued, serial = 0;
+  async function drain() {
+    running = true;
+    while (queued) {
+      const job = queued;
+      queued = null;
+      const current = () => serial === job.serial && job.current();
+      try {
+        if (!current()) continue;
+        const result = await render(job, current);
+        if (current()) job.done(result);
+      } catch (error) {
+        if (current()) job.fail(error);
+      }
+    }
+    running = false;
+  }
+  return {
+    replace(job) {
+      queued = {...job, serial: ++serial};
+      if (!running) void drain();
+    },
+    clear() { ++serial; queued = null; },
+  };
+}
+
+const gradePreviewQueue = createGradePreviewQueue(async ({context, payload}, current) => {
+  await gradeAtRevision(context);
+  if (!current()) return;
+  const result = await request('grade/frame', 'POST', payload);
+  if (!current()) return;
+  if (result.projectId !== payload.projectId || result.revision !== payload.revision || result.frame !== payload.frame) {
+    throw Error('The Reference frame no longer matches this project edit. Try again.');
+  }
+  const image = new Image();
+  image.src = result.image;
+  await image.decode();
+  return image.src;
+});
+
+function gradePreviewLocation({track, clip, asset}, frame) {
+  if (track.hidden) return {reason: 'This clip is on a hidden track. Show the track to audition its grade.'};
+  if (asset.missing) return {reason: 'Relink this clip’s source to preview its grade.'};
+  const first = frameIndex(clip.position), last = frameIndex(endOf(clip));
+  if (last <= first) return {reason: 'This clip has no visible sequence frame.'};
+  if (frame < first || frame >= last) {
+    return {reason: 'The playhead is outside this clip.', jump: first+Math.floor((last-first-1)/2)};
+  }
+  return {reason: ''};
+}
+
+function gradeDialogContextChanged() {
+  if (activeGradeDialog?.open) activeGradeDialog.checkContext();
+}
+
+function gradeDialog() {
+  if (activeGradeDialog?.open) return;
+  const reason = gradeOpenReason();
+  if (reason) return toast(reason, true);
+  const ids = editingIds();
+  const target = gradeTargets(ids)[0];
+  const opening = gradeContext();
+  const saved = gradeValues(target.clip);
+  const managed = managedGradeReason();
+  const origin = document.activeElement;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'motion-dialog grading-dialog';
+  dlg.id = 'colorGradeDialog';
+  dlg.setAttribute('aria-labelledby', 'gradeTitle');
+  const current = () => dlg.open && state === opening.project && gradeOwnerMatches(opening) &&
+    opening.revision === modified && editingIds().length === 1 && chosenClip(ids[0]);
+  dlg.checkContext = () => { if (!current()) dlg.close(); };
+  dlg.onclose = () => {
+    if (activeGradeDialog === dlg) {
+      gradePreviewQueue.clear();
+      activeGradeDialog = null;
+      referenceChanged();
+    }
+    dlg.remove();
+    if (origin?.isConnected && !activeGradeDialog?.open) origin.focus({preventScroll: true});
+    else if (!activeGradeDialog?.open) $('gradeOpen')?.focus({preventScroll: true});
+  };
+  if (managed) {
+    dlg.classList.add('grade-compatibility');
+    dlg.innerHTML = `<h2 id="gradeTitle">Color grade</h2><p id="gradeCompatibility"></p>
+      <p id="gradeExisting" class="grade-note" hidden>Clear the existing creative grade to use the managed compositor. Technical color and other effects are kept.</p>
+      <p id="gradeCommitStatus" role="status"></p>
+      <div class="property-actions"><button type="button" class="button secondary" id="gradeCancel" autofocus>Close</button>
+      <button type="button" class="button secondary" id="gradeClear" hidden>Clear creative grade</button></div>`;
+    document.body.append(dlg);
+    $('gradeCompatibility').textContent = managed;
+    $('gradeCancel').onclick = () => dlg.close();
+    const clear = $('gradeClear');
+    clear.hidden = $('gradeExisting').hidden = !gradeIsActive(saved);
+    clear.onclick = async () => {
+      clear.disabled = true;
+      try {
+        if (await commitColorGrade(ids, gradeValues(), current)) toast('Creative grade cleared.');
+        dlg.close();
+      } catch (error) {
+        if (dlg.open) { $('gradeCommitStatus').textContent = error.message; clear.disabled = false; }
+      }
+    };
+  } else {
+    setupGradeEditor(dlg, target, saved, current, ids);
+  }
+  if (isPlaying) stopPlayback();
+  activeGradeDialog = dlg;
+  dlg.showModal();
+  referenceChanged();
+}
+
+function setupGradeEditor(dlg, target, saved, current, ids) {
+  dlg.innerHTML = `<h2 id="gradeTitle">Color grade</h2>
+    <div class="grade-editor">
+      <div class="grade-controls">
+        <div class="property grade-field"><label for="gradePreset">Creative preset</label>
+          <select id="gradePreset" autofocus>${gradePresets.map(key => `<option value="${key}">${gradeLabel(key)}</option>`).join('')}</select></div>
+        <section class="grade-section" aria-labelledby="gradeCurvesHeading">
+          <h3 id="gradeCurvesHeading">Curves</h3>
+          <div class="property grade-field"><label for="curveChannel">Channel</label>
+            <select id="curveChannel">${Object.keys(gradeChannels).map(key => `<option value="${key}">${gradeLabel(key)}</option>`).join('')}</select></div>
+          <canvas id="rgbCurve" width="260" height="160" title="Drag a point to change its output" aria-hidden="true"></canvas>
+          <div class="property grade-numbers">
+            <label>Point input<select id="curvePoint">${gradeAxis.map((x, i) => `<option value="${i}">${x.toFixed(2)}</option>`).join('')}</select></label>
+            <label>Point output<input type="number" id="curveOutput" min="0" max="1" step="0.01" required></label>
+          </div>
+          <div class="property-actions grade-channel-actions"><p id="gradeCurveState"></p><button type="button" class="button secondary" id="gradeResetChannel">Reset channel</button></div>
+        </section>
+        <details class="grade-section" id="gradeWheels"><summary>Color balance wheels</summary>
+          <div class="grade-wheels">
+            ${gradeBands.map(band => `<fieldset><legend>${gradeLabel(band)}</legend><div class="color-wheel" data-band="${band}" aria-hidden="true"><i></i></div>
+              <div class="property grade-numbers"><label>Red / Cyan<input id="grade-${band}-x" type="number" min="-1" max="1" step="0.01" required></label>
+              <label>Green / Blue<input id="grade-${band}-y" type="number" min="-1" max="1" step="0.01" required></label></div></fieldset>`).join('')}
+          </div>
+          <p>Positive values shift toward red or green. Negative values shift toward cyan or blue.</p>
+        </details>
+        <section class="grade-section" aria-labelledby="gradeLutHeading"><h3 id="gradeLutHeading">SDR 3D LUT</h3>
+          <div class="property grade-field"><label for="gradeLut">Project LUT</label><select id="gradeLut"></select></div>
+          <div class="property grade-field"><label for="gradeLutStrength">LUT strength (%)</label>
+            <div class="grade-strength"><input type="range" id="gradeLutStrength" min="0" max="100" step="1">
+              <input aria-label="LUT strength (%)" type="number" id="gradeStrengthValue" min="0" max="100" step="1" required></div></div>
+          <p id="gradeLutInfo"></p>
+          <details id="gradeLibrary"><summary>Import a 3D .cube to the project library</summary>
+            <p class="grade-note">Choose a 2–65 grid with a 0–1 input domain. Out-of-range output samples are embedded unchanged and clipped during SDR evaluation. Import embeds the LUT in this project. Select it above to use it on the clip.</p>
+            <div class="property grade-import"><input type="file" id="importLut" accept=".cube" aria-label="Choose a 3D cube file">
+              <button type="button" class="button secondary" id="gradeImport" disabled>Import LUT</button></div>
+            <p id="gradeImportStatus" role="status"></p>
+          </details>
+        </section>
+      </div>
+      <section class="grade-monitor" aria-labelledby="gradeMonitorHeading">
+        <h3 id="gradeMonitorHeading">Reference audition</h3>
+        <p>Original media · export compositor · paused program frame</p>
+        <div class="grade-screen"><img id="gradePreviewImage" hidden alt=""></div>
+        <div class="property-actions grade-preview-actions">
+          <button type="button" class="button secondary" id="gradePreview">Preview draft</button>
+          <button type="button" class="button secondary" id="gradeCompare" aria-pressed="false">Compare with saved</button>
+          <button type="button" class="button secondary" id="gradeSeek" hidden>Go to clip frame</button>
+        </div>
+        <p id="gradePreviewStatus" role="status"></p>
+        <p class="grade-note">The comparison changes only this clip’s creative grade. Both images include the program’s visible layers and effects.</p>
+      </section>
+    </div>
+    <div class="grade-footer"><p id="gradeCommitStatus" role="status"></p><div class="property-actions">
+      <button type="button" class="button secondary" id="gradeReset">Reset creative grade</button>
+      <button type="button" class="button secondary" id="gradeCancel">Cancel</button>
+      <button type="button" class="button primary" id="gradeApply">Apply grade</button>
+    </div></div>`;
+  document.body.append(dlg);
+  const channel = $('curveChannel'), point = $('curvePoint'), output = $('curveOutput'), canvas = $('rgbCurve');
+  const ctx = canvas.getContext('2d');
+  const preset = $('gradePreset'), lut = $('gradeLut'), slider = $('gradeLutStrength'), strength = $('gradeStrengthValue');
+  const image = $('gradePreviewImage'), previewButton = $('gradePreview'), compare = $('gradeCompare'), seekButton = $('gradeSeek');
+  const status = $('gradePreviewStatus'), commitStatus = $('gradeCommitStatus'), apply = $('gradeApply');
+  const settings = {draft: structuredClone(saved), compareSaved: false, applying: false};
+  const images = {};
+  const invalid = new Set();
+  let frame = frameIndex(playhead), location = gradePreviewLocation(target, frame);
+
+  const paintButtons = () => {
+    apply.disabled = settings.applying || !!invalid.size;
+    previewButton.disabled = !!location.reason || !!invalid.size;
+    compare.disabled = !!location.reason;
+    seekButton.hidden = location.jump === undefined;
+    compare.setAttribute('aria-pressed', String(settings.compareSaved));
+  };
+  const setStatus = message => {
+    image.hidden = true;
+    image.removeAttribute('src');
+    status.textContent = message;
+    paintButtons();
+  };
+  const clearDraftImage = () => {
+    delete images.draft;
+    if (!settings.compareSaved) {
+      gradePreviewQueue.clear();
+      setStatus(location.reason || 'Choose Preview draft to render the current settings.');
+    }
+    paintButtons();
+  };
+  const isAllowedNumber = input => Number.isFinite(input.valueAsNumber) &&
+    input.valueAsNumber >= Number(input.min) && input.valueAsNumber <= Number(input.max);
+  function numberState(input, valid) {
+    if (valid) invalid.delete(input);
+    else invalid.add(input);
+    input.setAttribute('aria-invalid', String(!valid));
+    commitStatus.textContent = invalid.size ? 'Enter a value within the highlighted control’s range.' : '';
+    paintButtons();
+  }
+  function editNumber(input, change) {
+    input.oninput = () => {
+      const valid = isAllowedNumber(input);
+      numberState(input, valid);
+      if (valid) change(input.valueAsNumber);
+      clearDraftImage();
+    };
+  }
+  function drawCurve(updateField = true) {
+    const values = settings.draft.look[channel.value] || gradeAxis;
+    ctx.fillStyle = '#101820';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#344452';
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      ctx.moveTo(6+i*62, 5); ctx.lineTo(6+i*62, 155);
+      ctx.moveTo(6, 5+i*37.5); ctx.lineTo(254, 5+i*37.5);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = gradeChannels[channel.value];
+    ctx.beginPath();
+    values.forEach((value, i) => i ? ctx.lineTo(6+i*62, 155-value*150) : ctx.moveTo(6, 155-value*150));
+    ctx.stroke();
+    values.forEach((value, i) => {
+      ctx.beginPath();
+      ctx.fillStyle = i === Number(point.value) ? '#fff' : gradeChannels[channel.value];
+      ctx.arc(6+i*62, 155-value*150, i === Number(point.value) ? 5 : 3.5, 0, 2*Math.PI);
+      ctx.fill();
+    });
+    $('gradeCurveState').textContent = settings.draft.look[channel.value] ? 'Adjusted' : 'Identity';
+    if (updateField) { output.value = values[Number(point.value)]; numberState(output, true); }
+  }
+  function changeCurve(value, paintField) {
+    const values = (settings.draft.look[channel.value] || gradeAxis).slice();
+    values[Number(point.value)] = value;
+    if (values.every((v, i) => v === gradeAxis[i])) delete settings.draft.look[channel.value];
+    else settings.draft.look[channel.value] = values;
+    drawCurve(paintField);
+  }
+  channel.onchange = point.onchange = () => drawCurve();
+  editNumber(output, value => changeCurve(value, false));
+  $('gradeResetChannel').onclick = () => {
+    delete settings.draft.look[channel.value];
+    drawCurve();
+    clearDraftImage();
+  };
+  gradeDrag(canvas, (event, rect, down) => {
+    if (down) point.value = String(clamp(Math.round(((event.clientX-rect.left)/rect.width*260-6)/62), 0, 4));
+    changeCurve(round(clamp((155-160*(event.clientY-rect.top)/rect.height)/150, 0, 1)), true);
+    clearDraftImage();
+  });
+
+  const drawWheels = [];
+  for (const band of gradeBands) {
+    const disc = dlg.querySelector(`[data-band="${band}"]`), dot = disc.firstElementChild;
+    const fields = [$(`grade-${band}-x`), $(`grade-${band}-y`)];
+    function paintWheel(updateFields) {
+      const [x, y] = settings.draft.look[band] || [0, 0];
+      const scale = 48/Math.max(1, Math.hypot(x, y));
+      dot.style.left = `${50+scale*x}%`;
+      dot.style.top = `${50+scale*y}%`;
+      if (updateFields) fields.forEach((input, i) => { input.value = i ? y : x; numberState(input, true); });
+    }
+    function changeWheel(values, updateFields) {
+      if (values.every(v => v === 0)) delete settings.draft.look[band];
+      else settings.draft.look[band] = values;
+      paintWheel(updateFields);
+    }
+    for (const [i, input] of fields.entries()) editNumber(input, value => {
+      const values = (settings.draft.look[band] || [0, 0]).slice();
+      values[i] = value;
+      changeWheel(values, false);
+    });
+    gradeDrag(disc, (event, rect) => {
+      const x = 2*(event.clientX-rect.left)/rect.width-1, y = 2*(event.clientY-rect.top)/rect.height-1;
+      const r = Math.max(1, Math.hypot(x, y));
+      changeWheel([round(x/r), round(y/r)], true);
+      clearDraftImage();
+    });
+    drawWheels.push(() => paintWheel(true));
+  }
+
+  function lutDetails() {
+    const {lutId, lutStrength} = settings.draft;
+    const entry = state.luts?.[lutId];
+    const percent = Number((lutStrength*100).toPrecision(12));
+    slider.disabled = strength.disabled = !entry;
+    slider.value = percent;
+    $('gradeLutInfo').textContent = entry ? `${entry.name} · ${entry.size}³ grid · ${percent}% strength` : lutId ? 'This LUT is missing. Remove it or choose an embedded LUT.' : 'No LUT applied.';
+    return percent;
+  }
+  dlg.refreshLuts = () => {
+    const {lutId} = settings.draft;
+    lut.replaceChildren(new Option('None', ''), ...Object.entries(state.luts || {}).map(([id, entry]) => new Option(entry.name, id)));
+    if (lutId && !Object.hasOwn(state.luts || {}, lutId)) lut.add(new Option('Missing LUT', lutId));
+    lut.value = lutId || '';
+    strength.value = lutDetails();
+    numberState(strength, true);
+  };
+  lut.onchange = () => {
+    settings.draft.lutId = lut.value || null;
+    if (!lut.value) settings.draft.lutStrength = 1;
+    strength.value = lutDetails();
+    numberState(strength, true);
+    clearDraftImage();
+  };
+  slider.oninput = () => {
+    settings.draft.lutStrength = slider.valueAsNumber/100;
+    strength.value = lutDetails();
+    numberState(strength, true);
+    clearDraftImage();
+  };
+  editNumber(strength, value => { settings.draft.lutStrength = value/100; lutDetails(); });
+  preset.onchange = () => { settings.draft.grade = preset.value; clearDraftImage(); };
+  const fileInput = $('importLut'), importButton = $('gradeImport'), importStatus = $('gradeImportStatus');
+  fileInput.onchange = () => { importButton.disabled = !fileInput.files.length; importStatus.textContent = ''; };
+  importButton.onclick = async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    const owner = gradeOwner();
+    fileInput.disabled = importButton.disabled = true;
+    importStatus.textContent = 'Importing LUT…';
+    try {
+      if (file.size > 40*1024**2) throw Error('Choose a .cube file under 40 MiB containing a 2–65-point 3D grid.');
+      const text = await file.text();
+      if (!current()) return;
+      const result = await request('lut/import', 'POST', {...owner, name: file.name, text});
+      if (!gradeOwnerMatches(owner)) return;
+      state.luts ??= {};
+      state.luts[result.id] = {name: result.name, size: result.size};
+      if (dlg.open) {
+        fileInput.value = '';
+        importStatus.textContent = `Imported ${result.name}. Choose it from Project LUT to apply it to this clip.`;
+      }
+      activeGradeDialog?.refreshLuts?.();
+    } catch (error) {
+      if (dlg.open) importStatus.textContent = error.message;
+    } finally {
+      fileInput.disabled = false;
+      importButton.disabled = !fileInput.files.length;
+    }
+  };
+
+  function showPreview(mode, source) {
+    image.src = source;
+    image.hidden = false;
+    const name = mode === 'saved' ? 'Saved grade' : 'Draft grade';
+    image.alt = `${name} Reference frame`;
+    status.textContent = `${name} · ${timecode(atFrame(frame))}`;
+  }
+  function preview(showSaved) {
+    settings.compareSaved = showSaved;
+    paintButtons();
+    if (location.reason || (!showSaved && invalid.size)) {
+      gradePreviewQueue.clear();
+      setStatus(location.reason || 'Finish entering the draft values to preview them.');
+      return;
+    }
+    const mode = showSaved ? 'saved' : 'draft';
+    if (images[mode]) {
+      gradePreviewQueue.clear();
+      showPreview(mode, images[mode]);
+      return;
+    }
+    setStatus(showSaved ? 'Rendering saved grade…' : 'Rendering draft…');
+    const context = gradeContext();
+    const payload = {projectId: context.projectId, epoch: context.epoch, revision: context.revision,
+      clipId: target.clip.id, frame, grade: gradeValues(showSaved ? saved : settings.draft)};
+    gradePreviewQueue.replace({context, payload,
+      current: () => current() && payload.frame === frameIndex(playhead) && settings.compareSaved === showSaved,
+      done: source => { images[mode] = source; showPreview(mode, source); },
+      fail: error => setStatus(`Reference audition failed. ${error.message}`),
+    });
+  }
+  const checkSelection = dlg.checkContext;
+  dlg.checkContext = () => {
+    checkSelection();
+    if (!dlg.open) return;
+    const now = frameIndex(playhead);
+    if (now === frame) return;
+    frame = now;
+    location = gradePreviewLocation(target, frame);
+    delete images.draft;
+    delete images.saved;
+    settings.compareSaved = false;
+    gradePreviewQueue.clear();
+    setStatus(location.reason || 'Choose Preview draft to render this frame.');
+  };
+  previewButton.onclick = () => preview(false);
+  compare.onclick = () => preview(!settings.compareSaved);
+  seekButton.onclick = () => { seek(atFrame(location.jump)); preview(false); };
+  $('gradeCancel').onclick = () => dlg.close();
+  $('gradeReset').onclick = () => { settings.draft = gradeValues(); paintSettings(); clearDraftImage(); };
+  apply.onclick = async () => {
+    if (invalid.size || settings.applying) return;
+    settings.applying = true;
+    paintButtons();
+    commitStatus.textContent = 'Checking creative grade…';
+    try {
+      const draft = gradeValues(settings.draft);
+      const stillCurrent = () => current() && !invalid.size && JSON.stringify(gradeValues(settings.draft)) === JSON.stringify(draft);
+      await commitColorGrade(ids, draft, stillCurrent);
+      dlg.close();
+    } catch (error) {
+      if (dlg.open) commitStatus.textContent = error.message;
+    } finally {
+      settings.applying = false;
+      paintButtons();
+    }
+  };
+  function paintSettings() {
+    preset.value = settings.draft.grade;
+    dlg.refreshLuts();
+    drawCurve();
+    drawWheels.forEach(draw => draw());
+  }
+  paintSettings();
+  setStatus(location.reason || 'Choose Preview draft to render the current settings.');
+}
+
+function gradeDrag(control, update) {
+  let pointer, rect;
+  control.onpointerdown = event => {
+    if (event.button !== 0 || pointer !== undefined) return;
+    pointer = event.pointerId;
+    rect = control.getBoundingClientRect();
+    control.setPointerCapture(pointer);
+    update(event, rect, true);
+  };
+  control.onpointermove = event => { if (pointer === event.pointerId) update(event, rect, false); };
+  control.onpointerup = control.onpointercancel = control.onlostpointercapture = event => {
+    if (pointer === event.pointerId) pointer = undefined;
+  };
+}
+
 function drawScopes(image){
   const canvas=$('scopeCanvas');if(canvas.hidden)return;
   const ctx=canvas.getContext('2d'),scratch=document.createElement('canvas');

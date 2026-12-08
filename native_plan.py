@@ -2,14 +2,18 @@
 from fractions import Fraction
 from pathlib import Path
 import math,re
-import animation,sequences,timing,render_engine
+import animation,grading,sequences,timing,render_engine
 import timeline_transitions
 VIDEO_KEYS={'x','y','scale','rotation','opacity'}
 class Unsupported(ValueError):pass
 def compile_plan(state,width=960):
  state=sequences.playback(state);fps=timing.rate(state['output']['fps'])
  if timeline_transitions.present(state):raise Unsupported('Boundary transitions require Composited playback')
- if (state['output'].get('color') or {}).get('output')=='sdr':raise Unsupported('Managed SDR monitoring requires the reference tone map')
+ contract=state['output'].get('color')
+ if (contract or {}).get('output')=='sdr':
+  if any(grading.creative_active(c) for t in state['tracks'] if t['type']=='video' and not t.get('hidden') for c in t['clips']):
+   raise Unsupported(grading.MANAGED_ERROR)
+  raise Unsupported('Managed SDR monitoring requires the reference tone map')
  width=int(width)
  if width not in (640,960,1280,1920,2560,3840):raise Unsupported('Choose a supported native monitor size')
  height=max(2,round(width*state['output'].get('height',9)/state['output'].get('width',16)/2)*2);assets={a['id']:a for a in state['assets']};clips=[];used={}
@@ -17,6 +21,9 @@ def compile_plan(state,width=960):
  for track in reversed(state['tracks']):
   if track['type']!='video' or track.get('hidden'):continue
   for c in sorted(track['clips'],key=lambda c:c['position']):
+   if grading.creative_active(c):
+    raise Unsupported(grading.MANAGED_ERROR if contract else
+                      'Creative presets, curves, tonal wheels and LUTs require Composited playback in legacy SDR.')
    if c['kind']!='video':raise Unsupported('Titles and still pictures require the reference compositor')
    a=assets[c['assetId']]
    square_only=c.get('inputColor')=={'profile':'source','range':'auto','pixelAspect':'square'}
@@ -24,7 +31,6 @@ def compile_plan(state,width=960):
    if not re.fullmatch(r'[a-zA-Z0-9_/-]+',c['id']) or not re.fullmatch(r'[a-zA-Z0-9_-]+',a['id']):raise Unsupported('Invalid native media identifier')
    if a.get('codec') not in (None,'h264','hevc'):raise Unsupported('This codec requires the reference renderer')
    if str(a.get('pixelFormat','')).startswith(('yuva','rgba','argb','gbrap')):raise Unsupported('Alpha-bearing sources require the reference compositor')
-   if c.get('grade','neutral')!='neutral' or c.get('look') or c.get('lutId'):raise Unsupported('Grading and LUTs require the reference compositor')
    if c.get('chroma') or c.get('mask','none')!='none' or c.get('wipe','none')!='none':raise Unsupported('Masks, chroma and wipes require the reference compositor')
    if any(c.get(k,d)!=d for k,d in [('brightness',0),('contrast',1),('saturation',1)]):raise Unsupported('Color effects require the reference compositor')
    if any(p not in VIDEO_KEYS|{'volume'} for p in c.get('keys',{})):raise Unsupported('This effect animation requires the reference compositor')

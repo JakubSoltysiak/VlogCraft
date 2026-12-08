@@ -3,6 +3,7 @@ from fractions import Fraction
 import os
 from pathlib import Path
 import animation,color_management as color,sequences,timing
+import grading
 from hdr10plus_bitstream import packet_records
 import hdr_layers
 import timeline_transitions
@@ -30,8 +31,10 @@ def final_clock(files, fps, frames, cancelled):
  return ['-bsf:v',f'setts=pts=PTS:dts=N*{ticks}-{offset}:duration={ticks}:time_base=1/120000']
 
 def layer_contract(assets,c,w,h):
- if c.get('grade','neutral')!='neutral' or c.get('look') or c.get('lutId') or c.get('chroma') or c.get('wipe','none')!='none':
-  raise ValueError('Managed HDR does not support this grade, LUT, chroma key or clip wipe')
+ if grading.creative_active(c):
+  raise ValueError(grading.MANAGED_ERROR)
+ if c.get('chroma') or c.get('wipe','none')!='none':
+  raise ValueError('Managed SDR and HDR do not support chroma key or clip wipes')
  if c.get('brightness',0)!=0 or set(c.get('keys',{}))-{'opacity','volume','scale','rotation','x','y','maskRadius','contrast','saturation'}:
   raise ValueError('Unsupported HDR creative adjustment; use linear exposure')
  if c.get('mask','none') not in ('none','ellipse','rectangle'):

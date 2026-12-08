@@ -1,5 +1,5 @@
 """Own one isolated native project/window for automated Windows measurements."""
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import ctypes,os,socket,subprocess,tempfile,time,urllib.request,json,shutil
 from pathlib import Path
 import psutil
@@ -11,7 +11,7 @@ from window_geometry import editor_title
 ROOT=Path(__file__).resolve().parents[1]
 
 @contextmanager
-def session(executable,results,*,offline=False,project_path=None,entrypoint=None,legacy_viewport=False,legacy_focus_emulation=False):
+def session(executable,results,*,offline=False,project_path=None,entrypoint=None,legacy_viewport=False,legacy_focus_emulation=False,process_observer=None):
     results=results.resolve();results.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='lab-',dir=results,ignore_cleanup_errors=True) as folder:
         project=Path(project_path).resolve() if project_path else Path(folder)/'architecture-lab.vlogcraft'
@@ -22,7 +22,9 @@ def session(executable,results,*,offline=False,project_path=None,entrypoint=None
         cmd=[str(executable.resolve())]
         if executable.stem.lower() in ('python','pythonw'):cmd.append(str(entrypoint or ROOT/'desktop.py'))
         launch_started=time.perf_counter()
-        with (results/'host.log').open('w',encoding='utf8') as log,ProcessScope() as ownership:
+        with ((results/'host.log').open('w',encoding='utf8') as log, ProcessScope() as ownership,
+              process_observer.attach(ownership) if process_observer else nullcontext()):
+            launch_started_ns=time.perf_counter_ns()
             process=ownership.launch([*cmd,'--project',str(project)],env=env,stdout=log,stderr=log)
             page=None;observations=[];cleanup_started=False;automation_finished=False;observer_state=None;test_failure=None
             def observe(event):
@@ -67,6 +69,7 @@ def session(executable,results,*,offline=False,project_path=None,entrypoint=None
                     page.set_default_timeout(120000)
                     page.wait_for_function("typeof state !== 'undefined' && state?.desktop && document.documentElement.classList.contains('native-ready')")
                     page._vlogcraft_project_ready_ns=time.perf_counter_ns()
+                    page._vlogcraft_launch_started_ns=launch_started_ns
                     (results/'webview-graphics.json').write_text(json.dumps(graphics_diagnostics(browser),indent=2),encoding='utf8')
                     page._vlogcraft_launch_seconds=time.perf_counter()-launch_started
                     if legacy_viewport:page.set_viewport_size({'width':1440,'height':850})

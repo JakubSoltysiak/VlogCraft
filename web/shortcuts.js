@@ -8,7 +8,7 @@ const EditorShortcuts = (() => {
     copyClips:['Ctrl+C'], cutClips:['Ctrl+X'], pasteClips:['Ctrl+V'], addMarker:['M']
   };
   const contexts = {
-    copyClips:'timeline', cutClips:'timeline', pasteClips:'timeline', addMarker:'timeline',
+    copyClips:'timeline', cutClips:'timeline', pasteClips:'timeline', clipCopyGrade:'timeline', clipPasteGrade:'timeline', addMarker:'timeline',
     previousMarker:'timeline', nextMarker:'timeline', deleteSelection:'panel',
     rippleDelete:'timeline', removeLibrary:'library'
   };

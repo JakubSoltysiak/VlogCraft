@@ -51,7 +51,7 @@
 .panel .panel-heading>#monitorReadout {font:11px "Segoe UI",sans-serif;letter-spacing:0}
 .preset-tools {display:none;align-items:center;gap:8px;padding:3px 9px;background:#22272d}
 body:is([data-workspace="Color"],[data-workspace="Export"]) .preset-tools {display:flex}
-body:not([data-workspace="Color"]) .preset-tools label,body:not([data-workspace="Export"]) #deliveryWorkspace {display:none}
+body:not([data-workspace="Color"]) .preset-tools label,body:not([data-workspace="Color"]) #colorWorkspaceGrade,body:not([data-workspace="Export"]) #deliveryWorkspace {display:none}
 .preset-tools select {color:#dce3ea;background:#292f36;border:1px solid #4a525c;border-radius:3px;padding:2px}
 body[data-workspace="Audio"] .audio-row {min-height:82px}
 body[data-workspace="Audio"] .viewer-left {flex:1}
