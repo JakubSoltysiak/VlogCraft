@@ -3,9 +3,11 @@ function referenceChanged(){
   const rev=++referenceRevision;
   clearTimeout(referenceTimer);
   $('referenceImage').hidden=true;
+  $('referenceColorLabel').hidden=true;
   const showReference=$('referenceButton').classList.contains('active'),scope=$('scopeChoice').value;
   $('scopeCanvas').hidden=true;
-  if((!showReference&&!scope)||isPlaying||!state||activeGradeDialog?.open||textMonitorNeedsHdrChoice())return;
+  if((!showReference&&!scope)||isPlaying||!state||activeGradeDialog?.open||textMonitorNeedsHdrChoice()||
+    (managedGradeMonitor&&!state.output.color))return;
   const frame=frameIndex(playhead);
   if(frame>=frameIndex(duration()))return;
   referenceTimer=setTimeout(async()=>{
@@ -17,7 +19,10 @@ function referenceChanged(){
       if(rev===referenceRevision){
         const image=new Image();image.src=result.image;await image.decode();
         if(rev!==referenceRevision)return;
-        if(showReference){$('referenceImage').src=image.src;$('referenceImage').hidden=false;}
+        if(showReference){
+          $('referenceImage').src=image.src;$('referenceImage').hidden=false;
+          $('referenceColorLabel').hidden=!state.output.color;
+        }
         if(scope){$('scopeCanvas').hidden=false;drawScopes(image);}
       }
     }catch(err){if(rev===referenceRevision)toast('Reference monitor: '+err.message,true);}

@@ -42,6 +42,8 @@ import source_frames
 import proxy_clock
 import sequences
 import grading
+import managed_grade
+import managed_grade_routes
 import mastering_settings
 import mastering_analysis
 import mastering_dsp
@@ -129,11 +131,20 @@ def default_title(position=0):
             'fit':'contain','fadeIn':.25,'fadeOut':.25,'text':'KENYA','fontScale':.055,'color':'white',
             'titleAlign':'center','locked':False}
 
+def persisted_managed_grade(src,kind):
+    try:
+        if src.get('kind')!=kind:
+            raise ValueError('Managed luminance curves require a matching video clip and track')
+        return managed_grade.for_clip(src)
+    except ValueError as exc:
+        raise project_store.UnsafeRecoveryError(str(exc)) from exc
+
 def migrate_v2(old):
     state=default_state();state['assets']=old.get('assets',[]);state['name']=old.get('name',state['name'])
     tracks=state['tracks'];master=next(t for t in tracks if t['type']=='video' and t['name'].startswith('V1'))
     pos=0
     for clip in old.get('timeline',[]):
+        if managed_grade.FIELD in clip:raise project_store.UnsafeRecoveryError('Managed luminance curves require a current project document')
         item=next((a for a in state['assets'] if a['id']==clip.get('assetId')),None)
         if not item:continue
         c=default_clip(item,pos)
@@ -381,6 +392,8 @@ def validate_state(d, base=None, *, _nested=False):
                 raise ValueError('Independent text cannot be attached to a legacy caption or retimed caption source')
             if kind=='sequence':
                 if t['type']!='video':raise ValueError('Place nested sequences on a video track')
+                if managed_grade.FIELD in src:
+                    persisted_managed_grade(src,kind)
                 if 'mastering' in src:
                     raise ValueError('Mastering requires source audio on a flat timeline')
                 children=validate_state({'tracks':src.get('children')},base,_nested=True)['tracks']
@@ -442,6 +455,8 @@ def validate_state(d, base=None, *, _nested=False):
                 if not isinstance(src['linkId'],str) or not re.fullmatch(r'[\w-]{1,64}',src['linkId']):raise ValueError('Invalid link group')
                 c['linkId']=src['linkId']
             if kind=='video' and src.get('audioDetached'):c['audioDetached']=True
+            if managed_grade.FIELD in src:
+                c[managed_grade.FIELD]=persisted_managed_grade(src,kind)
             if src.get('look'):c['look']=grading.validate(src['look'])
             if src.get('lutId'):
                 grading.validate_lut(src['lutId'],base.get('luts',{}))
@@ -1345,17 +1360,26 @@ def check_grade_context(data, *, required=False, check_revision=False):
 
 def check_grade_targets(state, data, audition):
     raw=data.get('grade')
-    if not isinstance(raw,dict) or set(raw)-{'grade','look','lutId','lutStrength'}:
+    if not isinstance(raw,dict):
         raise ValueError('Invalid creative grade')
-    preset=raw.get('grade','neutral')
-    if not isinstance(preset,str) or preset not in engine.GRADES:raise ValueError('Unknown creative preset')
-    look=grading.validate(raw.get('look',{}))
-    ident=raw.get('lutId')
-    grading.validate_lut(ident,state.get('luts',{}))
-    strength=grading.validate_strength(raw.get('lutStrength',1))
-    managed=bool(state['output'].get('color'))
-    if managed and (audition or preset!='neutral' or look or ident):
-        raise ValueError('Creative grades require the legacy SDR pipeline. Clear the creative grade to use managed color.')
+    managed_operation=managed_grade.FIELD in raw
+    managed_output=state['output'].get('color')
+    if managed_operation:
+        if set(raw)!={managed_grade.FIELD}:
+            raise ValueError('Apply the managed luminance curve separately from the legacy creative grade.')
+        values={managed_grade.FIELD:managed_grade.validate(raw[managed_grade.FIELD])}
+    else:
+        if set(raw)-{'grade','look','lutId','lutStrength'}:
+            raise ValueError('Invalid creative grade')
+        preset=raw.get('grade','neutral')
+        if not isinstance(preset,str) or preset not in engine.GRADES:raise ValueError('Unknown creative preset')
+        look=grading.validate(raw.get('look',{}))
+        ident=raw.get('lutId')
+        grading.validate_lut(ident,state.get('luts',{}))
+        strength=grading.validate_strength(raw.get('lutStrength',1))
+        if managed_output and (audition or preset!='neutral' or look or ident):
+            raise ValueError('Creative grades require the legacy SDR pipeline. Clear the creative grade to use managed color.')
+        values=dict(grade=preset,look=look,lutId=ident,lutStrength=strength)
     ids=[data.get('clipId')] if audition else data.get('clipIds')
     if not isinstance(ids,list) or not ids or not all(isinstance(cid,str) and cid for cid in ids) or len(set(ids))!=len(ids):
         raise ValueError('Choose distinct video or image clips to grade')
@@ -1364,6 +1388,21 @@ def check_grade_targets(state, data, audition):
     if len(targets)!=len(ids) or any(t['type']!='video' or c['kind'] not in ('image','video') or
             t.get('locked') or c.get('locked') for t,c in targets):
         raise ValueError('Select only unlocked media video or image clips in this project.')
+    if managed_operation:
+        import color_management
+        import hdr_render
+        assets={a['id']:a for a in state['assets']}
+        for _,clip in targets:
+            candidate={**clip, **values}
+            active=managed_grade.active(candidate)
+            # A saved curve can always be bypassed or reset for recovery.
+            if not (audition or active) and managed_grade.FIELD in clip:continue
+            if not managed_output:
+                raise ValueError('Select Managed SDR or HDR10 to use the managed luminance curve.')
+            color_management.validate_output(managed_output)
+            hdr_render.layer_contract(assets,candidate,state['output']['width'],state['output']['height'])
+    elif any(managed_grade.active(clip) for _,clip in targets) and (audition or grading.creative_active(values)):
+        raise ValueError('Bypass the managed luminance curve before using legacy creative grades.')
     if audition:
         track,clip=targets[0]
         fps=timing.rate(state['output']['fps'])
@@ -1372,7 +1411,7 @@ def check_grade_targets(state, data, audition):
         visible,_=engine.active_clips(state,float(frame/fps),float((frame+1)/fps))
         if not any(owner is track and layer is clip for owner,layer in visible):
             raise ValueError('The selected clip is hidden or outside this frame. Show its track and seek inside the clip.')
-        clip.update(grade=preset,look=look,lutId=ident,lutStrength=strength)
+        clip.update(values)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1896,6 +1935,7 @@ class Handler(BaseHTTPRequestHandler):
                     (review and delivery!='render')):
                     raise ValueError('Unknown export delivery mode')
                 from mastering_settings import active
+                managed_curve = managed_grade_routes.check_delivery(snap, data, review)
                 mastered=active(snap)
                 checkpoint_range=(data.get('frameRange') if delivery=='hdr10plus-master' and
                                   data.get('checkpointExport') is True else None)
@@ -1993,6 +2033,7 @@ class Handler(BaseHTTPRequestHandler):
                     receipt = export_jobs.start(WORK,snap,dest,{
                         'review':review, 'overwrite':overwrite, 'experimental_first_export':first_time,
                         'comparison_master':str(comparison) if comparison is not None else None,
+                        **({'managedCreativeTransform':managed_grade.IMPLEMENTATION} if managed_curve else {}),
                         **({'experimental_mixed_export':True} if mixed else {}),
                         **({'experimental_mixed_first_export':True} if mixed_first else {}),
                     },status)

@@ -5,6 +5,10 @@ import tempfile
 from pathlib import Path
 
 
+class UnsafeRecoveryError(ValueError):
+    """The primary is readable but has settings this editor cannot safely replace."""
+
+
 def io_path(path):
     """Spell internal file operations explicitly on Windows, including UNC shares."""
     path = os.path.abspath(path)
@@ -41,6 +45,8 @@ def load(path, validate):
         try:
             state = validate(json.loads(candidate.read_bytes()))
             return state, candidate != path
+        except UnsafeRecoveryError as exc:
+            raise UnsafeRecoveryError(f'{exc} The project was preserved. Open a separate copy of a known-good backup to recover.') from exc
         except (ValueError, KeyError, TypeError, OSError) as exc:
             errors.append(f'{candidate}: {exc}')
     if errors:
@@ -56,6 +62,8 @@ def save(path, state, validate):
         try:
             previous_state=json.loads(previous)
             validate(previous_state)
+        except UnsafeRecoveryError:
+            raise
         except (ValueError, KeyError, TypeError):
             # Preserve the last valid backup when repairing a damaged primary.
             pass
