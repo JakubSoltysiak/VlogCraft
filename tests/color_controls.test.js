@@ -30,9 +30,9 @@ test('managed HDR shows CRF and preserves the saved bitrate when returning to SD
  const nodes = {
   colorOutput: {value:'hdr10'}, encoderChoice: {value:'libx265'},
   exportWorkflow: {value:'render'}, cpuExportPreset: {}, cpuExportQuality: {},
-  exportBitrateNote: {}, outputBitrate: {valueAsNumber:60, closest:() => label}
+  exportBitrateNote: {}, managedGradeExportNote: {}, outputBitrate: {valueAsNumber:60, closest:() => label}
  };
- const ctx = vm.createContext({$:id => nodes[id], localStorage:{getItem:() => null}});
+ const ctx = vm.createContext({$:id => nodes[id], localStorage:{getItem:() => null}, managedGradeMonitor:false});
  vm.runInContext(fs.readFileSync('web/studio.js','utf8'), ctx);
  ctx.updateEncoderControls();
  assert.equal(label.hidden, true);

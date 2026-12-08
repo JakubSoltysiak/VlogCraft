@@ -45,6 +45,26 @@ test('separated camera audio follows linked movement, splits and deletes',()=>{
   assert.equal(right.linkId,audioRight.linkId);assert.notEqual(right.linkId,v.linkId);
   assert.equal(run(split.tracks,[right.id],'delete',{}).tracks[1].clips.length,1);
 });
+test('managed curves follow video through linked edits, clipboard and nesting',()=>{
+  const input=sequence(), grade={version:1,enabled:true,luminanceCurveNits:[38,165,440]};
+  input[0].clips[1].managedGrade=grade;
+  const copied=run(input,['B'],'duplicate',{}).tracks[0].clips.at(-1);
+  assert.deepEqual(copied.managedGrade,grade);
+  assert.notStrictEqual(copied.managedGrade,grade);
+  const nested=nestEdit(input,['B'],'nest',fps,()=> 'nested');
+  assert.deepEqual(playbackTracks(nested.tracks).flatMap(t=>t.clips).find(c=>c.managedGrade).managedGrade,grade);
+  const extracted=run(input,['B'],'extractAudio',{}).tracks;
+  const moved=run(extracted,['B'],'move',{frames:2}).tracks;
+  const split=run(moved,['B'],'split',{at:17}).tracks;
+  assert.deepEqual(split[0].clips.filter(c=>c.linkId).map(c=>c.managedGrade),[grade,grade]);
+  assert.ok(split[1].clips.every(c=>!Object.hasOwn(c,'managedGrade')));
+  const payload=captureTimelineClips(extracted,assets,fps,['B'],{cut:true});
+  const cut=run(extracted,['B'],'delete',{}).tracks;
+  const pasted=run(cut,[],'paste',{clipboard:payload,at:89}).tracks;
+  assert.deepEqual(pasted[0].clips.at(-1).managedGrade,grade);
+  assert.equal(pasted[0].clips.at(-1).linkId,pasted[1].clips.at(-1).linkId);
+  assert.equal(Object.hasOwn(pasted[1].clips.at(-1),'managedGrade'),false);
+});
 test('lock and handle conflicts reject atomically',()=>{
   const s=sequence();s[0].clips[2].locked=true;const original=structuredClone(s);
   assert.throws(()=>run(s,['B'],'slide',{frames:2}),/locked/);

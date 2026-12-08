@@ -21,7 +21,8 @@ function fixture() {
   const title = {id: 'title', kind: 'title', position: 0, start: 0, end: 2};
   const state = {projectId: 'project', output: {}, tracks: [{type: 'video', clips: [first, second, title]}],
     luts: {lut: {name: 'Patch.cube', size: 2}}};
-  const assets = [{id: 'camera', kind: 'video'}, {id: 'photo', kind: 'image'}];
+  const assets = [{id: 'camera', kind: 'video', colorPrimaries: 'bt709', colorTransfer: 'bt709', colorSpace: 'bt709',
+    colorRange: 'tv', sampleAspectRatio: '1:1'}, {id: 'photo', kind: 'image'}];
   const history = [], messages = [], calls = [];
   const nodes = new Map(), drawing = new Proxy({}, {get: () => () => {}});
   let dialog;
@@ -207,6 +208,107 @@ test('managed SDR presents a one-step clear remedy and preserves technical setti
   assert.deepEqual(plain(first.look), {});
   assert.equal(first.lutId, null);
   assert.equal(first.lutStrength, undefined);
+});
+
+function prepareManaged({first, second, state}) {
+  Object.assign(first, {grade: 'neutral', look: {}, lutId: null, hdrExposure: 1.5, contrast: 1.2});
+  Object.assign(second, {kind: 'video', assetId: 'camera', inputColor: {profile: 'rec709', range: 'full'}});
+  delete first.lutStrength;
+  state.output.color = {output: 'sdr', sdrWhiteNits: 160};
+}
+
+test('managed curve validates, supports keyboard input, compares the same picture and commits in one edit', async () => {
+  const f = fixture();
+  prepareManaged(f);
+  const {context, first, nodes, calls, history, change, dialog} = f;
+  const before = structuredClone(first);
+  context.gradeDialog();
+  const enable = nodes.get('managedCurveEnabled');
+  enable.checked = true;
+  enable.onchange();
+  change('managedCurve18', '73');
+  assert.match(nodes.get('gradeCommitStatus').textContent, /4.5 to 72/);
+  assert.equal(nodes.get('gradeApply').disabled, true);
+  change('managedCurve18', '38');
+  change('managedCurve100', '29');
+  assert.match(nodes.get('gradeCommitStatus').textContent, /preceding output/);
+  change('managedCurve100', '125.25');
+  nodes.get('managedCurve100').onkeydown({key: 'ArrowUp', preventDefault() {}});
+  change('managedCurve400', '320');
+  nodes.get('gradePreview').onclick();
+  await settle();
+  nodes.get('gradeCompare').onclick();
+  await settle();
+  const grade = {version: 1, enabled: true, luminanceCurveNits: [38, 126.25, 320]};
+  assert.deepEqual(calls[0].data.grade, {managedGrade: grade});
+  assert.deepEqual(calls[1].data.grade.managedGrade, {version: 1, enabled: false, luminanceCurveNits: [18, 100, 400]});
+  assert.equal(calls[0].data.frame, calls[1].data.frame);
+  assert.deepEqual(first, before);
+  await nodes.get('gradeApply').onclick();
+  assert.equal(dialog().open, false);
+  assert.equal(history.length, 1);
+  assert.deepEqual(plain(first), {...before, managedGrade: grade});
+});
+
+test('projects retain dormant curves and reject clipboard reinterpretation', async () => {
+  const f = fixture();
+  const {context, first, second, state, nodes, messages, history, calls} = f;
+  context.copyColorGrade();
+  prepareManaged(f);
+  context.ids = ['second'];
+  await context.pasteColorGrade();
+  assert.match(messages.at(-1), /same legacy or managed/);
+  const grade = {enabled: true, version: 1, luminanceCurveNits: [18, 100.00000000001, 400]};
+  first.managedGrade = grade;
+  context.ids = ['first'];
+  context.copyColorGrade();
+  context.ids = ['second'];
+  const before = structuredClone(second);
+  await context.pasteColorGrade();
+  assert.deepEqual(plain(second), {...before, managedGrade: grade});
+  assert.equal(history.length, 1);
+  const nested = {kind: 'sequence', children: [{type: 'video', clips: [first]}]};
+  assert.equal(context.hasManagedGrade([{clips: [nested]}]), true);
+  assert.equal(context.hasManagedGrade([{hidden: true, clips: [nested]}]), false);
+  state.output.color = null;
+  await context.pasteColorGrade();
+  assert.match(messages.at(-1), /same legacy or managed/);
+  context.gradeDialog();
+  assert.equal(nodes.get('gradePreview').disabled, true);
+  assert.equal(nodes.get('gradeCompare').disabled, true);
+  assert.equal(nodes.get('gradeApply').disabled, true);
+  nodes.get('managedCurveEnabled').checked = false;
+  nodes.get('managedCurveEnabled').onchange();
+  await nodes.get('gradeApply').onclick();
+  assert.deepEqual(plain(second), {...before, managedGrade: {...grade, enabled: false}});
+  assert.equal(calls.length, 2);
+});
+
+test('managed drafts ignore a stale completed render after project or draft changes', async () => {
+  const f = fixture();
+  prepareManaged(f);
+  const {context, first, state, nodes, change, dialog} = f;
+  const slow = deferred(), calls = [];
+  context.request = async (route, method, data) => {
+    calls.push(data);
+    if (calls.length === 1) await slow.promise;
+    return {...data, image: `frame-${data.grade.managedGrade.luminanceCurveNits[0]}`};
+  };
+  context.gradeDialog();
+  change('managedCurve18', 38);
+  nodes.get('gradePreview').onclick();
+  await settle();
+  change('managedCurve18', 49);
+  nodes.get('gradePreview').onclick();
+  assert.equal(calls.length, 1);
+  slow.resolve();
+  await settle();
+  assert.equal(nodes.get('gradePreviewImage').src, 'frame-49');
+  context.state = {...state, projectId: 'other'};
+  context.gradeDialogContextChanged();
+  assert.equal(dialog().open, false);
+  assert.equal(first.managedGrade, undefined);
+  assert.equal(context.modified, 0);
 });
 
 test('library import can survive closing the dialog without applying to a clip or a switched project', async () => {
