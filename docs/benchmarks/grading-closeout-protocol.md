@@ -21,4 +21,3 @@ Record every invalid attempt. Invalid means wrong executable or source/output id
 ## Internal diagnostic activation
 
 The first ordinary observer recovered video, PCM, segment mux and final mux, but could not split the time after child exit among proof, atomic rename, cleanup and durable status. Enable the previously reserved two diagnostic pairs. Build both disposable source revisions with the same opt-in markers and native bundle. Run parent first in pair one, candidate first in pair two. For each of these four traced sessions, also run one trace-disabled session on the same diagnostic MSI to check observer cost. Alternate enabled/disabled order across arms and pairs. All eight use settled neutral, 25 ms polling, no external process tracer, and the same output checks. These four additional trace-disabled observations serve only as an overhead control. Only the original unmodified packages contribute to acceptance.
-
