@@ -133,7 +133,7 @@ class ManagedGradeDraftTests(unittest.TestCase):
         original=deepcopy(self.state)
         server.check_grade_targets(self.state,checks,False)
         self.assertEqual(original,self.state)
-        for invalid in (None, dict(self.curve,version=2),dict(self.curve,luminanceCurveNits=[60,50,315])):
+        for invalid in (None, dict(self.curve,version=999),dict(self.curve,luminanceCurveNits=[60,50,315])):
             with self.assertRaisesRegex(ValueError,'[Mm]anaged luminance curve'):
                 server.check_grade_targets(self.state,dict(checks,grade={'managedGrade':invalid}),False)
         with self.assertRaisesRegex(ValueError,'separately'):
@@ -161,7 +161,7 @@ class ManagedGradeDraftTests(unittest.TestCase):
         recovered,used_backup=project_store.load(path,server.validate_document)
         self.assertTrue(used_backup)
         self.assertEqual(recovered,checked)
-        self.clip['managedGrade']=dict(self.curve,version=2)
+        self.clip['managedGrade']=dict(self.curve,version=999)
         future=json.dumps(timing.encode(self.state)).encode()
         path.write_bytes(future)
         with self.assertRaisesRegex(ValueError,'Unsupported managed luminance curve version'):

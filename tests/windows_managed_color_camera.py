@@ -17,7 +17,7 @@ from windows_grade_editor import decoded, image, ref
 import color_management
 
 
-def measure(exe, original, root):
+def measure(exe, original, root, *, grade=None, library=None):
     root.mkdir(parents=True, exist_ok=False)
     initial = digest(original)
     asset = dict(id='original', name='Camera excerpt', kind='video', path=str(original), **server.probe(original))
@@ -38,7 +38,9 @@ def measure(exe, original, root):
     result = {'input_profile':profile,'source_dynamic_record_observed':asset['colorMetadata']['dynamicHDR10PlusDetected'],'source_sar':reported_aspect,'test_pixel_aspect':'square','source_size':[asset['width'],asset['height']],'pictures':pictures}
     presentations, audio = [], []
     for mode in ('neutral','active'):
-        clip['managedGrade'] = settings(CURVE,enabled=mode=='active')
+        clip['managedGrade'] = {**(grade or settings(CURVE)), 'enabled':mode=='active'}
+        if library:
+            state['luts'] = library
         document = root/(mode+'.vlogcraft')
         save(document,timing.encode(state),server.validate_document)
         with patch.dict(os.environ,{'VLOGCRAFT_PREFERENCES_DIR':str(root/(mode+'-preferences'))}):

@@ -222,7 +222,7 @@ def cancel_only(exe,root):
                       'scratch_remaining':0,'owned_survivors':0}))
 
 
-def exports(exe,root,active):
+def exports(exe,root,active,*,expected_grade=None,transform='managed-luminance-v1'):
     mode='active' if active else 'neutral'
     hdr=root.name=='hdr'
     prefs=root/(mode+'-preferences')
@@ -249,10 +249,14 @@ def exports(exe,root,active):
         receipts.append({'job':r['job_id'],'delivery':r['status'].get('delivery'),'status':r['status']['status'],
                          'seconds':(b-a).total_seconds(),'transform':r['options'].get('managedCreativeTransform')})
         if active:
-            assert r['options']['managedCreativeTransform']=='managed-luminance-v1'
+            assert r['options']['managedCreativeTransform']==transform
             frozen=read_json(status.with_name('project.json'))
             subject=next(c for t in frozen['tracks'] for c in t['clips'] if c['id']=='subject')
-            assert subject['managedGrade']==settings(CURVE)
+            assert subject['managedGrade']==(expected_grade or settings(CURVE))
+            selected_lut = subject['managedGrade'].get('lut')
+            if selected_lut:
+                import grading
+                assert grading.validate_lut(selected_lut['id'], frozen['luts']) is not None
     assert len(receipts)==(3 if active and hdr else 2 if hdr else 1),receipts
     (root/(mode+'-timings.json')).write_text(json.dumps({'measurements':rows,'receipts':receipts},indent=2))
     assert all(digest(root/name)==sha for name,sha in read_json(root/'sources.json').items())
@@ -288,7 +292,7 @@ def metadata_error(node, histogram):
     return max(errors),integer(average)
 
 
-def inspect_delivery(path, hdr, active, needs_dynamic, root):
+def inspect_delivery(path, hdr, active, needs_dynamic, root, *, reference_grade=None):
     video,audio=probe_streams(path)['streams']
     count=int(video['nb_frames'])
     rate=Fraction(60) if hdr else Fraction(30000,1001)
@@ -347,7 +351,7 @@ def inspect_delivery(path, hdr, active, needs_dynamic, root):
             samples=[float(np.median(luma[h//3-2:h//3+3,x-2:x+3])) for x in (w//6,w//2,5*w//6)]
             source_index=bisect_right(source_pts,i/rate)-1
             rgb=np.repeat((pq_nits((source_codes(source_index)-64)/876)/100)[:,None],3,axis=1)
-            if active:rgb=curve_reference(rgb,CURVE)
+            if active:rgb=reference_grade(rgb) if reference_grade else curve_reference(rgb,CURVE)
             expected_y=output_codes(rgb,hdr=hdr)[:,0]
             errors=np.abs(samples-expected_y)
             background=float(np.median(luma[h//48-2:h//48+3,w//2-2:w//2+3]))
@@ -386,14 +390,14 @@ def inspect_delivery(path, hdr, active, needs_dynamic, root):
             'metadata_count':len(averages),'average_maxrgb_codes':averages,'max_metadata_error':max(metadata_errors,default=None)}
 
 
-def verify(root):
+def verify(root, *, reference_grade=None):
     hdr=root.name=='hdr'
     reports={}
     for mode in ('neutral','active'):
         active=mode=='active'
         for suffix in (('static','authored-before-author','authored') if hdr else ('static',)):
             name=mode+'-'+suffix
-            reports[name]=inspect_delivery(root/(name+'.mp4'),hdr,active,suffix=='authored',root)
+            reports[name]=inspect_delivery(root/(name+'.mp4'),hdr,active,suffix=='authored',root,reference_grade=reference_grade)
         if hdr:
             actual_static=reports[mode+'-static']
             captured=reports[mode+'-authored-before-author']

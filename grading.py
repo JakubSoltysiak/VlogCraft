@@ -35,7 +35,7 @@ def import_cube(text, name):
                 raise ValueError('Expected one LUT_3D_SIZE header with a whole number')
             size = int(words[1])
             if not 2 <= size <= 65:
-                raise ValueError('Choose an SDR cube with 2–65 grid points per channel')
+                raise ValueError('Choose a 3D cube with 2–65 grid points per channel')
             continue
         if tag in domains:
             try:
@@ -43,7 +43,7 @@ def import_cube(text, name):
             except ValueError as exc:
                 raise ValueError(f'Invalid LUT input domain on line {line_number}') from exc
             if domain != domains[tag]:
-                raise ValueError('This SDR workspace requires a 0–1 LUT input domain')
+                raise ValueError('Choose a .cube with a 0–1 LUT input domain')
             continue
         if size is None:
             raise ValueError(f'Expected a LUT_3D_SIZE header before samples (line {line_number})')

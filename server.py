@@ -133,11 +133,13 @@ def default_title(position=0):
             'fit':'contain','fadeIn':.25,'fadeOut':.25,'text':'KENYA','fontScale':.055,'color':'white',
             'titleAlign':'center','locked':False}
 
-def persisted_managed_grade(src,kind):
+def persisted_managed_grade(src,kind,library):
     try:
         if src.get('kind')!=kind:
             raise ValueError('Managed luminance curves require a matching video clip and track')
-        return managed_grade.for_clip(src)
+        value=managed_grade.for_clip(src)
+        managed_grade.validate_dependencies(src,library)
+        return value
     except ValueError as exc:
         raise project_store.UnsafeRecoveryError(str(exc)) from exc
 
@@ -395,7 +397,7 @@ def validate_state(d, base=None, *, _nested=False):
             if kind=='sequence':
                 if t['type']!='video':raise ValueError('Place nested sequences on a video track')
                 if managed_grade.FIELD in src:
-                    persisted_managed_grade(src,kind)
+                    persisted_managed_grade(src,kind,base.get('luts',{}))
                 if 'mastering' in src:
                     raise ValueError('Mastering requires source audio on a flat timeline')
                 children=validate_state({'tracks':src.get('children')},base,_nested=True)['tracks']
@@ -458,7 +460,7 @@ def validate_state(d, base=None, *, _nested=False):
                 c['linkId']=src['linkId']
             if kind=='video' and src.get('audioDetached'):c['audioDetached']=True
             if managed_grade.FIELD in src:
-                c[managed_grade.FIELD]=persisted_managed_grade(src,kind)
+                c[managed_grade.FIELD]=persisted_managed_grade(src,kind,base.get('luts',{}))
             if src.get('look'):c['look']=grading.validate(src['look'])
             if src.get('lutId'):
                 grading.validate_lut(src['lutId'],base.get('luts',{}))
@@ -581,7 +583,6 @@ def validate_document(document):
             raise ValueError('Invalid embedded LUT content identifier')
         if not isinstance(entry,dict) or not isinstance(entry.get('name'),str):
             raise ValueError('Invalid embedded LUT display name')
-        grading.validate_lut(ident,library)
     assets=document.get('assets')
     if not isinstance(assets,list):raise ValueError('Missing media inventory')
     known=set()
@@ -595,7 +596,13 @@ def validate_document(document):
             raise ValueError('Invalid media path or type')
         if not isinstance(asset['name'],str) or not math.isfinite(float(asset['duration'])):
             raise ValueError('Invalid media metadata')
-    return validate_state(document,document)
+    # A readable document with an incompatible selected managed LUT must be
+    # preserved, even when an older valid backup exists. Validate clip uses
+    # first so their recovery policy and interpretation-specific errors apply.
+    checked=validate_state(document,document)
+    for ident in library:
+        grading.validate_lut(ident,library)
+    return checked
 
 
 STATE,RECOVERED=project_store.load(PROJECT,validate_document)
@@ -1396,15 +1403,16 @@ def check_grade_targets(state, data, audition):
         assets={a['id']:a for a in state['assets']}
         for _,clip in targets:
             candidate={**clip, **values}
+            managed_grade.validate_dependencies(candidate,state.get('luts',{}))
             active=managed_grade.active(candidate)
             # A saved curve can always be bypassed or reset for recovery.
             if not (audition or active) and managed_grade.FIELD in clip:continue
             if not managed_output:
-                raise ValueError('Select Managed SDR or HDR10 to use the managed luminance curve.')
+                raise ValueError('Select Managed SDR or HDR10 to use managed creative grading.')
             color_management.validate_output(managed_output)
             hdr_render.layer_contract(assets,candidate,state['output']['width'],state['output']['height'])
     elif any(managed_grade.active(clip) for _,clip in targets) and (audition or grading.creative_active(values)):
-        raise ValueError('Bypass the managed luminance curve before using legacy creative grades.')
+        raise ValueError('Bypass the managed creative grade before using legacy creative grades.')
     if audition:
         track,clip=targets[0]
         fps=timing.rate(state['output']['fps'])
@@ -1718,6 +1726,10 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/lut/import':
                 with LOCK:check_grade_context(data)
                 ident,entry=grading.import_cube(data['text'],str(data.get('name','LUT')))
+                if 'interpretation' in data:
+                    if data['interpretation'] != managed_grade.RGB_LUT_INTERPRETATION:
+                        raise ValueError('Choose the supported linear Rec.2020 / 1000 cd/m² creative LUT interpretation.')
+                    managed_grade.validate_lut(ident,{ident:entry})
                 with LOCK:
                     check_grade_context(data)
                     new=deepcopy(STATE);new.setdefault('luts',{})[ident]=entry;save_state(new)
@@ -1939,7 +1951,8 @@ class Handler(BaseHTTPRequestHandler):
                     (review and delivery!='render')):
                     raise ValueError('Unknown export delivery mode')
                 from mastering_settings import active
-                managed_curve = managed_grade_routes.check_delivery(snap, data, review)
+                managed_grade_routes.check_delivery(snap, data, review)
+                creative_transform = managed_grade_routes.implementation(snap['tracks'])
                 mastered=active(snap)
                 checkpoint_range=(data.get('frameRange') if delivery=='hdr10plus-master' and
                                   data.get('checkpointExport') is True else None)
@@ -2037,7 +2050,7 @@ class Handler(BaseHTTPRequestHandler):
                     receipt = export_jobs.start(WORK,snap,dest,{
                         'review':review, 'overwrite':overwrite, 'experimental_first_export':first_time,
                         'comparison_master':str(comparison) if comparison is not None else None,
-                        **({'managedCreativeTransform':managed_grade.IMPLEMENTATION} if managed_curve else {}),
+                        **({'managedCreativeTransform':creative_transform} if creative_transform else {}),
                         **({'experimental_mixed_export':True} if mixed else {}),
                         **({'experimental_mixed_first_export':True} if mixed_first else {}),
                     },status)

@@ -4,10 +4,12 @@ const gradeBands = ['shadows', 'midtones', 'highlights'];
 const gradePresets = ['neutral', 'warm', 'cool', 'vivid', 'cinematic', 'mono'];
 const managedGradeInputs = [18, 100, 400];
 const managedGradePeak = 1000;
-const managedGradeSetup = 'Choose Managed SDR or HDR10 in Export → Color setup, or bypass the curve in Clip → Color grade.';
+const managedLutInterpretation = 'linear-rec2020-1000-v1';
+const managedGradeSetup = 'Choose Managed SDR or HDR10 in Export → Color setup, or bypass the grade in Clip → Color grade.';
+const managedCurveLabels = {luminance: 'Luminance', master: 'Master RGB', red: 'Red', green: 'Green', blue: 'Blue'};
 const gradeLabel = value => value[0].toUpperCase()+value.slice(1);
 const gradeCache = new Map();
-let gradeCacheOwner, gradeClipboard, activeGradeDialog;
+let gradeCacheOwner, gradeClipboard, activeGradeDialog, retainedManagedDraft;
 
 function gradeValues(clip = {}) {
   const look = {};
@@ -31,7 +33,7 @@ function managedGradeValues(clip = {}) {
 }
 
 function managedGradeValidation(outputs) {
-  if (!Array.isArray(outputs) || outputs.length !== managedGradeInputs.length) return 'Enter three luminance outputs.';
+  if (!Array.isArray(outputs) || outputs.length !== managedGradeInputs.length) return 'Enter three curve outputs.';
   for (const [i, input] of managedGradeInputs.entries()) {
     const min = input/4, max = Math.min(input*4, managedGradePeak);
     const value = outputs[i];
@@ -41,12 +43,44 @@ function managedGradeValidation(outputs) {
   return '';
 }
 
+function managedCurveActive(outputs) {
+  return outputs.some((value, i) => value !== managedGradeInputs[i]);
+}
+
+function managedGradeSettingsError(grade) {
+  if (![1, 2].includes(grade?.version)) return 'Unsupported managed color grade version.';
+  const keys = grade.version === 1 ? ['version', 'enabled', 'luminanceCurveNits'] :
+    ['version', 'enabled', 'luminanceCurveNits', 'rgbCurves', 'lut'];
+  if (typeof grade.enabled !== 'boolean' || Object.keys(grade).length !== keys.length ||
+      keys.some(key => !Object.hasOwn(grade, key))) return 'Invalid managed color grade settings.';
+  if (managedGradeValidation(grade.luminanceCurveNits)) return 'Invalid managed luminance curve.';
+  if (grade.version === 1) return '';
+  if (!grade.rgbCurves || typeof grade.rgbCurves !== 'object' || Array.isArray(grade.rgbCurves) ||
+      Object.entries(grade.rgbCurves).some(([channel, outputs]) =>
+        !Object.hasOwn(gradeChannels, channel) || managedGradeValidation(outputs))) return 'Invalid managed RGB curves.';
+  if (grade.lut === null) return '';
+  const lut = grade.lut;
+  if (lut?.interpretation !== managedLutInterpretation) return 'Unsupported managed LUT interpretation.';
+  if (Object.keys(lut).length !== 4 || typeof lut.id !== 'string' || !/^[0-9a-f]{64}$/.test(lut.id) ||
+      typeof lut.enabled !== 'boolean' || !Number.isFinite(lut.strength) || lut.strength < 0 || lut.strength > 1) {
+    return 'Invalid managed LUT settings.';
+  }
+  return '';
+}
+
+function managedLutDependencyError(grade, library) {
+  return grade.lut && !Object.hasOwn(library || {}, grade.lut.id)
+    ? 'The managed grade references a missing project LUT. Import it again or remove the assignment.' : '';
+}
+
 function managedGradeActive(clip) {
   if (!Object.hasOwn(clip, 'managedGrade')) return false;
   const grade = clip.managedGrade;
   // Keep unsupported data out of any route that could display an ungraded image.
-  if (grade?.version !== 1 || typeof grade.enabled !== 'boolean' || managedGradeValidation(grade.luminanceCurveNits)) return true;
-  return grade.enabled && grade.luminanceCurveNits.some((value, i) => value !== managedGradeInputs[i]);
+  if (managedGradeSettingsError(grade)) return true;
+  return grade.enabled && (managedCurveActive(grade.luminanceCurveNits) ||
+    (grade.version === 2 && (Object.values(grade.rgbCurves).some(managedCurveActive) ||
+      !!grade.lut?.enabled && grade.lut.strength > 0)));
 }
 
 function hasManagedGrade(tracks) {
@@ -64,6 +98,7 @@ function gradeOwnerMatches(owner) {
 
 function invalidateGradeSession() {
   gradeClipboard = null;
+  retainedManagedDraft = null;
   gradeCache.clear();
   activeGradeDialog?.close();
 }
@@ -175,9 +210,9 @@ function managedGradeReason({clip, asset = {}}) {
   if (!state.output.color) return managedGradeSetup;
   if (gradeIsActive(gradeValues(clip))) {
     const mode = state.output.color.output === 'hdr10' ? 'Managed HDR' : 'Managed SDR';
-    return `${mode} requires clearing the existing creative grade on this clip. Creative presets, RGB curves, wheels and LUTs require legacy SDR.`;
+    return `${mode} requires clearing this clip’s legacy SDR grade before editing its managed grade.`;
   }
-  if (clip.kind !== 'video') return 'Managed luminance curves support ordinary video clips with Rec.709 or PQ input.';
+  if (clip.kind !== 'video') return 'Managed grading supports ordinary video clips with Rec.709 or PQ input.';
   const override = clip.inputColor;
   const profile = override?.profile;
   const rec709 = asset.colorPrimaries === 'bt709' && asset.colorTransfer === 'bt709' && asset.colorSpace === 'bt709';
@@ -212,6 +247,10 @@ function gradeClipboardArgs(operation) {
   }
   const grade = operation === 'paste' ? gradeClipboard.grade : (managed ? managedGradeValues : gradeValues)(targets[0].clip);
   if (grade.lutId && !Object.hasOwn(state.luts || {}, grade.lutId)) throw Error('The saved grade references a missing project LUT');
+  if (managed) {
+    const reason = managedGradeSettingsError(grade.managedGrade) || managedLutDependencyError(grade.managedGrade, state.luts);
+    if (reason) throw Error(reason);
+  }
   return {ids, grade};
 }
 
@@ -224,7 +263,7 @@ function copyColorGrade() {
   try {
     const {grade} = gradeClipboardArgs('copy');
     gradeClipboard = {owner: gradeOwner(), grade};
-    toast(grade.managedGrade ? 'Copied managed luminance curve.' : 'Copied creative preset, curves, wheels and project LUT with its strength.');
+    toast(grade.managedGrade ? 'Copied managed color grade.' : 'Copied creative preset, curves, wheels and project LUT with its strength.');
   } catch (error) { toast(error.message, true); }
 }
 
@@ -332,12 +371,33 @@ function gradePreviewLocation({track, clip, asset}, frame) {
   return {reason: ''};
 }
 
+function gradeSelectionMatches(context, clipId) {
+  return state === context.project && gradeOwnerMatches(context) && modified === context.revision &&
+    editingIds().length === 1 && chosenClip(clipId);
+}
+
+function managedDraftMatches(entry) {
+  const {context, target, saved, output, grade} = entry;
+  if (!gradeSelectionMatches(context, target.clip.id) || JSON.stringify(state.output.color) !== output) return false;
+  try {
+    const current = gradeTargets([target.clip.id])[0];
+    return current.clip === target.clip && current.track === target.track && current.asset === target.asset &&
+      JSON.stringify(current.clip.managedGrade) === saved && !managedGradeReason(current) &&
+      !managedLutDependencyError(grade, state.luts);
+  } catch {
+    return false;
+  }
+}
+
 function gradeDialogContextChanged() {
+  if (retainedManagedDraft && !managedDraftMatches(retainedManagedDraft)) retainedManagedDraft = null;
   if (activeGradeDialog?.open) activeGradeDialog.checkContext();
 }
 
 function gradeDialog() {
   if (activeGradeDialog?.open) return;
+  activeGradeDialog?.remove();
+  gradeDialogContextChanged();
   const reason = gradeOpenReason();
   if (reason) return toast(reason, true);
   const ids = editingIds();
@@ -346,13 +406,15 @@ function gradeDialog() {
   const saved = gradeValues(target.clip);
   const managed = !!state.output.color || managedGradeActive(target.clip);
   const blocked = managed ? managedGradeReason(target) : '';
+  const invalidSaved = Object.hasOwn(target.clip, 'managedGrade') && managedGradeSettingsError(target.clip.managedGrade);
+  const retained = retainedManagedDraft;
+  retainedManagedDraft = null;
   const origin = document.activeElement;
   const dlg = document.createElement('dialog');
   dlg.className = 'motion-dialog grading-dialog';
   dlg.id = 'colorGradeDialog';
   dlg.setAttribute('aria-labelledby', 'gradeTitle');
-  const current = () => dlg.open && state === opening.project && gradeOwnerMatches(opening) &&
-    opening.revision === modified && editingIds().length === 1 && chosenClip(ids[0]);
+  const current = () => dlg.open && gradeSelectionMatches(opening, ids[0]);
   dlg.checkContext = () => { if (!current()) dlg.close(); };
   dlg.onclose = () => {
     if (activeGradeDialog === dlg) {
@@ -364,18 +426,19 @@ function gradeDialog() {
     if (origin?.isConnected && !activeGradeDialog?.open) origin.focus({preventScroll: true});
     else if (!activeGradeDialog?.open) $('gradeOpen')?.focus({preventScroll: true});
   };
-  if (managed && blocked && (state.output.color && gradeIsActive(saved) || !Object.hasOwn(target.clip, 'managedGrade'))) {
+  if (managed && (invalidSaved || blocked && (state.output.color && gradeIsActive(saved) ||
+      !Object.hasOwn(target.clip, 'managedGrade')))) {
     dlg.classList.add('grade-compatibility');
-    dlg.innerHTML = `<h2 id="gradeTitle">Managed luminance curve</h2><p id="gradeCompatibility"></p>
+    dlg.innerHTML = `<h2 id="gradeTitle">Managed color grade</h2><p id="gradeCompatibility"></p>
       <p id="gradeExisting" class="grade-note" hidden>Clear the existing creative grade to use the managed compositor. Technical color and other effects are kept.</p>
       <p id="gradeCommitStatus" role="status"></p>
       <div class="property-actions"><button type="button" class="button secondary" id="gradeCancel" autofocus>Close</button>
       <button type="button" class="button secondary" id="gradeClear" hidden>Clear creative grade</button></div>`;
     document.body.append(dlg);
-    $('gradeCompatibility').textContent = blocked;
+    $('gradeCompatibility').textContent = invalidSaved || blocked;
     $('gradeCancel').onclick = () => dlg.close();
     const clear = $('gradeClear');
-    clear.hidden = $('gradeExisting').hidden = !state.output.color || !gradeIsActive(saved);
+    clear.hidden = $('gradeExisting').hidden = !!invalidSaved || !state.output.color || !gradeIsActive(saved);
     clear.onclick = async () => {
       clear.disabled = true;
       try {
@@ -386,7 +449,11 @@ function gradeDialog() {
       }
     };
   } else if (managed) {
-    setupManagedGradeEditor(dlg, target, blocked, current, ids);
+    const keepDraft = blocked ? null : (grade, channel) => {
+      retainedManagedDraft = {grade, channel, context: opening, target,
+        saved: JSON.stringify(target.clip.managedGrade), output: JSON.stringify(state.output.color)};
+    };
+    setupManagedGradeEditor(dlg, target, blocked, current, ids, retained, keepDraft);
   } else {
     setupGradeEditor(dlg, target, saved, current, ids);
   }
@@ -412,15 +479,73 @@ function gradeAuditionMarkup(managed) {
   </section>`;
 }
 
-function gradeFooterMarkup(reset) {
+function gradeFooterMarkup(reset, keepDraft = false) {
   return `<div class="grade-footer"><p id="gradeCommitStatus" role="status"></p><div class="property-actions">
     <button type="button" class="button secondary" id="gradeReset">${reset}</button>
+    ${keepDraft ? '<button type="button" class="button secondary" id="gradeReturn" title="Keep this draft for the selected clip">Return to workspace</button>' : ''}
     <button type="button" class="button secondary" id="gradeCancel">Cancel</button>
     <button type="button" class="button primary" id="gradeApply">Apply grade</button>
   </div></div>`;
 }
 
-function drawManagedGrade(canvas, outputs, enabled) {
+function gradeLutFields(managed = false) {
+  const description = managed ? ' aria-describedby="managedLutContract"' : '';
+  return `<div class="property grade-field"><label for="gradeLut">Project LUT</label><select id="gradeLut"${description}></select></div>
+    <div class="property grade-field"><label for="gradeLutStrength">LUT strength (%)</label>
+      <div class="grade-strength"><input type="range" id="gradeLutStrength" min="0" max="100" step="1">
+        <input aria-label="LUT strength (%)" type="number" id="gradeStrengthValue" min="0" max="100" step="${managed ? 'any' : '1'}" required></div></div>
+    <p id="gradeLutInfo"></p>`;
+}
+
+function gradeImportMarkup(help) {
+  return `<details id="gradeLibrary"><summary>Import a 3D .cube to the project library</summary>
+    <p class="grade-note">${help}</p>
+    <div class="property grade-import"><input type="file" id="importLut" accept=".cube" aria-label="Choose a 3D cube file">
+      <button type="button" class="button secondary" id="gradeImport" disabled>Import LUT</button></div>
+    <p id="gradeImportStatus" role="status"></p>
+  </details>`;
+}
+
+function populateProjectLuts(select, id) {
+  const library = state.luts || {};
+  select.replaceChildren(new Option('None', ''), ...Object.entries(library).map(([key, entry]) => new Option(entry.name, key)));
+  if (id && !Object.hasOwn(library, id)) select.add(new Option('Missing LUT', id));
+  select.value = id || '';
+}
+
+function setupGradeImport(current, interpretation) {
+  const fileInput = $('importLut'), importButton = $('gradeImport'), status = $('gradeImportStatus');
+  fileInput.onchange = () => { importButton.disabled = !fileInput.files.length; status.textContent = ''; };
+  importButton.onclick = async () => {
+    const file = fileInput.files[0];
+    if (!file || fileInput.disabled || !current()) return;
+    const owner = gradeOwner(), project = state;
+    fileInput.disabled = importButton.disabled = true;
+    status.textContent = 'Importing LUT…';
+    try {
+      if (file.size > 40*1024**2) throw Error('Choose a .cube file under 40 MiB containing a 2–65-point 3D grid.');
+      const text = await file.text();
+      if (!current()) return;
+      const result = await request('lut/import', 'POST', {...owner, name: file.name, text, ...(interpretation ? {interpretation} : {})});
+      if (project !== state || !gradeOwnerMatches(owner)) return;
+      // Import owns a project-library entry. Only explicit selection changes the clip draft.
+      state.luts ??= {};
+      state.luts[result.id] = {name: result.name, size: result.size};
+      if (current()) {
+        fileInput.value = '';
+        status.textContent = `Imported ${result.name}. Choose it from Project LUT to apply it to this clip.`;
+      }
+      if (activeGradeDialog?.open) activeGradeDialog.refreshLuts?.();
+    } catch (error) {
+      if (current()) status.textContent = error.message;
+    } finally {
+      fileInput.disabled = false;
+      importButton.disabled = !fileInput.files.length;
+    }
+  };
+}
+
+function drawManagedGrade(canvas, outputs, enabled, channel) {
   const ctx = canvas.getContext('2d');
   const left = 40, top = 27, plotWidth = canvas.width-56, plotHeight = canvas.height-70;
   const x = value => left+value/managedGradePeak*plotWidth;
@@ -451,7 +576,7 @@ function drawManagedGrade(canvas, outputs, enabled) {
   if (managedGradeValidation(outputs)) return;
   const inputs = [0, ...managedGradeInputs, managedGradePeak];
   const knots = [0, ...outputs, managedGradePeak];
-  ctx.strokeStyle = ctx.fillStyle = enabled ? '#d4bc98' : '#b7b7b7';
+  ctx.strokeStyle = ctx.fillStyle = enabled ? gradeChannels[channel] || '#d4bc98' : '#b7b7b7';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(x(0), y(0));
@@ -462,60 +587,176 @@ function drawManagedGrade(canvas, outputs, enabled) {
   }
 }
 
-function setupManagedGradeEditor(dlg, target, blocked, current, ids) {
-  dlg.innerHTML = `<h2 id="gradeTitle">Managed luminance curve</h2>
+function setupManagedGradeEditor(dlg, target, blocked, current, ids, retained, keepDraft) {
+  dlg.innerHTML = `<h2 id="gradeTitle">Managed color grade</h2>
     <div class="grade-editor">
-      <section class="grade-section managed-curve">
-        <div class="property"><label class="managed-curve-enable"><input type="checkbox" id="managedCurveEnabled" autofocus> Enable managed curve</label></div>
-        <canvas id="managedCurveGraph" width="420" height="230" role="img" aria-label="Managed luminance curve. Input and output axes in candelas per square metre."></canvas>
-        <div class="property managed-curve-numbers" role="group" aria-label="Output luminance controls">
-          ${managedGradeInputs.map(input => `<label for="managedCurve${input}">${input} cd/m² input
-            <input id="managedCurve${input}" aria-label="Output at ${input} cd/m² input" aria-describedby="managedCurveHelp gradeCommitStatus"
-              type="number" step="any" min="${input/4}" max="${Math.min(input*4, managedGradePeak)}" required></label>`).join('')}
-        </div>
-        <p id="managedCurveHelp" class="grade-note">Enter output values in cd/m² in ascending order. The curve keeps black fixed and leaves luminance at and above 1,000 cd/m² unchanged.</p>
-      </section>
+      <div>
+        <div class="property"><label class="grade-check"><input type="checkbox" id="managedCurveEnabled" autofocus> Enable managed grade</label></div>
+        <section class="grade-section managed-curve" aria-labelledby="managedCurvesHeading">
+          <h3 id="managedCurvesHeading">Curves</h3>
+          <div class="property grade-field"><label for="managedCurveChannel">Curve</label><select id="managedCurveChannel">
+            ${Object.entries(managedCurveLabels).map(([key, label]) => `<option value="${key}">${label}</option>`).join('')}
+          </select></div>
+          <canvas id="managedCurveGraph" width="420" height="200" role="img"></canvas>
+          <div class="property managed-curve-numbers" role="group" aria-label="Curve output values">
+            ${managedGradeInputs.map(input => `<label for="managedCurve${input}">Output at ${input} cd/m²
+              <input id="managedCurve${input}" aria-describedby="managedCurveHelp gradeCommitStatus"
+                type="number" step="any" min="${input/4}" max="${Math.min(input*4, managedGradePeak)}" required></label>`).join('')}
+          </div>
+          <p id="managedCurveHelp" class="grade-note"></p>
+          <div class="property-actions"><button type="button" class="button secondary" id="managedResetChannel">Reset selected curve</button></div>
+        </section>
+        <section class="grade-section" aria-labelledby="gradeLutHeading">
+          <h3 id="gradeLutHeading">Creative 3D LUT</h3>
+          <p class="grade-note" id="managedLutContract">Use a .cube designed for linear Rec.2020/D65 input and output, with 1.0 at 1,000 cd/m². The LUT follows the curves.</p>
+          ${gradeLutFields(true)}
+          <div class="property-actions grade-lut-actions">
+            <label class="grade-check"><input type="checkbox" id="managedLutEnabled"> Enable LUT</label>
+            <button type="button" class="button secondary" id="managedRemoveLut">Remove LUT</button>
+          </div>
+          ${gradeImportMarkup('Choose a 2–65-point 3D grid with a 0–1 input domain and output samples from −1 to 2. Import embeds the original table in this project. Select it above to use it on the clip.')}
+        </section>
+      </div>
       ${gradeAuditionMarkup(true)}
-    </div>${gradeFooterMarkup('Reset managed curve')}`;
+    </div>${gradeFooterMarkup('Reset managed grade', !!keepDraft)}`;
   document.body.append(dlg);
   const saved = managedGradeValues(target.clip);
   const enable = $('managedCurveEnabled'), canvas = $('managedCurveGraph');
+  const curve = $('managedCurveChannel'), help = $('managedCurveHelp');
   const fields = managedGradeInputs.map(input => $(`managedCurve${input}`));
+  const lut = $('gradeLut'), lutEnable = $('managedLutEnabled'), remove = $('managedRemoveLut');
+  const slider = $('gradeLutStrength'), strength = $('gradeStrengthValue'), lutInfo = $('gradeLutInfo');
   const status = $('gradeCommitStatus');
-  const values = () => fields.map(field => field.valueAsNumber);
-  const readDraft = () => ({managedGrade: {version: 1, enabled: enable.checked, luminanceCurveNits: values()}});
-  const validation = () => managedGradeValidation(values()) || (blocked && managedGradeActive(readDraft()) ? 'Bypass or reset the curve to apply this edit.' : '');
+  const defaultGrade = managedGradeValues().managedGrade;
+  const strengthPercent = value => Number((value*100).toPrecision(12));
+  let curves, assignment, strengthValid;
+  curve.value = retained?.channel ?? 'luminance';
+  const selectedOutputs = () => curves[curve.value] ?? managedGradeInputs;
+  function readDraft() {
+    const {luminance, ...rgbCurves} = curves;
+    const managedGrade = {version: 1, enabled: enable.checked, luminanceCurveNits: luminance};
+    if (saved.managedGrade.version === 2 || assignment || Object.keys(rgbCurves).length) {
+      Object.assign(managedGrade, {version: 2, rgbCurves, lut: assignment});
+    }
+    return {managedGrade: structuredClone(managedGrade)};
+  }
+  function validation() {
+    for (const [channel, outputs] of Object.entries(curves)) {
+      const error = managedGradeValidation(outputs);
+      if (error) return `${managedCurveLabels[channel]} · ${error}`;
+    }
+    if (!strengthValid) return 'Enter a LUT strength from 0 to 100%.';
+    const draft = readDraft();
+    return managedLutDependencyError(draft.managedGrade, state.luts) ||
+      (blocked && managedGradeActive(draft) ? 'Bypass or reset the grade to apply this edit.' : '');
+  }
   const paint = () => {
-    const outputs = values();
+    const outputs = selectedOutputs();
     for (const [i, field] of fields.entries()) {
       const value = outputs[i];
       field.setAttribute('aria-invalid', String(!Number.isFinite(value) || value < Number(field.min) ||
         value > Number(field.max) || (i > 0 && value < outputs[i-1])));
     }
     status.textContent = validation();
-    drawManagedGrade(canvas, outputs, enable.checked);
+    drawManagedGrade(canvas, outputs, enable.checked, curve.value);
   };
-  const setValues = grade => {
-    enable.checked = grade.enabled;
-    grade.luminanceCurveNits.forEach((value, i) => { fields[i].value = value; });
+  function showCurve() {
+    const channel = curve.value, label = managedCurveLabels[channel];
+    const outputs = selectedOutputs();
+    for (const [i, field] of fields.entries()) {
+      const value = outputs[i];
+      field.value = Number.isFinite(value) ? value : '';
+      field.setAttribute('aria-label', `${label} output at ${managedGradeInputs[i]} cd/m² input`);
+    }
+    canvas.setAttribute('aria-label', `${label} curve with input and output in candelas per square metre.`);
+    const operation = channel === 'luminance' ? 'Scales all three RGB components by the same luminance gain.' :
+      channel === 'master' ? 'Maps each RGB component separately before the Red, Green and Blue curves.' :
+      `Maps the ${label.toLowerCase()} component after Master RGB.`;
+    help.textContent = `${operation} Keep each output at least as high as the preceding value.`;
+  }
+  function paintLut(infoOnly = false) {
+    const entry = state.luts?.[assignment?.id];
+    const percent = strengthPercent(assignment?.strength ?? 1);
+    strength.disabled = slider.disabled = lutEnable.disabled = !entry;
+    remove.disabled = !assignment;
+    lutEnable.checked = assignment?.enabled ?? false;
+    slider.value = percent;
+    if (!infoOnly) {
+      strength.value = percent;
+      strengthValid = true;
+    }
+    strength.setAttribute('aria-invalid', String(!strengthValid));
+    lutInfo.textContent = entry ? `${entry.size}³ grid · ${!assignment.enabled ? 'Bypassed' : `${percent}% strength`}` :
+      assignment ? 'This LUT is missing. Import it again or remove the assignment.' : '';
+  }
+  function refreshLuts() {
+    populateProjectLuts(lut, assignment?.id);
+    paintLut(true);
     paint();
-  };
-  setValues(saved.managedGrade);
-  const {clearDraftImage} = setupGradeAudition(dlg, target, current, ids, {
-    saved, readDraft, blocked, invalid: () => !!validation(), reset: () => setValues(managedGradeValues().managedGrade),
+  }
+  function setValues(grade) {
+    enable.checked = grade.enabled;
+    curves = {luminance: grade.luminanceCurveNits.slice(), ...structuredClone(grade.rgbCurves ?? {})};
+    assignment = grade.lut ? {...grade.lut} : null;
+    showCurve();
+    paintLut();
+    refreshLuts();
+  }
+  setValues(retained?.grade ?? saved.managedGrade);
+  const {clearDraftImage, paintButtons} = setupGradeAudition(dlg, target, current, ids, {
+    saved, readDraft, blocked, invalid: () => !!validation(), reset: () => setValues(defaultGrade),
+    keepDraft: keepDraft && (() => keepDraft(readDraft().managedGrade, curve.value)),
   });
+  dlg.refreshLuts = () => { refreshLuts(); paintButtons(); };
   const changed = () => { paint(); clearDraftImage(); };
-  enable.onchange = changed;
-  for (const field of fields) {
-    field.oninput = changed;
+  function editNumber(field, edit) {
+    field.oninput = edit;
     field.onkeydown = event => {
       if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
       event.preventDefault();
       if (!Number.isFinite(field.valueAsNumber)) return;
-      field.value = field.valueAsNumber+(event.key === 'ArrowUp' ? 1 : -1);
-      changed();
+      field.value = clamp(field.valueAsNumber+(event.key === 'ArrowUp' ? 1 : -1), Number(field.min), Number(field.max));
+      edit();
     };
   }
+  enable.onchange = changed;
+  curve.onchange = () => { showCurve(); paint(); };
+  for (const field of fields) editNumber(field, () => {
+    const outputs = fields.map(input => input.valueAsNumber);
+    if (curve.value === 'luminance' || managedCurveActive(outputs)) curves[curve.value] = outputs;
+    else delete curves[curve.value];
+    changed();
+  });
+  $('managedResetChannel').onclick = () => {
+    if (curve.value === 'luminance') curves.luminance = managedGradeInputs.slice();
+    else delete curves[curve.value];
+    showCurve();
+    changed();
+  };
+  lut.onchange = () => {
+    assignment = lut.value ? {id: lut.value, interpretation: managedLutInterpretation, enabled: true, strength: 1} : null;
+    paintLut();
+    changed();
+  };
+  remove.onclick = () => { lut.value = ''; lut.onchange(); };
+  lutEnable.onchange = () => {
+    assignment.enabled = lutEnable.checked;
+    paintLut(true);
+    changed();
+  };
+  slider.oninput = () => {
+    assignment.strength = slider.valueAsNumber/100;
+    paintLut();
+    changed();
+  };
+  editNumber(strength, () => {
+    const value = strength.valueAsNumber;
+    strengthValid = Number.isFinite(value) && value >= 0 && value <= 100;
+    if (strengthValid) assignment.strength = value/100;
+    paintLut(true);
+    changed();
+  });
+  setupGradeImport(current, managedLutInterpretation);
 }
 
 function setupGradeEditor(dlg, target, saved, current, ids) {
@@ -544,17 +785,8 @@ function setupGradeEditor(dlg, target, saved, current, ids) {
           <p>Positive values shift toward red or green. Negative values shift toward cyan or blue.</p>
         </details>
         <section class="grade-section" aria-labelledby="gradeLutHeading"><h3 id="gradeLutHeading">SDR 3D LUT</h3>
-          <div class="property grade-field"><label for="gradeLut">Project LUT</label><select id="gradeLut"></select></div>
-          <div class="property grade-field"><label for="gradeLutStrength">LUT strength (%)</label>
-            <div class="grade-strength"><input type="range" id="gradeLutStrength" min="0" max="100" step="1">
-              <input aria-label="LUT strength (%)" type="number" id="gradeStrengthValue" min="0" max="100" step="1" required></div></div>
-          <p id="gradeLutInfo"></p>
-          <details id="gradeLibrary"><summary>Import a 3D .cube to the project library</summary>
-            <p class="grade-note">Choose a 2–65 grid with a 0–1 input domain. Out-of-range output samples are embedded unchanged and clipped during SDR evaluation. Import embeds the LUT in this project. Select it above to use it on the clip.</p>
-            <div class="property grade-import"><input type="file" id="importLut" accept=".cube" aria-label="Choose a 3D cube file">
-              <button type="button" class="button secondary" id="gradeImport" disabled>Import LUT</button></div>
-            <p id="gradeImportStatus" role="status"></p>
-          </details>
+          ${gradeLutFields()}
+          ${gradeImportMarkup('Choose a 2–65 grid with a 0–1 input domain. Out-of-range output samples are embedded unchanged and clipped during SDR evaluation. Import embeds the LUT in this project. Select it above to use it on the clip.')}
         </section>
       </div>
       ${gradeAuditionMarkup(false)}
@@ -671,14 +903,7 @@ function setupGradeEditor(dlg, target, saved, current, ids) {
     $('gradeLutInfo').textContent = entry ? `${entry.name} · ${entry.size}³ grid · ${percent}% strength` : lutId ? 'This LUT is missing. Remove it or choose an embedded LUT.' : 'No LUT applied.';
     return percent;
   }
-  dlg.refreshLuts = () => {
-    const {lutId} = settings.draft;
-    lut.replaceChildren(new Option('None', ''), ...Object.entries(state.luts || {}).map(([id, entry]) => new Option(entry.name, id)));
-    if (lutId && !Object.hasOwn(state.luts || {}, lutId)) lut.add(new Option('Missing LUT', lutId));
-    lut.value = lutId || '';
-    strength.value = lutDetails();
-    numberState(strength, true);
-  };
+  dlg.refreshLuts = () => { populateProjectLuts(lut, settings.draft.lutId); lutDetails(); };
   lut.onchange = () => {
     settings.draft.lutId = lut.value || null;
     if (!lut.value) settings.draft.lutStrength = 1;
@@ -694,53 +919,30 @@ function setupGradeEditor(dlg, target, saved, current, ids) {
   };
   editNumber(strength, value => { settings.draft.lutStrength = value/100; lutDetails(); });
   preset.onchange = () => { settings.draft.grade = preset.value; clearDraftImage(); };
-  const fileInput = $('importLut'), importButton = $('gradeImport'), importStatus = $('gradeImportStatus');
-  fileInput.onchange = () => { importButton.disabled = !fileInput.files.length; importStatus.textContent = ''; };
-  importButton.onclick = async () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    const owner = gradeOwner();
-    fileInput.disabled = importButton.disabled = true;
-    importStatus.textContent = 'Importing LUT…';
-    try {
-      if (file.size > 40*1024**2) throw Error('Choose a .cube file under 40 MiB containing a 2–65-point 3D grid.');
-      const text = await file.text();
-      if (!current()) return;
-      const result = await request('lut/import', 'POST', {...owner, name: file.name, text});
-      if (!gradeOwnerMatches(owner)) return;
-      state.luts ??= {};
-      state.luts[result.id] = {name: result.name, size: result.size};
-      if (dlg.open) {
-        fileInput.value = '';
-        importStatus.textContent = `Imported ${result.name}. Choose it from Project LUT to apply it to this clip.`;
-      }
-      activeGradeDialog?.refreshLuts?.();
-    } catch (error) {
-      if (dlg.open) importStatus.textContent = error.message;
-    } finally {
-      fileInput.disabled = false;
-      importButton.disabled = !fileInput.files.length;
-    }
-  };
+  setupGradeImport(current);
 
   function paintSettings() {
     preset.value = settings.draft.grade;
-    dlg.refreshLuts();
+    populateProjectLuts(lut, settings.draft.lutId);
+    strength.value = lutDetails();
+    numberState(strength, true);
     drawCurve();
     drawWheels.forEach(draw => draw());
   }
   paintSettings();
 }
 
-function setupGradeAudition(dlg, target, current, ids, {saved, readDraft, reset, invalid, blocked = ''}) {
+function setupGradeAudition(dlg, target, current, ids, {saved, readDraft, reset, invalid, blocked = '', keepDraft = null}) {
   const image = $('gradePreviewImage'), previewButton = $('gradePreview'), compare = $('gradeCompare'), seekButton = $('gradeSeek');
   const status = $('gradePreviewStatus'), commitStatus = $('gradeCommitStatus'), apply = $('gradeApply');
+  const back = keepDraft && $('gradeReturn');
   const images = {};
   const locate = frame => blocked ? {reason: blocked} : gradePreviewLocation(target, frame);
   let frame = frameIndex(playhead), location = locate(frame), compareSaved = false, applying = false;
 
   const paintButtons = () => {
     apply.disabled = applying || invalid();
+    if (back) back.disabled = apply.disabled;
     previewButton.disabled = !!location.reason || invalid();
     compare.disabled = !!location.reason;
     seekButton.hidden = location.jump === undefined;
@@ -811,6 +1013,12 @@ function setupGradeAudition(dlg, target, current, ids, {saved, readDraft, reset,
   seekButton.onclick = () => { seek(atFrame(location.jump)); preview(false); };
   $('gradeCancel').onclick = () => dlg.close();
   $('gradeReset').onclick = () => { reset(); clearDraftImage(); };
+  if (back) back.onclick = () => {
+    if (back.disabled || !current()) return;
+    keepDraft();
+    dlg.close();
+    toast('Draft kept for this clip. Open Color grade to resume.');
+  };
   apply.onclick = async () => {
     if (invalid() || applying) return;
     applying = true;

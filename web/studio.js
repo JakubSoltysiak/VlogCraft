@@ -288,12 +288,12 @@ function managedGradeDeliveryReason(){
   switch($('exportWorkflow').value){
     case 'render':
       return $('colorOutput').value==='sdr' && $('encoderChoice').value && !['libx264','libx265'].includes($('encoderChoice').value)
-        ? 'Select the H.264 or HEVC software encoder for managed SDR delivery with a luminance curve.' : '';
+        ? 'Select the H.264 or HEVC software encoder for managed SDR delivery with a managed grade.' : '';
     case 'hdr10plus-master':
       return $('checkpointExport').checked || (!$('nativeProjectExport').hidden && $('useNativeProjectExport').checked)
-        ? 'Select ordinary Edited Master without checkpoints or experimental GPU rendering, or bypass the managed luminance curve.' : '';
+        ? 'Select ordinary Edited Master without checkpoints or experimental GPU rendering, or bypass the managed grade.' : '';
     default:
-      return 'Select standard managed SDR, HDR10 or ordinary HDR10+ Edited Master, or bypass the managed luminance curve.';
+      return 'Select standard managed SDR, HDR10 or ordinary HDR10+ Edited Master, or bypass the managed grade.';
   }
 }
 
@@ -301,7 +301,7 @@ function updateManagedGradeExportNote(){
   const note=$('managedGradeExportNote');
   note.hidden=!managedGradeMonitor;
   note.textContent=managedGradeDeliveryReason() || (managedGradeMonitor
-    ? 'Managed luminance curves support software SDR, HDR10 and ordinary HDR10+ Edited Master. Checkpoints and experimental GPU rendering require bypassing the curve.' : '');
+    ? 'Managed grading supports software SDR, HDR10 and ordinary HDR10+ Edited Master. Checkpoints and experimental GPU rendering require bypassing the grade.' : '');
 }
 
 function openProjectStorage(){
