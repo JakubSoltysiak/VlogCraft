@@ -4,13 +4,16 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '../web/workspace.js'), 'utf8');
+const readWeb = name => fs.readFileSync(path.join(__dirname, '../web', name+'.js'), 'utf8');
+const source = readWeb('workspace');
 
 function inspectorFixture(){
   let mounts=0,bindings=0,makeContent;
   const document={
     createElement:tag=>new Element(tag),
     createDocumentFragment:()=>new Element('#fragment'),
+    getElementById:id=>id==='inspectorContent'?host:host.querySelector('#'+id),
+    querySelectorAll:()=>[],
   };
   class Element {
     constructor(tag,text=''){
@@ -18,6 +21,10 @@ function inspectorFixture(){
       this.open=false;
     }
     get classList(){return {contains:name=>this.className===name};}
+    get isConnected(){return document.body.contains(this);}
+    get value(){return this.inputValue;}
+    set value(value){this.inputValue=String(value);}
+    get valueAsNumber(){return this.value?.trim()?Number(this.value):NaN;}
     get firstElementChild(){return this.childNodes[0];}
     get parentElement(){return this.parent;}
     get parentNode(){return this.parent;}
@@ -26,13 +33,23 @@ function inspectorFixture(){
     }
     contains(node){return node===this||this.childNodes.some(child=>child.contains(node));}
     matches(selector){return this.tag===selector;}
-    closest(){return null;}
+    closest(selector){
+      for(let node=this;node;node=node.parentElement){
+        if(selector==='details'&&node.tag==='details')return node;
+        if(selector.includes('details:not([open])')&&node.tag==='details'&&!node.open)return node;
+      }
+      return null;
+    }
+    addEventListener(){}
+    querySelector(selector){return this.querySelectorAll(selector)[0]??null;}
     focus(){document.activeElement=this;}
     setSelectionRange(start,end,direction){Object.assign(this,{selectionStart:start,selectionEnd:end,selectionDirection:direction});}
     querySelectorAll(selector){
+      const ids=selector.split(',').map(part=>part.trim());
       const predicate=selector==='.inspector-group'?node=>node.className==='inspector-group':
         selector==='.inspector-group details'?node=>node.tag==='details'&&node.className!=='inspector-group':
-        selector.startsWith('[id]')?node=>node.id||node.name:node=>node.draft;
+        selector.startsWith('[id]')?node=>node.id||node.name:
+        node=>ids.includes('#'+node.id)||(selector.includes('#graphicEditForm')&&node.id==='graphicText'&&node.draft);
       const nodes=[];
       function collect(node){
         if(predicate(node))nodes.push(node);
@@ -78,6 +95,9 @@ function inspectorFixture(){
   vm.runInContext(source+'\nthis.paint=(preset,context,html,refresh)=>{workspacePreset=preset;groupInspector(html,context,bind,refresh);}',context);
   const project={};
   return {host,label,control,document,mounts:()=>mounts,bindings:()=>bindings,
+    useContent(content){makeContent=content;},
+    run(code){return vm.runInContext(code,context);},
+    extend(values){Object.assign(context,values);},
     paint(preset,tab,html,content,key=tab,options={}){
       makeContent=content;
       context.paint(preset,{project,tab,key,...options.context},html,options.refresh);
@@ -115,12 +135,12 @@ test('Inspector retains disclosures while rebinding only changed markup',()=>{
   render(2);
   const current=host.childNodes[0];
   assert.equal(current.open,false);
-  assert.equal(current.childNodes[1].value,2);
+  assert.equal(current.childNodes[1].value,'2');
   assert.notEqual(current,old);
   old.open=true;
   render(3);
   assert.equal(host.childNodes[0].open,false);
-  assert.equal(host.childNodes[0].childNodes[1].value,3);
+  assert.equal(host.childNodes[0].childNodes[1].value,'3');
 });
 
 test('Color reorders the existing selected clip controls and repeat renders retain node identity',()=>{
@@ -163,7 +183,7 @@ test('Draft controls recover their values, caret and scroll across Inspector vie
   const nav=control('audioWorkspace','');
   nav.focus();
   paint('Audio','project','project',project);
-  assert.equal(host.childNodes[0].childNodes[1].value,1920);
+  assert.equal(host.childNodes[0].childNodes[1].value,'1920');
   assert.equal(document.activeElement,nav);
   paint('Edit','clip','title',clip,'another clip');
   assert.equal(host.childNodes[0].childNodes[1].value,'Saved text');
@@ -205,4 +225,216 @@ test('A pending keyframe value only follows the same clip and saved curve',()=>{
   leave();
   edit('changed curve',clip,{});
   assert.equal(field().value,'0');
+});
+
+function animationInspectorFixture(){
+  const {label,document,run,extend,useContent,mounts}=inspectorFixture();
+  const field=id=>document.getElementById(id);
+  // Model only the generated animation widgets and Inspector group labels.
+  useContent(html=>{
+    const sectionLabels=[...html.matchAll(/<div class="section-label"[^>]*>([^<]+)<\/div>/g)]
+      .map(([,name])=>label(name));
+    const details=html.match(/<details id="animationPanel"[^>]*>([\s\S]*?)<\/details>/);
+    if(!details)return sectionLabels;
+    const panel=document.createElement('details');
+    panel.id='animationPanel';
+    panel.append(document.createElement('summary'));
+    for(const [,tag,attributes,id] of details[1].matchAll(/<(select|input|canvas|button|div)([^>]*\sid="([^"]+)"[^>]*)>/g)){
+      const node=document.createElement(tag);
+      node.id=id;
+      node.hidden=/\bhidden\b/.test(attributes);
+      if(tag==='select'){
+        const options=details[1].match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))[1];
+        const entries=[...options.matchAll(/<option([^>]*)>([^<]*)<\/option>/g)];
+        const [,option,text]=entries.find(([,attrs])=>/\bselected\b/.test(attrs))??entries[0];
+        node.value=option.match(/\bvalue="([^"]*)"/)?.[1]??text;
+      }else if(tag==='input')node.value=attributes.match(/\bvalue="([^"]*)"/)[1];
+      else if(tag==='button')node.textContent=details[1].match(new RegExp(`id="${id}"[^>]*>([^<]+)`))[1];
+      panel.append(node);
+    }
+    sectionLabels.splice(sectionLabels.findIndex(node=>node.textContent==='ANIMATION')+1,0,panel);
+    return sectionLabels;
+  });
+  const noop=()=>{},empty=()=>'';
+  let savedProject=null;
+  extend({structuredClone,sessionStorage:{},MutationObserver:class {observe(){}},sequenceEnd:2,
+    masteringProjectOpened:false,masteringSyncProject:noop,masteringProgramControls:empty,
+    bindMasteringControls:noop,bindTextEditForm:noop,bindInputColor:noop,paintMasteringAdmission:noop,
+    managedGradeActive:()=>false,gradeValues:noop,gradeIsActive:()=>false,inputColorControls:empty,
+    effectControls:empty,gradeDialogContextChanged:noop,invalidateRendered:noop,
+    sequenceDimensions:[],setTimeout:noop,clearTimeout:noop,
+    fetch:async (url,{method,body})=>{
+      assert.equal(url,'/api/state');
+      if(method==='POST')savedProject=body;
+      assert.ok(savedProject);
+      return {ok:true,json:async()=>JSON.parse(savedProject)};
+    },noop,rejectToast:message=>assert.fail(message)});
+  for(const name of ['timebase','markers','recovery','edit_commands','animation'])run(readWeb(name));
+  const app=readWeb('app');
+  run(app.slice(0,app.lastIndexOf('(async()=>{setup();try{')));
+  run(`
+    positionPlayhead=syncPreview=setSaveStatus=noop;
+    redraw=renderInspector;
+    toast=rejectToast;
+    const still={id:'asset',kind:'image'};
+    const clip={id:'clip',assetId:still.id,kind:'image',start:0,end:2,speed:1,position:0,
+      keys:{x:[{time:0,value:0,mode:'linear'},{time:1,value:1,mode:'hold'}],
+            y:[{time:0,value:0,mode:'linear'},{time:1,value:1,mode:'hold'}]}};
+    state={name:'Animation draft',assets:[still],output:{width:1920,height:1080,fps:30},markers:[],
+      tracks:[{type:'video',name:'Video',clips:[clip,{...structuredClone(clip),id:'another'}]}]};
+    selectedId=clip.id;
+    renderInspector();
+  `);
+  return {field,mounts,run,
+    change(id,value){const node=field(id);node.value=value;node.onchange({target:node});},
+    workspace(preset){run(`
+      rememberInspectorView();
+      workspacePreset=${JSON.stringify(preset)};
+      insTab=workspacePreset==='Audio'?'project':'clip';
+      renderInspector();
+    `);},
+  };
+}
+
+for(const alternate of ['Color','Audio']){
+  test(`Edit → ${alternate} → Edit restores pending fields for the selected key`,()=>{
+    const {field,change,workspace,mounts,run}=animationInspectorFixture();
+    assert.equal(field('curveKeyList').value,'0');
+    assert.equal(field('curveValue').value,'0');
+    assert.equal(field('curveMode').value,'linear');
+    change('curveKeyList','1');
+    assert.equal(run('playhead'),1);
+    assert.equal(field('curveValue').value,'1');
+    assert.equal(field('curveMode').value,'hold');
+    field('curveValue').value='0.7';
+    field('curveTime').value='1.5';
+    change('curveMode','bezier');
+    field('curveHandles').value='0.2, 0.3, 0.8, 0.9';
+    const editMounts=mounts();
+    workspace(alternate);
+    if(alternate==='Audio')assert.equal(field('curveValue'),null);
+    workspace('Edit');
+    assert.equal(field('curveKeyList').value,'1');
+    assert.equal(field('curveValue').value,'0.7');
+    assert.equal(field('curveTime').value,'1.5');
+    assert.equal(field('curveMode').value,'bezier');
+    assert.equal(field('curveHandles').value,'0.2, 0.3, 0.8, 0.9');
+    assert.equal(field('curveHandlesRow').hidden,false);
+    assert.equal(field('keySet').textContent,'Update key');
+    if(alternate==='Audio')assert.ok(mounts()>editMounts);
+    assert.equal(run('JSON.stringify(sel().clip.keys.x[1])'),'{"time":1,"value":1,"mode":"hold"}');
+    assert.equal(run('undoStack.length'),0);
+    assert.equal(run('modified'),0);
+  });
+}
+
+test('Explicit off-grid and New key selections retain their own drafts on remount',()=>{
+  const {field,change,workspace,run}=animationInspectorFixture();
+  run('sel().clip.keys.x[1].time=1.01;renderInspector()');
+  change('curveKeyList','1');
+  assert.equal(run('playhead'),1);
+  assert.equal(field('curveTime').valueAsNumber,1.01);
+  field('curveValue').value='0.7';
+  workspace('Audio');
+  workspace('Edit');
+  assert.equal(field('curveKeyList').value,'1');
+  assert.equal(field('curveTime').valueAsNumber,1.01);
+  assert.equal(field('curveValue').value,'0.7');
+
+  change('curveKeyList','0');
+  assert.equal(run('playhead'),0);
+  assert.equal(field('curveValue').value,'0');
+  change('curveKeyList','');
+  field('curveValue').value='0.4';
+  field('curveTime').value='0.5';
+  workspace('Color');
+  workspace('Audio');
+  workspace('Edit');
+  assert.equal(field('curveKeyList').value,'');
+  assert.equal(field('keySet').textContent,'Add key');
+  assert.equal(field('curveValue').value,'0.4');
+  assert.equal(field('curveTime').value,'0.5');
+  change('curveKeyList','1');
+  assert.equal(field('curveValue').value,'1');
+  assert.equal(field('curveTime').valueAsNumber,1.01);
+});
+
+test('A draft does not follow another key, parameter, clip or project',()=>{
+  const {field,change,workspace,run}=animationInspectorFixture();
+  change('curveKeyList','1');
+  field('curveValue').value='0.7';
+  workspace('Audio');
+  run('seek(0)');
+  workspace('Edit');
+  assert.equal(field('curveKeyList').value,'0');
+  assert.equal(field('curveValue').value,'0');
+  change('curveKeyList','1');
+  assert.equal(field('curveValue').value,'1');
+
+  field('curveValue').value='0.8';
+  change('curveProperty','y');
+  assert.equal(field('curveKeyList').value,'1');
+  assert.equal(field('curveValue').value,'1');
+  change('curveProperty','x');
+  assert.equal(field('curveValue').value,'1');
+
+  field('curveValue').value='0.9';
+  workspace('Audio');
+  run('select("another")');
+  workspace('Edit');
+  assert.equal(field('curveKeyList').value,'1');
+  assert.equal(field('curveValue').value,'1');
+  run('select("clip")');
+  assert.equal(field('curveValue').value,'1');
+
+  field('curveValue').value='0.6';
+  workspace('Audio');
+  run('state={...state}');
+  workspace('Edit');
+  assert.equal(field('curveKeyList').value,'1');
+  assert.equal(field('curveValue').value,'1');
+});
+
+test('A committed change to the selected curve clears its pending fields',()=>{
+  const {field,change,workspace,run}=animationInspectorFixture();
+  change('curveKeyList','1');
+  field('curveValue').value='0.7';
+  workspace('Audio');
+  // Keep B’s original value unchanged to exercise curve identity on remount.
+  run('snapshot();sel().clip.keys.x[0].value=0.25;save()');
+  workspace('Edit');
+  assert.equal(field('curveKeyList').value,'1');
+  assert.equal(field('curveValue').value,'1');
+  assert.equal(run('sel().clip.keys.x[0].value'),0.25);
+  assert.equal(run('undoStack.length'),1);
+});
+
+test('Update key commits the restored draft once and retains it through history and save',async()=>{
+  const {field,change,workspace,run}=animationInspectorFixture();
+  change('curveKeyList','1');
+  field('curveValue').value='0.7';
+  field('curveTime').value='1.5';
+  change('curveMode','bezier');
+  field('curveHandles').value='0.2, 0.3, 0.8, 0.9';
+  workspace('Audio');
+  workspace('Edit');
+  field('keySet').onclick();
+  const original={time:1,value:1,mode:'hold'};
+  const committed={time:1.5,value:0.7,mode:'bezier',handles:[0.2,0.3,0.8,0.9]};
+  const key=()=>JSON.parse(run('JSON.stringify(sel().clip.keys.x[1])'));
+  assert.deepEqual(key(),committed);
+  assert.equal(run('sel().clip.keys.x.length'),2);
+  assert.equal(run('undoStack.length'),1);
+  assert.equal(run('modified'),1);
+  run('restoreHistory(undoStack,redoStack);select("clip")');
+  assert.deepEqual(key(),original);
+  assert.equal(run('undoStack.length'),0);
+  assert.equal(run('redoStack.length'),1);
+  run('restoreHistory(redoStack,undoStack);select("clip")');
+  assert.deepEqual(key(),committed);
+  await run('flushSave()');
+  await run('(async()=>{state={...await request("state"),assets:[still]};renderInspector()})()');
+  assert.deepEqual(key(),committed);
+  assert.equal(field('curveKeyList').value,'1');
+  assert.equal(field('curveValue').value,'0.7');
 });

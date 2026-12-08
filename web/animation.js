@@ -43,6 +43,22 @@ function animated(c, prop) {
   const def={x:0,y:0,scale:1,opacity:1,rotation:0,maskRadius:.5,brightness:0,contrast:1,saturation:1,volume:1};
   return curveValue(c.keys?.[prop], c[prop]??def[prop], sourceClock(c));
 }
+// The dropdown and a newly mounted Inspector must start from the same saved
+// values, including an off-grid key's exact source time and default handles.
+function animationKeyFields(c, key) {
+  return {
+    curveTime: key?.time ?? Math.max(c.start,Math.min(c.end,sourceClock(c))).toFixed(8),
+    curveValue: key?.value ?? round(animated(c,animationProperty)),
+    curveMode: key?.mode || 'linear',
+    curveHandles: (key?.handles || [.25,.1,.25,1]).join(', '),
+  };
+}
+function loadAnimationKeyFields(c, key) {
+  const fields=animationKeyFields(c,key);
+  for(const [id,value] of Object.entries(fields))$(id).value=value;
+  $('curveHandlesRow').hidden=fields.curveMode!=='bezier';
+  $('keySet').textContent=key?'Update key':'Add key';
+}
 function animationControls(c) {
   const managed=!!state.output.color;
   const properties=c.kind==='audio'?['volume']:c.kind==='title'&&!managed?['x','y','opacity']:
@@ -52,6 +68,7 @@ function animationControls(c) {
   const keys = c.keys?.[animationProperty] || [];
   const key = keys.find(k=>Math.abs(k.time-sourceClock(c))<.00001);
   const sourceTime=Math.max(c.start,Math.min(c.end,sourceClock(c)));
+  const fields=animationKeyFields(c,key);
   const labels={x:'Horizontal position',y:'Vertical position',volume:'Audio gain',scale:'Scale',rotation:'Rotation (degrees)',opacity:'Opacity',maskRadius:'Mask radius',brightness:'Brightness',contrast:'Contrast',saturation:'Saturation'};
   const [lo,hi]=parameterLimits[animationProperty];
   return `<details id="animationPanel" ${sessionStorage.curvesOpen==='yes'?'open':''}><summary>Keyframe animation</summary>
@@ -61,10 +78,10 @@ function animationControls(c) {
     <canvas id="curvePlot" width="384" height="96" tabindex="0" role="slider" aria-label="Seek along the animation curve"
       aria-valuemin="${c.start}" aria-valuemax="${c.end}" aria-valuenow="${sourceTime}" aria-valuetext="${sourceTime.toFixed(3)} seconds"
       title="Click or use arrow keys to seek along the clip"></canvas>
-    <div class="property"><label for="curveTime">Source time (s)</label><input id="curveTime" type="number" min="${c.start}" max="${c.end}" step="any" value="${sourceTime.toFixed(8)}"></div>
-    <div class="prop-row"><div class="property"><label for="curveValue">Value</label><input id="curveValue" type="number" min="${lo}" max="${hi}" step=".01" value="${key?.value??round(animated(c,animationProperty))}"></div>
-    <div class="property"><label for="curveMode">Interpolation</label><select id="curveMode">${['linear','hold','ease-in','ease-out','ease-in-out','bezier'].map(v=>`<option ${v===key?.mode?'selected':''}>${v}</option>`).join('')}</select></div></div>
-    <div class="property" id="curveHandlesRow" ${key?.mode==='bezier'?'':'hidden'}><label for="curveHandles">Bézier handles (x1, y1, x2, y2)</label><input id="curveHandles" value="${(key?.handles||[.25,.1,.25,1]).join(', ')}"></div>
+    <div class="property"><label for="curveTime">Source time (s)</label><input id="curveTime" type="number" min="${c.start}" max="${c.end}" step="any" value="${fields.curveTime}"></div>
+    <div class="prop-row"><div class="property"><label for="curveValue">Value</label><input id="curveValue" type="number" min="${lo}" max="${hi}" step=".01" value="${fields.curveValue}"></div>
+    <div class="property"><label for="curveMode">Interpolation</label><select id="curveMode">${['linear','hold','ease-in','ease-out','ease-in-out','bezier'].map(v=>`<option ${v===fields.curveMode?'selected':''}>${v}</option>`).join('')}</select></div></div>
+    <div class="property" id="curveHandlesRow" ${fields.curveMode==='bezier'?'':'hidden'}><label for="curveHandles">Bézier handles (x1, y1, x2, y2)</label><input id="curveHandles" value="${fields.curveHandles}"></div>
     <div class="property-actions"><button class="text-button" id="keySet">${key?'Update key':'Add key'}</button><button class="text-button" id="keyRemove">Remove key</button>
     <button class="text-button" id="curveCopy">Copy curve</button><button class="text-button" id="curvePaste">Paste</button></div></details>`;
 }
@@ -126,14 +143,9 @@ function bindAnimation() {
   $('curveProperty').onchange=e=>{animationProperty=e.target.value;renderInspector();$('curveProperty')?.focus({preventScroll:true});};
   $('curveKeyList').onchange=e=>{
     const chosen=e.target.value===''?null:keys[Number(e.target.value)];
-    if(!chosen){$('keySet').textContent='Add key';return;}
-    seek(c.position+(chosen.time-c.start)/c.speed);
-    $('curveTime').value=chosen.time;
-    $('curveValue').value=chosen.value;
-    $('curveMode').value=chosen.mode;
-    $('curveHandles').value=(chosen.handles||smoothHandles).join(', ');
-    $('curveHandlesRow').hidden=chosen.mode!=='bezier';
-    $('keySet').textContent='Update key';
+    if(chosen)seek(c.position+(chosen.time-c.start)/c.speed);
+    loadAnimationKeyFields(c,chosen);
+    beginInspectorKeyDraft();
   };
   $('curveMode').onchange=e=>{$('curveHandlesRow').hidden=e.target.value!=='bezier';};
   const replace=next=>{

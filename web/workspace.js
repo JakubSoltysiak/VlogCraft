@@ -2,7 +2,7 @@
 const inspectorViews = new Map();
 const inspectorDrafts = new Map();
 const inspectorDraftFields = '#sequenceAspect, #sequenceWidth, #sequenceHeight, #graphicEditForm :is(input, select, textarea), '+
-  '#curveKeyList, #curveTime, #curveValue, #curveMode, #curveHandles';
+  '#curveTime, #curveValue, #curveMode, #curveHandles';
 let renderedInspector;
 const workspaceNames = ['Edit', 'Color', 'Audio', 'Export'];
 let workspacePreset = 'Edit';
@@ -50,6 +50,19 @@ function restoreInspectorFocus(host,focus){
     target.setSelectionRange(focus.start,focus.end,focus.direction);
 }
 
+function inspectorKeySelection(){
+  const list=$('curveKeyList');
+  return list?{index:list.value,at:playhead}:null;
+}
+
+// Selecting a different key changes the model-backed defaults without a remount.
+function beginInspectorKeyDraft(){
+  renderedInspector.keySelection=inspectorKeySelection();
+  for(const [id,field] of inspectorFields($('inspectorContent'))){
+    if(id.startsWith('curve'))renderedInspector.baseline.set(id,inspectorFieldValue(field));
+  }
+}
+
 function rememberInspectorView(){
   if(!renderedInspector)return;
   const host=$('inspectorContent');
@@ -65,7 +78,8 @@ function rememberInspectorView(){
     const original=baseline.get(key),value=inspectorFieldValue(field);
     if(value!==original)fields.set(key,{original,value});
   }
-  inspectorDrafts.set(context.tab,{key:context.key,clip:context.clip,animation:context.animation,fields});
+  inspectorDrafts.set(context.tab,{key:context.key,clip:context.clip,animation:context.animation,
+    keySelection:renderedInspector.keySelection,fields});
 }
 
 function orderInspectorGroups(host,groups,sections){
@@ -95,9 +109,13 @@ function groupInspector(html,context,bind,refresh=false){
   const liveFocus=inspectorFocus(host);
   const before=renderedInspector;
   const changingView=before?.name!==name;
-  const sameMarkup=!refresh&&before?.html===html&&Object.keys(context).every(key=>before.context[key]===context[key]);
+  const cursorMoved=before?.keySelection && before.keySelection.at!==playhead;
+  const sameMarkup=!refresh&&!cursorMoved&&before?.html===html&&Object.keys(context).every(key=>before.context[key]===context[key]);
   if(sameMarkup&&!changingView)return;
   rememberInspectorView();
+  const clipDraft=inspectorDrafts.get('clip');
+  if(clipDraft?.keySelection && (clipDraft.clip!==context.clip||clipDraft.key!==context.selection))
+    inspectorDrafts.delete('clip');
   const saved=inspectorViews.get(name);
   if(sameMarkup){
     orderInspectorGroups(host,before.groups,saved?.sections);
@@ -142,10 +160,20 @@ function mountInspector(host,html,context,bind,name,saved){
   const draft=cached?.key===context.key?cached:null;
   if(cached&&!draft)inspectorDrafts.delete(context.tab);
   const sameCurve=draft?.clip===context.clip&&draft?.animation===context.animation;
+  const list=$('curveKeyList'),selection=draft?.keySelection;
+  const samePosition=list&&sameCurve&&selection?.at===playhead;
+  // A dropdown may explicitly select New key or an off-grid key even though
+  // seeking to its position lands on a sequence frame.
+  if(samePosition&&list.value!==selection.index){
+    list.value=selection.index;
+    const key=list.value===''?null:context.clip.keys[animationProperty][Number(list.value)];
+    loadAnimationKeyFields(context.clip,key);
+  }
+  const sameKey=!list || (selection?.index===list.value && (list.value!==''||samePosition));
   for(const [key,field] of inspectorFields(host)){
     const original=inspectorFieldValue(field),entry=draft?.fields.get(key);
     baseline.set(key,original);
-    if((!key.startsWith('curve')||sameCurve)&&entry?.original===original&&!field.disabled&&!field.readOnly){
+    if((!key.startsWith('curve')||(sameCurve&&sameKey))&&entry?.original===original&&!field.disabled&&!field.readOnly){
       if(field.type==='checkbox')field.checked=entry.value;
       else field.value=entry.value;
     }
@@ -157,7 +185,7 @@ function mountInspector(host,html,context,bind,name,saved){
     $('curveHandlesRow').hidden=curveMode.value!=='bezier';
     $('keySet').textContent=$('curveKeyList').value===''?'Add key':'Update key';
   }
-  renderedInspector={name,context,html,baseline,groups};
+  renderedInspector={name,context,html,baseline,groups,keySelection:inspectorKeySelection()};
 }
 
 function setupWorkspace(saved, shortcutOverrides) {
