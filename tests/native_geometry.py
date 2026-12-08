@@ -48,7 +48,11 @@ def main(a):
    paused = page.evaluate(clock)
    assert paused[3] is False and paused[4] == 'native'
    for preset in ('Color', 'Audio', 'Export', 'Edit'):
-    page.select_option('#workspacePreset', preset)
+    choice=page.locator(f'[data-workspace-preset="{preset}"]')
+    if choice.is_visible():
+     choice.click()
+    else:
+     page.select_option('#workspacePreset', preset)
     if preset == 'Export':
      page.wait_for_selector('#exportModal:visible')
      page.keyboard.press('Escape')

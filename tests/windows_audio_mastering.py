@@ -192,7 +192,7 @@ def main(executable,root):
     with session(executable,root/'author',project_path=study,offline=True) as (page,_,__,errors):
         assert not page.evaluate('hasMastering()')
         before=page.evaluate(manual,clip)
-        page.select_option('#workspacePreset','Audio')
+        page.get_by_role('button',name='Audio',exact=True).click()
         page.evaluate('id=>openTrackMastering(id)',voice)
         apply(page,'track','normalization',analysis=True)
         report['foreground_track']=page.evaluate("id=>trackById(id).mastering.normalization",voice)

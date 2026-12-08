@@ -100,6 +100,10 @@ function restoreHistory(from,to){
 function sel(){for(const t of state.tracks){const c=t.clips.find(c=>c.id===selectedId);if(c)return {clip:c,track:t};}return null;}
 function trackById(id){return state.tracks.find(t=>t.id===id);}
 function assetById(id){return state.assets.find(a=>a.id===id);}
+function thumbnailUrl(asset,restore=true){
+ const id=encodeURIComponent(asset.id),version=encodeURIComponent(asset.cacheId||asset.id);
+ return '/thumb/'+id+'?v='+version+(restore&&!asset.missing?'&restore=1':'');
+}
 function defaultTrack(kind){return [...state.tracks].reverse().find(t=>t.type===kind&&t.role!=='captions');}
 function clipFromAsset(asset, position=0, trackType=null){
  const kind=trackType==='audio'?'audio':asset.kind;
@@ -155,7 +159,7 @@ function renderAssets(){
   const kind=a.kind[0].toUpperCase()+a.kind.slice(1);
   const details=[kind,a.width&&a.height?a.width+' × '+a.height:'',a.kind!=='image'?format(a.duration):'',fileSize(a.size)].filter(Boolean).join(' · ');
   const info=[a.name,details,a.hdr?'HDR':'',a.missing?'Offline':''].filter(Boolean).join(' · ');
-  const thumb=a.kind==='audio'?svg('music'):`<img loading="lazy" decoding="async" draggable="false" src="/thumb/${a.id}?v=${a.cacheId||a.id}${archived?'':'&restore=1'}" alt="" onerror="this.hidden=true">`;
+  const thumb=a.kind==='audio'?svg('music'):`<img loading="lazy" decoding="async" draggable="false" src="${esc(thumbnailUrl(a,!archived))}" alt="" onerror="this.hidden=true">`;
   const actions=archived?'':a.missing?`<button data-relink="${a.id}" type="button" aria-label="Relink ${esc(a.name)}">Relink</button>`:
    `<button data-source="${a.id}" type="button" aria-label="Open ${esc(a.name)} in Source Monitor">Source</button>
     <button data-add="${a.id}" type="button" aria-label="Add ${esc(a.name)} to timeline">Add</button>`;
@@ -251,7 +255,7 @@ function renderInspector(){masteringSyncProject();let html='';if(insTab==='proje
    $('expandNested').onclick=()=>commitEdit('expand');return;
  }
  const {clip:c,track:t}=current,a=assetById(c.assetId);const kind=c.kind,caption=t.role==='captions';
- html=`<div class="prop-asset">${a&&a.kind!=='audio'?`<img class="prop-thumb" src="/thumb/${a.id}?v=${a.cacheId||a.id}" alt="" onerror="this.style.visibility='hidden'">`:`<div class="prop-thumb prop-thumb-symbol" aria-hidden="true">${kind==='title'?'T':svg('music')}</div>`}<div class="prop-text"><div class="prop-name">${esc(a?.name || (caption?'Caption cue':'Title graphic'))}</div><div class="prop-time">${esc(t.name)} · ${format(lengthOf(c))}</div></div></div>`;
+ html=`<div class="prop-asset">${a&&a.kind!=='audio'?`<img class="prop-thumb" src="${esc(thumbnailUrl(a))}" alt="" onerror="this.style.visibility='hidden'">`:`<div class="prop-thumb prop-thumb-symbol" aria-hidden="true">${kind==='title'?'T':svg('music')}</div>`}<div class="prop-text"><div class="prop-name">${esc(a?.name || (caption?'Caption cue':'Title graphic'))}</div><div class="prop-time">${esc(t.name)} · ${format(lengthOf(c))}</div></div></div>`;
  if(kind==='title')html+=textEditForm(c,t);
  if(!c.textLayout)html+='<div class="section-label">TIMING</div><div class="prop-row">'+field('Timeline start (sec)','position',c.position,0,1e12,.01)+field('Clip duration (sec)','duration',lengthOf(c),1/sequenceRate(),1e12,.01)+'</div>';
  if(a && a.kind!=='image'){html+='<div class="prop-row">'+field('Source in','start',c.start,0,36000,.01)+field('Source out','end',c.end,.04,36000,.01)+'</div>';html+=range('Playback speed','speed',c.speed,.1,4,.01,false);}
@@ -296,8 +300,7 @@ function renderInspector(){masteringSyncProject();let html='';if(insTab==='proje
  if(a?.kind==='video')html+='<div class="property-actions"><button id="makeProxyBtn" class="button secondary">Create 720p proxy</button></div><p class="dialog-note">Proxy playback uses a local copy. Export uses the original media.</p>';
  html+='<div class="property-actions"><button id="rippleDeleteBtn" class="button secondary">Ripple delete</button><button id="deleteClipInspector" class="button secondary">'+svg('trash')+' Remove clip</button><button id="duplicateClipInspector" class="button secondary">'+svg('copy')+' Duplicate</button></div>';
  }}
- $('inspectorContent').innerHTML=html;
- groupInspector();
+ groupInspector(html);
  bindTextEditForm();
  $('selectionCommands')?.addEventListener('click',commandDialog);
  bindInputColor();
@@ -397,7 +400,7 @@ function renderTimeline(scrollOnly=false){if(!scrollOnly)rebuildIndex();const to
  const clipState=[a?.missing?'Offline':'',c.locked||t.locked?'Locked':''].filter(Boolean);
  const clipPrefix=clipState.length?clipState.join(' · ')+' · ':c.kind==='title'?t.role==='captions'?'CC · ':'T · ':t.type==='audio'?'♫ ':'';
  const clipTitle=[clipName,format(c.position)+' → '+format(endOf(c)),...clipState].join(' · ');
- html+=`<div class="${clipClass}" data-clip="${c.id}" data-parent="${t.id}" title="${esc(clipTitle)}" style="left:${left}px;width:${w}px"><div class="clip-bg" ${wave?`style="${waveStyle}"`:a&&a.kind!=='audio'?`style="background-image:url('/thumb/${a.id}')"`:''}></div><div class="trim-handle trim-left" data-handle="left"></div><div class="clip-content"><strong>${esc(clipPrefix+clipName)}</strong><small>${w>88?format(lengthOf(c)).slice(3):''}</small></div><div class="trim-handle trim-right" data-handle="right"></div></div>`;
+ html+=`<div class="${clipClass}" data-clip="${c.id}" data-parent="${t.id}" title="${esc(clipTitle)}" style="left:${left}px;width:${w}px"><div class="clip-bg" ${wave?`style="${waveStyle}"`:a&&a.kind!=='audio'?`style="background-image:url('${esc(thumbnailUrl(a))}')"`:''}></div><div class="trim-handle trim-left" data-handle="left"></div><div class="clip-content"><strong>${esc(clipPrefix+clipName)}</strong><small>${w>88?format(lengthOf(c)).slice(3):''}</small></div><div class="trim-handle trim-right" data-handle="right"></div></div>`;
  }
  for(const c of clipsIn(t,viewStart,viewEnd))html+=boundaryBadge(t,c);
  html+='</div></div>';

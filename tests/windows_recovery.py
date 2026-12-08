@@ -81,12 +81,19 @@ def main(a):
   owned_role('renderer').terminate();status=wait_ready(epoch,phase='failed')
   from PIL import ImageGrab
   from window_geometry import owned_window
-  ImageGrab.grab(window=owned_window(proc)).save(a.results/'native-recovery.png')
+  # Bring the owned recovery panel wholly on-screen before reading its pixels.
+  # A partially off-screen PrintWindow capture can contain unpainted margins.
+  form=owned_window(proc)
+  ctypes.windll.user32.ShowWindow(ctypes.c_void_p(form),3)
   clicked=[];family={proc.pid,*[p.pid for p in psutil.Process(proc.pid).children(recursive=True)]}
   def click(hwnd,_):
    pid=ctypes.c_ulong();ctypes.windll.user32.GetWindowThreadProcessId(hwnd,ctypes.byref(pid))
    title=ctypes.create_unicode_buffer(128);ctypes.windll.user32.GetWindowTextW(hwnd,title,128)
-   if pid.value in family and title.value=='Retry editor':ctypes.windll.user32.SendMessageW(hwnd,0xF5,0,0);clicked.append(True)
+   if pid.value in family and title.value=='Retry editor':
+    panel=ctypes.windll.user32.GetParent(ctypes.c_void_p(hwnd))
+    ImageGrab.grab(window=panel).save(a.results/'native-recovery.png')
+    ctypes.windll.user32.SendMessageW(hwnd,0xF5,0,0)
+    clicked.append(True)
    return True
   callback=ctypes.WINFUNCTYPE(ctypes.c_bool,ctypes.c_void_p,ctypes.c_void_p)(click)
   # EnumChildWindows requires the owned top-level form.

@@ -221,6 +221,7 @@ def main(executable,results):
         page.click('[data-bind=addMarker]')
         page.keyboard.press('Control+d')
         assert 'Duplicate clips' in page.inner_text('#shortcutStatus')
+        page.locator('dialog[open]').screenshot(path=str(results/'shortcut-conflict.png'))
         page.keyboard.press('Shift+m')
         assert 'Shift+M' in page.inner_text('#shortcutStatus')
         page.get_by_role('button',name='Done',exact=True).click()

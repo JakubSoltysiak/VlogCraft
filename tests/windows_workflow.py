@@ -246,11 +246,11 @@ def test(executable, source, results, record_visual=False, second_source=None, o
                 page.locator('#proposalJson').fill(json.dumps(proposal))
                 page.locator('#previewAiBtn').click()
                 page.wait_for_function("!document.querySelector('#applyAiBtn').disabled")
-                page.once('dialog',lambda d:d.accept())
                 page.locator('#applyAiBtn').click()
+                page.get_by_role('dialog',name='Apply previewed edits?').get_by_role('button',name='Apply edits').click()
                 page.wait_for_function("state.tracks.flatMap(t=>t.clips)[0].grade==='warm'")
-                page.once('dialog',lambda d:d.accept())
                 page.locator('#undoAiBtn').click()
+                page.get_by_role('dialog',name='Undo last AI changes?').get_by_role('button',name='Undo AI edits').click()
                 page.wait_for_function("state.tracks.flatMap(t=>t.clips)[0].grade==='neutral'")
                 page.locator('[data-close="aiModal"]').first.click()
                 # Ctrl+Y restores the last approved edit after the explicit AI undo.
