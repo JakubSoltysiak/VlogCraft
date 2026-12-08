@@ -19,7 +19,7 @@ ARTIFACT=re.compile(
     r'canvas-text-[0-9a-f]{64}\.png|programme\.(?:ffgraph|wav)|'
     r'title_\d+\.txt|hdr-title-[0-9a-f]{64}\.png|alpha_\d+\.cmd|'
     r'(?:managed_[0-9a-f]{64}\.cube|lut_[0-9a-f]{64}_[1-9][0-9]*_gbra?pf32le\.raw)'
-    r'(?:\.writing-[a-z0-9_]{8}\.tmp)?|'
+    r'(?:\.writing-[a-z0-9_]{8}\.tmp)?|vc-lut-write-[a-z0-9_]{8}\.tmp|'
     r'grade_[0-9a-f]{24}\.cube|segoeui\.ttf|arial\.ttf|georgia\.ttf|concat\.txt|pictures\.bin|'
     r'fragments\.mp4|authored\.mp4|delivery\.partial\.mp4|master\.partial\.mp4|preserved\.mp4|'
     r'checkpoint-(?:base|repaired|static|candidate|\d+)\.mp4|checkpoint\.yuv|checkpoint-audio\.m4a|'
@@ -174,7 +174,7 @@ def create(work, destination):
                     if not registered:
                         _discard_unregistered(scratch,info,marker,owner)
                     elif read_entry(entry)==scratch and owned_files(scratch):
-                        shutil.rmtree(scratch)
+                        shutil.rmtree(io_path(scratch))
                 except OSError:
                     # A file held by a process can be reviewed from Storage later.
                     pass
@@ -187,7 +187,7 @@ def create(work, destination):
 def owned_files(folder):
     return all(p.is_file() and plain(p) and p.stat().st_nlink==1 and
                (p.name=='.vlogcraft-owner' or ARTIFACT.fullmatch(p.name))
-               for p in folder.iterdir())
+               for p in io_path(folder).iterdir())
 
 
 def media_worker_uses(folder):
@@ -211,7 +211,7 @@ def usage(work):
     for entry in catalog(work).glob('*.json'):
         try:
             folder=read_entry(entry)
-            if folder:total+=sum(p.stat().st_size for p in folder.iterdir() if p.is_file() and plain(p))
+            if folder:total+=sum(p.stat().st_size for p in io_path(folder).iterdir() if p.is_file() and plain(p))
         except (OSError,ValueError,KeyError,TypeError):
             continue
     return total
@@ -244,7 +244,7 @@ def clear(work, required):
                         not _discard_unregistered(folder,directory,marker,owner)):
                         continue
                 elif owned_files(folder) and read_entry(entry)==folder:
-                    shutil.rmtree(folder)
+                    shutil.rmtree(io_path(folder))
                 else:
                     continue
                 entry.unlink()

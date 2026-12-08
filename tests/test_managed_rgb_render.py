@@ -132,6 +132,23 @@ def composed(state, root, name, first=0, last=1, *, working=True):
 
 
 class ManagedRGBRenderTests(unittest.TestCase):
+    def test_lut_tables_in_long_project_cache_paths(self):
+        from project_store import io_path
+
+        ident, _, samples = embedded_cube()
+        lut = lut_choice(ident)
+        with tempfile.TemporaryDirectory(dir=io_path(tempfile.gettempdir())) as folder:
+            cache = Path(tempfile.gettempdir()) / Path(folder).name / ('long-project-name-' * 6) / ('preview-cache-' * 8)
+            io_path(cache).mkdir(parents=True)
+            cube = managed_grade._residual_cube(lut, samples, cache)
+            managed_grade._append_precise_lut([], '[in]', 'grade', lut, samples,
+                                              'rgb', cache, (640, 360), True)
+            atlas = f'lut_{ident}_640_gbrapf32le.raw'
+            self.assertGreater(len(str(cache / atlas)), 260)
+            self.assertEqual({p.name for p in io_path(cache).iterdir()}, {atlas, cube})
+            self.assertGreater(io_path(cache / atlas).stat().st_size, 0)
+            self.assertTrue(io_path(cache / cube).read_bytes().startswith(b'LUT_3D_SIZE 4'))
+
     def test_strict_settings_and_embedded_integrity_in_all_enable_states(self):
         ident, library, samples = embedded_cube()
         authored = grade(rgb=CURVES, lut=lut_choice(ident))

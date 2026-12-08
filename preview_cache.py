@@ -35,7 +35,8 @@ class PreviewCache:
             render_folder=Path(name)
             # Child processes need a short working directory. Allow space for
             # the randomly named staging folder and the renderer's artifacts.
-            if len(name.encode('utf-16-le', errors='surrogatepass'))//2 + 96 >= 260:
+            # range-XXXXXXXX plus the managed atlas name with a SHA-256, width and pixel format.
+            if len(name.encode('utf-16-le', errors='surrogatepass'))//2 + 112 >= 260:
                 render_folder=None
         self.render_folder=render_folder
         self.guard=threading.RLock()

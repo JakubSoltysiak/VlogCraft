@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 
 import grading
+from project_store import io_path
 
 
 FIELD = 'managedGrade'
@@ -225,7 +226,7 @@ def _residual_cube(lut, samples, jobdir):
     """Job-local trilinear residual table. Original embedded samples stay intact."""
     ident = f"{RGB_IMPLEMENTATION}/{lut['interpretation']}/{lut['id']}/{lut['strength']!r}"
     key = hashlib.sha256(ident.encode('ascii')).hexdigest()
-    path = Path(jobdir) / f'managed_{key}.cube'
+    path = io_path(jobdir) / f'managed_{key}.cube'
     if not path.exists():
         # Trilinear interpolation reproduces the identity coordinate, so L(u)-u
         # can be interpolated directly. This avoids quantizing a second picture
@@ -236,8 +237,8 @@ def _residual_cube(lut, samples, jobdir):
         rows = residual.astype('<f4').reshape(-1, 3)
         temporary = None
         try:
-            with NamedTemporaryFile(mode='w', encoding='ascii', dir=jobdir, delete=False,
-                                    prefix=path.name + '.writing-', suffix='.tmp') as file:
+            with NamedTemporaryFile(mode='w', encoding='ascii', dir=path.parent, delete=False,
+                                    prefix='vc-lut-write-', suffix='.tmp') as file:
                 temporary = Path(file.name)
                 file.write(f'LUT_3D_SIZE {size}\nDOMAIN_MIN 0 0 0\nDOMAIN_MAX 10 10 10\n')
                 for first in range(0, len(rows), 4096):
@@ -256,14 +257,14 @@ def _append_precise_lut(filters, chain, label, lut, samples, changed, jobdir, ca
     size = len(samples)
     rows = (size**3 + width - 1) // width
     fmt = 'gbrapf32le' if alpha else 'gbrpf32le'
-    path = Path(jobdir) / f"lut_{lut['id']}_{width}_{fmt}.raw"
+    path = io_path(jobdir) / f"lut_{lut['id']}_{width}_{fmt}.raw"
     if not path.exists():
         atlas = np.zeros((4 if alpha else 3, rows * width), dtype='<f4')
         atlas[:3, :size**3] = samples.reshape(-1, 3).T[[1, 2, 0]]
         temporary = None
         try:
-            with NamedTemporaryFile(mode='wb', dir=jobdir, delete=False,
-                                    prefix=path.name + '.writing-', suffix='.tmp') as file:
+            with NamedTemporaryFile(mode='wb', dir=path.parent, delete=False,
+                                    prefix='vc-lut-write-', suffix='.tmp') as file:
                 temporary = Path(file.name)
                 atlas.tofile(file)
             os.replace(temporary, path)
