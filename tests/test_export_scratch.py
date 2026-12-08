@@ -238,6 +238,21 @@ with export_scratch.create(work, destination):
             self.assertEqual(export_scratch.clear(root,[]),1)
             self.assertFalse(scratch.exists())
 
+    def test_managed_caption_and_mastering_scratch_has_bounded_ownership(self):
+        names = ('hdr_graph_segment_00000.txt', 'canvas-text-' + 'a' * 64 + '.png',
+                 'programme.ffgraph', 'programme.wav', 'segment_00000.mov')
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with export_scratch.create(root, root/'film.mp4') as scratch:
+                for name in names:
+                    (scratch/name).write_bytes(b'generated')
+            self.assertFalse(scratch.exists())
+            with export_scratch.create(root, root/'film.mp4') as scratch:
+                foreign = scratch/'programme-original.wav'
+                foreign.write_bytes(b'owner file')
+            self.assertEqual(export_scratch.clear(root, []), 0)
+            self.assertEqual(foreign.read_bytes(), b'owner file')
+
     def test_cancelled_and_failed_jobs_clean_known_scratch(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

@@ -3,6 +3,7 @@ from fractions import Fraction
 from itertools import zip_longest
 from pathlib import Path
 
+import managed_grade_routes
 import grading
 import timing
 from hdr10plus_bitstream import (
@@ -23,6 +24,7 @@ AUDIO_FIELDS = ('codec_name','profile','channels','channel_layout','sample_rate'
 
 
 def timeline_source(state):
+    managed_grade_routes.refuse(state, "Preserve Original")
     from mastering_settings import active
     if active(state):
         raise ValueError('Audio mastering requires an edited HDR10+ master. Select the authored export.')

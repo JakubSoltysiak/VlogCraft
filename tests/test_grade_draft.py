@@ -2,12 +2,14 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 from PIL import Image
 
+import color_management
 import grading
 import project_store
 import server
@@ -95,4 +97,89 @@ class GradeDraftTests(unittest.TestCase):
         # Full strength is implicit in a legacy clip and stays implicit after a save.
         clip['lutStrength']=1
         self.assertNotIn('lutStrength',server.validate_state(restored,restored)['tracks'][1]['clips'][0])
+
+
+class ManagedGradeDraftTests(unittest.TestCase):
+    def setUp(self):
+        temp=TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root=Path(temp.name)
+        source=self.root/'field.mp4'
+        subprocess.run(['ffmpeg','-nostdin','-v','error','-f','lavfi','-i','color=gray:s=128x72:r=30:d=0.2',
+                        '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv',
+                        '-c:v','libx264',str(source)],check=True)
+        self.state=server.default_state()
+        self.state['output'].update(width=128,height=72,color=dict(version=1,workingSpace=color_management.WORKING,
+                                    output='sdr',sdrWhiteNits=160))
+        asset=dict(server.probe(source),id='field',kind='video',path=str(source),name=source.name)
+        self.state['assets']=[asset]
+        self.clip=server.default_clip(asset)
+        self.clip.update(id='field',hdrExposure=.25,contrast=1.2,inputColor={'profile':'rec709','range':'limited'})
+        self.state['tracks'][1]['clips']=[self.clip]
+        self.curve={'version':1,'enabled':True,'luminanceCurveNits':[35,142,315]}
+        self.patch=dict(projectId=server.GRADE_PROJECT_ID,revision=0,epoch=0,grade={'managedGrade':self.curve},clipId='field',frame=1)
+
+    def test_video_draft_patches_only_the_frozen_target(self):
+        original=deepcopy(self.state)
+        draft=deepcopy(self.state)
+        server.check_grade_targets(draft,self.patch,True)
+        self.assertEqual(self.state,original)
+        self.assertEqual(draft['tracks'][1]['clips'][0],dict(self.clip,managedGrade=self.curve))
+        with patch.object(server,'WORK',self.root):
+            self.assertNotEqual(server.reference_frame(original,1)['image'],server.reference_frame(draft,1)['image'])
+
+    def test_atomic_validation_keeps_the_legacy_clear_and_bypass_remedies(self):
+        checks=dict(self.patch,clipIds=['field'])
+        original=deepcopy(self.state)
+        server.check_grade_targets(self.state,checks,False)
+        self.assertEqual(original,self.state)
+        for invalid in (None, dict(self.curve,version=2),dict(self.curve,luminanceCurveNits=[60,50,315])):
+            with self.assertRaisesRegex(ValueError,'[Mm]anaged luminance curve'):
+                server.check_grade_targets(self.state,dict(checks,grade={'managedGrade':invalid}),False)
+        with self.assertRaisesRegex(ValueError,'separately'):
+            server.check_grade_targets(self.state,dict(checks,grade=dict(checks['grade'],grade='warm')),False)
+        self.clip['grade']='warm'
+        with self.assertRaisesRegex(ValueError,'legacy SDR'):
+            server.check_grade_targets(self.state,checks,False)
+        server.check_grade_targets(self.state,dict(checks,grade={'grade':'neutral'}),False)
+        self.clip.update(grade='neutral',managedGrade=self.curve)
+        self.state['output'].pop('color')
+        with self.assertRaisesRegex(ValueError,'Managed SDR or HDR10'):
+            server.check_grade_targets(self.state,checks,False)
+        server.check_grade_targets(self.state,dict(checks,grade={'managedGrade':dict(self.curve,enabled=False)}),False)
+
+    def test_legacy_output_keeps_the_curve_and_unknown_versions_protect_the_primary(self):
+        self.clip['managedGrade']=self.curve
+        self.state['output'].pop('color')
+        document=timing.encode(self.state)
+        path=self.root/'managed.vlogcraft'
+        project_store.save(path,document,server.validate_document)
+        project_store.save(path,document,server.validate_document)
+        checked,_=project_store.load(path,server.validate_document)
+        self.assertEqual(checked['tracks'][1]['clips'][0]['managedGrade'],self.curve)
+        path.write_bytes(b'{')
+        recovered,used_backup=project_store.load(path,server.validate_document)
+        self.assertTrue(used_backup)
+        self.assertEqual(recovered,checked)
+        self.clip['managedGrade']=dict(self.curve,version=2)
+        future=json.dumps(timing.encode(self.state)).encode()
+        path.write_bytes(future)
+        with self.assertRaisesRegex(ValueError,'Unsupported managed luminance curve version'):
+            project_store.load(path,server.validate_document)
+        with self.assertRaisesRegex(ValueError,'Unsupported managed luminance curve version'):
+            project_store.save(path,document,server.validate_document)
+        self.assertEqual(path.read_bytes(),future)
+
+    def test_wrong_clip_types_are_rejected_on_authoring_and_save(self):
+        title=dict(server.default_title(),id='title')
+        audio=dict(self.clip,id='audio',kind='audio')
+        self.state['tracks'][0]['clips']=[title]
+        self.state['tracks'][3]['clips']=[audio]
+        for clip in [title,audio]:
+            with self.assertRaisesRegex(ValueError,'only.*(video|media)'):
+                server.check_grade_targets(self.state,dict(self.patch,clipIds=[clip['id']]),False)
+            clip['managedGrade']=self.curve
+            with self.assertRaisesRegex(ValueError,'only to video'):
+                server.validate_document(timing.encode(self.state))
+            del clip['managedGrade']
 

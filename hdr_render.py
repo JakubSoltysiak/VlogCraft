@@ -6,6 +6,7 @@ import animation,color_management as color,sequences,timing
 import grading
 from hdr10plus_bitstream import packet_records
 import hdr_layers
+import managed_grade
 import timeline_transitions
 
 
@@ -31,6 +32,7 @@ def final_clock(files, fps, frames, cancelled):
  return ['-bsf:v',f'setts=pts=PTS:dts=N*{ticks}-{offset}:duration={ticks}:time_base=1/120000']
 
 def layer_contract(assets,c,w,h):
+ managed_grade.for_clip(c)
  if grading.creative_active(c):
   raise ValueError(grading.MANAGED_ERROR)
  if c.get('chroma') or c.get('wipe','none')!='none':
@@ -70,6 +72,9 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
  if camera_context is not None and (not 0<=camera_context<=first or len(video)!=1 or
                                      video[0][1]['kind']!='video'):
   raise ValueError('An original picture context requires one camera')
+ if (opaque_camera or camera_context is not None or camera_seek is not None) and any(
+     managed_grade.active(c) for _,c in video):
+  raise ValueError('Managed luminance curves require ordinary managed rendering; disable the curve to use a camera shortcut')
  copy_opaque_camera=False
  if opaque_camera:
   from mixed_export import camera_clip
@@ -113,6 +118,7 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
   has_mask=c.get('mask','none')!='none'
   adjusted=any(c.get(key,1)!=1 or c.get('keys',{}).get(key) for key in ('contrast','saturation'))
   spatial=still or transform or has_mask or adjusted or source[0]*h!=source[1]*w
+  curve=managed_grade.active_curve(c)
   local_first,local_last=timing.frame_at(at,fps),timing.frame_at(until,fps)
   count=local_last-local_first
   alpha_start=at if spatial else start
@@ -147,6 +153,8 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    if has_mask:chain+=','+hdr_layers.soft_mask(c,at)
    if transform:chain+=','+hdr_layers.transform(c,at)
    chain+=',unpremultiply=inplace=1,'+hdr_layers.matte_expression(c,at,None if opacity_only else alpha,gain)
+   if curve is not None:
+    chain+=','+managed_grade.float_filter(curve,alpha=True)
    tail=f',trim=end_frame={count},setpts=PTS-STARTPTS'
    if local_first>first or local_last<last:
     tail+=f',tpad=start={local_first-first}:start_mode=clone:stop={last-local_last}:stop_mode=clone'
@@ -158,9 +166,13 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
     hdr_layers.picture_alpha(filters,chain+tail+f'[raw{n}];[raw{n}]',f'lay{n}',n)
    filters.append(f"[{back}][lay{n}][lay{n}mask]maskedmerge=enable='gte(n,{local_first-first})*lt(n,{local_last-first})'[base{n}]")
   else:
+   grade=''
+   if curve is not None:
+    grade=managed_grade.float_filter(curve,exposure=gain)+','
+    gain=1
    filters.append(f'[{n}:v]{cadence}{convert},format=gbrpf32le,'
     f'{oriented},zscale=threads=1:agamma=0:w={w}:h={h}:filter=bilinear,format=gbrpf32le,'
-    f'trim=end_frame={count},setpts=PTS+{engine._num(delay)}/TB[lay{n}]')
+    f'{grade}trim=end_frame={count},setpts=PTS+{engine._num(delay)}/TB[lay{n}]')
    # A neutral upright camera covers the whole canvas. Let blend copy the
    # camera plane while preserving its existing cadence and black EOF behavior.
    mix=("all_mode=normal:all_opacity=0" if copy_opaque_camera else

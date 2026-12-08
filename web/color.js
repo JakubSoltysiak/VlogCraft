@@ -27,8 +27,16 @@ function initColorControls(){
    // A failed disk publication retains the unsaved edit, undo and recovery draft,
    // as ordinary timeline edits do; never roll back only the live view.
    snapshot();state.output=proposed;save();await flushSave();
-   if(color)chooseAutomaticComposited();
-   redraw();syncPreview(true);toast(color?'Managed color applied. Composited monitoring is SDR tone-mapped; native PQ remains opt-in.':'Legacy SDR setup applied.');
+   if(color){
+    if(nativeSelected())void nativeStop();
+    chooseAutomaticComposited();nativeQualityOptions();
+    $('programResolution').hidden=false;
+   }
+   redraw();updateManagedGradeExportNote();
+   const message=color
+    ? 'Managed color applied. Composited monitoring uses an SDR tone map.'
+    : managedGradeMonitor ? `Legacy SDR setup applied. The curve is saved. ${managedGradeSetup}` : 'Legacy SDR setup applied.';
+   toast(message, !color&&managedGradeMonitor);
   }catch(error){toast(error.message,true);}
  };
  $('colorOutput').onchange=()=>{

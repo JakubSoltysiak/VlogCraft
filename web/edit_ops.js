@@ -439,6 +439,7 @@ function editTimeline(tracks, assetList, fps, ids, command, args={}, makeId=()=>
         if(!dest){dest={id:makeId(),type:'audio',name:'Camera audio',muted:false,hidden:false,locked:false,volume:1,clips:[]};result.push(dest);}
         const audio=structuredClone(c);audio.id=makeId();audio.kind='audio';audio.linkId=c.linkId=makeId();c.audioDetached=true;
         delete audio.transitionIn;
+        delete audio.managedGrade;
         delete c.mastering;
         dest.clips.push(audio);nextIds.push(c.id,audio.id);break;
       }

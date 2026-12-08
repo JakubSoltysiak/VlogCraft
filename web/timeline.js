@@ -41,11 +41,12 @@ async function applySequenceDimensions(width,height){
   save();
 }
 
-let masteredMonitor=false,hdrMonitorSource=false,masteredHdrSource=false,accurateTextMonitor=false;
+let masteredMonitor=false,hdrMonitorSource=false,masteredHdrSource=false,accurateTextMonitor=false,managedGradeMonitor=false;
 function rebuildIndex(){
   masteredMonitor=typeof hasMastering==='function'&&hasMastering();
   laneIndex=new Map();sequenceEnd=0;
   programTracks=playbackTracks(state.tracks);
+  managedGradeMonitor=hasManagedGrade(state.tracks);
   accurateTextMonitor=visibleModernText(programTracks,state.output);
   const visible=new Set(programTracks.filter(t=>t.type==='video'&&!t.hidden).flatMap(t=>t.clips.map(c=>c.assetId)));
   hdrMonitorSource=state.assets.some(a=>visible.has(a.id)&&(a.hdr||['smpte2084','arib-std-b67'].includes(a.colorTransfer)));

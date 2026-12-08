@@ -12,6 +12,8 @@ import color_management
 import grading
 import hdr10plus_export
 from hdr10plus_bitstream import codec_configuration, length_size, packet_records
+import managed_grade
+import managed_grade_routes
 import hdr_render
 from native_project_plan import Ineligible, LAYER_BUDGET, Program, compile_project, run_capture
 import render_engine
@@ -49,7 +51,7 @@ def camera_clip(flat, assets, first, last, fps, picture_transitions):
     if len(video) != 1:
         return None
     _, clip = video[0]
-    if (clip["kind"] != "video" or clip.get("crop") or
+    if (clip["kind"] != "video" or managed_grade.active(clip) or clip.get("crop") or
             set(clip.get("keys", {})) - {"volume"} or
             any(clip.get(key, value) != value for key, value in _CAMERA_NEUTRAL.items()) or
             clip.get("inputColor", {}).get("profile", "source") != "source"):
@@ -71,6 +73,7 @@ def camera_clip(flat, assets, first, last, fps, picture_transitions):
 
 def compile_mixed(state, work):
     """Keep exact renderer boundaries and compact only the indexed camera instructions."""
+    managed_grade_routes.refuse(state, "Mixed native delivery", Ineligible)
     flat = sequences.playback(state)
     output = flat["output"]
     width, height, fps = output["width"], output["height"], timing.rate(output["fps"])

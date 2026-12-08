@@ -1,0 +1,185 @@
+{
+  "protocol": "managed-luminance-protocol.md",
+  "fixture": "48-picture UHD60 neutral",
+  "parent_msi": "36302e09be143ad3274c8befa8ab17d02b624f06fd68056d38e8a94531ce9d21",
+  "candidate": {
+    "msi": "cbfa24ba1a9c36a60d271c08f87414ee65a3eb02c4ed8a6db9506f4dcb6d4c2f",
+    "exe": "2555d0195769c2576b4e70b8e7bee294d61d03e0cbee8eb91a8179d5d739382f",
+    "ffmpeg": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0",
+    "fixture": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5"
+  },
+  "all_ac": true,
+  "poll_ms": 25,
+  "samples_per_channel": 38400,
+  "owned_survivors": 0,
+  "observations": [
+    {
+      "session": "p1-immediate",
+      "job": "c986b0dad3a443519beb7b57b65b6be3",
+      "ready_ms": 4150.7,
+      "extra_wait_ms": 0,
+      "ref_ms": [
+        976.9,
+        640.0,
+        235.4,
+        594.2
+      ],
+      "seek_ms": 956.7,
+      "receipt_ms": 1173.3,
+      "client_ms": 1203.0922,
+      "private_mib": 2247.7,
+      "available_mib": 8503,
+      "system_busy_pct": 42.47,
+      "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+      "pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+      "aac_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+    },
+    {
+      "session": "p1-settled",
+      "job": "5a118f736d0c442dadc0a11161f5a826",
+      "ready_ms": 2945.9,
+      "extra_wait_ms": 1065.2,
+      "ref_ms": [
+        207.7,
+        613.9,
+        272.8,
+        743.9
+      ],
+      "seek_ms": 1112.8,
+      "receipt_ms": 1385.9,
+      "client_ms": 1421.4361,
+      "private_mib": 2322.15,
+      "available_mib": 8748,
+      "system_busy_pct": 40.86,
+      "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+      "pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+      "aac_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+    },
+    {
+      "session": "c1-immediate",
+      "job": "f0f3930f490448a795e47f24f6e64068",
+      "ready_ms": 4710.4,
+      "extra_wait_ms": 0,
+      "ref_ms": [
+        345.5,
+        813.7,
+        405.4,
+        833.3
+      ],
+      "seek_ms": 1161.3,
+      "receipt_ms": 1270.3,
+      "client_ms": 1295.2065,
+      "private_mib": 2278.97,
+      "available_mib": 9233,
+      "system_busy_pct": 42.86,
+      "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+      "pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+      "aac_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+    },
+    {
+      "session": "c1-settled",
+      "job": "024e8ef806ec418e81bf91ebc34fa0e3",
+      "ready_ms": 3053.0,
+      "extra_wait_ms": 1025.6,
+      "ref_ms": [
+        283.4,
+        721.9,
+        289.9,
+        835.2
+      ],
+      "seek_ms": 1111.8,
+      "receipt_ms": 1253.7,
+      "client_ms": 1289.6036,
+      "private_mib": 2293.72,
+      "available_mib": 9323,
+      "system_busy_pct": 35.07,
+      "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+      "pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+      "aac_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+    },
+    {
+      "session": "c2-settled",
+      "job": "303fae7055c04c0c8a523739da7e995e",
+      "ready_ms": 3697.3,
+      "extra_wait_ms": 1072.8,
+      "ref_ms": [
+        300.4,
+        736.4,
+        269.7,
+        648.7
+      ],
+      "seek_ms": 916.6,
+      "receipt_ms": 1411.5,
+      "client_ms": 1435.4704,
+      "private_mib": 2292.91,
+      "available_mib": 9310,
+      "system_busy_pct": 48.2,
+      "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+      "pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+      "aac_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+    },
+    {
+      "session": "c2-immediate",
+      "job": "2b679f451c074fadab0a4e9ecaa534c5",
+      "ready_ms": 3141.7,
+      "extra_wait_ms": 0,
+      "ref_ms": [
+        279.2,
+        877.9,
+        337.5,
+        894.9
+      ],
+      "seek_ms": 1211.1,
+      "receipt_ms": 1268.8,
+      "client_ms": 1297.2657,
+      "private_mib": 2259.24,
+      "available_mib": 9595,
+      "system_busy_pct": 54.17,
+      "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+      "pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+      "aac_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+    },
+    {
+      "session": "p2-settled",
+      "job": "11ac9e3453eb404bba8b56c8511e5328",
+      "ready_ms": 6102.9,
+      "extra_wait_ms": 1038.8,
+      "ref_ms": [
+        1001.8,
+        685.3,
+        297.2,
+        736.1
+      ],
+      "seek_ms": 1026.5,
+      "receipt_ms": 1352.7,
+      "client_ms": 1384.9275,
+      "private_mib": 2277.3,
+      "available_mib": 8916,
+      "system_busy_pct": 44.31,
+      "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+      "pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+      "aac_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+    },
+    {
+      "session": "p2-immediate",
+      "job": "ce7f92a2af734b8a938c4ac82d00b9e0",
+      "ready_ms": 3350.6,
+      "extra_wait_ms": 0,
+      "ref_ms": [
+        303.1,
+        835.5,
+        327.4,
+        843.8
+      ],
+      "seek_ms": 1187.8,
+      "receipt_ms": 1309.3,
+      "client_ms": 1346.7071,
+      "private_mib": 2248.05,
+      "available_mib": 9300,
+      "system_busy_pct": 44.77,
+      "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+      "pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+      "aac_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+    }
+  ]
+}

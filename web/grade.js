@@ -2,6 +2,9 @@ const gradeAxis = [0, .25, .5, .75, 1];
 const gradeChannels = {master: '#e8edef', red: '#ed8e8f', green: '#91d0ac', blue: '#91b9ed'};
 const gradeBands = ['shadows', 'midtones', 'highlights'];
 const gradePresets = ['neutral', 'warm', 'cool', 'vivid', 'cinematic', 'mono'];
+const managedGradeInputs = [18, 100, 400];
+const managedGradePeak = 1000;
+const managedGradeSetup = 'Choose Managed SDR or HDR10 in Export → Color setup, or bypass the curve in Clip → Color grade.';
 const gradeLabel = value => value[0].toUpperCase()+value.slice(1);
 const gradeCache = new Map();
 let gradeCacheOwner, gradeClipboard, activeGradeDialog;
@@ -19,6 +22,36 @@ function gradeValues(clip = {}) {
 
 function gradeIsActive(grade) {
   return grade.grade !== 'neutral' || !!grade.lutId || Object.keys(grade.look).length > 0;
+}
+
+function managedGradeValues(clip = {}) {
+  return {managedGrade: structuredClone(clip.managedGrade ?? {
+    version: 1, enabled: false, luminanceCurveNits: managedGradeInputs,
+  })};
+}
+
+function managedGradeValidation(outputs) {
+  if (!Array.isArray(outputs) || outputs.length !== managedGradeInputs.length) return 'Enter three luminance outputs.';
+  for (const [i, input] of managedGradeInputs.entries()) {
+    const min = input/4, max = Math.min(input*4, managedGradePeak);
+    const value = outputs[i];
+    if (!Number.isFinite(value) || value < min || value > max) return `For ${input} cd/m², enter an output from ${min} to ${max} cd/m².`;
+    if (i && value < outputs[i-1]) return 'Each output must be at least as high as the preceding output.';
+  }
+  return '';
+}
+
+function managedGradeActive(clip) {
+  if (!Object.hasOwn(clip, 'managedGrade')) return false;
+  const grade = clip.managedGrade;
+  // Keep unsupported data out of any route that could display an ungraded image.
+  if (grade?.version !== 1 || typeof grade.enabled !== 'boolean' || managedGradeValidation(grade.luminanceCurveNits)) return true;
+  return grade.enabled && grade.luminanceCurveNits.some((value, i) => value !== managedGradeInputs[i]);
+}
+
+function hasManagedGrade(tracks) {
+  return tracks.some(track => !track.hidden && track.clips.some(clip => managedGradeActive(clip) ||
+    clip.kind === 'sequence' && hasManagedGrade(clip.children)));
 }
 
 function gradeOwner() {
@@ -138,22 +171,46 @@ function gradeOpenReason() {
   catch (error) { return error.message; }
 }
 
-function managedGradeReason() {
-  if (!state.output.color) return '';
-  const mode = state.output.color.output === 'hdr10' ? 'Managed HDR' : 'Managed SDR';
-  return `${mode} supports technical color controls. Creative presets, curves, wheels and LUTs require legacy SDR.`;
+function managedGradeReason({clip, asset = {}}) {
+  if (!state.output.color) return managedGradeSetup;
+  if (gradeIsActive(gradeValues(clip))) {
+    const mode = state.output.color.output === 'hdr10' ? 'Managed HDR' : 'Managed SDR';
+    return `${mode} requires clearing the existing creative grade on this clip. Creative presets, RGB curves, wheels and LUTs require legacy SDR.`;
+  }
+  if (clip.kind !== 'video') return 'Managed luminance curves support ordinary video clips with Rec.709 or PQ input.';
+  const override = clip.inputColor;
+  const profile = override?.profile;
+  const rec709 = asset.colorPrimaries === 'bt709' && asset.colorTransfer === 'bt709' && asset.colorSpace === 'bt709';
+  const pq = asset.colorPrimaries === 'bt2020' && asset.colorTransfer === 'smpte2084' && asset.colorSpace === 'bt2020nc';
+  const supported = !profile || profile === 'source' ? rec709 || pq : ['rec709', 'pq2020'].includes(profile);
+  if (!supported) {
+    return 'Choose a supported Rec.709 or PQ interpretation in Technical input color.';
+  }
+  if ((!override?.range || override.range === 'auto') && !['tv', 'pc', 'limited', 'full'].includes(asset.colorRange)) {
+    return 'Choose a source range in Technical input color.';
+  }
+  if (override?.pixelAspect !== 'square' && !['1:1', '1/1'].includes(asset.sampleAspectRatio)) {
+    return 'Choose square pixels in Technical input color when appropriate for the source.';
+  }
+  return '';
 }
 
 function gradeClipboardArgs(operation) {
-  const managed = managedGradeReason();
-  if (managed) throw Error(managed);
   const ids = editingIds();
   if (operation === 'copy' && ids.length !== 1) throw Error('Select one video or photo clip to copy its color grade');
   const targets = gradeTargets(ids);
   if (operation === 'paste' && (!gradeClipboard || !gradeOwnerMatches(gradeClipboard.owner))) {
     throw Error('Copy a color grade in this project first');
   }
-  const grade = operation === 'copy' ? gradeValues(targets[0].clip) : gradeClipboard.grade;
+  const managed = !!state.output.color;
+  if (operation === 'paste' && managed !== Object.hasOwn(gradeClipboard.grade, 'managedGrade')) {
+    throw Error('Copy a grade from a clip that uses the same legacy or managed color workflow.');
+  }
+  for (const target of targets) {
+    const reason = managed ? managedGradeReason(target) : managedGradeActive(target.clip) ? managedGradeSetup : '';
+    if (reason) throw Error(reason);
+  }
+  const grade = operation === 'paste' ? gradeClipboard.grade : (managed ? managedGradeValues : gradeValues)(targets[0].clip);
   if (grade.lutId && !Object.hasOwn(state.luts || {}, grade.lutId)) throw Error('The saved grade references a missing project LUT');
   return {ids, grade};
 }
@@ -167,7 +224,7 @@ function copyColorGrade() {
   try {
     const {grade} = gradeClipboardArgs('copy');
     gradeClipboard = {owner: gradeOwner(), grade};
-    toast('Copied creative preset, curves, wheels and project LUT with its strength.');
+    toast(grade.managedGrade ? 'Copied managed luminance curve.' : 'Copied creative preset, curves, wheels and project LUT with its strength.');
   } catch (error) { toast(error.message, true); }
 }
 
@@ -193,9 +250,14 @@ async function commitColorGrade(ids, grade, stillSelected) {
     throw Error('The project or clip selection changed. Try again.');
   }
   const targets = gradeTargets(ids);
-  if (targets.every(({clip}) => JSON.stringify(gradeValues(clip)) === JSON.stringify(gradeValues(grade)))) return false;
+  const readGrade = Object.hasOwn(grade, 'managedGrade') ? managedGradeValues : gradeValues;
+  if (targets.every(({clip}) => JSON.stringify(readGrade(clip)) === JSON.stringify(readGrade(grade)))) return false;
   snapshot();
   for (const {clip} of targets) {
+    if (grade.managedGrade) {
+      clip.managedGrade = structuredClone(grade.managedGrade);
+      continue;
+    }
     clip.grade = grade.grade;
     clip.look = structuredClone(grade.look);
     clip.lutId = grade.lutId;
@@ -282,7 +344,8 @@ function gradeDialog() {
   const target = gradeTargets(ids)[0];
   const opening = gradeContext();
   const saved = gradeValues(target.clip);
-  const managed = managedGradeReason();
+  const managed = !!state.output.color || managedGradeActive(target.clip);
+  const blocked = managed ? managedGradeReason(target) : '';
   const origin = document.activeElement;
   const dlg = document.createElement('dialog');
   dlg.className = 'motion-dialog grading-dialog';
@@ -301,18 +364,18 @@ function gradeDialog() {
     if (origin?.isConnected && !activeGradeDialog?.open) origin.focus({preventScroll: true});
     else if (!activeGradeDialog?.open) $('gradeOpen')?.focus({preventScroll: true});
   };
-  if (managed) {
+  if (managed && blocked && (state.output.color && gradeIsActive(saved) || !Object.hasOwn(target.clip, 'managedGrade'))) {
     dlg.classList.add('grade-compatibility');
-    dlg.innerHTML = `<h2 id="gradeTitle">Color grade</h2><p id="gradeCompatibility"></p>
+    dlg.innerHTML = `<h2 id="gradeTitle">Managed luminance curve</h2><p id="gradeCompatibility"></p>
       <p id="gradeExisting" class="grade-note" hidden>Clear the existing creative grade to use the managed compositor. Technical color and other effects are kept.</p>
       <p id="gradeCommitStatus" role="status"></p>
       <div class="property-actions"><button type="button" class="button secondary" id="gradeCancel" autofocus>Close</button>
       <button type="button" class="button secondary" id="gradeClear" hidden>Clear creative grade</button></div>`;
     document.body.append(dlg);
-    $('gradeCompatibility').textContent = managed;
+    $('gradeCompatibility').textContent = blocked;
     $('gradeCancel').onclick = () => dlg.close();
     const clear = $('gradeClear');
-    clear.hidden = $('gradeExisting').hidden = !gradeIsActive(saved);
+    clear.hidden = $('gradeExisting').hidden = !state.output.color || !gradeIsActive(saved);
     clear.onclick = async () => {
       clear.disabled = true;
       try {
@@ -322,6 +385,8 @@ function gradeDialog() {
         if (dlg.open) { $('gradeCommitStatus').textContent = error.message; clear.disabled = false; }
       }
     };
+  } else if (managed) {
+    setupManagedGradeEditor(dlg, target, blocked, current, ids);
   } else {
     setupGradeEditor(dlg, target, saved, current, ids);
   }
@@ -329,6 +394,128 @@ function gradeDialog() {
   activeGradeDialog = dlg;
   dlg.showModal();
   referenceChanged();
+}
+
+function gradeAuditionMarkup(managed) {
+  const monitor = managed ? ' · SDR tone-mapped monitor' : '';
+  return `<section class="grade-monitor" aria-labelledby="gradeMonitorHeading">
+    <h3 id="gradeMonitorHeading">Reference audition</h3>
+    <p>Original media · export compositor · paused program frame${monitor}</p>
+    <div class="grade-screen"><img id="gradePreviewImage" hidden alt=""></div>
+    <div class="property-actions grade-preview-actions">
+      <button type="button" class="button secondary" id="gradePreview">Preview draft</button>
+      <button type="button" class="button secondary" id="gradeCompare" aria-pressed="false">Compare with saved</button>
+      <button type="button" class="button secondary" id="gradeSeek" hidden>Go to clip frame</button>
+    </div>
+    <p id="gradePreviewStatus" role="status"></p>
+    <p class="grade-note">The comparison changes only this clip’s grade. Both images include the program’s visible layers and effects.</p>
+  </section>`;
+}
+
+function gradeFooterMarkup(reset) {
+  return `<div class="grade-footer"><p id="gradeCommitStatus" role="status"></p><div class="property-actions">
+    <button type="button" class="button secondary" id="gradeReset">${reset}</button>
+    <button type="button" class="button secondary" id="gradeCancel">Cancel</button>
+    <button type="button" class="button primary" id="gradeApply">Apply grade</button>
+  </div></div>`;
+}
+
+function drawManagedGrade(canvas, outputs, enabled) {
+  const ctx = canvas.getContext('2d');
+  const left = 40, top = 27, plotWidth = canvas.width-56, plotHeight = canvas.height-70;
+  const x = value => left+value/managedGradePeak*plotWidth;
+  const y = value => top+(1-value/managedGradePeak)*plotHeight;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = '12px Segoe UI, sans-serif';
+  ctx.fillStyle = '#becfdc';
+  ctx.textAlign = 'left';
+  ctx.fillText('Output (cd/m²)', left, 16);
+  ctx.textAlign = 'center';
+  ctx.fillText('Input (cd/m²)', left+plotWidth/2, canvas.height-5);
+  ctx.strokeStyle = '#384857';
+  ctx.lineWidth = 1;
+  for (const tick of [0, 250, 500, 750, 1000]) {
+    ctx.beginPath();
+    ctx.moveTo(x(tick), y(0)); ctx.lineTo(x(tick), y(1000));
+    ctx.moveTo(x(0), y(tick)); ctx.lineTo(x(1000), y(tick));
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(tick, x(tick), y(0)+15);
+    ctx.textAlign = 'right';
+    ctx.fillText(tick, x(0)-5, y(tick)+4);
+  }
+  ctx.strokeStyle = '#8497a7';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(x(0), y(0)); ctx.lineTo(x(1000), y(1000)); ctx.stroke();
+  ctx.setLineDash([]);
+  if (managedGradeValidation(outputs)) return;
+  const inputs = [0, ...managedGradeInputs, managedGradePeak];
+  const knots = [0, ...outputs, managedGradePeak];
+  ctx.strokeStyle = ctx.fillStyle = enabled ? '#86dcda' : '#adb6c2';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x(0), y(0));
+  for (let i=1; i<inputs.length; i++) ctx.lineTo(x(inputs[i]), y(knots[i]));
+  ctx.stroke();
+  for (const [i, input] of inputs.entries()) {
+    ctx.beginPath(); ctx.arc(x(input), y(knots[i]), 3, 0, 2*Math.PI); ctx.fill();
+  }
+}
+
+function setupManagedGradeEditor(dlg, target, blocked, current, ids) {
+  dlg.innerHTML = `<h2 id="gradeTitle">Managed luminance curve</h2>
+    <div class="grade-editor">
+      <section class="grade-section managed-curve">
+        <div class="property"><label class="managed-curve-enable"><input type="checkbox" id="managedCurveEnabled" autofocus> Enable managed curve</label></div>
+        <canvas id="managedCurveGraph" width="420" height="230" role="img" aria-label="Managed luminance curve. Input and output axes in candelas per square metre."></canvas>
+        <div class="property managed-curve-numbers" aria-label="Output luminance controls">
+          ${managedGradeInputs.map(input => `<label for="managedCurve${input}">${input} cd/m² input
+            <input id="managedCurve${input}" aria-label="Output at ${input} cd/m² input" aria-describedby="managedCurveHelp gradeCommitStatus"
+              type="number" step="any" min="${input/4}" max="${Math.min(input*4, managedGradePeak)}" required></label>`).join('')}
+        </div>
+        <p id="managedCurveHelp" class="grade-note">Enter output values in cd/m² in ascending order. The curve keeps black fixed and leaves luminance at and above 1,000 cd/m² unchanged.</p>
+      </section>
+      ${gradeAuditionMarkup(true)}
+    </div>${gradeFooterMarkup('Reset managed curve')}`;
+  document.body.append(dlg);
+  const saved = managedGradeValues(target.clip);
+  const enable = $('managedCurveEnabled'), canvas = $('managedCurveGraph');
+  const fields = managedGradeInputs.map(input => $(`managedCurve${input}`));
+  const status = $('gradeCommitStatus');
+  const values = () => fields.map(field => field.valueAsNumber);
+  const readDraft = () => ({managedGrade: {version: 1, enabled: enable.checked, luminanceCurveNits: values()}});
+  const validation = () => managedGradeValidation(values()) || (blocked && managedGradeActive(readDraft()) ? 'Bypass or reset the curve to apply this edit.' : '');
+  const paint = () => {
+    const outputs = values();
+    for (const [i, field] of fields.entries()) {
+      const value = outputs[i];
+      field.setAttribute('aria-invalid', String(!Number.isFinite(value) || value < Number(field.min) ||
+        value > Number(field.max) || (i > 0 && value < outputs[i-1])));
+    }
+    status.textContent = validation();
+    drawManagedGrade(canvas, outputs, enable.checked);
+  };
+  const setValues = grade => {
+    enable.checked = grade.enabled;
+    grade.luminanceCurveNits.forEach((value, i) => { fields[i].value = value; });
+    paint();
+  };
+  setValues(saved.managedGrade);
+  const {clearDraftImage} = setupGradeAudition(dlg, target, current, ids, {
+    saved, readDraft, blocked, invalid: () => !!validation(), reset: () => setValues(managedGradeValues().managedGrade),
+  });
+  const changed = () => { paint(); clearDraftImage(); };
+  enable.onchange = changed;
+  for (const field of fields) {
+    field.oninput = changed;
+    field.onkeydown = event => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      if (!Number.isFinite(field.valueAsNumber)) return;
+      field.value = field.valueAsNumber+(event.key === 'ArrowUp' ? 1 : -1);
+      changed();
+    };
+  }
 }
 
 function setupGradeEditor(dlg, target, saved, current, ids) {
@@ -370,56 +557,19 @@ function setupGradeEditor(dlg, target, saved, current, ids) {
           </details>
         </section>
       </div>
-      <section class="grade-monitor" aria-labelledby="gradeMonitorHeading">
-        <h3 id="gradeMonitorHeading">Reference audition</h3>
-        <p>Original media · export compositor · paused program frame</p>
-        <div class="grade-screen"><img id="gradePreviewImage" hidden alt=""></div>
-        <div class="property-actions grade-preview-actions">
-          <button type="button" class="button secondary" id="gradePreview">Preview draft</button>
-          <button type="button" class="button secondary" id="gradeCompare" aria-pressed="false">Compare with saved</button>
-          <button type="button" class="button secondary" id="gradeSeek" hidden>Go to clip frame</button>
-        </div>
-        <p id="gradePreviewStatus" role="status"></p>
-        <p class="grade-note">The comparison changes only this clip’s creative grade. Both images include the program’s visible layers and effects.</p>
-      </section>
-    </div>
-    <div class="grade-footer"><p id="gradeCommitStatus" role="status"></p><div class="property-actions">
-      <button type="button" class="button secondary" id="gradeReset">Reset creative grade</button>
-      <button type="button" class="button secondary" id="gradeCancel">Cancel</button>
-      <button type="button" class="button primary" id="gradeApply">Apply grade</button>
-    </div></div>`;
+      ${gradeAuditionMarkup(false)}
+    </div>${gradeFooterMarkup('Reset creative grade')}`;
   document.body.append(dlg);
   const channel = $('curveChannel'), point = $('curvePoint'), output = $('curveOutput'), canvas = $('rgbCurve');
   const ctx = canvas.getContext('2d');
   const preset = $('gradePreset'), lut = $('gradeLut'), slider = $('gradeLutStrength'), strength = $('gradeStrengthValue');
-  const image = $('gradePreviewImage'), previewButton = $('gradePreview'), compare = $('gradeCompare'), seekButton = $('gradeSeek');
-  const status = $('gradePreviewStatus'), commitStatus = $('gradeCommitStatus'), apply = $('gradeApply');
-  const settings = {draft: structuredClone(saved), compareSaved: false, applying: false};
-  const images = {};
+  const commitStatus = $('gradeCommitStatus');
+  const settings = {draft: structuredClone(saved)};
   const invalid = new Set();
-  let frame = frameIndex(playhead), location = gradePreviewLocation(target, frame);
-
-  const paintButtons = () => {
-    apply.disabled = settings.applying || !!invalid.size;
-    previewButton.disabled = !!location.reason || !!invalid.size;
-    compare.disabled = !!location.reason;
-    seekButton.hidden = location.jump === undefined;
-    compare.setAttribute('aria-pressed', String(settings.compareSaved));
-  };
-  const setStatus = message => {
-    image.hidden = true;
-    image.removeAttribute('src');
-    status.textContent = message;
-    paintButtons();
-  };
-  const clearDraftImage = () => {
-    delete images.draft;
-    if (!settings.compareSaved) {
-      gradePreviewQueue.clear();
-      setStatus(location.reason || 'Choose Preview draft to render the current settings.');
-    }
-    paintButtons();
-  };
+  const {paintButtons, clearDraftImage} = setupGradeAudition(dlg, target, current, ids, {
+    saved, readDraft: () => gradeValues(settings.draft), invalid: () => !!invalid.size,
+    reset() { settings.draft = gradeValues(); paintSettings(); },
+  });
   const isAllowedNumber = input => Number.isFinite(input.valueAsNumber) &&
     input.valueAsNumber >= Number(input.min) && input.valueAsNumber <= Number(input.max);
   function numberState(input, valid) {
@@ -573,6 +723,44 @@ function setupGradeEditor(dlg, target, saved, current, ids) {
     }
   };
 
+  function paintSettings() {
+    preset.value = settings.draft.grade;
+    dlg.refreshLuts();
+    drawCurve();
+    drawWheels.forEach(draw => draw());
+  }
+  paintSettings();
+}
+
+function setupGradeAudition(dlg, target, current, ids, {saved, readDraft, reset, invalid, blocked = ''}) {
+  const image = $('gradePreviewImage'), previewButton = $('gradePreview'), compare = $('gradeCompare'), seekButton = $('gradeSeek');
+  const status = $('gradePreviewStatus'), commitStatus = $('gradeCommitStatus'), apply = $('gradeApply');
+  const images = {};
+  const locate = frame => blocked ? {reason: blocked} : gradePreviewLocation(target, frame);
+  let frame = frameIndex(playhead), location = locate(frame), compareSaved = false, applying = false;
+
+  const paintButtons = () => {
+    apply.disabled = applying || invalid();
+    previewButton.disabled = !!location.reason || invalid();
+    compare.disabled = !!location.reason;
+    seekButton.hidden = location.jump === undefined;
+    compare.setAttribute('aria-pressed', String(compareSaved));
+  };
+  const setStatus = message => {
+    image.hidden = true;
+    image.removeAttribute('src');
+    status.textContent = message;
+    paintButtons();
+  };
+  const clearDraftImage = () => {
+    delete images.draft;
+    if (!compareSaved) {
+      gradePreviewQueue.clear();
+      setStatus(location.reason || 'Choose Preview draft to render the current settings.');
+    }
+    paintButtons();
+  };
+
   function showPreview(mode, source) {
     image.src = source;
     image.hidden = false;
@@ -581,9 +769,9 @@ function setupGradeEditor(dlg, target, saved, current, ids) {
     status.textContent = `${name} · ${timecode(atFrame(frame))}`;
   }
   function preview(showSaved) {
-    settings.compareSaved = showSaved;
+    compareSaved = showSaved;
     paintButtons();
-    if (location.reason || (!showSaved && invalid.size)) {
+    if (location.reason || (!showSaved && invalid())) {
       gradePreviewQueue.clear();
       setStatus(location.reason || 'Finish entering the draft values to preview them.');
       return;
@@ -597,9 +785,9 @@ function setupGradeEditor(dlg, target, saved, current, ids) {
     setStatus(showSaved ? 'Rendering saved grade…' : 'Rendering draft…');
     const context = gradeContext();
     const payload = {projectId: context.projectId, epoch: context.epoch, revision: context.revision,
-      clipId: target.clip.id, frame, grade: gradeValues(showSaved ? saved : settings.draft)};
+      clipId: target.clip.id, frame, grade: showSaved ? saved : readDraft()};
     gradePreviewQueue.replace({context, payload,
-      current: () => current() && payload.frame === frameIndex(playhead) && settings.compareSaved === showSaved,
+      current: () => current() && payload.frame === frameIndex(playhead) && compareSaved === showSaved,
       done: source => { images[mode] = source; showPreview(mode, source); },
       fail: error => setStatus(`Reference audition failed. ${error.message}`),
     });
@@ -611,43 +799,37 @@ function setupGradeEditor(dlg, target, saved, current, ids) {
     const now = frameIndex(playhead);
     if (now === frame) return;
     frame = now;
-    location = gradePreviewLocation(target, frame);
+    location = locate(frame);
     delete images.draft;
     delete images.saved;
-    settings.compareSaved = false;
+    compareSaved = false;
     gradePreviewQueue.clear();
     setStatus(location.reason || 'Choose Preview draft to render this frame.');
   };
   previewButton.onclick = () => preview(false);
-  compare.onclick = () => preview(!settings.compareSaved);
+  compare.onclick = () => preview(!compareSaved);
   seekButton.onclick = () => { seek(atFrame(location.jump)); preview(false); };
   $('gradeCancel').onclick = () => dlg.close();
-  $('gradeReset').onclick = () => { settings.draft = gradeValues(); paintSettings(); clearDraftImage(); };
+  $('gradeReset').onclick = () => { reset(); clearDraftImage(); };
   apply.onclick = async () => {
-    if (invalid.size || settings.applying) return;
-    settings.applying = true;
+    if (invalid() || applying) return;
+    applying = true;
     paintButtons();
-    commitStatus.textContent = 'Checking creative grade…';
+    commitStatus.textContent = 'Checking color grade…';
     try {
-      const draft = gradeValues(settings.draft);
-      const stillCurrent = () => current() && !invalid.size && JSON.stringify(gradeValues(settings.draft)) === JSON.stringify(draft);
+      const draft = readDraft();
+      const stillCurrent = () => current() && !invalid() && JSON.stringify(readDraft()) === JSON.stringify(draft);
       await commitColorGrade(ids, draft, stillCurrent);
       dlg.close();
     } catch (error) {
       if (dlg.open) commitStatus.textContent = error.message;
     } finally {
-      settings.applying = false;
+      applying = false;
       paintButtons();
     }
   };
-  function paintSettings() {
-    preset.value = settings.draft.grade;
-    dlg.refreshLuts();
-    drawCurve();
-    drawWheels.forEach(draw => draw());
-  }
-  paintSettings();
   setStatus(location.reason || 'Choose Preview draft to render the current settings.');
+  return {paintButtons, clearDraftImage};
 }
 
 function gradeDrag(control, update) {

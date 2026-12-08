@@ -13,7 +13,7 @@ MODULES=['app_version','server','captions','export_scratch','render_engine','col
          'mastering_dsp','mastering_settings','mastering_analysis','programme_dependencies',
          'preview_cache','preview_dependencies','source_frames','timing','timeline_transitions','project_store',
          'editor_preferences','project_history','desktop_projects',
-         'animation','sequences','video_effects','grading','audio_cache','audio_edit','waveform',
+         'animation','sequences','video_effects','grading','managed_grade','managed_grade_routes','audio_cache','audio_edit','waveform',
          'motion','review_packet','timeline_proposal','ai_bridge','encoders','native_plan','native_playback','performance_profile',
          'desktop_recovery','webview_response_adapter']
 def normalize(code):
