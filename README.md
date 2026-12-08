@@ -1,5 +1,7 @@
 # VlogCraft Studio for Windows
 
+In the development editor, use **Edit**, **Color**, **Audio** and **Export** below the command bar. Color brings the selected shot’s grade forward. Audio opens track mastering and the final mix. Use the project name at the upper right to switch projects and **View** to restore the workspace layout. [Interface guide](docs/UI_DESIGN_SYSTEM.md) · [Installed Windows qualification](docs/UI_QUALIFICATION.md).
+
 Select a shot and choose **Clip → Color grade…** to adjust curves, blend an embedded LUT and compare the paused frame with the saved grade. [Supported SDR workflow and verification](docs/GRADING_CURVES_AND_LUTS.md).
 
 The editing feature branch adds titles, lower thirds and manually timed captions. [Author captions, import a local subtitle file and export sidecars or burned-in video](docs/TITLES_AND_CAPTIONS.md).

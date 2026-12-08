@@ -9,12 +9,27 @@ from windows_workspace import slates
 from windows_session import session
 
 
-def run(exe, results):
+def run(exe, results, srgb_fallback=False):
     results = results.resolve()
     results.mkdir(parents=True, exist_ok=False)
     os.environ['VLOGCRAFT_PREFERENCES_DIR'] = str(results/'preferences')
     sources = slates(results/'generated')
     with session(exe,results/'session',offline=True) as (page,proc,_,errors):
+        if srgb_fallback:
+            # Exercise the shipped fallback values without changing media, native
+            # settings or the installed stylesheet. Only the palette @supports rule moves.
+            diff=page.evaluate("""()=>{
+              const sheet=[...document.styleSheets].find(s=>s.href?.endsWith('/style.css'));
+              const index=[...sheet.cssRules].findIndex(r=>r instanceof CSSSupportsRule && r.conditionText.includes('oklch'));
+              if(index<0) throw Error('Missing palette block');
+              const keys=[...sheet.cssRules[index].cssRules[0].style];
+              const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+              const sample=()=>keys.flatMap(k=>{ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(k);
+                ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data]});
+              const before=sample();sheet.deleteRule(index);const after=sample();
+              return Math.max(...after.map((v,i)=>Math.abs(v-before[i])));
+            }""")
+            assert diff==0,diff
         thumbs=[]
         page.on('response', lambda r: thumbs.append([r.status,'restore=1' in r.url])
                 if '/thumb/' in r.url else None)
@@ -23,6 +38,8 @@ def run(exe, results):
         page.evaluate("""() => {
           const t=state.tracks.find(t=>t.type==='video');
           t.clips=Array.from({length:36},(_,i)=>{const c=clipFromAsset(state.assets[i%6],i*4,'video');c.end=4;return c});
+          state.markers=[{id:'reveal',positionTick:240000,label:'First reveal'},
+                        {id:'cutaway',positionTick:960000,label:'Cutaway'}];
           redraw();seek(6);select(t.clips[1].id);
         }""")
         page.wait_for_function("!$('toast').classList.contains('visible')")
@@ -41,7 +58,9 @@ def run(exe, results):
             metrics={m['name']:m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
             return dict(processes=tree,js_heap_used=metrics['JSHeapUsedSize'],
                         js_heap_total=metrics['JSHeapTotalSize'],dom=cdp.send('Memory.getDOMCounters'))
-        observations={'baseline':snapshot(),'samples':[]}
+        observations={'baseline':snapshot(),'samples':[],'srgb_fallback':srgb_fallback}
+        if srgb_fallback:
+            observations['palette_byte_max_delta']=diff
         for cycle in range(12):
             for name in ('Color','Audio','Edit'):
                 timing=page.evaluate("""async name=>{
@@ -63,6 +82,14 @@ def run(exe, results):
           return {hasImage:u!=='none',width:el.clientWidth,height:el.clientHeight,
                   backgroundSize:s.backgroundSize,visibility:s.visibility,opacity:s.opacity};
         }""")
+        # The comparable screen is captured after measuring, with the same clip tab,
+        # exact sequence and viewport in both builds. All media is locally generated.
+        page.locator('[data-tab=clip]').click()
+        page.evaluate("select(state.tracks.find(t=>t.type==='video').clips[1].id)")
+        page.set_viewport_size(dict(width=1366,height=768))
+        page.wait_for_function("!$('toast').classList.contains('visible')")
+        page.evaluate("() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+        page.screenshot(path=str(results/'edit-1366.png'))
         assert not errors,errors
     (results/'results.json').write_text(json.dumps(observations,indent=2),encoding='utf8')
 
@@ -71,6 +98,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('exe',type=Path)
     parser.add_argument('results',type=Path)
+    parser.add_argument('--srgb-fallback',action='store_true',help='Measure the shipped sRGB palette fallback')
     args=parser.parse_args()
-    run(args.exe,args.results)
+    run(args.exe,args.results,args.srgb_fallback)
 

@@ -1,5 +1,14 @@
 # VlogCraft Studio development qualification
 
+## December 8 complete workspace redesign
+
+The installed UI candidate is `384eeb2c9113f273a5f1b7a2914e957576ab06c4` on draft PR #33, stacked on PR #32. Its isolated development MSI SHA-256 is `72ec043f0702d3f48ce2670d0015da7296c28c4a39916a4d27e87f5e63becb66`. The two installed Edit screenshots use identical generated footage and selection. Whole-window and detail images also cover Color, Audio, source placement, trimming, captions, grading, shortcuts, export states and native recovery. [Gallery and qualification](docs/UI_QUALIFICATION.md) · [Design system](docs/UI_DESIGN_SYSTEM.md)
+
+Windows 11 at 175% physical scaling reproduced zero pixels of native monitor alignment error across seven checks. Matched nine-switch median time was 34.70 ms on PR #32 and 34.34 ms on the candidate. Their maxima were 50.92 and 66.01 ms. A separate 36-switch profile found increased settled WebView GPU and renderer private bytes. The independent small HDR10+ checkpoint exercise verified 12 pictures, 9,600 stereo sample positions per channel and minimum 66.566 dB PSNR. The SDR UHD60 delivery verified 324 pictures and matching 5.4-second audio and video. [All switch observations, process snapshots and delivery receipts](docs/benchmarks/black-workspace-ui.json)
+
+
+The corrected build passed 96 JavaScript tests and 490 backend tests, followed by 490 tests under the offline guard. A 4,832,149,891-byte generated MP4 linked by native drop and preserved its full SHA-256 after an original-backed late seek. Installer inspection, separate development install/uninstall and interactive Welcome/Cancel passed. PR #26's daily product and shortcuts matched their original receipt and all eight protected file hashes matched after removal. The remaining UI gates are owner visual review, additional physical display/accessibility coverage and the measured private-memory increase.
+
 ## December 8 managed luminance curve
 
 A per-video, display-linear Rec.2020 luminance curve is implemented and qualified for the installed Windows editor's supported Rec.709/PQ workflows. Numerical tests cover signed RGB, alpha, masks, direct video, a dissolve, flattened nested clips and nondefault SDR reference white. The generated fractional SDR output passed on all 12 pictures with 19,219 presented stereo samples/channel. The 24-picture UHD60 static and ordinary CPU Edited Master jobs retained the same decoded video and 19,200 presented samples/channel. Each authored picture's average, MaxSCL and percentiles matched independent calculations from the delivered pixels. A short original-backed PQ camera edit passed managed SDR monitoring/export using an explicit square-pixel interpretation.
