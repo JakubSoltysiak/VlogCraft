@@ -11,35 +11,41 @@ function sequenceSummary() {
     '<dt>'+key+'</dt><dd>'+esc(String(value))+'</dd>').join('')+'</dl>';
 }
 
-function groupInspector(){
-  const host=$('inspectorContent');
+function groupInspector(html){
+  const template=document.createElement('template');
+  template.innerHTML=html;
+  const content=document.createDocumentFragment();
   const audioProject=workspacePreset==='Audio'&&insTab==='project';
   const colorClip=workspacePreset==='Color'&&insTab==='clip';
   const priority=audioProject?['TRACK MASTERING','FINAL MIX']:colorClip?['COLOR GRADE']:[];
-  const groups=new Map();
+  const groups=[];
   let group;
-  for(const node of Array.from(host.children)){
-    if(node.classList.contains('section-label')){
+  for(const node of [...template.content.childNodes]){
+    if(node.classList?.contains('section-label')){
       const key=node.textContent.trim();
       group=document.createElement('details');
       group.className='inspector-group';
       group.dataset.section=key;
       const summary=document.createElement('summary');
       summary.textContent=key.toLowerCase();
-      group.append(summary);node.replaceWith(group);
+      group.append(summary);
       const initiallyOpen=key==='TIMING'||key==='SEQUENCE'||key==='TRACK MASTERING'||key==='FINAL MIX'||
         (workspacePreset==='Audio'&&key==='AUDIO MIX')||priority.includes(key);
       group.open=workspaceGroups.get(key)??initiallyOpen;
       const details=group;
       details.addEventListener('toggle',()=>{if(details.isConnected)workspaceGroups.set(key,details.open);});
-      groups.set(key,group);
-    }else if(group)group.append(node);
+      groups.push(group);
+    }else (group||content).append(node);
   }
   if(priority.length){
-    for(const key of new Set([...priority,...groups.keys()])){
-      if(groups.has(key))host.append(groups.get(key));
-    }
+    const rank=section=>{
+      const index=priority.indexOf(section.dataset.section);
+      return index<0?priority.length:index;
+    };
+    groups.sort((a,b)=>rank(a)-rank(b));
   }
+  content.append(...groups);
+  $('inspectorContent').replaceChildren(content);
 }
 
 function setupWorkspace(saved, shortcutOverrides) {
