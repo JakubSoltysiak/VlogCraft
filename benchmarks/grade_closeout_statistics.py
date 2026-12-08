@@ -6,7 +6,10 @@ from pathlib import Path
 import re
 import statistics
 
-from grade_closeout_campaign import CANDIDATE, FFMPEG, HASHES, PARENT, plan
+if __package__:
+    from .grade_closeout_campaign import CANDIDATE, FFMPEG, HASHES, PARENT, plan
+else:
+    from grade_closeout_campaign import CANDIDATE, FFMPEG, HASHES, PARENT, plan
 
 
 _STAGES = ('video', 'pcm', 'segment-mux', 'final-mux')

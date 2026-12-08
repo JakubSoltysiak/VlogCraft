@@ -6,11 +6,11 @@ import time
 import unittest
 from unittest.mock import patch
 
+from benchmarks import grade_export_observer as observer
+from benchmarks.owned_process import ProcessScope
+
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'benchmarks'))
-import grade_export_observer as observer
-from owned_process import ProcessScope
 
 
 class GradeExportObserverTests(unittest.TestCase):

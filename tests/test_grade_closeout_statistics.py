@@ -1,15 +1,11 @@
 import json
 import math
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'benchmarks'))
-from grade_closeout_campaign import plan
-from grade_closeout_statistics import summarize
+from benchmarks.grade_closeout_campaign import plan
+from benchmarks.grade_closeout_statistics import summarize
 
 
 class GradeCloseoutStatisticsTests(unittest.TestCase):
