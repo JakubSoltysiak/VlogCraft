@@ -1,0 +1,194 @@
+{
+  "identity": {
+    "msi": "c1eb9d026d9b1ff0658f38e1693aec109ae6b061ed540ed953e68e0846e0d9f6",
+    "exe": "b9a8ad40b3edc248284bdba1a2d5275079d52c466b7b21aa03d5ae38033b28ed",
+    "ffmpeg": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0",
+    "fixture": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5"
+  },
+  "authoring": {
+    "fixture": "Generated Rec.709 neutral patches and caption at 30000/1001 with audible camera audio",
+    "physical": {
+      "dpr": 1.75,
+      "width": 1467,
+      "height": 864,
+      "window_dpi": 168,
+      "display_scale_percent": 175.0
+    },
+    "emulated_client_sizes": [
+      [
+        1050,
+        650
+      ],
+      [
+        1440,
+        820
+      ]
+    ],
+    "native_ui_refusal": "observed",
+    "composited_psnr_patch_error": [
+      56.36,
+      0
+    ],
+    "saved_patch": [
+      93,
+      93,
+      93
+    ],
+    "draft_patch": [
+      117,
+      117,
+      117
+    ],
+    "unchanged_generated_media_sha256": "87b1ee66d4b5b985d5b0606881edb2c675f014e10cc1bfff2668f5ed47face46",
+    "project_switch": "recent project opened and grade clipboard cleared",
+    "preview_recovery": "delayed real response discarded; retry after injected HTTP error matched saved settings"
+  },
+  "ordinary_edited_master": {
+    "receipts": [
+      {
+        "job": "24ccd4cd86e8416d92dd6498d0b0d899",
+        "status": "cancelled"
+      },
+      {
+        "job": "c3548aa143a341dc9e166bf4230abb60",
+        "status": "done"
+      }
+    ],
+    "live_encoders_reaped": 1,
+    "owned_survivors": 0,
+    "remaining_scratch": 0,
+    "authored": {
+      "client_seconds": 221.51119240000844,
+      "peak_private_mib": 8528.91015625
+    },
+    "decoded_match": true,
+    "originals_unchanged": true
+  },
+  "camera": {
+    "input_profile": "pq2020",
+    "source_dynamic_record_observed": true,
+    "source_sar": "unknown",
+    "test_pixel_aspect": "square",
+    "source_size": [
+      3840,
+      2160
+    ],
+    "pictures": 12,
+    "neutral": {
+      "client_seconds": 14.801730899955146,
+      "peak_private_mib": 2125.28125,
+      "reference_export_mae_rgb8": 0.6584375
+    },
+    "active": {
+      "client_seconds": 13.91750600002706,
+      "peak_private_mib": 2120.62890625,
+      "reference_export_mae_rgb8": 0.6988078703703704
+    },
+    "active_neutral_mean_difference": 4.337468171296297,
+    "original_unchanged": true,
+    "audio_endpoint_samples": 9600,
+    "identical_aac_and_presented_pcm": true
+  },
+  "application": "54a89ff91db0c75f5efce09218dd430fde64b4aa",
+  "matched_bundle_checks": 71,
+  "neutral_confirmations": [
+    {
+      "state": "immediate",
+      "job": "8912ca66991345bb9ff5d7a39afcd068",
+      "ac": true,
+      "startup_ms": 4790.2622,
+      "client_ms": 1307.517,
+      "receipt_ms": 1272.8219032287598,
+      "reference_s": [
+        0.2668125000782311,
+        0.7515471000224352,
+        0.35848779999651015,
+        0.8444734000368044
+      ],
+      "seek_s": 1.0092884000623599,
+      "peak_private_mib": 2255.41,
+      "delivery": {
+        "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "audio": {
+          "audio_endpoint_samples": 38400,
+          "aac_priming_samples": 1024,
+          "decoded_including_aac_tail_samples": 38400,
+          "decoded_pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+          "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+        },
+        "pictures": 48,
+        "fps": "60/1"
+      },
+      "owned_remaining": [
+        0,
+        0
+      ]
+    },
+    {
+      "state": "settled",
+      "job": "b8abbcce1e394ee295c25374cccea79a",
+      "ac": true,
+      "startup_ms": 3480.523,
+      "client_ms": 1303.5718,
+      "receipt_ms": 1278.0017852783203,
+      "reference_s": [
+        0.26498560002073646,
+        0.7281763000646606,
+        0.3229589000111446,
+        0.8226062000030652
+      ],
+      "seek_s": 1.0116421999409795,
+      "peak_private_mib": 2261.38,
+      "delivery": {
+        "video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "audio": {
+          "audio_endpoint_samples": 38400,
+          "aac_priming_samples": 1024,
+          "decoded_including_aac_tail_samples": 38400,
+          "decoded_pcm_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+          "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42"
+        },
+        "pictures": 48,
+        "fps": "60/1"
+      },
+      "owned_remaining": [
+        0,
+        0
+      ]
+    }
+  ],
+  "local_regressions": {
+    "python_standard": {
+      "discovered": 490,
+      "executed": 490,
+      "passed": 490,
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 199.228
+    },
+    "python_offline": {
+      "discovered": 490,
+      "executed": 490,
+      "passed": 490,
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 188.537
+    },
+    "javascript": {
+      "discovered": 87,
+      "executed": 87,
+      "passed": 87,
+      "skipped": 0,
+      "errors": 0
+    },
+    "optional_native": "Local shared FFmpeg SDK, Zig watchdog/refill, compiled project worker and WARP qualification enabled."
+  },
+  "cleanup": {
+    "development_product_removed": true,
+    "daily_install_and_shortcuts_preserved": true,
+    "protected_hashes": 7,
+    "retained_windows_ownership_receipts": 34,
+    "owned_survivors": 0,
+    "physical_jobs_running": []
+  }
+}

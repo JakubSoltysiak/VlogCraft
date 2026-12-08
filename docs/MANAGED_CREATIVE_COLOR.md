@@ -123,3 +123,38 @@ On the second generated chart the 12-picture SDR client observations in executio
 The main additional cost is the full-resolution software pixel expression. A prototype stored the common gain once in FP32 before channel multiplication. The shared-factor multiply graph broke monotonicity on two valid plateau curves. A two-input premultiply graph failed format negotiation with the existing alpha layout. Neither reached timing acceptance. A third prototype reused a sampled channel within each expression, kept the numerical gates, and produced process wall times of 1.516 / 1.515 / 1.500 / 1.485 s in control/candidate/candidate/control order on eight 960 × 540 RGBA frames. There was no useful speed gain. The qualified renderer retains its original arithmetic.
 
 The first generated FFV1 files lacked PQ primaries/transfer tags, and the managed path refused them. The generator now checks the tags from the actual output after setting them on its filter output. The first HDR oracle used nominal source cadence and failed by six ten-bit codes on picture 1. Checking actual source PTS independently against the already-rendered files passed the original four-code budget. The first camera attempt hit the missing aspect-ratio gate. The initially attempted Windows authoring fixture used invalid drawbox dimensions, and a later harness attempt selected an obsolete monitor control. Both were corrected in the harness. All these attempts are retained locally.
+
+### Reproducing the bounded workflows
+
+Use the repository's Python 3.11 Windows build environment, packaged FFmpeg, Playwright and WebView2. Build the isolated development product with `packaging/build_windows.py --experimental-native --experimental-project-export --development-channel` and install with `tests/windows_development_install.py` against the protected daily MSI. Use a fresh disposable results folder on local storage. In the following commands, `$exe` identifies the installed development executable, `$work` is the owned evidence directory, and `$parent` is the clean PR #31 checkout.
+
+```powershell
+python tests/windows_managed_grade_editor.py $exe "$work/editor"
+python tests/windows_managed_color_delivery.py prepare "$work/charts"
+foreach ($kind in 'sdr','hdr') {
+    python tests/windows_managed_color_delivery.py neutral "$work/charts/$kind" --exe $exe
+    python tests/windows_managed_color_delivery.py active "$work/charts/$kind" --exe $exe
+    python tests/windows_managed_color_delivery.py verify "$work/charts/$kind"
+}
+python tests/windows_managed_color_delivery.py parent-sdr "$work/charts/sdr" --parent-checkout $parent
+python tests/windows_managed_color_delivery.py confirm-hdr "$work/confirmation" --reference "$work/charts/hdr" --exe $exe
+python tests/windows_managed_color_camera.py $exe $localCameraFile "$work/camera"
+```
+
+The camera command reads the linked file, requires a supported input interpretation and stores its identifying details only in the local disposable project. The installed screenshots above contain generated chart media. The retained per-frame measurements use synthetic sources. Timing on a short fixture provides no full-vlog performance guarantee.
+
+## Final Windows application and cleanup correction
+
+The initial live-encoder cancellation exposed a scratch ownership mismatch. The video process exited and the destination remained absent, but the cleanup catalogue did not recognize the compositor's canvas PNGs, managed segment graph names or programme WAV/filter files. The final application recognizes their specific generated names under the existing ownership proof. Its regression verifies that a foreign WAV in the same directory survives cleanup. The implementation and per-pixel arithmetic of the color transform are identical in the two applications.
+
+| Physical build | Source | SHA-256 |
+| --- | --- | --- |
+| Initial development MSI | `bc354dc4d8cba09c29cf5e2c3b19544276ab83a2` | `cbfa24ba1a9c36a60d271c08f87414ee65a3eb02c4ed8a6db9506f4dcb6d4c2f` |
+| Final development MSI, `VlogCraft-Studio-3.6.0-Managed-Luminance-54a89ff-x64.msi` | `54a89ff91db0c75f5efce09218dd430fde64b4aa` | `c1eb9d026d9b1ff0658f38e1693aec109ae6b061ed540ed953e68e0846e0d9f6` |
+| Final installed executable | Same application | `b9a8ad40b3edc248284bdba1a2d5275079d52c466b7b21aa03d5ae38033b28ed` |
+
+The isolated development product code was `{220999C7-3ADD-468C-A475-29A361F8253F}`. All 71 source, WebView adapter, web assets, runtime, icon and installed bundle checks passed. The final physical authoring workflow repeated the 56.36 dB Composited result with zero selected-patch error. The linked PQ camera excerpt repeated the numerical and audio checks on the final installed executable.
+
+The corrected build cancelled an identified live video encoder, left no destination, and removed its entire owned export directory. A subsequent ordinary Edited Master survived the live bypass and project switch, published atomically, and left zero scratch directories and owned processes. The final static capture and authored output matched the independently verified initial graded pictures, timings, every HDR10+ statistic and audio digests. The additional authored observation took **221.511 s** and peaked at **8,529 MiB**. It is the slowest observed UHD authored result. The sample size and different host conditions do not establish a sustained throughput change. Final immediate and settled neutral client times were **1.308 and 1.304 s**, with cold seeks of **1.009 and 1.012 s**. Both outputs matched all established 48-picture and audio hashes. [Final installed receipts and both neutral observations](benchmarks/managed-luminance-confirmation.json).
+
+Final local suites executed 490/490 Python tests in both standard (199.228 s) and offline (188.537 s) configurations and 87/87 JavaScript tests. All passed, with zero skips or errors. Optional Zig watchdog/refill and D3D11 WARP worker verification were enabled locally. After the development uninstall, seven protected hashes and the daily product/shortcuts matched their starting state. Across 34 retained Windows session receipts, zero owned processes survived. The complete roadmap retains the audio limitations, owner-deferred Phase 3 campaigns, managed LUT/RGB and camera-profile work, calibrated displays, offline assistance, 4K120/8K60 and release gates. [Complete roadmap](../TODO.md).
