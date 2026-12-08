@@ -273,6 +273,7 @@ def run(exe, root):
             assert not errors,errors
 
         with session(exe,root/'reopen',project_path=project,offline=True) as (page,_,__,errors):
+            page.set_default_timeout(16000)
             assert clip(page,'one')['managedGrade']==clip(page,'two')['managedGrade']==CURVE
             assert np.array_equal(image(ref(page,FRAME)),draft)
             page.select_option('#playbackEngine','interactive')
@@ -286,7 +287,8 @@ def run(exe, root):
             else:
                 results['native_ui_refusal'] = 'hardware option unavailable in this session'
             page.evaluate('seek(atFrame(7))')
-            command(page,'Monitor','Reference frame (original media)')
+            page.click('#monitorSettings')
+            page.get_by_role('menuitem',name='Reference frame (original media)',exact=True).click()
             page.locator('#referenceColorLabel').wait_for()
             assert np.array_equal(image(page.locator('#referenceImage').get_attribute('src')),draft)
             path = root/'managed-preview.mp4'
