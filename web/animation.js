@@ -1,5 +1,7 @@
 let animationProperty = 'x';
 let copiedCurve = null;
+let animationVisibilityObserver;
+const paintedAnimationPanels = new WeakSet();
 const parameterLimits = {x:[-2,2], y:[-2,2], volume:[0,3],scale:[.1,3],opacity:[0,1],rotation:[-360,360],maskRadius:[.01,1],brightness:[-1,1],contrast:[0,2],saturation:[0,3]};
 const motionPresets = {
   'fade-in':'Fade in','fade-out':'Fade out','fade-both':'Fade in and out',
@@ -66,20 +68,45 @@ function animationControls(c) {
     <div class="property-actions"><button class="text-button" id="keySet">${key?'Update key':'Add key'}</button><button class="text-button" id="keyRemove">Remove key</button>
     <button class="text-button" id="curveCopy">Copy curve</button><button class="text-button" id="curvePaste">Paste</button></div></details>`;
 }
+function paintAnimationPlot(panel) {
+  if(!panel?.isConnected||paintedAnimationPanels.has(panel)||
+     panel.closest('details:not([open]), .inspector-closed, [hidden]'))return;
+  const {clip:c}=sel();
+  const prop=animationProperty,keys=c.keys?.[prop]||[];
+  const plot=panel.querySelector('#curvePlot'),ctx=plot.getContext('2d');
+  if(!ctx)return;
+  const w=plot.width,h=plot.height,span=c.end-c.start;
+  const [lo,hi]=parameterLimits[prop];
+  const y=v=>h-5-(v-lo)/(hi-lo)*(h-10);
+  const fallback=animated(c,prop);
+  ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,w,h);
+  ctx.lineWidth=2;ctx.strokeStyle='#d4bc98';ctx.beginPath();
+  ctx.moveTo(0,y(curveValue(keys,fallback,c.start)));
+  for(let i=1;i<w;i++)ctx.lineTo(i,y(curveValue(keys,fallback,c.start+span*i/(w-1))));
+  ctx.stroke();ctx.fillStyle='#eeeeee';
+  for(const k of keys)ctx.fillRect((k.time-c.start)/span*(w-1)-3,y(k.value)-3,6,6);
+  paintedAnimationPanels.add(panel);
+}
 function bindAnimation() {
   const panel=$('animationPanel');
   if(!panel)return;
-  panel.ontoggle=()=>{sessionStorage.curvesOpen=panel.open?'yes':'no';};
+  const paint=()=>paintAnimationPlot(panel);
+  panel.ontoggle=()=>{
+    if(!panel.isConnected)return;
+    sessionStorage.curvesOpen=panel.open?'yes':'no';
+    paint();
+  };
+  panel.parentElement.closest('details')?.addEventListener('toggle',paint);
+  if(!animationVisibilityObserver){
+    // The workspace can reveal the existing Inspector without rebuilding its controls.
+    animationVisibilityObserver=new MutationObserver(()=>paintAnimationPlot($('animationPanel')));
+    animationVisibilityObserver.observe(panel.closest('.workspace'),{attributes:true,attributeFilter:['class']});
+  }
+  paint();
   const {clip:c,track}=sel();
-  const prop=animationProperty, keys=c.keys?.[prop]||[];
-  const plot=$('curvePlot'),ctx=plot.getContext('2d'),w=plot.width,h=plot.height;
+  const prop=animationProperty,keys=c.keys?.[prop]||[];
+  const plot=$('curvePlot');
   const [lo,hi]=parameterLimits[prop];
-  const y=v=>h-5-(v-lo)/(hi-lo)*(h-10);
-  ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,w,h);
-  ctx.lineWidth=2;ctx.strokeStyle='#d4bc98';ctx.beginPath();
-  for(let i=0;i<w;i++){const v=curveValue(keys,animated(c,prop),c.start+(c.end-c.start)*i/(w-1));if(i===0)ctx.moveTo(i,y(v));else ctx.lineTo(i,y(v));}
-  ctx.stroke();ctx.fillStyle='#eeeeee';
-  for(const k of keys){ctx.fillRect((k.time-c.start)/(c.end-c.start)*(w-1)-3,y(k.value)-3,6,6);}
   plot.onclick=e=>{
     const rect=plot.getBoundingClientRect();
     let at=c.start+(e.clientX-rect.left)/rect.width*(c.end-c.start);
