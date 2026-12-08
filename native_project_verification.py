@@ -7,6 +7,7 @@ import re
 import numpy as np
 
 import color_management
+import managed_grade_routes
 import grading
 import hdr10plus_export
 from hdr10plus_index import SIDE_DATA
@@ -26,6 +27,7 @@ CAMERA_RANGE_FRAMES = 3600
 
 
 def eligible(state,program,*,camera_range=False,qualification=False,camera_raster=False):
+    managed_grade_routes.refuse(state, "Indexed first export", Ineligible)
     flat=sequences.playback(state)
     output=flat["output"]
     contract=color_management.validate_output(output["color"])

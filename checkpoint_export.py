@@ -32,6 +32,7 @@ from native_project_verification import original_seek_window, verify_source_cloc
 from original_timeline_audio import encode_aac, render_pcm, verify_aac
 from project_store import atomic_write, io_path
 import hdr10plus_export
+import managed_grade_routes
 import hdr10plus_master
 import hdr_render
 import render_engine
@@ -208,6 +209,7 @@ class Slot:
 
 
 def preflight(state):
+    managed_grade_routes.refuse(state, "Checkpoint export")
     count = hdr10plus_master.preflight(state)
     settings = state['output']
     require((settings['width'], settings['height'], timing.rate(settings['fps']), settings.get('encoder'),

@@ -2,6 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import json,logging,os,subprocess,tempfile,threading,time
+import managed_grade_routes
 import native_plan,render_engine,timing,sequences,worker_process
 
 
@@ -102,6 +103,7 @@ class Controller:
    with self.guard:
     if process is self.process and self.latest.get('event')!='error':self.latest={'event':'error','reason':'Native renderer exited; use reference fallback'}
  def start(self,state,data):
+  managed_grade_routes.refuse(state, 'Native playback', native_plan.Unsupported)
   with self.guard:
    if self.closed:raise ValueError('Native service is closed')
   preparation=self.stop()

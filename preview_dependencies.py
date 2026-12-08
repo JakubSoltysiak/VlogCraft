@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import managed_grade
+import managed_grade_routes
 import render_engine
 import sequences
 import timing
@@ -22,6 +24,8 @@ def file_identity(path):
 
 
 def project(state,first,last,width,proxy_paths=None):
+    if not state['output'].get('color'):
+        managed_grade_routes.refuse(state, 'Legacy SDR preview')
     fps=timing.rate(state['output']['fps'])
     flat=sequences.playback(state)
     video,audio=render_engine.active_clips(flat,float(first/fps),float(last/fps))
@@ -36,6 +40,8 @@ def project(state,first,last,width,proxy_paths=None):
         item={k:deepcopy(track[k]) for k in ('id','type','hidden','muted','solo','volume') if k in track}
         item['clips']=[deepcopy(c) for c in track['clips'] if c['id'] in wanted]
         for clip in item['clips']:
+            if managed_grade.FIELD in clip and not managed_grade.active(clip):
+                del clip[managed_grade.FIELD]
             strength = clip.get('lutStrength')
             # Explicit full strength and the historical default have identical
             # render dependencies.
@@ -69,6 +75,8 @@ def project(state,first,last,width,proxy_paths=None):
     payload=[FORMAT,first,last,snapshot,files]
     from hdr_layers import canvas_text, text_fonts_for
     font_pins=text_fonts_for(clip for track in tracks for clip in track['clips'])
+    if any(managed_grade.FIELD in c for track in tracks for c in track['clips']):
+        payload.append(managed_grade.IMPLEMENTATION)
     if font_pins:
         snapshot['_textCanvas']=[output['width'],output['height']]
         snapshot['_textFonts']=font_pins

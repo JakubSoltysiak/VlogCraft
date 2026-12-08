@@ -3,10 +3,12 @@ from fractions import Fraction
 from pathlib import Path
 import math,re
 import animation,grading,sequences,timing,render_engine
+import managed_grade_routes
 import timeline_transitions
 VIDEO_KEYS={'x','y','scale','rotation','opacity'}
 class Unsupported(ValueError):pass
 def compile_plan(state,width=960):
+ managed_grade_routes.refuse(state, 'Native playback', Unsupported)
  state=sequences.playback(state);fps=timing.rate(state['output']['fps'])
  if timeline_transitions.present(state):raise Unsupported('Boundary transitions require Composited playback')
  contract=state['output'].get('color')

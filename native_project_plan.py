@@ -15,6 +15,8 @@ import numpy as np
 import animation
 import color_management
 import hdr_layers
+import managed_grade
+import managed_grade_routes
 import hdr_render
 import native_source_seek
 import render_engine
@@ -85,6 +87,8 @@ def value_at(clip, name, source_time, default):
 
 
 def admitted_layer(assets,clip,width,height):
+    if managed_grade.active(clip):
+        raise Ineligible(managed_grade_routes.REMEDY)
     asset,size,orientation,interpretation = hdr_render.layer_contract(assets,clip,width,height)
     if clip["kind"]=="image" and interpretation!=hdr_layers.SRGB:
         raise Ineligible("Display P3 stills require the managed renderer")
@@ -108,6 +112,7 @@ def fitted_size(size,canvas,fit):
 
 
 def compile_project(state,work,*,camera_raster=False,camera_spans=None):
+    managed_grade_routes.refuse(state, "Native project delivery", Ineligible)
     state = sequences.playback(state)
     output = state["output"]
     contract = color_management.validate_output(output["color"])

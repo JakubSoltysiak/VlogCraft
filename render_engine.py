@@ -14,6 +14,7 @@ import sequences
 import timing
 import timeline_transitions
 import encoders
+import managed_grade_routes
 import os
 import psutil
 import shutil
@@ -198,6 +199,10 @@ def _opaque_base(video,assets,start,end,fps,width,height):
 
 
 def segment_command(state, start, end, target, jobdir, quality='final', stream=None):
+    if quality=='review' and stream!='audio':
+        managed_grade_routes.refuse(state, 'Review Video')
+    if not state['output'].get('color') and stream!='audio':
+        managed_grade_routes.refuse(state, 'Legacy SDR rendering')
     if not state['output'].get('color') and stream!='audio' and any(c.get('inputColor') or c.get('hdrExposure',0) for c in sequences.clips(state['tracks'])):
         raise ValueError('Technical input overrides/linear exposure require an explicit managed color setup')
     if state['output'].get('color') and stream!='audio':
