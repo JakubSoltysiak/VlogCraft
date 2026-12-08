@@ -253,6 +253,27 @@ with export_scratch.create(work, destination):
             self.assertEqual(export_scratch.clear(root, []), 0)
             self.assertEqual(foreign.read_bytes(), b'owner file')
 
+    def test_managed_lut_scratch_is_reclaimed_without_accepting_arbitrary_tables(self):
+        token = 'ab' * 32
+        names = [f'managed_{token}.cube', f'lut_{token}_3840_gbrpf32le.raw',
+                 f'lut_{token}_640_gbrapf32le.raw']
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaisesRegex(RuntimeError, 'cancelled'):
+                with export_scratch.create(root, root/'film.mp4') as scratch:
+                    for name in names:
+                        (scratch/name).write_bytes(b'generated')
+                        (scratch/(name + '.writing-ab_1c2d3.tmp')).write_bytes(b'incomplete')
+                    raise RuntimeError('cancelled')
+            self.assertFalse(scratch.exists())
+            for name in ('managed_landscape.cube', f'lut_{token}_3840_camera.raw',
+                         f'managed_{token}.cube.original.tmp'):
+                with self.subTest(name=name), export_scratch.create(root, root/'film.mp4') as scratch:
+                    foreign = scratch/name
+                    foreign.write_bytes(b'original')
+                self.assertEqual(export_scratch.clear(root, []), 0)
+                self.assertEqual(foreign.read_bytes(), b'original')
+
     def test_cancelled_and_failed_jobs_clean_known_scratch(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

@@ -239,6 +239,7 @@ def exports(exe,root,active,*,expected_grade=None,transform='managed-luminance-v
             if hdr:
                 rows['authored']=timed(page,host,root,mode+'-authored','hdr10plus-master',switch=other if active else None)
             assert not errors,errors
+    assert not list(root.glob('.vlogcraft_*')), 'Completed export left job scratch'
     owned=read_json(root/(mode+'-session')/'process-ownership.json')
     assert owned['job_members_at_cleanup']==owned['remaining_owned_processes']==0
     receipts=[]

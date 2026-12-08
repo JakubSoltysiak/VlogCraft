@@ -124,6 +124,7 @@ def measure_short(exe, charts, dest, modes):
                 preview_seconds=time.perf_counter()-start
                 result=timed(page,host,folder,'short','render')
                 assert not errors,errors
+        assert not list(folder.glob('.vlogcraft_*')), 'Completed grade export left job scratch'
         width,height=reference.shape[1],reference.shape[0]
         preview=decoded(folder/'preview.mp4',2-first,(width,height))
         # The HDR output is PQ. Only the SDR Reference and Composited RGB are comparable.
@@ -229,6 +230,7 @@ def transition(exe, root):
             status=wait_export(page,authored)
             assert status['status']=='done',status
             assert not errors,errors
+    assert not list(root.glob('.vlogcraft_*')), 'Completed graded dissolve left job scratch'
     result=root/'dissolve.mp4'
     probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries',
                       'stream=width,height,time_base,avg_frame_rate:frame=pts','-of','json',result]))

@@ -18,6 +18,8 @@ ARTIFACT=re.compile(
     r'hdr_graph_segment_\d{5,}\.txt|(?:hdr_)?graph_segment_\d{5,}_video\.txt|graph_segment_\d{5,}_audio\.txt|'
     r'canvas-text-[0-9a-f]{64}\.png|programme\.(?:ffgraph|wav)|'
     r'title_\d+\.txt|hdr-title-[0-9a-f]{64}\.png|alpha_\d+\.cmd|'
+    r'(?:managed_[0-9a-f]{64}\.cube|lut_[0-9a-f]{64}_[1-9][0-9]*_gbra?pf32le\.raw)'
+    r'(?:\.writing-[a-z0-9_]{8}\.tmp)?|'
     r'grade_[0-9a-f]{24}\.cube|segoeui\.ttf|arial\.ttf|georgia\.ttf|concat\.txt|pictures\.bin|'
     r'fragments\.mp4|authored\.mp4|delivery\.partial\.mp4|master\.partial\.mp4|preserved\.mp4|'
     r'checkpoint-(?:base|repaired|static|candidate|\d+)\.mp4|checkpoint\.yuv|checkpoint-audio\.m4a|'

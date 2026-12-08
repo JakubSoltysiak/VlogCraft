@@ -236,7 +236,8 @@ def _residual_cube(lut, samples, jobdir):
         rows = residual.astype('<f4').reshape(-1, 3)
         temporary = None
         try:
-            with NamedTemporaryFile(mode='w', encoding='ascii', dir=jobdir, delete=False) as file:
+            with NamedTemporaryFile(mode='w', encoding='ascii', dir=jobdir, delete=False,
+                                    prefix=path.name + '.writing-', suffix='.tmp') as file:
                 temporary = Path(file.name)
                 file.write(f'LUT_3D_SIZE {size}\nDOMAIN_MIN 0 0 0\nDOMAIN_MAX 10 10 10\n')
                 for first in range(0, len(rows), 4096):
@@ -261,7 +262,8 @@ def _append_precise_lut(filters, chain, label, lut, samples, changed, jobdir, ca
         atlas[:3, :size**3] = samples.reshape(-1, 3).T[[1, 2, 0]]
         temporary = None
         try:
-            with NamedTemporaryFile(mode='wb', dir=jobdir, delete=False) as file:
+            with NamedTemporaryFile(mode='wb', dir=jobdir, delete=False,
+                                    prefix=path.name + '.writing-', suffix='.tmp') as file:
                 temporary = Path(file.name)
                 atlas.tofile(file)
             os.replace(temporary, path)
