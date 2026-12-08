@@ -39,6 +39,13 @@ def main(executable,results,asset_count=33):
           Object.assign(state.output,{width:160,height:90,fps:60,preset:'ultrafast'});
           addAsset(assetById(id));await flushSave();
         }""",camera)
+        page.fill('#searchAssets','no such local footage')
+        assert page.locator('#clearLibraryFilters').is_visible()
+        page.locator('#mediaLibrary').screenshot(path=str(results/'filtered-library.png'))
+        page.locator('#clearLibraryFilters').focus()
+        page.keyboard.press('Enter')
+        assert page.locator('#searchAssets').input_value()=='' and page.evaluate("document.activeElement.id")== 'searchAssets'
+        assert page.locator('#assetList [data-asset]').count()==asset_count
         page.select_option('#libraryView','list')
         assert page.locator('#assetList').evaluate("el=>el.classList.contains('list-view')&&el.scrollHeight>el.clientHeight")
         width=page.locator('.media-panel').evaluate('el=>el.clientWidth')
@@ -65,12 +72,14 @@ def main(executable,results,asset_count=33):
         page.click('[data-tab=project]')
         page.click('#storageUsage')
         page.get_by_text('Source dependencies',exact=True).wait_for()
-        page.once('dialog',lambda prompt:prompt.accept())
         page.click('#clearRemovedThumbs')
+        page.get_by_role('dialog',name='Clear cached thumbnails?').get_by_role('button',name='Clear thumbnails').click()
         page.wait_for_function("$('toast').textContent.includes('Cleared 1 cached thumbnail')")
         page.click('#closeStorage')
         page.check('#showRemovedMedia')
         assert photo.count()==1
+        assert page.locator('#mediaLibrary').get_attribute('data-library-state')=='removed'
+        page.locator('#mediaLibrary').screenshot(path=str(results/'removed-library.png'))
         photo.locator('[data-select]').click()
         page.click('#libraryRemove')
         page.uncheck('#showRemovedMedia')

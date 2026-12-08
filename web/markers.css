@@ -2,11 +2,11 @@
   position: absolute;
   top: 16px;
   z-index: 1;
-  width: 14px;
-  height: 15px;
+  width: 20px;
+  height: 17px;
   padding: 0;
-  transform: translateX(-6px);
-  color: var(--teal);
+  transform: translateX(-9px);
+  color: var(--accent);
   background: transparent;
   border: 0;
   border-radius: 2px;
@@ -16,30 +16,28 @@
   display: block;
   width: 10px;
   height: 12px;
-  margin: 0 auto;
+  margin: auto;
   background: currentColor;
-  clip-path: polygon(0 0,100% 0,100% 63%,50% 100%,0 63%);
+  clip-path: polygon(0 0, 100% 0, 100% 63%, 50% 100%, 0 63%);
 }
 .timeline-marker.grouped::before {
   width: 14px;
-  clip-path: polygon(0 22%,4px 22%,4px 0,100% 0,100% 63%,64% 100%,45% 78%,28% 100%,0 67%);
+  clip-path: polygon(0 22%, 4px 22%, 4px 0, 100% 0, 100% 63%, 64% 100%, 45% 78%, 28% 100%, 0 67%);
 }
-.timeline-marker:hover { color: #b7f4e3; }
+.timeline-marker:hover { color: var(--text); }
+.timeline-marker:focus-visible { outline-offset: -1px; }
 .timeline-marker-dialog {
   width: min(510px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   margin: auto;
-  padding: 0;
+  padding: 16px;
   color: var(--text);
 }
-.timeline-marker-dialog:not([open]) { display: none; }
-.timeline-marker-dialog::backdrop { background: #02050ac7; }
-.timeline-marker-dialog [hidden] { display: none; }
 #timelineMarkerList {
-  max-height: min(28vh, 260px);
+  max-height: min(34vh, 260px);
   overflow: auto;
   padding: 2px;
-  margin: 0 0 16px;
+  margin: 6px 0 12px;
   list-style: none;
 }
 #timelineMarkerList:empty { margin: 0; padding: 0; }
@@ -49,38 +47,30 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
+  min-height: 28px;
   margin-bottom: 4px;
-  padding: 6px 9px;
-  color: var(--text);
-  background: #101925;
+  padding: 4px 7px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
   text-align: left;
 }
-#timelineMarkerList button:hover, #timelineMarkerList button[aria-pressed=true] {
-  border-color: var(--teal);
-  background: #1a2e34;
-}
+#timelineMarkerList button:is(:hover, [aria-pressed=true]) { background: var(--hover); }
+#timelineMarkerList button[aria-pressed=true] { border-color: var(--accent); }
 #timelineMarkerList button span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.timeline-marker-timecode { font: 12px Consolas, monospace; color: var(--cyan); white-space: nowrap; }
-#timelineMarkerForm {
-  display: grid;
-  gap: 6px;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-}
-#timelineMarkerForm label { color: var(--muted); }
-#timelineMarkerForm input {
-  min-width: 0;
-  width: 100%;
-  padding: 7px 8px;
-  border: 1px solid #405068;
-  border-radius: 5px;
-  background: #0a121f;
-  color: var(--text);
-}
+.timeline-marker-timecode { color: var(--secondary); font: 12px var(--number-font); white-space: nowrap; }
+#timelineMarkerForm { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
+#timelineMarkerForm label { color: var(--secondary); }
+#timelineMarkerForm input { min-width: 0; width: 100%; padding: 4px 6px; }
 .timeline-marker-time, .timeline-marker-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.timeline-marker-time input { flex: 1 1 9ch; font-family: Consolas, monospace; }
+.timeline-marker-time input { flex: 1 1 9ch; font-family: var(--number-font); }
 .timeline-marker-actions, #timelineMarkerMessage { grid-column: 1 / -1; }
 .timeline-marker-actions { margin-top: 6px; }
-#timelineMarkerMessage { min-height: 1.45em; color: var(--muted); }
+#timelineMarkerMessage { min-height: 1.45em; color: var(--secondary); }
+
+@media (forced-colors: active) {
+  .timeline-marker::before { forced-color-adjust: none; background: ButtonText; }
+  .timeline-marker:hover::before { background: Highlight; }
+  #timelineMarkerList button[aria-pressed=true] { border-color: Highlight; }
+}

@@ -1,21 +1,61 @@
-.project-switch {position:relative;min-width:0}
-#projectMenu {max-width:min(21vw,220px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#projectSwitcher {position:absolute;inset:calc(100% + 8px) 0 auto auto;z-index:60;width:min(390px,80vw);max-height:min(610px,78vh);overflow:auto;padding:8px;background:#151f2b;border:1px solid #40505f;border-radius:10px;box-shadow:0 12px 40px #0008;text-align:left;color:#e9eff8}
-#projectSwitcher[hidden], #projectSearch[hidden] {display:none}
-#projectSwitcher button {background:transparent;border:0;color:inherit;text-align:left;padding:7px 9px;border-radius:5px}
-#projectSwitcher button:hover,#projectSwitcher button:focus-visible {background:#253546}
-.project-commands {display:flex;flex-direction:column;border-bottom:1px solid #344251;padding-bottom:6px}
-#projectSwitcher h3 {margin:10px 8px 4px;font:600 11px 'Segoe UI',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#a1b4c8}
-.project-current {border-inline-start:3px solid #62c7b1;margin:6px 4px;padding:3px 8px}
-.project-current strong,.project-current small,.project-location strong,.project-location small {display:block}
-.project-current small {overflow-wrap:anywhere;color:#aab9cc}
-#projectSearch {width:calc(100% - 8px);margin:4px;background:#101923;color:inherit;padding:7px;border:1px solid #435367;border-radius:4px}
-.project-row {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
-.project-location {min-width:0}
-.project-location small,.project-location strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.project-location small,#recentProjectList p {color:#aab9cc;font-size:11px}
-.missing-project {color:#edb981;font-size:11px}
-#recentProjectList p {padding:8px}
-.project-footer {border-top:1px solid #344251;margin-top:6px;display:flex;justify-content:space-between}
-#switchUnsaved form {display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-
+.project-switch { position: relative; min-width: 0; }
+#projectMenu {
+  display: block;
+  max-width: min(23vw, 260px);
+  min-height: 30px;
+  overflow: hidden;
+  padding-inline: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#projectMenu[aria-expanded=true] { border-color: var(--accent); background: var(--hover); }
+#projectSwitcher {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto auto;
+  z-index: 60;
+  width: min(380px, 85vw);
+  max-height: min(620px, calc(100vh - 60px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--control-edge);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: 0 8px 24px #0009;
+  text-align: left;
+}
+#projectSwitcher button {
+  min-height: 29px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+#projectSwitcher button:not(:disabled):hover { background: var(--hover); }
+#projectSwitcher button:focus-visible { outline-offset: -2px; }
+#projectSwitcher button:disabled { color: var(--disabled); }
+.project-commands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+#projectSwitcher h3 { margin: 8px 6px 4px; color: var(--secondary); font-size: 12px; font-weight: 600; }
+.project-current {
+  margin: 0 6px;
+  padding: 5px 7px;
+  border-left: 2px solid var(--accent);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.project-current strong, .project-current small, .project-location strong, .project-location small { display: block; }
+.project-current small { color: var(--secondary); overflow-wrap: anywhere; }
+#projectSearch { width: calc(100% - 12px); min-height: 28px; margin: 2px 6px; padding: 4px 6px; }
+.project-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+.project-row + .project-row { border-top: 1px solid var(--line); }
+.project-location { min-width: 0; }
+.project-location small, .project-location strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-location small, #recentProjectList p { color: var(--secondary); font-size: 11px; }
+.missing-project { color: var(--danger); font-size: 11px; }
+#recentProjectList p { padding: 6px; }
+.project-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px; margin-top: 5px; border-top: 1px solid var(--line); }
+#switchUnsaved form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }

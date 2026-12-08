@@ -1,5 +1,7 @@
 let animationProperty = 'x';
 let copiedCurve = null;
+let animationVisibilityObserver;
+const paintedAnimationPanels = new WeakSet();
 const parameterLimits = {x:[-2,2], y:[-2,2], volume:[0,3],scale:[.1,3],opacity:[0,1],rotation:[-360,360],maskRadius:[.01,1],brightness:[-1,1],contrast:[0,2],saturation:[0,3]};
 const motionPresets = {
   'fade-in':'Fade in','fade-out':'Fade out','fade-both':'Fade in and out',
@@ -41,6 +43,22 @@ function animated(c, prop) {
   const def={x:0,y:0,scale:1,opacity:1,rotation:0,maskRadius:.5,brightness:0,contrast:1,saturation:1,volume:1};
   return curveValue(c.keys?.[prop], c[prop]??def[prop], sourceClock(c));
 }
+// The dropdown and a newly mounted Inspector must start from the same saved
+// values, including an off-grid key's exact source time and default handles.
+function animationKeyFields(c, key) {
+  return {
+    curveTime: key?.time ?? Math.max(c.start,Math.min(c.end,sourceClock(c))).toFixed(8),
+    curveValue: key?.value ?? round(animated(c,animationProperty)),
+    curveMode: key?.mode || 'linear',
+    curveHandles: (key?.handles || [.25,.1,.25,1]).join(', '),
+  };
+}
+function loadAnimationKeyFields(c, key) {
+  const fields=animationKeyFields(c,key);
+  for(const [id,value] of Object.entries(fields))$(id).value=value;
+  $('curveHandlesRow').hidden=fields.curveMode!=='bezier';
+  $('keySet').textContent=key?'Update key':'Add key';
+}
 function animationControls(c) {
   const managed=!!state.output.color;
   const properties=c.kind==='audio'?['volume']:c.kind==='title'&&!managed?['x','y','opacity']:
@@ -49,34 +67,63 @@ function animationControls(c) {
   if (!properties.includes(animationProperty)) animationProperty=properties[0];
   const keys = c.keys?.[animationProperty] || [];
   const key = keys.find(k=>Math.abs(k.time-sourceClock(c))<.00001);
+  const sourceTime=Math.max(c.start,Math.min(c.end,sourceClock(c)));
+  const fields=animationKeyFields(c,key);
   const labels={x:'Horizontal position',y:'Vertical position',volume:'Audio gain',scale:'Scale',rotation:'Rotation (degrees)',opacity:'Opacity',maskRadius:'Mask radius',brightness:'Brightness',contrast:'Contrast',saturation:'Saturation'};
   const [lo,hi]=parameterLimits[animationProperty];
   return `<details id="animationPanel" ${sessionStorage.curvesOpen==='yes'?'open':''}><summary>Keyframe animation</summary>
-    <div class="property"><label>Parameter</label><select id="curveProperty">${properties.map(p=>`<option value="${p}" ${p===animationProperty?'selected':''}>${labels[p]}</option>`).join('')}</select></div>
+    <div class="property"><label for="curveProperty">Parameter</label><select id="curveProperty">${properties.map(p=>`<option value="${p}" ${p===animationProperty?'selected':''}>${labels[p]}</option>`).join('')}</select></div>
     <p class="dialog-note">${keys.length<2?'Add two keys with different values to create motion.':keys.length+' keyframes · source time in seconds'}</p>
     <div class="property"><label for="curveKeyList">Keyframe</label><select id="curveKeyList"><option value="">New key</option>${keys.map((item,index)=>`<option value="${index}" ${item===key?'selected':''}>${item.time.toFixed(4)} s · ${round(item.value)}</option>`).join('')}</select></div>
-    <canvas id="curvePlot" width="384" height="96" title="Click to seek along the clip"></canvas>
-    <div class="property"><label for="curveTime">Source time (s)</label><input id="curveTime" type="number" min="${c.start}" max="${c.end}" step="any" value="${Math.max(c.start,Math.min(c.end,sourceClock(c))).toFixed(8)}"></div>
-    <div class="prop-row"><div class="property"><label>Value</label><input id="curveValue" type="number" min="${lo}" max="${hi}" step=".01" value="${key?.value??round(animated(c,animationProperty))}"></div>
-    <div class="property"><label>Interpolation</label><select id="curveMode">${['linear','hold','ease-in','ease-out','ease-in-out','bezier'].map(v=>`<option ${v===key?.mode?'selected':''}>${v}</option>`).join('')}</select></div></div>
-    <div class="property" id="curveHandlesRow" ${key?.mode==='bezier'?'':'hidden'}><label>Bézier handles (x1, y1, x2, y2)</label><input id="curveHandles" value="${(key?.handles||[.25,.1,.25,1]).join(', ')}"></div>
+    <canvas id="curvePlot" width="384" height="96" tabindex="0" role="slider" aria-label="Seek along the animation curve"
+      aria-valuemin="${c.start}" aria-valuemax="${c.end}" aria-valuenow="${sourceTime}" aria-valuetext="${sourceTime.toFixed(3)} seconds"
+      title="Click or use arrow keys to seek along the clip"></canvas>
+    <div class="property"><label for="curveTime">Source time (s)</label><input id="curveTime" type="number" min="${c.start}" max="${c.end}" step="any" value="${fields.curveTime}"></div>
+    <div class="prop-row"><div class="property"><label for="curveValue">Value</label><input id="curveValue" type="number" min="${lo}" max="${hi}" step=".01" value="${fields.curveValue}"></div>
+    <div class="property"><label for="curveMode">Interpolation</label><select id="curveMode">${['linear','hold','ease-in','ease-out','ease-in-out','bezier'].map(v=>`<option ${v===fields.curveMode?'selected':''}>${v}</option>`).join('')}</select></div></div>
+    <div class="property" id="curveHandlesRow" ${fields.curveMode==='bezier'?'':'hidden'}><label for="curveHandles">Bézier handles (x1, y1, x2, y2)</label><input id="curveHandles" value="${fields.curveHandles}"></div>
     <div class="property-actions"><button class="text-button" id="keySet">${key?'Update key':'Add key'}</button><button class="text-button" id="keyRemove">Remove key</button>
     <button class="text-button" id="curveCopy">Copy curve</button><button class="text-button" id="curvePaste">Paste</button></div></details>`;
+}
+function paintAnimationPlot(panel) {
+  if(!panel?.isConnected||paintedAnimationPanels.has(panel)||
+     panel.closest('details:not([open]), .inspector-closed, [hidden]'))return;
+  const {clip:c}=sel();
+  const prop=animationProperty,keys=c.keys?.[prop]||[];
+  const plot=panel.querySelector('#curvePlot'),ctx=plot.getContext('2d');
+  if(!ctx)return;
+  const w=plot.width,h=plot.height,span=c.end-c.start;
+  const [lo,hi]=parameterLimits[prop];
+  const y=v=>h-5-(v-lo)/(hi-lo)*(h-10);
+  const fallback=animated(c,prop);
+  ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,w,h);
+  ctx.lineWidth=2;ctx.strokeStyle='#d4bc98';ctx.beginPath();
+  ctx.moveTo(0,y(curveValue(keys,fallback,c.start)));
+  for(let i=1;i<w;i++)ctx.lineTo(i,y(curveValue(keys,fallback,c.start+span*i/(w-1))));
+  ctx.stroke();ctx.fillStyle='#eeeeee';
+  for(const k of keys)ctx.fillRect((k.time-c.start)/span*(w-1)-3,y(k.value)-3,6,6);
+  paintedAnimationPanels.add(panel);
 }
 function bindAnimation() {
   const panel=$('animationPanel');
   if(!panel)return;
-  panel.ontoggle=()=>{sessionStorage.curvesOpen=panel.open?'yes':'no';};
+  const paint=()=>paintAnimationPlot(panel);
+  panel.ontoggle=()=>{
+    if(!panel.isConnected)return;
+    sessionStorage.curvesOpen=panel.open?'yes':'no';
+    paint();
+  };
+  panel.parentElement.closest('details')?.addEventListener('toggle',paint);
+  if(!animationVisibilityObserver){
+    // The workspace can reveal the existing Inspector without rebuilding its controls.
+    animationVisibilityObserver=new MutationObserver(()=>paintAnimationPlot($('animationPanel')));
+    animationVisibilityObserver.observe(panel.closest('.workspace'),{attributes:true,attributeFilter:['class']});
+  }
+  paint();
   const {clip:c,track}=sel();
-  const prop=animationProperty, keys=c.keys?.[prop]||[];
-  const plot=$('curvePlot'),ctx=plot.getContext('2d'),w=plot.width,h=plot.height;
+  const prop=animationProperty,keys=c.keys?.[prop]||[];
+  const plot=$('curvePlot');
   const [lo,hi]=parameterLimits[prop];
-  const y=v=>h-5-(v-lo)/(hi-lo)*(h-10);
-  ctx.fillStyle='#0b131b';ctx.fillRect(0,0,w,h);
-  ctx.lineWidth=2;ctx.strokeStyle='#82cdbd';ctx.beginPath();
-  for(let i=0;i<w;i++){const v=curveValue(keys,animated(c,prop),c.start+(c.end-c.start)*i/(w-1));if(i===0)ctx.moveTo(i,y(v));else ctx.lineTo(i,y(v));}
-  ctx.stroke();ctx.fillStyle='#f4bb80';
-  for(const k of keys){ctx.fillRect((k.time-c.start)/(c.end-c.start)*(w-1)-3,y(k.value)-3,6,6);}
   plot.onclick=e=>{
     const rect=plot.getBoundingClientRect();
     let at=c.start+(e.clientX-rect.left)/rect.width*(c.end-c.start);
@@ -84,17 +131,21 @@ function bindAnimation() {
     if(Math.abs(nearest-at)/(c.end-c.start)*rect.width<7)at=nearest;
     seek(c.position+(at-c.start)/c.speed);renderInspector();
   };
-  $('curveProperty').onchange=e=>{animationProperty=e.target.value;renderInspector();};
+  plot.onkeydown=event=>{
+    const direction={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[event.key];
+    if(!direction&&event.key!=='Home'&&event.key!=='End')return;
+    event.preventDefault();
+    const at=Math.max(c.position,Math.min(endOf(c),playhead));
+    const next=direction?Math.max(c.position,Math.min(endOf(c),at+direction/sequenceRate())):
+      event.key==='Home'?c.position:endOf(c);
+    seek(next);renderInspector();$('curvePlot')?.focus({preventScroll:true});
+  };
+  $('curveProperty').onchange=e=>{animationProperty=e.target.value;renderInspector();$('curveProperty')?.focus({preventScroll:true});};
   $('curveKeyList').onchange=e=>{
     const chosen=e.target.value===''?null:keys[Number(e.target.value)];
-    if(!chosen){$('keySet').textContent='Add key';return;}
-    seek(c.position+(chosen.time-c.start)/c.speed);
-    $('curveTime').value=chosen.time;
-    $('curveValue').value=chosen.value;
-    $('curveMode').value=chosen.mode;
-    $('curveHandles').value=(chosen.handles||smoothHandles).join(', ');
-    $('curveHandlesRow').hidden=chosen.mode!=='bezier';
-    $('keySet').textContent='Update key';
+    if(chosen)seek(c.position+(chosen.time-c.start)/c.speed);
+    loadAnimationKeyFields(c,chosen);
+    beginInspectorKeyDraft();
   };
   $('curveMode').onchange=e=>{$('curveHandlesRow').hidden=e.target.value!=='bezier';};
   const replace=next=>{
@@ -191,8 +242,9 @@ function applyDefaultMotion(clip){
 function motionPresetDialog(){
   const dialog=document.createElement('dialog');
   dialog.className='motion-dialog';
+  dialog.setAttribute('aria-labelledby','motionPresetHeading');
   dialog.innerHTML=`<form>
-    <h2>Motion presets</h2>
+    <h2 id="motionPresetHeading">Motion presets</h2>
     <div class="property"><label for="motionScope">Apply to</label><select id="motionScope">
       <option value="selection">Selected clips</option><option value="track">Selected track</option>
       <option value="project">Whole project</option><option value="default">Newly placed clips</option>

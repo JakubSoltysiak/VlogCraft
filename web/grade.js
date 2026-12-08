@@ -1,5 +1,5 @@
 const gradeAxis = [0, .25, .5, .75, 1];
-const gradeChannels = {master: '#e8edef', red: '#ed8e8f', green: '#91d0ac', blue: '#91b9ed'};
+const gradeChannels = {master: '#eeeeee', red: '#ed8e8f', green: '#91d0ac', blue: '#91b9ed'};
 const gradeBands = ['shadows', 'midtones', 'highlights'];
 const gradePresets = ['neutral', 'warm', 'cool', 'vivid', 'cinematic', 'mono'];
 const managedGradeInputs = [18, 100, 400];
@@ -427,12 +427,12 @@ function drawManagedGrade(canvas, outputs, enabled) {
   const y = value => top+(1-value/managedGradePeak)*plotHeight;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.font = '12px Segoe UI, sans-serif';
-  ctx.fillStyle = '#becfdc';
+  ctx.fillStyle = '#b7b7b7';
   ctx.textAlign = 'left';
   ctx.fillText('Output (cd/m²)', left, 16);
   ctx.textAlign = 'center';
   ctx.fillText('Input (cd/m²)', left+plotWidth/2, canvas.height-5);
-  ctx.strokeStyle = '#384857';
+  ctx.strokeStyle = '#393939';
   ctx.lineWidth = 1;
   for (const tick of [0, 250, 500, 750, 1000]) {
     ctx.beginPath();
@@ -444,14 +444,14 @@ function drawManagedGrade(canvas, outputs, enabled) {
     ctx.textAlign = 'right';
     ctx.fillText(tick, x(0)-5, y(tick)+4);
   }
-  ctx.strokeStyle = '#8497a7';
+  ctx.strokeStyle = '#777777';
   ctx.setLineDash([4, 4]);
   ctx.beginPath(); ctx.moveTo(x(0), y(0)); ctx.lineTo(x(1000), y(1000)); ctx.stroke();
   ctx.setLineDash([]);
   if (managedGradeValidation(outputs)) return;
   const inputs = [0, ...managedGradeInputs, managedGradePeak];
   const knots = [0, ...outputs, managedGradePeak];
-  ctx.strokeStyle = ctx.fillStyle = enabled ? '#86dcda' : '#adb6c2';
+  ctx.strokeStyle = ctx.fillStyle = enabled ? '#d4bc98' : '#b7b7b7';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(x(0), y(0));
@@ -468,7 +468,7 @@ function setupManagedGradeEditor(dlg, target, blocked, current, ids) {
       <section class="grade-section managed-curve">
         <div class="property"><label class="managed-curve-enable"><input type="checkbox" id="managedCurveEnabled" autofocus> Enable managed curve</label></div>
         <canvas id="managedCurveGraph" width="420" height="230" role="img" aria-label="Managed luminance curve. Input and output axes in candelas per square metre."></canvas>
-        <div class="property managed-curve-numbers" aria-label="Output luminance controls">
+        <div class="property managed-curve-numbers" role="group" aria-label="Output luminance controls">
           ${managedGradeInputs.map(input => `<label for="managedCurve${input}">${input} cd/m² input
             <input id="managedCurve${input}" aria-label="Output at ${input} cd/m² input" aria-describedby="managedCurveHelp gradeCommitStatus"
               type="number" step="any" min="${input/4}" max="${Math.min(input*4, managedGradePeak)}" required></label>`).join('')}
@@ -589,10 +589,10 @@ function setupGradeEditor(dlg, target, saved, current, ids) {
   }
   function drawCurve(updateField = true) {
     const values = settings.draft.look[channel.value] || gradeAxis;
-    ctx.fillStyle = '#101820';
+    ctx.fillStyle = '#0a0a0a';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = '#344452';
+    ctx.strokeStyle = '#393939';
     ctx.beginPath();
     for (let i = 0; i < 5; i++) {
       ctx.moveTo(6+i*62, 5); ctx.lineTo(6+i*62, 155);
@@ -853,14 +853,14 @@ function drawScopes(image){
   scratch.width=192;scratch.height=108;const sampler=scratch.getContext('2d',{willReadFrequently:true});
   sampler.drawImage(image,0,0,192,108);const data=sampler.getImageData(0,0,192,108).data;
   const w=canvas.width,h=canvas.height,mode=$('scopeChoice').value;
-  ctx.fillStyle='#101820';ctx.fillRect(0,0,w,h);const hist=new Uint32Array(256);
+  ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,w,h);const hist=new Uint32Array(256);
   ctx.fillStyle='#88cfad55';
   for(let p=0;p<data.length;p+=4){const r=data[p],g=data[p+1],b=data[p+2],y=.2126*r+.7152*g+.0722*b;hist[Math.round(y)]++;
     if(mode==='waveform')ctx.fillRect((p/4%192)/192*w,h-1-y/255*(h-1),1,1);
     else if(mode==='vectorscope')ctx.fillRect(w/2+(b-y)*.5389/255*h,h/2-(r-y)*.635/255*h,1,1);
   }
   if(mode==='histogram'){const max=Math.max(...hist);ctx.fillStyle='#8ad5b6';hist.forEach((v,i)=>ctx.fillRect(i*w/256,h-h*v/max,w/256,h*v/max));}
-  ctx.strokeStyle='#8196a755';ctx.beginPath();
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.beginPath();
   if(mode==='vectorscope'){ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.moveTo(w/2-h/2,h/2);ctx.lineTo(w/2+h/2,h/2);}
   else{for(const k of [.25,.5,.75]){ctx.moveTo(0,h*k);ctx.lineTo(w,h*k);}}ctx.stroke();
 }

@@ -1,0 +1,884 @@
+{
+  "host": {
+    "os": "Windows 11 Pro 26H2 build 26300.10075",
+    "cpu": "AMD Ryzen AI 9 HX 370",
+    "gpu": "Radeon 890M",
+    "driver": "32.0.32029.2010",
+    "physical_display": [
+      2880,
+      1800
+    ],
+    "dpi": 168
+  },
+  "identity": {
+    "source": "3eceecf61fec8523e52413660204445f1e1b6460",
+    "msi": "1e245bdeca07054080df646e70efe3319917e059d01c693052b74388aa834f7e",
+    "exe": "09ed3d0f00fe31c2f0a25bbc3ae3fc1de0d81fdb3a55d92029cb90d4ea6d3d24",
+    "ffmpeg": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0"
+  },
+  "steps": {
+    "after-control": {
+      "seconds": 77.656,
+      "returncode": 0
+    },
+    "artwork": {
+      "seconds": 0.297,
+      "returncode": 0
+    },
+    "audio": {
+      "seconds": 37.266,
+      "returncode": 0
+    },
+    "backend": {
+      "seconds": 260.875,
+      "returncode": 0
+    },
+    "base-one-install": {
+      "seconds": 11.687,
+      "returncode": 0
+    },
+    "base-one-remove": {
+      "seconds": 6.312,
+      "returncode": 0
+    },
+    "base-restore": {
+      "seconds": 18.703,
+      "returncode": 0
+    },
+    "base-two-install": {
+      "seconds": 12.25,
+      "returncode": 0
+    },
+    "base-two-remove": {
+      "seconds": 6.765,
+      "returncode": 0
+    },
+    "before-control": {
+      "seconds": 76.687,
+      "returncode": 0
+    },
+    "build": {
+      "seconds": 133.5,
+      "returncode": 0
+    },
+    "bundle": {
+      "seconds": 4.234,
+      "returncode": 0
+    },
+    "candidate-one-install": {
+      "seconds": 12.031,
+      "returncode": 0
+    },
+    "candidate-one-remove": {
+      "seconds": 6.125,
+      "returncode": 0
+    },
+    "candidate-two-install": {
+      "seconds": 11.203,
+      "returncode": 0
+    },
+    "candidate-two-remove": {
+      "seconds": 9.969,
+      "returncode": 0
+    },
+    "captions": {
+      "seconds": 36.875,
+      "returncode": 0
+    },
+    "checkpoint": {
+      "seconds": 47.422,
+      "returncode": 0
+    },
+    "commands": {
+      "seconds": 17.063,
+      "returncode": 0
+    },
+    "drop": {
+      "seconds": 29.61,
+      "returncode": 1
+    },
+    "drop_retry": {
+      "seconds": 25.781,
+      "returncode": 0
+    },
+    "editing": {
+      "seconds": 25.359,
+      "returncode": 0
+    },
+    "export": {
+      "seconds": 56.86,
+      "returncode": 0
+    },
+    "finishing": {
+      "seconds": 27.36,
+      "returncode": 0
+    },
+    "geometry": {
+      "seconds": 10.172,
+      "returncode": 0
+    },
+    "installed-controls": {
+      "seconds": 30.437,
+      "returncode": 0
+    },
+    "installed-scene": {
+      "seconds": 24.281,
+      "returncode": 0
+    },
+    "interim-remove": {
+      "seconds": 6.64,
+      "returncode": 0
+    },
+    "js": {
+      "seconds": 0.516,
+      "returncode": 0
+    },
+    "layouts": {
+      "seconds": 27.219,
+      "returncode": 0
+    },
+    "legacy": {
+      "seconds": 82.344,
+      "returncode": 0
+    },
+    "library": {
+      "seconds": 20.921,
+      "returncode": 0
+    },
+    "managed": {
+      "seconds": 51.25,
+      "returncode": 0
+    },
+    "offline": {
+      "seconds": 321.953,
+      "returncode": 0
+    },
+    "pair1-after": {
+      "seconds": 81.422,
+      "returncode": 0
+    },
+    "pair1-before": {
+      "seconds": 80.734,
+      "returncode": 0
+    },
+    "pair2-after": {
+      "seconds": 78.266,
+      "returncode": 0
+    },
+    "pair2-before": {
+      "seconds": 80.984,
+      "returncode": 0
+    },
+    "pair3-after": {
+      "seconds": 80.765,
+      "returncode": 0
+    },
+    "pair3-before": {
+      "seconds": 76.484,
+      "returncode": 0
+    },
+    "protection": {
+      "seconds": 3.25,
+      "returncode": 0
+    },
+    "recovery": {
+      "seconds": 27.953,
+      "returncode": 0
+    },
+    "switcher": {
+      "seconds": 43.062,
+      "returncode": 0
+    },
+    "timeline": {
+      "seconds": 16.297,
+      "returncode": 0
+    },
+    "wizard": {
+      "seconds": 1.204,
+      "returncode": 0
+    },
+    "workspace": {
+      "seconds": 31.438,
+      "returncode": 0
+    }
+  },
+  "layouts": {
+    "dpi": 168,
+    "initial": {
+      "width": 1467,
+      "height": 864,
+      "dpr": 1.75
+    },
+    "layouts": {
+      "maximized": {
+        "width": 1646,
+        "height": 958,
+        "dpr": 1.75
+      },
+      "restored": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "minimum-request": {
+        "width": 947,
+        "height": 604,
+        "dpr": 1.75
+      },
+      "css-1366": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1.0000000447034836
+      },
+      "css-1920": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 1.0000000447034836
+      },
+      "css-2560": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1.0000000447034836
+      }
+    },
+    "minimum_track_access": {
+      "scrollRange": 73,
+      "lastTrackBottom": 558.7500152587891,
+      "visibleBottom": 558.8928833007812
+    },
+    "errors": []
+  },
+  "geometry": {
+    "contrast": [
+      {
+        "selector": "#menuEdit",
+        "property": "color",
+        "fg": [
+          183,
+          183,
+          183
+        ],
+        "bg": [
+          10,
+          10,
+          10
+        ],
+        "ratio": 9.87
+      },
+      {
+        "selector": "#exportBtn",
+        "property": "color",
+        "fg": [
+          238,
+          238,
+          238
+        ],
+        "bg": [
+          29,
+          29,
+          29
+        ],
+        "ratio": 14.53
+      },
+      {
+        "selector": "#linkBtn",
+        "property": "color",
+        "fg": [
+          0,
+          0,
+          0
+        ],
+        "bg": [
+          238,
+          238,
+          238
+        ],
+        "ratio": 18.1
+      },
+      {
+        "selector": ".panel-heading h2",
+        "property": "color",
+        "fg": [
+          238,
+          238,
+          238
+        ],
+        "bg": [
+          10,
+          10,
+          10
+        ],
+        "ratio": 17.06
+      },
+      {
+        "selector": ".workspace-nav button[aria-current=true]",
+        "property": "color",
+        "fg": [
+          238,
+          238,
+          238
+        ],
+        "bg": [
+          10,
+          10,
+          10
+        ],
+        "ratio": 17.06
+      },
+      {
+        "selector": "#menuEdit",
+        "property": "outlineColor",
+        "fg": [
+          242,
+          217,
+          173
+        ],
+        "bg": [
+          10,
+          10,
+          10
+        ],
+        "ratio": 14.43
+      },
+      {
+        "selector": "#commandMenu [role=menuitem]:focus",
+        "property": "color",
+        "fg": [
+          153,
+          153,
+          153
+        ],
+        "bg": [
+          20,
+          20,
+          20
+        ],
+        "ratio": 6.47
+      },
+      {
+        "selector": "#searchAssets",
+        "property": "color",
+        "fg": [
+          238,
+          238,
+          238
+        ],
+        "bg": [
+          16,
+          16,
+          16
+        ],
+        "ratio": 16.4
+      },
+      {
+        "selector": "#searchAssets",
+        "property": "borderTopColor",
+        "fg": [
+          119,
+          119,
+          119
+        ],
+        "bg": [
+          16,
+          16,
+          16
+        ],
+        "ratio": 4.25
+      }
+    ],
+    "geometry": {
+      "initial": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          743,
+          216,
+          1030,
+          579
+        ],
+        "actual_client_pixels": [
+          743,
+          216,
+          1030,
+          579
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "resize": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          589,
+          216,
+          563,
+          317
+        ],
+        "actual_client_pixels": [
+          589,
+          216,
+          563,
+          317
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "color": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          471,
+          280,
+          451,
+          253
+        ],
+        "actual_client_pixels": [
+          471,
+          280,
+          451,
+          253
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "maximized": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          588,
+          280,
+          1089,
+          612
+        ],
+        "actual_client_pixels": [
+          588,
+          280,
+          1089,
+          612
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "restored": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          471,
+          280,
+          451,
+          253
+        ],
+        "actual_client_pixels": [
+          471,
+          280,
+          451,
+          253
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "after-dialog": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          471,
+          280,
+          451,
+          253
+        ],
+        "actual_client_pixels": [
+          471,
+          280,
+          451,
+          253
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "edit": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          589,
+          216,
+          563,
+          317
+        ],
+        "actual_client_pixels": [
+          589,
+          216,
+          563,
+          317
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      }
+    },
+    "oklch": true,
+    "forced_colors": true
+  },
+  "finishing": {
+    "thumbnail_raster_pixels": 9648,
+    "thumbnail_size": [
+      611,
+      81
+    ],
+    "cancel_trim_preserves_tracks": true,
+    "proposal_cancel_apply_undo": true,
+    "contrast": [
+      [
+        ".track-clip.selected .clip-content strong",
+        "color",
+        11.02
+      ],
+      [
+        ".timecode",
+        "color",
+        17.06
+      ],
+      [
+        "#timelineMarkerList button",
+        "color",
+        14.04
+      ],
+      [
+        "#decisionTitle",
+        "color",
+        15.88
+      ],
+      [
+        "#decisionMessage",
+        "color",
+        9.19
+      ],
+      [
+        ".decision-form .primary",
+        "color",
+        18.1
+      ]
+    ]
+  },
+  "recovery": [
+    {
+      "injected": "renderer",
+      "recovered": true,
+      "seconds": 3.0811256000306457,
+      "draft": true,
+      "undo_redo": true,
+      "paused": true,
+      "epoch": 1
+    },
+    {
+      "injected": "renderer",
+      "recovered": true,
+      "seconds": 2.2309670000104234,
+      "draft": true,
+      "undo_redo": true,
+      "paused": true,
+      "epoch": 2
+    },
+    {
+      "injected": "browser",
+      "recovered": true,
+      "seconds": 3.1912807000335306,
+      "draft": true,
+      "undo_redo": true,
+      "paused": true,
+      "epoch": 3
+    },
+    {
+      "observer_detach_no_recovery": true,
+      "navigation_blocked": true,
+      "stale_save_rejected": true,
+      "budget_and_manual_retry": true
+    }
+  ],
+  "timeline": {
+    "linked_asset_count": 32,
+    "mouse_trim_frames": 600,
+    "live_guide": true,
+    "undo_redo": true,
+    "playhead_zoom_delta_pixels": 0.1428375244140625,
+    "portrait_and_custom_reopen": true,
+    "transforms_preserved": true
+  },
+  "legacy": {
+    "display": {
+      "dpr": 1.75,
+      "width": 1467,
+      "height": 864
+    },
+    "saved_pixel": [
+      126,
+      125,
+      0
+    ],
+    "draft_pixel": [
+      77,
+      118,
+      59
+    ],
+    "graded_composited_psnr_patch_error": [
+      54.702,
+      0
+    ],
+    "composited_psnr_patch_error": [
+      49.22,
+      1
+    ],
+    "frozen_psnr_patch_error": [
+      49.744,
+      1
+    ],
+    "new_psnr_patch_error": [
+      47.708,
+      1
+    ],
+    "pictures": 285,
+    "samples_per_channel": 456456,
+    "pcm_sha256": "8ff6ac4428db0254b8f466de161e3bcc7d83d5fdbfc8bb3f0131161afd613da5",
+    "aac_pcm_sha256": "33886d7a8f7a8e140e9b4e774fe79d24c72fe005122df6b67c37028c3b19f7de",
+    "unchanged_sources": 4
+  },
+  "managed": {
+    "fixture": "Generated Rec.709 neutral patches and caption at 30000/1001 with audible camera audio",
+    "physical": {
+      "dpr": 1.75,
+      "width": 1467,
+      "height": 864,
+      "window_dpi": 168,
+      "display_scale_percent": 175.0
+    },
+    "emulated_client_sizes": [
+      [
+        1050,
+        650
+      ],
+      [
+        1440,
+        820
+      ]
+    ],
+    "native_ui_refusal": "observed",
+    "composited_psnr_patch_error": [
+      56.36,
+      0
+    ],
+    "saved_patch": [
+      93,
+      93,
+      93
+    ],
+    "draft_patch": [
+      117,
+      117,
+      117
+    ],
+    "unchanged_generated_media_sha256": "87b1ee66d4b5b985d5b0606881edb2c675f014e10cc1bfff2668f5ed47face46",
+    "project_switch": "recent project opened and grade clipboard cleared",
+    "preview_recovery": "delayed real response discarded; retry after injected HTTP error matched saved settings"
+  },
+  "checkpoint": {
+    "function": "installed UI cancel, fresh-process resume and verified export",
+    "range": [
+      0,
+      12
+    ],
+    "samples_per_channel": 9600,
+    "sha256": "30df7bc37d4ce257e0616126f81895bf8e66d695aff40c08bee9b8a70d09373b",
+    "minimum_psnr_db": 66.56646651872612,
+    "reused": 0,
+    "repaired": 0,
+    "original_unchanged": true,
+    "x265_pool": 2
+  },
+  "export": {
+    "output": "3840x2160/60",
+    "actual_encoder": "hevc_amf",
+    "frames": 324,
+    "audio_duration": 5.4,
+    "video_duration": 5.4,
+    "pixel_format": "yuv420p",
+    "codec": "hevc",
+    "seconds": 39,
+    "source_hashes_match": true,
+    "cancel_no_job": true
+  },
+  "drop": {
+    "file_bytes": 4832149891,
+    "last_video_packet_offset": 4832139194,
+    "pictures": 120,
+    "late_picture_matches": true,
+    "no_copy": true,
+    "source_sha256": "3fb20d950089e3ee394bf5bcc994d8371029249b576d9973e621d2abff310f8d",
+    "close": {
+      "confirmed_stop_active_jobs": true,
+      "unexpected_save_question": false,
+      "active_at_last_seek": [
+        "proxy"
+      ]
+    }
+  },
+  "audio": {
+    "sources": 3,
+    "rendered": {
+      "frame": 253,
+      "contextHz": 48000,
+      "outputLatency": 0.04,
+      "engine": "rendered",
+      "busSamplePeak": 0.09353923797607422,
+      "livePlayers": 0,
+      "mastered": true,
+      "paused_seek_ready_ms": 477.6,
+      "play_to_crossing_seconds": 1.46
+    },
+    "linked_editing": {
+      "copied_moved_and_split_linked_pair": true,
+      "stale_measurement_warning": true,
+      "undo_restored_clips_and_marker": true,
+      "marker_tick": 100100,
+      "marker_shortcut": "Shift+M"
+    }
+  },
+  "editing": {
+    "display": {
+      "dpr": 1.75,
+      "width": 1467,
+      "height": 864
+    },
+    "emulated_viewports": [
+      [
+        1366,
+        768
+      ],
+      [
+        1920,
+        1080
+      ]
+    ],
+    "export": {
+      "pictures": 120,
+      "decoded_mono_samples": 192192,
+      "tone_magnitudes_220_550_hz": [
+        [
+          149.55,
+          152.14
+        ],
+        [
+          149.92,
+          0.0
+        ],
+        [
+          149.95,
+          152.21
+        ],
+        [
+          149.78,
+          0.0
+        ]
+      ]
+    },
+    "preview_source_seconds": {
+      "original": 0.500499,
+      "auto": 0.500499
+    },
+    "marker_ticks": [
+      60060,
+      224224
+    ],
+    "unchanged_sources": 3
+  },
+  "captions": {
+    "physical": {
+      "dpr": 1.75,
+      "width": 1467,
+      "height": 864
+    },
+    "window_transition_and_replay": true,
+    "min_reference_psnr_db": 42.51929957250334,
+    "restored_cached_edit": true,
+    "decoded_aac_identical": true,
+    "pictures": 291,
+    "final_audio_samples": 466066,
+    "os_build": "10.0.26300",
+    "source_hashes": 3
+  },
+  "library": {
+    "assets": 33,
+    "linked_clip_persistence": true,
+    "decoded_PCM_bytes": 38400,
+    "separation_PCM_equal": true,
+    "removed_and_restored_thumbnail": true,
+    "all_sources_unchanged": true
+  },
+  "native_session_cleanup": {
+    "final": {
+      "receipts": 40,
+      "remaining_owned_processes": 0,
+      "unrelated_processes_targeted": 0,
+      "new_visible_terminals": 0,
+      "forced_roles": {
+        "vlogcraftstudio.exe": 1,
+        "msedgewebview2.exe": 7
+      }
+    },
+    "interim_and_pilots": {
+      "receipts": 24,
+      "remaining_owned_processes": 0,
+      "unrelated_processes_targeted": 0,
+      "new_visible_terminals": 0,
+      "forced_roles": {}
+    }
+  },
+  "unittest": {
+    "backend": {
+      "count": 490,
+      "seconds": 259.123,
+      "details": null
+    },
+    "offline": {
+      "count": 490,
+      "seconds": 320.515,
+      "details": null
+    }
+  },
+  "offline_guard_lines": {
+    "blocked external resolution": 55,
+    "guard active": 54
+  }
+}

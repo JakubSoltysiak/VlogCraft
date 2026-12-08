@@ -106,18 +106,25 @@ def test(executable,results,baseline):
             time.sleep(.15)
         assert page.evaluate("request('jobs')")['export']['status']!='idle',page.locator('#toast').text_content()
         samples = []
+        def capture(name):
+            # Paths in the filename and diagnostic/status fields are workstation-local.
+            page.locator('#exportModal .dialog').screenshot(path=str(results/(name+'.png')),
+                mask=[page.locator('#exportPath'),page.locator('#renderProgress > span')], mask_color='#282828')
         start = time.monotonic()
         while time.monotonic()-start<180:
             status=page.evaluate("request('jobs')")['export']
             sample={k:status[k] for k in ('stage','frames','stageFraction','percent','elapsedSeconds') if k in status}
             if not samples or sample!=samples[-1]:
                 samples.append(sample)
+            if sample.get('stage')=='video' and sample.get('frames',0)>0 and not (results/'export-running.png').exists():
+                capture('export-running')
             if status['status'] in ('done','error','cancelled'):
                 break
             time.sleep(.15)
         assert status['status']=='done',status
         assert any(0<row.get('frames',0)<300 and row.get('stage')=='video' for row in samples), samples
         page.locator('#openExportFolder').wait_for(state='visible',timeout=5000)
+        capture('export-complete')
         assert not errors,errors
     video,audio=decode(destination)
     assert (video['width'],video['height'],video['avg_frame_rate'])==(3840,2160,'60/1'),video

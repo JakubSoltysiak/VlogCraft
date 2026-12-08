@@ -1,0 +1,3287 @@
+{
+  "source": {
+    "msi": "72ec043f0702d3f48ce2670d0015da7296c28c4a39916a4d27e87f5e63becb66",
+    "exe": "370dedd71fc0b75cc127722e2dc30f38a8766640e51f45e0ff7c153fdbdd1785",
+    "ffmpeg": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0",
+    "source": "384eeb2c9113f273a5f1b7a2914e957576ab06c4"
+  },
+  "baseline": {
+    "branch_checkpoint": "aa70e2ea14e183b5006cdd950b41e048aab8e358",
+    "application_source": "54a89ff91db0c75f5efce09218dd430fde64b4aa",
+    "msi": "c1eb9d026d9b1ff0658f38e1693aec109ae6b061ed540ed953e68e0846e0d9f6"
+  },
+  "host": {
+    "os": "Windows 11 Pro 26H2 build 26300.10075",
+    "physical_dpi": 168,
+    "physical_display_percent": 175,
+    "cpu": "AMD Ryzen AI 9 HX 370",
+    "gpu": "AMD Radeon 890M",
+    "driver": "32.0.32029.2010"
+  },
+  "scene": {
+    "parent": {
+      "launch_seconds": 4.6469493000768125,
+      "initial": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "layouts": {
+        "maximized": {
+          "width": 1646,
+          "height": 958,
+          "dpr": 1.75
+        },
+        "restored": {
+          "width": 1467,
+          "height": 864,
+          "dpr": 1.75
+        },
+        "minimum-request": {
+          "width": 947,
+          "height": 604,
+          "dpr": 1.75
+        },
+        "css-1366": {
+          "width": 1366,
+          "height": 768,
+          "dpr": 1.0000000447034836
+        },
+        "css-1920": {
+          "width": 1920,
+          "height": 1080,
+          "dpr": 1.0000000447034836
+        },
+        "css-2560": {
+          "width": 2560,
+          "height": 1440,
+          "dpr": 1.0000000447034836
+        }
+      },
+      "operations": [
+        [
+          "Color",
+          38.54
+        ],
+        [
+          "Audio",
+          50.92
+        ],
+        [
+          "Edit",
+          36.31
+        ],
+        [
+          "Color",
+          30.51
+        ],
+        [
+          "Audio",
+          32.44
+        ],
+        [
+          "Edit",
+          26.42
+        ],
+        [
+          "Color",
+          31.74
+        ],
+        [
+          "Audio",
+          34.7
+        ],
+        [
+          "Edit",
+          41.26
+        ]
+      ],
+      "rss_before_mib": 1000.0,
+      "rss_after_mib": 1089.4,
+      "hover_requests": [],
+      "errors": []
+    },
+    "first": {
+      "launch_seconds": 4.01220159989316,
+      "initial": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "layouts": {
+        "maximized": {
+          "width": 1646,
+          "height": 958,
+          "dpr": 1.75
+        },
+        "restored": {
+          "width": 1467,
+          "height": 864,
+          "dpr": 1.75
+        },
+        "minimum-request": {
+          "width": 947,
+          "height": 604,
+          "dpr": 1.75
+        },
+        "css-1366": {
+          "width": 1366,
+          "height": 768,
+          "dpr": 1.0000000447034836
+        },
+        "css-1920": {
+          "width": 1920,
+          "height": 1080,
+          "dpr": 1.0000000447034836
+        },
+        "css-2560": {
+          "width": 2560,
+          "height": 1440,
+          "dpr": 1.0000000447034836
+        }
+      },
+      "operations": [
+        [
+          "Color",
+          89.81
+        ],
+        [
+          "Audio",
+          54.76
+        ],
+        [
+          "Edit",
+          38.24
+        ],
+        [
+          "Color",
+          57.71
+        ],
+        [
+          "Audio",
+          43.88
+        ],
+        [
+          "Edit",
+          31.97
+        ],
+        [
+          "Color",
+          34.52
+        ],
+        [
+          "Audio",
+          42.24
+        ],
+        [
+          "Edit",
+          32.35
+        ]
+      ],
+      "rss_before_mib": 1091.5,
+      "rss_after_mib": 1305.7,
+      "hover_requests": [],
+      "errors": []
+    },
+    "corrected": {
+      "launch_seconds": 2.0906703000655398,
+      "initial": {
+        "width": 1467,
+        "height": 864,
+        "dpr": 1.75
+      },
+      "layouts": {
+        "maximized": {
+          "width": 1646,
+          "height": 958,
+          "dpr": 1.75
+        },
+        "restored": {
+          "width": 1467,
+          "height": 864,
+          "dpr": 1.75
+        },
+        "minimum-request": {
+          "width": 947,
+          "height": 604,
+          "dpr": 1.75
+        },
+        "css-1366": {
+          "width": 1366,
+          "height": 768,
+          "dpr": 1.0000000447034836
+        },
+        "css-1920": {
+          "width": 1920,
+          "height": 1080,
+          "dpr": 1.0000000447034836
+        },
+        "css-2560": {
+          "width": 2560,
+          "height": 1440,
+          "dpr": 1.0000000447034836
+        }
+      },
+      "operations": [
+        [
+          "Color",
+          66.01
+        ],
+        [
+          "Audio",
+          49.58
+        ],
+        [
+          "Edit",
+          33.68
+        ],
+        [
+          "Color",
+          40.47
+        ],
+        [
+          "Audio",
+          24.97
+        ],
+        [
+          "Edit",
+          34.34
+        ],
+        [
+          "Color",
+          33.4
+        ],
+        [
+          "Audio",
+          40.9
+        ],
+        [
+          "Edit",
+          24.5
+        ]
+      ],
+      "rss_before_mib": 1090.4,
+      "rss_after_mib": 1226.8,
+      "hover_requests": [],
+      "errors": []
+    }
+  },
+  "workspace_profiles": {
+    "parent": {
+      "baseline": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137912320,
+            870150144
+          ],
+          "msedgewebview2.exe": [
+            1,
+            121843712,
+            40775680
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2830336
+          ],
+          "gpu-process": [
+            1,
+            570609664,
+            562622464
+          ],
+          "utility": [
+            2,
+            66117632,
+            23584768
+          ],
+          "renderer": [
+            1,
+            108412928,
+            53129216
+          ]
+        },
+        "js_heap_used": 3079184,
+        "js_heap_total": 5050368,
+        "dom": {
+          "documents": 1,
+          "nodes": 6222,
+          "jsEventListeners": 788
+        }
+      },
+      "cycle_1": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            138022912,
+            870227968
+          ],
+          "msedgewebview2.exe": [
+            1,
+            121786368,
+            40656896
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2830336
+          ],
+          "gpu-process": [
+            1,
+            575897600,
+            568221696
+          ],
+          "utility": [
+            2,
+            66117632,
+            23584768
+          ],
+          "renderer": [
+            1,
+            114843648,
+            58933248
+          ]
+        },
+        "js_heap_used": 3357500,
+        "js_heap_total": 5050368,
+        "dom": {
+          "documents": 1,
+          "nodes": 8808,
+          "jsEventListeners": 944
+        }
+      },
+      "cycle_5": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            138244096,
+            870506496
+          ],
+          "msedgewebview2.exe": [
+            1,
+            122429440,
+            41299968
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2830336
+          ],
+          "gpu-process": [
+            1,
+            576061440,
+            568254464
+          ],
+          "utility": [
+            2,
+            66174976,
+            23584768
+          ],
+          "renderer": [
+            1,
+            120094720,
+            63782912
+          ]
+        },
+        "js_heap_used": 2789856,
+        "js_heap_total": 3477504,
+        "dom": {
+          "documents": 1,
+          "nodes": 5012,
+          "jsEventListeners": 324
+        }
+      },
+      "cycle_11": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            138706944,
+            870932480
+          ],
+          "msedgewebview2.exe": [
+            1,
+            122810368,
+            41676800
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2830336
+          ],
+          "gpu-process": [
+            1,
+            573894656,
+            562778112
+          ],
+          "utility": [
+            2,
+            66228224,
+            23584768
+          ],
+          "renderer": [
+            1,
+            120659968,
+            64167936
+          ]
+        },
+        "js_heap_used": 2917208,
+        "js_heap_total": 3739648,
+        "dom": {
+          "documents": 1,
+          "nodes": 6720,
+          "jsEventListeners": 371
+        }
+      },
+      "settled": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            138776576,
+            871006208
+          ],
+          "msedgewebview2.exe": [
+            1,
+            122925056,
+            41758720
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2830336
+          ],
+          "gpu-process": [
+            1,
+            519667712,
+            496865280
+          ],
+          "utility": [
+            2,
+            66293760,
+            23605248
+          ],
+          "renderer": [
+            1,
+            120459264,
+            64159744
+          ]
+        },
+        "js_heap_used": 2927056,
+        "js_heap_total": 3739648,
+        "dom": {
+          "documents": 1,
+          "nodes": 6722,
+          "jsEventListeners": 371
+        }
+      },
+      "samples": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 12.899999976158142,
+          "present_ms": 145.5,
+          "nodes": 1094
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 12.800000071525574,
+          "present_ms": 35.5,
+          "nodes": 1035
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 3.9000000953674316,
+          "present_ms": 38.90000009536743,
+          "nodes": 963
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 4.899999976158142,
+          "present_ms": 15.800000071525574,
+          "nodes": 963
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 4.5,
+          "present_ms": 16.5,
+          "nodes": 1035
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 5,
+          "present_ms": 16.90000009536743,
+          "nodes": 963
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 3.299999952316284,
+          "present_ms": 17.699999928474426,
+          "nodes": 963
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 3.299999952316284,
+          "present_ms": 16.59999990463257,
+          "nodes": 1035
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 5,
+          "present_ms": 16.5,
+          "nodes": 963
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 3.899999976158142,
+          "present_ms": 16.799999952316284,
+          "nodes": 963
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 3.3000000715255737,
+          "present_ms": 20.300000071525574,
+          "nodes": 1035
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 4.700000047683716,
+          "present_ms": 14.300000071525574,
+          "nodes": 963
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 3.600000023841858,
+          "present_ms": 16.5,
+          "nodes": 963
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 3,
+          "present_ms": 17,
+          "nodes": 1035
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 3.700000047683716,
+          "present_ms": 16.299999952316284,
+          "nodes": 963
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 2.700000047683716,
+          "present_ms": 16.90000009536743,
+          "nodes": 963
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 2.799999952316284,
+          "present_ms": 16.699999928474426,
+          "nodes": 1035
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 3.600000023841858,
+          "present_ms": 16.799999952316284,
+          "nodes": 963
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 2.899999976158142,
+          "present_ms": 14.099999904632568,
+          "nodes": 963
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 4.100000023841858,
+          "present_ms": 16.899999976158142,
+          "nodes": 1035
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 3.3000000715255737,
+          "present_ms": 17.100000023841858,
+          "nodes": 963
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 3.299999952316284,
+          "present_ms": 16.5,
+          "nodes": 963
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 2.5,
+          "present_ms": 16.699999928474426,
+          "nodes": 1035
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 3.399999976158142,
+          "present_ms": 17.09999990463257,
+          "nodes": 963
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 3.100000023841858,
+          "present_ms": 16.800000071525574,
+          "nodes": 963
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 2.700000047683716,
+          "present_ms": 16.700000047683716,
+          "nodes": 1035
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 3.899999976158142,
+          "present_ms": 16.700000047683716,
+          "nodes": 963
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 2.899999976158142,
+          "present_ms": 17,
+          "nodes": 963
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 2.5,
+          "present_ms": 16.700000047683716,
+          "nodes": 1035
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 3.200000047683716,
+          "present_ms": 16.800000071525574,
+          "nodes": 963
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 3,
+          "present_ms": 17,
+          "nodes": 963
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 2.799999952316284,
+          "present_ms": 16.799999952316284,
+          "nodes": 1035
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 3.299999952316284,
+          "present_ms": 16.399999976158142,
+          "nodes": 963
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 2.399999976158142,
+          "present_ms": 16.800000071525574,
+          "nodes": 963
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 3.600000023841858,
+          "present_ms": 16.5,
+          "nodes": 1035
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 4.800000071525574,
+          "present_ms": 16.600000023841858,
+          "nodes": 963
+        }
+      ],
+      "thumbs": [
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          false
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          false
+        ]
+      ],
+      "thumbnail_styles": {
+        "hasImage": true,
+        "width": 279,
+        "height": 49,
+        "backgroundSize": "cover",
+        "visibility": "visible",
+        "opacity": "0.28"
+      }
+    },
+    "first": {
+      "baseline": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137039872,
+            869220352
+          ],
+          "msedgewebview2.exe": [
+            1,
+            121745408,
+            40566784
+          ],
+          "crashpad-handler": [
+            1,
+            10809344,
+            2838528
+          ],
+          "gpu-process": [
+            1,
+            659083264,
+            651141120
+          ],
+          "utility": [
+            2,
+            64524288,
+            23343104
+          ],
+          "renderer": [
+            1,
+            116588544,
+            64491520
+          ]
+        },
+        "js_heap_used": 3796828,
+        "js_heap_total": 6098944,
+        "dom": {
+          "documents": 3,
+          "nodes": 10890,
+          "jsEventListeners": 1378
+        }
+      },
+      "cycle_1": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137154560,
+            869294080
+          ],
+          "msedgewebview2.exe": [
+            1,
+            123232256,
+            41897984
+          ],
+          "crashpad-handler": [
+            1,
+            10809344,
+            2838528
+          ],
+          "gpu-process": [
+            1,
+            811180032,
+            796946432
+          ],
+          "utility": [
+            2,
+            64524288,
+            23343104
+          ],
+          "renderer": [
+            1,
+            125915136,
+            72871936
+          ]
+        },
+        "js_heap_used": 4139712,
+        "js_heap_total": 6361088,
+        "dom": {
+          "documents": 3,
+          "nodes": 14043,
+          "jsEventListeners": 1626
+        }
+      },
+      "cycle_5": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137527296,
+            869715968
+          ],
+          "msedgewebview2.exe": [
+            1,
+            122769408,
+            41398272
+          ],
+          "crashpad-handler": [
+            1,
+            10809344,
+            2838528
+          ],
+          "gpu-process": [
+            1,
+            812482560,
+            797237248
+          ],
+          "utility": [
+            2,
+            64528384,
+            23343104
+          ],
+          "renderer": [
+            1,
+            141561856,
+            87871488
+          ]
+        },
+        "js_heap_used": 4682892,
+        "js_heap_total": 6623232,
+        "dom": {
+          "documents": 3,
+          "nodes": 20356,
+          "jsEventListeners": 2122
+        }
+      },
+      "cycle_11": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137863168,
+            870072320
+          ],
+          "msedgewebview2.exe": [
+            1,
+            123445248,
+            42082304
+          ],
+          "crashpad-handler": [
+            1,
+            10809344,
+            2838528
+          ],
+          "gpu-process": [
+            1,
+            813604864,
+            797720576
+          ],
+          "utility": [
+            2,
+            64532480,
+            23343104
+          ],
+          "renderer": [
+            1,
+            164556800,
+            111038464
+          ]
+        },
+        "js_heap_used": 3968608,
+        "js_heap_total": 5836800,
+        "dom": {
+          "documents": 3,
+          "nodes": 29824,
+          "jsEventListeners": 2866
+        }
+      },
+      "settled": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137928704,
+            870137856
+          ],
+          "msedgewebview2.exe": [
+            1,
+            123650048,
+            42242048
+          ],
+          "crashpad-handler": [
+            1,
+            10809344,
+            2838528
+          ],
+          "gpu-process": [
+            1,
+            782585856,
+            762621952
+          ],
+          "utility": [
+            2,
+            64589824,
+            23343104
+          ],
+          "renderer": [
+            1,
+            164814848,
+            111128576
+          ]
+        },
+        "js_heap_used": 3976392,
+        "js_heap_total": 5836800,
+        "dom": {
+          "documents": 3,
+          "nodes": 29826,
+          "jsEventListeners": 2866
+        }
+      },
+      "samples": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 11.799999952316284,
+          "present_ms": 24.5,
+          "nodes": 1076
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 12.299999952316284,
+          "present_ms": 24.899999976158142,
+          "nodes": 1019
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 7.899999976158142,
+          "present_ms": 33.39999997615814,
+          "nodes": 945
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 11.700000047683716,
+          "present_ms": 29.799999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 9,
+          "present_ms": 19.199999928474426,
+          "nodes": 1019
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 8.100000023841858,
+          "present_ms": 19.600000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 7.5,
+          "present_ms": 22.100000023841858,
+          "nodes": 1076
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 7.100000023841858,
+          "present_ms": 17.200000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 8.200000047683716,
+          "present_ms": 17.600000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 10.5,
+          "present_ms": 25.40000009536743,
+          "nodes": 1076
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 6.100000023841858,
+          "present_ms": 16.600000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 5.099999904632568,
+          "present_ms": 16.899999976158142,
+          "nodes": 945
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 6.899999976158142,
+          "present_ms": 16.800000071525574,
+          "nodes": 1076
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 6.899999976158142,
+          "present_ms": 16.899999976158142,
+          "nodes": 1019
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 5.199999928474426,
+          "present_ms": 16.699999928474426,
+          "nodes": 945
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 5.799999952316284,
+          "present_ms": 16.899999976158142,
+          "nodes": 1076
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 5.700000047683716,
+          "present_ms": 16.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 5,
+          "present_ms": 16.59999990463257,
+          "nodes": 945
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 5.600000023841858,
+          "present_ms": 13.300000071525574,
+          "nodes": 1076
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 5.5,
+          "present_ms": 16.5,
+          "nodes": 1019
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 10.5,
+          "present_ms": 18.300000071525574,
+          "nodes": 945
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 10,
+          "present_ms": 24.199999928474426,
+          "nodes": 1076
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 7.100000023841858,
+          "present_ms": 16.5,
+          "nodes": 1019
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 7,
+          "present_ms": 15.5,
+          "nodes": 945
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 8.199999928474426,
+          "present_ms": 16.899999976158142,
+          "nodes": 1076
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 7,
+          "present_ms": 16.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 6.100000023841858,
+          "present_ms": 16.5,
+          "nodes": 945
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 5.800000071525574,
+          "present_ms": 16.800000071525574,
+          "nodes": 1076
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 5.899999976158142,
+          "present_ms": 16.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 5.700000047683716,
+          "present_ms": 16.600000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 6.299999952316284,
+          "present_ms": 16.59999990463257,
+          "nodes": 1076
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 6.299999952316284,
+          "present_ms": 16.699999928474426,
+          "nodes": 1019
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 6,
+          "present_ms": 16.600000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 6,
+          "present_ms": 16.700000047683716,
+          "nodes": 1076
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 6.899999976158142,
+          "present_ms": 16.800000071525574,
+          "nodes": 1019
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 7.299999952316284,
+          "present_ms": 16.5,
+          "nodes": 945
+        }
+      ],
+      "thumbs": [
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          404,
+          false
+        ],
+        [
+          200,
+          false
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "thumbnail_styles": {
+        "hasImage": true,
+        "width": 279,
+        "height": 54,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      }
+    },
+    "corrected": {
+      "baseline": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137199616,
+            869609472
+          ],
+          "msedgewebview2.exe": [
+            1,
+            121466880,
+            40222720
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2822144
+          ],
+          "gpu-process": [
+            1,
+            661667840,
+            654020608
+          ],
+          "utility": [
+            2,
+            64339968,
+            23158784
+          ],
+          "renderer": [
+            1,
+            115261440,
+            63569920
+          ]
+        },
+        "js_heap_used": 3495104,
+        "js_heap_total": 6098944,
+        "dom": {
+          "documents": 4,
+          "nodes": 10873,
+          "jsEventListeners": 1387
+        }
+      },
+      "cycle_1": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137334784,
+            869695488
+          ],
+          "msedgewebview2.exe": [
+            1,
+            122695680,
+            41316352
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2822144
+          ],
+          "gpu-process": [
+            1,
+            822984704,
+            813371392
+          ],
+          "utility": [
+            2,
+            64339968,
+            23158784
+          ],
+          "renderer": [
+            1,
+            124264448,
+            71749632
+          ]
+        },
+        "js_heap_used": 3782504,
+        "js_heap_total": 6098944,
+        "dom": {
+          "documents": 4,
+          "nodes": 13640,
+          "jsEventListeners": 1637
+        }
+      },
+      "cycle_5": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137555968,
+            869974016
+          ],
+          "msedgewebview2.exe": [
+            1,
+            123379712,
+            42008576
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2822144
+          ],
+          "gpu-process": [
+            1,
+            823599104,
+            813584384
+          ],
+          "utility": [
+            2,
+            64380928,
+            23199744
+          ],
+          "renderer": [
+            1,
+            139341824,
+            86929408
+          ]
+        },
+        "js_heap_used": 4183104,
+        "js_heap_total": 6623232,
+        "dom": {
+          "documents": 4,
+          "nodes": 19180,
+          "jsEventListeners": 2137
+        }
+      },
+      "cycle_11": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137891840,
+            870260736
+          ],
+          "msedgewebview2.exe": [
+            1,
+            123846656,
+            42475520
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2822144
+          ],
+          "gpu-process": [
+            1,
+            824578048,
+            813944832
+          ],
+          "utility": [
+            2,
+            64409600,
+            23199744
+          ],
+          "renderer": [
+            1,
+            162291712,
+            109277184
+          ]
+        },
+        "js_heap_used": 4722524,
+        "js_heap_total": 7147520,
+        "dom": {
+          "documents": 4,
+          "nodes": 27490,
+          "jsEventListeners": 2887
+        }
+      },
+      "settled": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            137961472,
+            870330368
+          ],
+          "msedgewebview2.exe": [
+            1,
+            123899904,
+            42491904
+          ],
+          "crashpad-handler": [
+            1,
+            10805248,
+            2822144
+          ],
+          "gpu-process": [
+            1,
+            774418432,
+            753127424
+          ],
+          "utility": [
+            2,
+            64479232,
+            23207936
+          ],
+          "renderer": [
+            1,
+            162406400,
+            109498368
+          ]
+        },
+        "js_heap_used": 4730276,
+        "js_heap_total": 7147520,
+        "dom": {
+          "documents": 4,
+          "nodes": 27492,
+          "jsEventListeners": 2887
+        }
+      },
+      "samples": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 10,
+          "present_ms": 18.700000047683716,
+          "nodes": 1076
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 15.600000023841858,
+          "present_ms": 31.300000071525574,
+          "nodes": 1019
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 8.100000023841858,
+          "present_ms": 18.300000071525574,
+          "nodes": 945
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 8.799999952316284,
+          "present_ms": 29.899999976158142,
+          "nodes": 1076
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 13.899999976158142,
+          "present_ms": 26.5,
+          "nodes": 1019
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 6.799999952316284,
+          "present_ms": 14.799999952316284,
+          "nodes": 945
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 6.600000023841858,
+          "present_ms": 16.800000071525574,
+          "nodes": 1076
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 7,
+          "present_ms": 16.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 7,
+          "present_ms": 16.799999952316284,
+          "nodes": 945
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 7.400000095367432,
+          "present_ms": 17.40000009536743,
+          "nodes": 1076
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 5.899999976158142,
+          "present_ms": 16.799999952316284,
+          "nodes": 1019
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 6.200000047683716,
+          "present_ms": 17.200000047683716,
+          "nodes": 945
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 6.200000047683716,
+          "present_ms": 16.700000047683716,
+          "nodes": 1076
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 6.700000047683716,
+          "present_ms": 16.799999952316284,
+          "nodes": 1019
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 6.300000071525574,
+          "present_ms": 17.90000009536743,
+          "nodes": 945
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 9.100000023841858,
+          "present_ms": 21,
+          "nodes": 1076
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 7.300000071525574,
+          "present_ms": 17.600000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 6.700000047683716,
+          "present_ms": 16.799999952316284,
+          "nodes": 945
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 6.799999952316284,
+          "present_ms": 19,
+          "nodes": 1076
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 6,
+          "present_ms": 16.5,
+          "nodes": 1019
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 6.600000023841858,
+          "present_ms": 17,
+          "nodes": 945
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 7.099999904632568,
+          "present_ms": 17.399999976158142,
+          "nodes": 1076
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 5.699999928474426,
+          "present_ms": 16.699999928474426,
+          "nodes": 1019
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 6,
+          "present_ms": 16.59999990463257,
+          "nodes": 945
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 8.399999976158142,
+          "present_ms": 18,
+          "nodes": 1076
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 5.600000023841858,
+          "present_ms": 16.899999976158142,
+          "nodes": 1019
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 7.600000023841858,
+          "present_ms": 16.600000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 9,
+          "present_ms": 20.5,
+          "nodes": 1076
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 7.599999904632568,
+          "present_ms": 16.699999928474426,
+          "nodes": 1019
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 6.700000047683716,
+          "present_ms": 16,
+          "nodes": 945
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 6.799999952316284,
+          "present_ms": 17.799999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 6,
+          "present_ms": 16.600000023841858,
+          "nodes": 1019
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 6.199999928474426,
+          "present_ms": 16.699999928474426,
+          "nodes": 945
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 6.299999952316284,
+          "present_ms": 16.399999976158142,
+          "nodes": 1076
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 6,
+          "present_ms": 17,
+          "nodes": 1019
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 7,
+          "present_ms": 16.699999928474426,
+          "nodes": 945
+        }
+      ],
+      "thumbs": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "thumbnail_styles": {
+        "hasImage": true,
+        "width": 279,
+        "height": 54,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      }
+    },
+    "diagnostic_srgb": {
+      "baseline": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            135553024,
+            870047744
+          ],
+          "msedgewebview2.exe": [
+            1,
+            124788736,
+            41070592
+          ],
+          "crashpad-handler": [
+            1,
+            10801152,
+            2826240
+          ],
+          "gpu-process": [
+            1,
+            654651392,
+            651247616
+          ],
+          "utility": [
+            2,
+            64409600,
+            23273472
+          ],
+          "renderer": [
+            1,
+            120856576,
+            68571136
+          ]
+        },
+        "js_heap_used": 3670308,
+        "js_heap_total": 5836800,
+        "dom": {
+          "documents": 4,
+          "nodes": 10879,
+          "jsEventListeners": 1387
+        }
+      },
+      "cycle_1": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            135667712,
+            870195200
+          ],
+          "msedgewebview2.exe": [
+            1,
+            126242816,
+            42287104
+          ],
+          "crashpad-handler": [
+            1,
+            10801152,
+            2826240
+          ],
+          "gpu-process": [
+            1,
+            804679680,
+            794251264
+          ],
+          "utility": [
+            2,
+            64409600,
+            23273472
+          ],
+          "renderer": [
+            1,
+            129613824,
+            76255232
+          ]
+        },
+        "js_heap_used": 3957776,
+        "js_heap_total": 5836800,
+        "dom": {
+          "documents": 4,
+          "nodes": 13646,
+          "jsEventListeners": 1637
+        }
+      },
+      "cycle_5": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            135921664,
+            870412288
+          ],
+          "msedgewebview2.exe": [
+            1,
+            126128128,
+            42024960
+          ],
+          "crashpad-handler": [
+            1,
+            10801152,
+            2826240
+          ],
+          "gpu-process": [
+            1,
+            808271872,
+            794533888
+          ],
+          "utility": [
+            2,
+            64450560,
+            23314432
+          ],
+          "renderer": [
+            1,
+            144740352,
+            91570176
+          ]
+        },
+        "js_heap_used": 4362272,
+        "js_heap_total": 6098944,
+        "dom": {
+          "documents": 4,
+          "nodes": 19187,
+          "jsEventListeners": 2137
+        }
+      },
+      "cycle_11": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            136257536,
+            870760448
+          ],
+          "msedgewebview2.exe": [
+            1,
+            127078400,
+            42848256
+          ],
+          "crashpad-handler": [
+            1,
+            10801152,
+            2826240
+          ],
+          "gpu-process": [
+            1,
+            809242624,
+            794877952
+          ],
+          "utility": [
+            2,
+            64450560,
+            23314432
+          ],
+          "renderer": [
+            1,
+            167636992,
+            114348032
+          ]
+        },
+        "js_heap_used": 3468512,
+        "js_heap_total": 5312512,
+        "dom": {
+          "documents": 4,
+          "nodes": 27497,
+          "jsEventListeners": 2887
+        }
+      },
+      "settled": {
+        "processes": {
+          "VlogCraftStudio.exe": [
+            1,
+            136327168,
+            870838272
+          ],
+          "msedgewebview2.exe": [
+            1,
+            127168512,
+            42905600
+          ],
+          "crashpad-handler": [
+            1,
+            10801152,
+            2826240
+          ],
+          "gpu-process": [
+            1,
+            781443072,
+            759205888
+          ],
+          "utility": [
+            2,
+            64512000,
+            23314432
+          ],
+          "renderer": [
+            1,
+            167882752,
+            114487296
+          ]
+        },
+        "js_heap_used": 3476296,
+        "js_heap_total": 5312512,
+        "dom": {
+          "documents": 4,
+          "nodes": 27499,
+          "jsEventListeners": 2887
+        }
+      },
+      "samples": [
+        {
+          "cycle": 0,
+          "preset": "Color",
+          "sync_ms": 12.899999976158142,
+          "present_ms": 25.299999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 0,
+          "preset": "Audio",
+          "sync_ms": 13.800000071525574,
+          "present_ms": 26.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 0,
+          "preset": "Edit",
+          "sync_ms": 8.600000023841858,
+          "present_ms": 18.600000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 1,
+          "preset": "Color",
+          "sync_ms": 17.899999976158142,
+          "present_ms": 42.89999997615814,
+          "nodes": 1076
+        },
+        {
+          "cycle": 1,
+          "preset": "Audio",
+          "sync_ms": 12.699999928474426,
+          "present_ms": 32.799999952316284,
+          "nodes": 1019
+        },
+        {
+          "cycle": 1,
+          "preset": "Edit",
+          "sync_ms": 10.899999976158142,
+          "present_ms": 20.899999976158142,
+          "nodes": 945
+        },
+        {
+          "cycle": 2,
+          "preset": "Color",
+          "sync_ms": 16.09999990463257,
+          "present_ms": 56.39999997615814,
+          "nodes": 1076
+        },
+        {
+          "cycle": 2,
+          "preset": "Audio",
+          "sync_ms": 15.700000047683716,
+          "present_ms": 31.200000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 2,
+          "preset": "Edit",
+          "sync_ms": 11.300000071525574,
+          "present_ms": 24.800000071525574,
+          "nodes": 945
+        },
+        {
+          "cycle": 3,
+          "preset": "Color",
+          "sync_ms": 17.199999928474426,
+          "present_ms": 39.89999997615814,
+          "nodes": 1076
+        },
+        {
+          "cycle": 3,
+          "preset": "Audio",
+          "sync_ms": 17.899999976158142,
+          "present_ms": 44.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 3,
+          "preset": "Edit",
+          "sync_ms": 14.200000047683716,
+          "present_ms": 34.5,
+          "nodes": 945
+        },
+        {
+          "cycle": 4,
+          "preset": "Color",
+          "sync_ms": 9.200000047683716,
+          "present_ms": 26.5,
+          "nodes": 1076
+        },
+        {
+          "cycle": 4,
+          "preset": "Audio",
+          "sync_ms": 10.600000023841858,
+          "present_ms": 24.399999976158142,
+          "nodes": 1019
+        },
+        {
+          "cycle": 4,
+          "preset": "Edit",
+          "sync_ms": 14.200000047683716,
+          "present_ms": 24.299999952316284,
+          "nodes": 945
+        },
+        {
+          "cycle": 5,
+          "preset": "Color",
+          "sync_ms": 14.899999976158142,
+          "present_ms": 29,
+          "nodes": 1076
+        },
+        {
+          "cycle": 5,
+          "preset": "Audio",
+          "sync_ms": 8.799999952316284,
+          "present_ms": 22.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 5,
+          "preset": "Edit",
+          "sync_ms": 12.399999976158142,
+          "present_ms": 24.899999976158142,
+          "nodes": 945
+        },
+        {
+          "cycle": 6,
+          "preset": "Color",
+          "sync_ms": 7.200000047683716,
+          "present_ms": 22.200000047683716,
+          "nodes": 1076
+        },
+        {
+          "cycle": 6,
+          "preset": "Audio",
+          "sync_ms": 16.59999990463257,
+          "present_ms": 38.799999952316284,
+          "nodes": 1019
+        },
+        {
+          "cycle": 6,
+          "preset": "Edit",
+          "sync_ms": 9.5,
+          "present_ms": 20.100000023841858,
+          "nodes": 945
+        },
+        {
+          "cycle": 7,
+          "preset": "Color",
+          "sync_ms": 13.199999928474426,
+          "present_ms": 33.799999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 7,
+          "preset": "Audio",
+          "sync_ms": 13.700000047683716,
+          "present_ms": 33.89999997615814,
+          "nodes": 1019
+        },
+        {
+          "cycle": 7,
+          "preset": "Edit",
+          "sync_ms": 14.100000023841858,
+          "present_ms": 26,
+          "nodes": 945
+        },
+        {
+          "cycle": 8,
+          "preset": "Color",
+          "sync_ms": 15.399999976158142,
+          "present_ms": 36.700000047683716,
+          "nodes": 1076
+        },
+        {
+          "cycle": 8,
+          "preset": "Audio",
+          "sync_ms": 16.299999952316284,
+          "present_ms": 38.199999928474426,
+          "nodes": 1019
+        },
+        {
+          "cycle": 8,
+          "preset": "Edit",
+          "sync_ms": 10.399999976158142,
+          "present_ms": 26,
+          "nodes": 945
+        },
+        {
+          "cycle": 9,
+          "preset": "Color",
+          "sync_ms": 7.300000071525574,
+          "present_ms": 21.100000023841858,
+          "nodes": 1076
+        },
+        {
+          "cycle": 9,
+          "preset": "Audio",
+          "sync_ms": 7.5,
+          "present_ms": 17.5,
+          "nodes": 1019
+        },
+        {
+          "cycle": 9,
+          "preset": "Edit",
+          "sync_ms": 8.299999952316284,
+          "present_ms": 28.799999952316284,
+          "nodes": 945
+        },
+        {
+          "cycle": 10,
+          "preset": "Color",
+          "sync_ms": 13.899999976158142,
+          "present_ms": 30.5,
+          "nodes": 1076
+        },
+        {
+          "cycle": 10,
+          "preset": "Audio",
+          "sync_ms": 8.100000023841858,
+          "present_ms": 22.700000047683716,
+          "nodes": 1019
+        },
+        {
+          "cycle": 10,
+          "preset": "Edit",
+          "sync_ms": 14.200000047683716,
+          "present_ms": 33.299999952316284,
+          "nodes": 945
+        },
+        {
+          "cycle": 11,
+          "preset": "Color",
+          "sync_ms": 15.399999976158142,
+          "present_ms": 30.799999952316284,
+          "nodes": 1076
+        },
+        {
+          "cycle": 11,
+          "preset": "Audio",
+          "sync_ms": 7.699999928474426,
+          "present_ms": 26.899999976158142,
+          "nodes": 1019
+        },
+        {
+          "cycle": 11,
+          "preset": "Edit",
+          "sync_ms": 8.399999976158142,
+          "present_ms": 17.799999952316284,
+          "nodes": 945
+        }
+      ],
+      "thumbs": [
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ],
+        [
+          200,
+          true
+        ]
+      ],
+      "thumbnail_styles": {
+        "hasImage": true,
+        "width": 279,
+        "height": 54,
+        "backgroundSize": "auto 100%",
+        "visibility": "visible",
+        "opacity": "1"
+      },
+      "palette_byte_max_delta": 0
+    }
+  },
+  "geometry_and_contrast": {
+    "contrast": [
+      {
+        "selector": "#menuEdit",
+        "property": "color",
+        "fg": [
+          183,
+          183,
+          183
+        ],
+        "bg": [
+          10,
+          10,
+          10
+        ],
+        "ratio": 9.87
+      },
+      {
+        "selector": "#exportBtn",
+        "property": "color",
+        "fg": [
+          0,
+          0,
+          0
+        ],
+        "bg": [
+          238,
+          238,
+          238
+        ],
+        "ratio": 18.1
+      },
+      {
+        "selector": "#searchAssets",
+        "property": "color",
+        "fg": [
+          238,
+          238,
+          238
+        ],
+        "bg": [
+          10,
+          10,
+          10
+        ],
+        "ratio": 17.06
+      },
+      {
+        "selector": "#searchAssets",
+        "property": "borderTopColor",
+        "fg": [
+          119,
+          119,
+          119
+        ],
+        "bg": [
+          10,
+          10,
+          10
+        ],
+        "ratio": 4.42
+      },
+      {
+        "selector": ".panel-heading h2",
+        "property": "color",
+        "fg": [
+          238,
+          238,
+          238
+        ],
+        "bg": [
+          20,
+          20,
+          20
+        ],
+        "ratio": 15.88
+      },
+      {
+        "selector": ".workspace-nav button[aria-current=true]",
+        "property": "color",
+        "fg": [
+          238,
+          238,
+          238
+        ],
+        "bg": [
+          20,
+          20,
+          20
+        ],
+        "ratio": 15.88
+      },
+      {
+        "selector": "#menuEdit",
+        "property": "outlineColor",
+        "fg": [
+          242,
+          217,
+          173
+        ],
+        "bg": [
+          10,
+          10,
+          10
+        ],
+        "ratio": 14.43
+      },
+      {
+        "selector": "#commandMenu [role=menuitem]:focus",
+        "property": "color",
+        "fg": [
+          183,
+          183,
+          183
+        ],
+        "bg": [
+          32,
+          32,
+          32
+        ],
+        "ratio": 8.12
+      }
+    ],
+    "geometry": {
+      "initial": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          689,
+          227,
+          1139,
+          640
+        ],
+        "actual_client_pixels": [
+          689,
+          227,
+          1139,
+          640
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "resize": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          544,
+          227,
+          653,
+          367
+        ],
+        "actual_client_pixels": [
+          544,
+          227,
+          653,
+          367
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "color": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          423,
+          287,
+          548,
+          308
+        ],
+        "actual_client_pixels": [
+          423,
+          287,
+          548,
+          308
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "maximized": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          523,
+          287,
+          1220,
+          685
+        ],
+        "actual_client_pixels": [
+          523,
+          287,
+          1220,
+          685
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "restored": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          423,
+          287,
+          548,
+          308
+        ],
+        "actual_client_pixels": [
+          423,
+          287,
+          548,
+          308
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "after-dialog": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          423,
+          287,
+          548,
+          308
+        ],
+        "actual_client_pixels": [
+          423,
+          287,
+          548,
+          308
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      },
+      "edit": {
+        "window_dpi": 168,
+        "browser_dpr": 1.75,
+        "expected_client_pixels": [
+          544,
+          227,
+          653,
+          367
+        ],
+        "actual_client_pixels": [
+          544,
+          227,
+          653,
+          367
+        ],
+        "absolute_error_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "scope": "Default browser zoom; physical HWND/client coordinates, independent of the reported emulated DPR."
+      }
+    },
+    "oklch": true,
+    "forced_colors": true
+  },
+  "finishing_and_contrast": {
+    "thumbnail_raster_pixels": 11712,
+    "thumbnail_size": [
+      611,
+      96
+    ],
+    "cancel_trim_preserves_tracks": true,
+    "proposal_cancel_apply_undo": true,
+    "contrast": [
+      [
+        ".track-clip.selected .clip-content strong",
+        "color",
+        11.02
+      ],
+      [
+        ".timecode",
+        "color",
+        15.88
+      ],
+      [
+        "#timelineMarkerList button",
+        "color",
+        14.04
+      ],
+      [
+        "#decisionTitle",
+        "color",
+        15.88
+      ],
+      [
+        "#decisionMessage",
+        "color",
+        9.19
+      ],
+      [
+        ".decision-form .primary",
+        "color",
+        18.1
+      ]
+    ]
+  },
+  "export": {
+    "output": "3840x2160/60",
+    "actual_encoder": "hevc_amf",
+    "frames": 324,
+    "audio_duration": 5.4,
+    "video_duration": 5.4,
+    "pixel_format": "yuv420p",
+    "codec": "hevc",
+    "seconds": 25.1,
+    "source_hashes_match": true,
+    "cancel_no_job": true
+  },
+  "checkpoint": {
+    "function": "installed UI cancel, fresh-process resume and verified export",
+    "range": [
+      0,
+      12
+    ],
+    "samples_per_channel": 9600,
+    "sha256": "30df7bc37d4ce257e0616126f81895bf8e66d695aff40c08bee9b8a70d09373b",
+    "minimum_psnr_db": 66.56646651872612,
+    "reused": 0,
+    "repaired": 0,
+    "original_unchanged": true,
+    "x265_pool": 2
+  },
+  "legacy_grade": {
+    "display": {
+      "dpr": 1.75,
+      "width": 1467,
+      "height": 864
+    },
+    "saved_pixel": [
+      126,
+      125,
+      0
+    ],
+    "draft_pixel": [
+      77,
+      118,
+      59
+    ],
+    "graded_composited_psnr_patch_error": [
+      54.702,
+      0
+    ],
+    "composited_psnr_patch_error": [
+      49.22,
+      1
+    ],
+    "frozen_psnr_patch_error": [
+      49.744,
+      1
+    ],
+    "new_psnr_patch_error": [
+      47.708,
+      1
+    ],
+    "pictures": 285,
+    "samples_per_channel": 456456,
+    "pcm_sha256": "8ff6ac4428db0254b8f466de161e3bcc7d83d5fdbfc8bb3f0131161afd613da5",
+    "aac_pcm_sha256": "33886d7a8f7a8e140e9b4e774fe79d24c72fe005122df6b67c37028c3b19f7de",
+    "unchanged_sources": 4
+  },
+  "managed_grade": {
+    "fixture": "Generated Rec.709 neutral patches and caption at 30000/1001 with audible camera audio",
+    "physical": {
+      "dpr": 1.75,
+      "width": 1467,
+      "height": 864,
+      "window_dpi": 168,
+      "display_scale_percent": 175.0
+    },
+    "emulated_client_sizes": [
+      [
+        1050,
+        650
+      ],
+      [
+        1440,
+        820
+      ]
+    ],
+    "native_ui_refusal": "observed",
+    "composited_psnr_patch_error": [
+      56.36,
+      0
+    ],
+    "saved_patch": [
+      93,
+      93,
+      93
+    ],
+    "draft_patch": [
+      117,
+      117,
+      117
+    ],
+    "unchanged_generated_media_sha256": "87b1ee66d4b5b985d5b0606881edb2c675f014e10cc1bfff2668f5ed47face46",
+    "project_switch": "recent project opened and grade clipboard cleared",
+    "preview_recovery": "delayed real response discarded; retry after injected HTTP error matched saved settings"
+  },
+  "recovery": [
+    {
+      "injected": "renderer",
+      "recovered": true,
+      "seconds": 2.1935927000595257,
+      "draft": true,
+      "undo_redo": true,
+      "paused": true,
+      "epoch": 1
+    },
+    {
+      "injected": "renderer",
+      "recovered": true,
+      "seconds": 1.9735700000310317,
+      "draft": true,
+      "undo_redo": true,
+      "paused": true,
+      "epoch": 2
+    },
+    {
+      "injected": "browser",
+      "recovered": true,
+      "seconds": 2.6222428999608383,
+      "draft": true,
+      "undo_redo": true,
+      "paused": true,
+      "epoch": 3
+    },
+    {
+      "observer_detach_no_recovery": true,
+      "navigation_blocked": true,
+      "stale_save_rejected": true,
+      "budget_and_manual_retry": true
+    }
+  ],
+  "timeline": {
+    "linked_asset_count": 32,
+    "mouse_trim_frames": 600,
+    "live_guide": true,
+    "undo_redo": true,
+    "playhead_zoom_delta_pixels": 0.1428375244140625,
+    "portrait_and_custom_reopen": true,
+    "transforms_preserved": true
+  },
+  "installer_and_suite": {
+    "audio": {
+      "returncode": 0,
+      "seconds": 32.156
+    },
+    "backend": {
+      "returncode": 0,
+      "seconds": 228.641
+    },
+    "build": {
+      "returncode": 0,
+      "seconds": 90.969
+    },
+    "bundle": {
+      "returncode": 0,
+      "seconds": 3.125
+    },
+    "captions": {
+      "returncode": 0,
+      "seconds": 33.313
+    },
+    "checkpoint": {
+      "returncode": 0,
+      "seconds": 36.094
+    },
+    "commands": {
+      "returncode": 0,
+      "seconds": 14.531
+    },
+    "editing": {
+      "returncode": 0,
+      "seconds": 22.765
+    },
+    "export": {
+      "returncode": 0,
+      "seconds": 39.469
+    },
+    "finishing": {
+      "returncode": 0,
+      "seconds": 24.641
+    },
+    "frontend": {
+      "returncode": 0,
+      "seconds": 0.531
+    },
+    "geometry": {
+      "returncode": 0,
+      "seconds": 8.687
+    },
+    "install": {
+      "returncode": 0,
+      "seconds": 15.594
+    },
+    "legacy": {
+      "returncode": 0,
+      "seconds": 63.969
+    },
+    "library": {
+      "returncode": 0,
+      "seconds": 15.797
+    },
+    "managed": {
+      "returncode": 0,
+      "seconds": 41.937
+    },
+    "msi-brand": {
+      "returncode": 0,
+      "seconds": 0.156
+    },
+    "offline": {
+      "returncode": 0,
+      "seconds": 222.594
+    },
+    "profile": {
+      "returncode": 0,
+      "seconds": 21.078
+    },
+    "protection": {
+      "returncode": 0,
+      "seconds": 3.0
+    },
+    "recovery": {
+      "returncode": 0,
+      "seconds": 24.953
+    },
+    "remove": {
+      "returncode": 0,
+      "seconds": 6.375
+    },
+    "scene": {
+      "returncode": 0,
+      "seconds": 24.563
+    },
+    "switcher": {
+      "returncode": 0,
+      "seconds": 37.172
+    },
+    "timeline": {
+      "returncode": 0,
+      "seconds": 13.625
+    },
+    "welcome": {
+      "returncode": 1,
+      "seconds": 35.296
+    },
+    "workspace": {
+      "returncode": 0,
+      "seconds": 26.11
+    },
+    "drop": {
+      "returncode": 0,
+      "seconds": 15.36
+    },
+    "drop-final": {
+      "returncode": 0,
+      "seconds": 14.484
+    },
+    "palette": {
+      "returncode": 0,
+      "seconds": 20.407
+    },
+    "lighting": {
+      "returncode": 1,
+      "seconds": 8.953
+    },
+    "wizard-confirm": {
+      "returncode": 1,
+      "seconds": 35.282
+    },
+    "wizard-command": {
+      "returncode": 0,
+      "seconds": 1.4729507
+    }
+  },
+  "large_file_drop": {
+    "file_bytes": 4832149891,
+    "last_video_packet_offset": 4832139194,
+    "pictures": 120,
+    "late_picture_matches": true,
+    "source_sha256": "3fb20d950089e3ee394bf5bcc994d8371029249b576d9973e621d2abff310f8d",
+    "no_copy": true
+  },
+  "under_sampled_restart": {
+    "calibration_rgb": [
+      200,
+      200,
+      200
+    ],
+    "startup_bright_fraction_by_second": [
+      [
+        1.484,
+        0.04
+      ],
+      [
+        1.734,
+        0.0
+      ],
+      [
+        1.968,
+        0.0
+      ],
+      [
+        2.218,
+        0.0
+      ]
+    ],
+    "restart_bright_fraction_by_second": [
+      [
+        0.203,
+        0.0
+      ],
+      [
+        0.484,
+        0.0
+      ]
+    ],
+    "recovered": true
+  },
+  "renderer_restart_lighting": {
+    "calibration_rgb": [
+      200,
+      200,
+      200
+    ],
+    "startup_bright_fraction_by_second": [
+      [
+        1.546,
+        0.04
+      ],
+      [
+        1.593,
+        0.04
+      ],
+      [
+        1.64,
+        0.0
+      ],
+      [
+        1.687,
+        0.0
+      ],
+      [
+        1.734,
+        0.0
+      ],
+      [
+        1.781,
+        0.0
+      ],
+      [
+        1.828,
+        0.0
+      ],
+      [
+        1.875,
+        0.0
+      ],
+      [
+        1.921,
+        0.0
+      ],
+      [
+        1.968,
+        0.0
+      ],
+      [
+        2.015,
+        0.0
+      ],
+      [
+        2.062,
+        0.0
+      ],
+      [
+        2.109,
+        0.0
+      ],
+      [
+        2.156,
+        0.0
+      ],
+      [
+        2.203,
+        0.0
+      ],
+      [
+        2.25,
+        0.0
+      ],
+      [
+        2.296,
+        0.0
+      ],
+      [
+        2.343,
+        0.0
+      ],
+      [
+        2.375,
+        0.0
+      ],
+      [
+        2.421,
+        0.0
+      ],
+      [
+        2.468,
+        0.0
+      ],
+      [
+        2.515,
+        0.0
+      ],
+      [
+        2.562,
+        0.0
+      ],
+      [
+        2.609,
+        0.0
+      ],
+      [
+        2.656,
+        0.0
+      ],
+      [
+        2.703,
+        0.0
+      ]
+    ],
+    "restart_bright_fraction_by_second": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.047,
+        0.0
+      ],
+      [
+        0.094,
+        0.0
+      ],
+      [
+        0.141,
+        0.0
+      ],
+      [
+        0.188,
+        0.0
+      ],
+      [
+        0.235,
+        0.0
+      ],
+      [
+        0.282,
+        0.0
+      ],
+      [
+        0.329,
+        0.0
+      ],
+      [
+        0.375,
+        0.0
+      ],
+      [
+        0.422,
+        0.0
+      ],
+      [
+        0.485,
+        0.0
+      ]
+    ],
+    "recovered": true
+  },
+  "large_file_drop_corrected_harness": {
+    "file_bytes": 4832149891,
+    "last_video_packet_offset": 4832139194,
+    "pictures": 120,
+    "late_picture_matches": true,
+    "source_sha256": "3fb20d950089e3ee394bf5bcc994d8371029249b576d9973e621d2abff310f8d",
+    "no_copy": true
+  },
+  "bundle_checks": {
+    "qa_modules_excluded": true,
+    "approved_brand_assets": true,
+    "approved_exe_icon": true,
+    "app_version": true,
+    "server": true,
+    "captions": true,
+    "export_scratch": true,
+    "render_engine": true,
+    "color_management": true,
+    "hdr_render": true,
+    "hdr_layers": true,
+    "hdr10plus_index": true,
+    "hdr10plus_export": true,
+    "hdr10plus_bitstream": true,
+    "hdr10plus_authoring": true,
+    "hdr10plus_fast": true,
+    "hdr10plus_master": true,
+    "native_project_plan": true,
+    "native_project_render": true,
+    "native_project_verification": true,
+    "native_source_seek": true,
+    "export_jobs": true,
+    "checkpoint_export": true,
+    "windows_export_process": true,
+    "worker_process": true,
+    "proxy_clock": true,
+    "mixed_project_delivery": true,
+    "mixed_export": true,
+    "export_raster_options": true,
+    "main10_quality": true,
+    "original_timeline_audio": true,
+    "mastering_dsp": true,
+    "mastering_settings": true,
+    "mastering_analysis": true,
+    "programme_dependencies": true,
+    "preview_cache": true,
+    "preview_dependencies": true,
+    "source_frames": true,
+    "timing": true,
+    "timeline_transitions": true,
+    "project_store": true,
+    "editor_preferences": true,
+    "project_history": true,
+    "desktop_projects": true,
+    "animation": true,
+    "sequences": true,
+    "video_effects": true,
+    "grading": true,
+    "managed_grade": true,
+    "managed_grade_routes": true,
+    "audio_cache": true,
+    "audio_edit": true,
+    "waveform": true,
+    "motion": true,
+    "review_packet": true,
+    "timeline_proposal": true,
+    "ai_bridge": true,
+    "encoders": true,
+    "native_plan": true,
+    "native_playback": true,
+    "performance_profile": true,
+    "desktop_recovery": true,
+    "webview_response_adapter": true,
+    "webview.platforms.edgechromium": true,
+    "desktop": true,
+    "web": true,
+    "native_runtime": true,
+    "installed_native_runtime": true,
+    "installed_icon": true,
+    "installed_executable": true,
+    "installed_web": true
+  },
+  "installer_artwork": {
+    "Banner": {
+      "size": [
+        493,
+        58
+      ],
+      "sha256": "62ce94fd8cf51ef9afe8176c6f93ee6903804af9cfa5d13efcec3f58d0d064e4"
+    },
+    "Dialog": {
+      "size": [
+        493,
+        312
+      ],
+      "sha256": "7958ecf57c35edb74b76b47a33db4448a11d74b40d212d33f7b9afac41125986"
+    }
+  }
+}

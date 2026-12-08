@@ -227,6 +227,7 @@ def run(exe, root):
             page.route('**/api/grade/frame',lambda route:route.fulfill(status=400,json={'error':'Injected preview failure'}),times=1)
             page.click('#gradePreview')
             page.wait_for_function("$('gradePreviewStatus').textContent.includes('Injected preview failure')")
+            dialog.screenshot(path=str(root/'preview-error.png'))
             assert np.array_equal(audition(page,'#gradePreview'),draft)
             page.click('#gradeCancel')
 

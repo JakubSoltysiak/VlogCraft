@@ -23,7 +23,11 @@ function referenceChanged(){
           $('referenceImage').src=image.src;$('referenceImage').hidden=false;
           $('referenceColorLabel').hidden=!state.output.color;
         }
-        if(scope){$('scopeCanvas').hidden=false;drawScopes(image);}
+        if(scope){
+          const canvas=$('scopeCanvas'),choice=$('scopeChoice');
+          canvas.setAttribute('aria-label',choice.selectedOptions[0].label+' for the paused program frame');
+          canvas.hidden=false;drawScopes(image);
+        }
       }
     }catch(err){if(rev===referenceRevision)toast('Reference monitor: '+err.message,true);}
     finally{referenceBusy=false;if(referenceQueued){referenceQueued=false;referenceChanged();}}
@@ -31,5 +35,10 @@ function referenceChanged(){
 }
 function setupReference(){
   $('scopeChoice').onchange=referenceChanged;
-  $('referenceButton').onclick=()=>{$('referenceButton').classList.toggle('active');referenceChanged();};
+  const reference=$('referenceButton');
+  reference.setAttribute('aria-pressed',String(reference.classList.contains('active')));
+  reference.onclick=()=>{
+    reference.setAttribute('aria-pressed',String(reference.classList.toggle('active')));
+    referenceChanged();
+  };
 }

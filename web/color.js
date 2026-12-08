@@ -54,14 +54,16 @@ function initColorControls(){
 }
 function inputColorControls(c,a){
  if(c.kind==='image')return '<details class="fx-panel"><summary>Technical input color</summary>'+
- '<label>Interpretation<select id="inputColorProfile"><option value="">Embedded profile</option><option value="srgb">Interpret as sRGB</option></select></label>'+
+ '<div class="property"><label for="inputColorProfile">Interpretation</label><select id="inputColorProfile"><option value="">Embedded profile</option><option value="srgb">Interpret as sRGB</option></select></div>'+
  '<p class="dialog-note">Managed color reads embedded sRGB and Display P3 profiles. Untagged photographs use sRGB.</p>'+
  (state.output.color?field('Linear exposure (stops)','hdrExposure',c.hdrExposure||0,-8,8,.1):'')+'</details>';
  const m=a?.colorMetadata;
  const index=a?.codec==='hevc' && a.colorTransfer==='smpte2084' && a.colorPrimaries==='bt2020';
  const observed=m?.dynamicHDR10PlusDetected?'HDR10+ sample detected':'';
  return '<details class="fx-panel"><summary>Technical input color</summary><p class="dialog-note">Detected: '+esc([a?.colorPrimaries,a?.colorTransfer,a?.colorRange,m?.bitDepth?m.bitDepth+'-bit':'depth unknown',observed].filter(Boolean).join(' · '))+'</p>'+
- '<label>Interpretation<select id="inputColorProfile"><option value="">Source tags</option><option value="rec709">Rec.709</option><option value="pq2020">Rec.2020 PQ</option></select></label><label>Range<select id="inputColorRange"><option value="auto">Source range</option><option value="limited">Limited</option><option value="full">Full</option></select></label><label>Pixel aspect<select id="inputPixelAspect"><option value="source">Source metadata</option><option value="square">Explicitly interpret as square pixels</option></select></label>'+
+ '<div class="property"><label for="inputColorProfile">Interpretation</label><select id="inputColorProfile"><option value="">Source tags</option><option value="rec709">Rec.709</option><option value="pq2020">Rec.2020 PQ</option></select></div>'+
+ '<div class="property"><label for="inputColorRange">Range</label><select id="inputColorRange"><option value="auto">Source range</option><option value="limited">Limited</option><option value="full">Full</option></select></div>'+
+ '<div class="property"><label for="inputPixelAspect">Pixel aspect</label><select id="inputPixelAspect"><option value="source">Source metadata</option><option value="square">Explicitly interpret as square pixels</option></select></div>'+
  '<p class="dialog-note">Overrides apply to this clip without changing its source. They require managed color in Export → Color setup. HLG and Samsung Log transforms remain unsupported.</p>'+
  (index?'<button type="button" id="indexHdr10Plus" class="button secondary">Scan HDR10+ metadata</button> <button type="button" id="cancelHdr10Plus" class="button secondary" hidden>Cancel scan</button><p id="hdr10PlusStatus" class="dialog-note" role="status"></p>':'')+
  (state.output.color?field('Linear exposure (stops)','hdrExposure',c.hdrExposure||0,-8,8,.1):'')+'</details>';
@@ -74,7 +76,7 @@ function bindInputColor(){
  if(aspectControl)aspectControl.value=c.inputColor?.pixelAspect||'source';
  const change=()=>{
   const hit=sel();if(!hit||hit.track.locked||hit.clip.locked)return;
-  if(!state.output.color){toast('Apply a managed color setup in Export before overriding input color.',true);renderInspector();return;}
+  if(!state.output.color){toast('Apply a managed color setup in Export before overriding input color.',true);renderInspector(true);return;}
   snapshot();const profile=profileControl.value;
   const range=rangeControl?.value||(profile==='srgb'?'full':'auto'),pixelAspect=aspectControl?.value||'source';
   if(profile||range!=='auto'||pixelAspect!=='source')hit.clip.inputColor={profile:profile||'source',range,pixelAspect};else delete hit.clip.inputColor;

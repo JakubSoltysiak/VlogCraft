@@ -120,6 +120,7 @@ function setupEditorShortcuts(commands, saved) {
       row.className='shortcut-row';info.append(element('small',context));
       keyButton.type='button';keyButton.dataset.bind=key;
       keyButton.setAttribute('aria-label','Change shortcut for '+name);
+      keyButton.setAttribute('aria-description',keys?'Current shortcut: '+keys:'Unassigned');
       keyButton.onclick=()=>{
         for(const active of list.querySelectorAll('[aria-pressed="true"]')){
           active.textContent=label(active.dataset.bind)||'Unassigned';active.removeAttribute('aria-pressed');

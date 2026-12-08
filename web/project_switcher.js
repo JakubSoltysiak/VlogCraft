@@ -35,8 +35,10 @@ function setupProjectSwitcher() {
       const path=document.createElement('small');path.textContent=entry.path;path.title=entry.path;
       open.append(name,path);
       if(entry.missing){const flag=document.createElement('span');flag.textContent='Missing · Locate…';flag.className='missing-project';open.append(flag);}
-      row.append(open,control((entry.pinned?'Unpin ':'Pin ')+entry.name,entry.pinned?'Unpin':'Pin',entry.pinned?'unpin':'pin',entry.id),
-        control('Remove '+entry.name+' from recent projects','×','remove',entry.id));
+      const pin=control((entry.pinned?'Unpin ':'Pin ')+entry.name,entry.pinned?'Unpin':'Pin',entry.pinned?'unpin':'pin',entry.id);
+      const remove=control('Remove '+entry.name+' from recent projects','','remove',entry.id);
+      remove.innerHTML=svg('close');
+      row.append(open,pin,remove);
       list.append(row);
     }
     if(!list.children.length){const label=document.createElement('p');label.textContent=term?'No matching projects':'No recent projects';list.append(label);}
@@ -49,6 +51,7 @@ function setupProjectSwitcher() {
     $('currentProjectName').textContent=data.current.name;
     $('currentProjectPath').textContent=data.current.path;
     button.textContent=data.current.name+' ▾';button.title=data.current.path;
+    button.setAttribute('aria-label','Project switcher, current project: '+data.current.name);
     rows();
   }
   async function open() {
@@ -103,7 +106,7 @@ function setupProjectSwitcher() {
     const {command,id}=target.dataset;
     if(command==='all'){showAll=!showAll;rows();if(showAll)search.focus();return;}
     if(['new','open','save-as','recent','locate'].includes(command)){await switchTo(command,id);return;}
-    if(command==='clear'&&!confirm('Clear the list of recent projects, including pins? Your project files stay on disk.'))return;
+    if(command==='clear'&&!await askEditor({title:'Clear recent projects?',message:'This clears the recent list and its pins. Your project files stay on disk.',action:'Clear list',danger:true,restore:target}))return;
     try{display(await desktop(command,{id}));(Array.from(list.querySelectorAll('button')).find(b=>b.dataset.id===id)||$('showAllProjects')).focus();}
     catch(error){toast(error.message,true);}
   };
@@ -115,8 +118,8 @@ function setupProjectSwitcher() {
     const next=e.key==='Home'?0:e.key==='End'?items.length-1:(index+(e.key==='ArrowUp'?-1:1)+items.length)%items.length;
     e.preventDefault();items[next]?.focus();
   };
-  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!button.contains(e.target))close(false);});
-  document.addEventListener('focusin',e=>{if(!panel.hidden&&!panel.contains(e.target)&&e.target!==button)close(false);});
+  document.addEventListener('pointerdown',e=>{if(!activeDecision&&!panel.hidden&&!panel.contains(e.target)&&!button.contains(e.target))close(false);});
+  document.addEventListener('focusin',e=>{if(!activeDecision&&!panel.hidden&&!panel.contains(e.target)&&e.target!==button)close(false);});
   void desktop('projects').then(display).catch(error=>toast(error.message,true));
 }
 

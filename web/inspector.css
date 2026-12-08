@@ -1,0 +1,219 @@
+.inspector-tabs {
+  display: flex;
+  gap: 3px;
+  min-height: 34px;
+  align-items: center;
+  padding-inline: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.ins-tab {
+  flex: 1;
+  min-height: var(--control-height);
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ins-tab:hover { background: var(--hover); color: var(--text); }
+.ins-tab[aria-pressed=true] {
+  border-color: var(--line);
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.ins-tab:focus-visible { outline-offset: -2px; }
+
+.inspector-content {
+  flex: 1;
+  container-type: inline-size;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  padding: 2px 12px 10px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+
+.empty-inspector { padding: 9px 0; color: var(--secondary); }
+.inspector-identity {
+  display: grid;
+  gap: 5px;
+  padding-block: 10px;
+}
+.inspector-identity h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.inspector-identity p, .inspector-note {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.inspector-note { padding-block: 3px 4px; }
+.inspector-content .prop-asset {
+  gap: 9px;
+  margin: 0;
+  padding: 8px 0 9px;
+  border: 0;
+}
+.inspector-content .prop-thumb {
+  inline-size: 48px;
+  block-size: 36px;
+  flex: none;
+  border-radius: calc(var(--control-radius) - 1px);
+}
+.inspector-content .prop-time { margin-top: 3px; }
+.inspector-content .prop-name { font-size: 13px; }
+
+.inspector-group {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+}
+.inspector-group:first-child { margin-top: 2px; }
+.inspector-group:last-child { border-bottom: 0; }
+.inspector-group[open] { padding-bottom: 7px; }
+.inspector-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 28px;
+  padding: 4px 5px;
+  border-radius: var(--control-radius);
+  list-style: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--secondary);
+}
+.inspector-group > summary::-webkit-details-marker { display: none; }
+.inspector-group > summary::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.inspector-group[open] > summary { color: var(--text); }
+.inspector-group[open] > summary::before { transform: translateY(-2px) rotate(135deg); }
+.inspector-group > summary:hover, .inspector-content .fx-panel > summary:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.sequence-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  column-gap: 9px;
+  row-gap: 5px;
+  margin: 3px 0 2px;
+  color: var(--text);
+  font-size: 12px;
+}
+.sequence-summary dt { color: var(--secondary); }
+.sequence-summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.inspector-timecode { font-family: var(--number-font); }
+.inspector-content .property {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  gap: 4px 9px;
+  margin: 4px 0;
+}
+.inspector-content .property label { margin: 0; line-height: 1.25; }
+.inspector-content .property :is(select, input:not([type=checkbox],[type=range],[type=color])) {
+  block-size: var(--control-height);
+  padding: 3px 5px;
+  border-radius: var(--control-radius);
+}
+.inspector-content .property :is(input[type=number], .range-line output) { text-align: right; }
+.inspector-content .property input[type=range] { height: 22px; }
+.inspector-content .range-line output { width: auto; min-width: 4ch; }
+.inspector-content :is(.dialog-note, .grade-note) {
+  margin: 5px 0;
+  padding: 3px 0;
+  border: 0;
+  color: var(--secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.inspector-content .dialog-note:empty { display: none; }
+.inspector-content .property-actions { gap: 5px; margin: 5px 0; }
+.inspector-content .button {
+  padding: 4px 8px;
+  max-width: 100%;
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.inspector-content .button svg { flex: none; }
+#deleteClipInspector:enabled { color: var(--danger); }
+.inspector-content .fx-panel {
+  min-width: 0;
+  margin: 4px 0;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+.inspector-content .fx-panel > summary {
+  min-height: var(--control-height);
+  padding: 5px 3px;
+  border-radius: calc(var(--control-radius) - 1px);
+  font-size: 12px;
+}
+.inspector-content .fx-panel[open] { padding-bottom: 4px; }
+.inspector-content .text-editor { margin: 0; }
+.inspector-content :is(.text-editor .prop-row, .inspector-field-pair) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 8px;
+}
+.inspector-content .caption-navigation .text-button { min-height: var(--control-height); }
+.inspector-content .caption-navigation { padding-bottom: 3px; }
+.inspector-content #graphicText { min-height: 4.5em; border-radius: var(--control-radius); }
+
+.project-totals {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1.6fr) repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 2px 0 7px;
+}
+.project-totals dt { color: var(--secondary); font-size: 12px; }
+.project-totals dd { margin: 2px 0 0; color: var(--text); font-variant-numeric: tabular-nums; }
+@container (max-width: 195px) {
+  .project-totals { grid-template-columns: 1fr; gap: 3px; }
+  .project-totals div { display: flex; justify-content: space-between; align-items: baseline; }
+}
+
+@container (min-width: 196px) {
+  .inspector-content .property:has(> label + :is(input, select, div)) {
+    grid-template-columns: minmax(78px, .55fr) minmax(0, 1fr);
+  }
+  .inspector-content :is(.text-editor .prop-row, .inspector-field-pair) .property { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (max-width: 195px) {
+  .inspector-content :is(.text-editor .prop-row, .inspector-field-pair) { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (forced-colors: active) {
+  .ins-tab[aria-pressed=true] { border-color: Highlight; }
+}
