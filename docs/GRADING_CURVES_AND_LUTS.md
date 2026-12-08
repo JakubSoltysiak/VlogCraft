@@ -1,5 +1,17 @@
 # Grading a shot with curves and an embedded LUT
 
+## Managed SDR and HDR10 projects
+
+Select an unlocked Rec.709 or PQ video on the timeline and choose **Color → Color grade** in the Color workspace, or **Clip → Color grade…**. Enable the managed grade. Choose **Luminance** to adjust one gain shared by all components. Choose **Master RGB** to map each component independently, or choose **Red**, **Green** or **Blue**. Type the desired output at the three labelled anchors, or use the arrow keys to step through values. **Reset selected curve** affects only the displayed curve.
+
+For a creative LUT, open the project LUT library, choose a local 3D .cube, import it, then select the embedded table under **Project LUT**. Use a table authored for linear Rec.2020/D65 input and output with 1.0 at 1000 cd/m². **Enable LUT**, the strength control and **Remove LUT** affect only that stage. The project keeps the imported samples when the original file moves.
+
+Pause on the shot, then use **Preview draft** and **Compare with saved** to compare the same program frame through the SDR monitor transform. **Return to workspace** keeps a valid draft for the selected clip. Reopen Color grade to resume. Changing the clip, project or committed revision invalidates that draft. **Apply grade** creates one undoable edit. **Cancel** or Escape discards the open draft. **Reset managed grade** clears the creative controls while retaining the clip’s technical interpretation, exposure and other edits. Use the Clip menu to copy or paste a grade between compatible clips in the same project. [Exact domains, operation order and delivery boundaries](MANAGED_RGB_LUT.md)
+
+![Blue curve and a 40% embedded LUT auditioned on a generated, captioned program frame in the installed Windows editor](grading/managed-rgb-draft.png)
+
+## Legacy SDR projects
+
 Select a video or photo on an unlocked video track, then choose **Clip → Color grade…**. The Color workspace and the clip Inspector open the same dialog. This creative stage is available in projects using the legacy SDR rendering pipeline.
 
 1. Choose a creative preset, then select **Master**, **Red**, **Green** or **Blue**. **Point input** selects one of the five fixed inputs, 0, 0.25, 0.5, 0.75 or 1. Tab to **Point input** and use the arrow keys to select its coordinate. Tab to **Point output** and type a value from 0 to 1, use the number field’s 0.01 step, or drag the point on the graph. The curve joins adjacent points with straight lines and allows descending segments.
