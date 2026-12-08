@@ -1,5 +1,6 @@
 /* Layout and command presentation. Editing, transport and export keep their own handlers. */
 const workspaceGroups = new Map();
+const workspaceNames = ['Edit', 'Color', 'Audio', 'Export'];
 let workspacePreset = 'Edit';
 
 function sequenceSummary() {
@@ -10,26 +11,40 @@ function sequenceSummary() {
     '<dt>'+key+'</dt><dd>'+esc(String(value))+'</dd>').join('')+'</dl>';
 }
 
-function groupInspector() {
+function groupInspector(){
   const host=$('inspectorContent');
-  if(!sel() || insTab==='project')return;
+  const audioProject=workspacePreset==='Audio'&&insTab==='project';
+  const colorClip=workspacePreset==='Color'&&insTab==='clip';
+  const priority=audioProject?['TRACK MASTERING','FINAL MIX']:colorClip?['COLOR GRADE']:[];
+  const groups=new Map();
   let group;
   for(const node of Array.from(host.children)){
     if(node.classList.contains('section-label')){
       const key=node.textContent.trim();
       group=document.createElement('details');
       group.className='inspector-group';
-      const summary=document.createElement('summary');summary.textContent=key.toLowerCase();
+      group.dataset.section=key;
+      const summary=document.createElement('summary');
+      summary.textContent=key.toLowerCase();
       group.append(summary);node.replaceWith(group);
-      group.open=workspaceGroups.get(key) ?? (key==='TIMING' || (workspacePreset==='Audio'&&key==='AUDIO MIX') || (workspacePreset==='Color'&&key==='COLOR GRADE'));
+      const initiallyOpen=key==='TIMING'||key==='SEQUENCE'||key==='TRACK MASTERING'||key==='FINAL MIX'||
+        (workspacePreset==='Audio'&&key==='AUDIO MIX')||priority.includes(key);
+      group.open=workspaceGroups.get(key)??initiallyOpen;
       const details=group;
       details.addEventListener('toggle',()=>{if(details.isConnected)workspaceGroups.set(key,details.open);});
+      groups.set(key,group);
     }else if(group)group.append(node);
+  }
+  if(priority.length){
+    for(const key of new Set([...priority,...groups.keys()])){
+      if(groups.has(key))host.append(groups.get(key));
+    }
   }
 }
 
 function setupWorkspace(saved, shortcutOverrides) {
   const prefs={preset:'Edit',media:true,inspector:true,...saved};
+  if(!workspaceNames.includes(prefs.preset))prefs.preset='Edit';
   const persist=()=>saveEditorPreference({workspace:{...prefs}});
   const grid=document.querySelector('.workspace');
   const bar=$('menuBar');
@@ -41,10 +56,13 @@ function setupWorkspace(saved, shortcutOverrides) {
     const b=title('button',label);b.type='button';b.id=id;b.className='menu-trigger';host.append(b);return b;
   };
   const add=quick(document.querySelector('.timeline-tools'),'quickTrack','+ Track');
-  const monitor=quick(document.querySelector('.viewer-panel .panel-heading'),'monitorSettings','Monitor options');
-  const preset=document.createElement('select');preset.id='workspacePreset';preset.setAttribute('aria-label','Workspace');
-  for(const name of ['Edit','Color','Audio','Export'])preset.add(new Option(name,name));
-  document.querySelector('.top-buttons').insertBefore(preset,$('exportBtn'));
+  const monitor=quick(document.querySelector('.monitor-controls'),'monitorSettings','');
+  monitor.innerHTML=svg('settings')+'<span>Options</span>';
+  monitor.querySelector('svg').setAttribute('aria-hidden','true');
+  monitor.setAttribute('aria-label','Monitor options');
+  monitor.title='Monitor options';
+  const preset=$('workspacePreset');
+  const workspaceButtons=[...document.querySelectorAll('[data-workspace-preset]')];
   const presetTools=document.createElement('div');presetTools.className='preset-tools';
   document.querySelector('.viewer-panel .panel-heading').after(presetTools);
   const scopeLabel=title('label','Scopes ');const scopeShortcut=document.createElement('select');
@@ -57,8 +75,7 @@ function setupWorkspace(saved, shortcutOverrides) {
   $('scopeChoice').addEventListener('change',()=>scopeShortcut.value=$('scopeChoice').value);
   const delivery=quick(presetTools,'deliveryWorkspace','Delivery settings and job progress…');
   delivery.onclick=()=>$('exportBtn').click();
-  const liveSelectors=new Set(['playbackEngine','previewSource']);
-  for(const id of liveSelectors)monitor.before($(id));
+  const liveSelectors=new Set(['playbackEngine','previewSource','snapGrid','timelineFollow']);
   const clip=()=>sel(), ids=()=>editingIds();
   const asset=()=>previousArea==='library'&&librarySelection.size?
     (librarySelection.size===1?assetById([...librarySelection][0]):null):assetById(clip()?.clip.assetId);
@@ -67,37 +84,58 @@ function setupWorkspace(saved, shortcutOverrides) {
   const desktop=()=>state.desktop?'':'Open the Windows desktop editor';
   const single=()=>ids().length===1?'':'Select one timeline clip';
   const sourceReason=()=>asset()&&!asset().missing?'':'Select one available source';
-  let anchor=null,menu='',previousArea='timeline';
+  let anchor=null,previousArea='timeline';
   document.addEventListener('focusin',e=>{const area=e.target.closest('[data-edit-area]');if(area)previousArea=area.dataset.editArea;});
   function applyLayout(){
     scopeShortcut.value=$('scopeChoice').value;
     workspacePreset=prefs.preset;document.body.dataset.workspace=prefs.preset;preset.value=prefs.preset;
+    for(const button of workspaceButtons){
+      if(button.dataset.workspacePreset===prefs.preset)button.setAttribute('aria-current','true');
+      else button.removeAttribute('aria-current');
+    }
     grid.classList.toggle('media-closed',!prefs.media);grid.classList.toggle('inspector-closed',!prefs.inspector);
-    if(prefs.libraryWidth)grid.style.setProperty('--library-width',prefs.libraryWidth+'px');
-    if(prefs.inspectorWidth)grid.style.setProperty('--inspector-width',prefs.inspectorWidth+'px');
-    $('timelinePane').style.setProperty('--timeline-height',prefs.timelineHeight?prefs.timelineHeight+'px':prefs.preset==='Audio'?'46vh':'32vh');
+    grid.style.setProperty('--library-width',prefs.libraryWidth?prefs.libraryWidth+'px':'');
+    grid.style.setProperty('--inspector-width',prefs.inspectorWidth?prefs.inspectorWidth+'px':'');
+    $('timelinePane').style.setProperty('--timeline-height',prefs.timelineHeight?prefs.timelineHeight+'px':prefs.preset==='Audio'?'46vh':'36vh');
     nativeState.geometryDirty=true;sizeMonitor();
   }
   function choose(name){
     Object.assign(prefs,{preset:name,media:name==='Edit',inspector:name!=='Export'});delete prefs.timelineHeight;
     applyLayout();persist();
     if(name==='Audio'){
-      workspaceGroups.delete('AUDIO MIX');
-      document.querySelector('.audio-row')?.scrollIntoView({block:'nearest'});
+      for(const key of ['TRACK MASTERING','FINAL MIX'])workspaceGroups.delete(key);
       document.querySelector('[data-tab="project"]').click();
+      document.querySelector('.audio-row')?.scrollIntoView({block:'nearest'});
+      $('inspectorContent').scrollTop=0;
+    }else if(name==='Color'){
+      workspaceGroups.delete('COLOR GRADE');
+      document.querySelector('[data-tab="clip"]').click();
+      $('inspectorContent').scrollTop=0;
     }else if(state)renderInspector();
-    if(name==='Color'||name==='Audio'){
-      const group=[...document.querySelectorAll('.inspector-group')].find(n=>n.firstChild.textContent===(name==='Audio'?'audio mix':'color grade'));
-      if(group)group.open=true;
-    }
     if(name==='Export')$('exportBtn').click();
   }
   preset.onchange=()=>choose(preset.value);
+  for(const [index,button] of workspaceButtons.entries()){
+    button.onclick=()=>choose(button.dataset.workspacePreset);
+    button.onkeydown=e=>{
+      const delta={ArrowLeft:-1,ArrowRight:1}[e.key];
+      if(!delta&&!['Home','End'].includes(e.key))return;
+      e.preventDefault();
+      const last=workspaceButtons.length-1;
+      const next=e.key==='Home'?0:e.key==='End'?last:(index+delta+workspaceButtons.length)%workspaceButtons.length;
+      workspaceButtons[next].focus();
+    };
+  }
+  function resetLayout(){
+    delete prefs.libraryWidth;
+    delete prefs.inspectorWidth;
+    choose('Edit');
+  }
   function inspect(section){
     prefs.inspector=true;applyLayout();persist();
     document.querySelector('[data-tab="clip"]').click();
     const groups=[...document.querySelectorAll('.inspector-group')];
-    const target=groups.find(n=>n.firstChild.textContent===section);
+    const target=groups.find(n=>n.dataset.section===section.toUpperCase());
     if(section==='timing'&&sel()?.clip.textLayout)$('graphicFirst')?.focus();
     else if(target){target.open=true;target.firstChild.focus();}
     else document.querySelector('[data-tab="clip"]').focus();
@@ -147,8 +185,8 @@ function setupWorkspace(saved, shortcutOverrides) {
       action('clipCopyGrade','Copy color grade',copyColorGrade,()=>gradeClipboardReason('copy')),
       action('clipPasteGrade','Paste color grade',pasteColorGrade,()=>gradeClipboardReason('paste')),
       action('clipAudio','Audio adjustments',()=>inspect('audio mix'),()=>single()||(clip()?.clip.kind==='audio'||assetById(clip()?.clip.assetId)?.hasAudio?'':'Select a clip with audio'))],
-    View:[...['Edit','Color','Audio','Export'].map(name=>action('layout'+name,name+' workspace',()=>choose(name))),
-      show('media','Toggle Media Library'),show('inspector','Toggle Inspector'),...monitorItems,
+    View:[...workspaceNames.map(name=>action('layout'+name,name+' workspace',()=>choose(name))),
+      show('media','Toggle Media Library'),show('inspector','Toggle Inspector'),action('resetLayout','Reset workspace layout',resetLayout),...monitorItems,
       click('zoomIn','Zoom timeline in'),click('zoomOut','Zoom timeline out')],
     Tools:[native('aiBtn','AI Director…'),native('performanceBtn','Local performance diagnostics…'),action('storage','Project storage…',openProjectStorage)],
     Help:[native('helpBtn','Editing guide, shortcuts and about…'),action('configureKeys','Keyboard shortcuts…',()=>shortcuts.open())],
@@ -180,9 +218,10 @@ function setupWorkspace(saved, shortcutOverrides) {
     popup.style.maxHeight=Math.max(60,Math.max(below,above)-6)+'px';
     popup.style.top=(below>=popup.offsetHeight||below>=above?top:Math.max(4,r.top-popup.offsetHeight-4))+'px';
   }
+  const focusableCommands=()=>[...popup.querySelectorAll('button:not([disabled]):not([hidden]),select:not([disabled]):not([hidden])')];
   function open(button,name){
     if(anchor===button){close();return;}
-    close(false);anchor=button;menu=name;popup.hidden=false;popup.setAttribute('aria-label',name);
+    close(false);anchor=button;popup.hidden=false;popup.setAttribute('aria-label',name);
     button.setAttribute('aria-expanded','true');
     for(const entry of menus[name]){
       const original=entry.id&&$(entry.id);
@@ -208,7 +247,7 @@ function setupWorkspace(saved, shortcutOverrides) {
         popup.append(node);
       }
     }
-    place();popup.querySelector('button,select')?.focus();
+    place();focusableCommands()[0]?.focus();
   }
   popup.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -235,7 +274,8 @@ function setupWorkspace(saved, shortcutOverrides) {
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
     if(e.key==='Tab'){close();return;}
     if(e.target.tagName==='SELECT')return;
-    const items=[...popup.querySelectorAll('button,select')];
+    const items=focusableCommands();
+    if(!items.length)return;
     if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
       e.preventDefault();items[e.key==='Home'?0:e.key==='End'?items.length-1:(items.indexOf(e.target)+(e.key==='ArrowUp'?-1:1)+items.length)%items.length].focus();
     }else if(main.includes(anchor)&&['ArrowLeft','ArrowRight'].includes(e.key)){
@@ -246,23 +286,33 @@ function setupWorkspace(saved, shortcutOverrides) {
   window.addEventListener('resize',place);
   function handle(grip,property,panel,vertical=false){
     const size=()=>vertical?panel.offsetHeight:panel.offsetWidth;
-    const min=vertical?135:160;
-    const max=()=>Math.max(min,vertical?innerHeight-240:Math.min(550,innerWidth*.43));
-    const set=n=>{prefs[property]=Math.round(clamp(n,min,max()));applyLayout();};
-    const status=()=>{grip.setAttribute('aria-valuenow',size());grip.setAttribute('aria-valuemin',min);grip.setAttribute('aria-valuemax',Math.floor(max()));};
+    const narrow=matchMedia('(max-width: 850px)');
+    const min=()=>vertical?139:narrow.matches?143:160;
+    const max=()=>Math.max(min(),vertical?innerHeight-260:Math.min(550,innerWidth*(narrow.matches ? .29 : .34)));
+    const set=n=>{prefs[property]=Math.round(clamp(n,min(),max()));applyLayout();};
+    const status=()=>{
+      if(size()<min())return;
+      grip.setAttribute('aria-valuenow',size());
+      grip.setAttribute('aria-valuemin',min());
+      grip.setAttribute('aria-valuemax',Math.floor(max()));
+    };
     new ResizeObserver(status).observe(panel);
     grip.onkeydown=e=>{
       const delta=vertical?{ArrowUp:10,ArrowDown:-10}:{ArrowLeft:10,ArrowRight:-10};
       if(!(e.key in delta)&&!['Home','End'].includes(e.key))return;
-      e.preventDefault();set(e.key==='End'?max():e.key==='Home'?min:size()+delta[e.key]*(e.shiftKey?4:1));persist();
+      e.preventDefault();set(e.key==='End'?max():e.key==='Home'?min():size()+delta[e.key]*(e.shiftKey?4:1));persist();
     };
     grip.onpointerdown=e=>{
       if(e.button!==0)return;
       e.preventDefault();grip.focus();grip.setPointerCapture(e.pointerId);
       const origin=vertical?e.clientY:e.clientX,initial=size();
       grip.onpointermove=m=>set(initial+origin-(vertical?m.clientY:m.clientX));
-      grip.onpointerup=()=>{grip.onpointermove=null;persist();};
-      grip.onpointercancel=()=>{grip.onpointermove=null;set(initial);};
+      const finish=event=>{
+        grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;
+        if(event.type==='pointercancel')set(initial);
+        else persist();
+      };
+      grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=finish;
     };
   }
   handle($('panelResize'),'timelineHeight',$('timelinePane'),true);

@@ -74,10 +74,23 @@ function audible(t){
   return !t.muted && (!programTracks.some(track=>track.solo) || t.solo);
 }
 function trackSettings(t){
-  const dialog=document.createElement('dialog');dialog.className='motion-dialog';
-  dialog.innerHTML='<form method="dialog"><h2>Track settings</h2><div class="property"><label>Name</label><input name="name" maxlength="90" required></div><div class="prop-row"><div class="property"><label>Color</label><input name="color" type="color"></div><div class="property"><label>Height (px)</label><input name="height" type="number" min="42" max="150" required></div></div><div class="property"><label>Track gain (0–3)</label><input name="gain" type="number" min="0" max="3" step=".01" required></div><div class="property"><label><input name="solo" type="checkbox"> Solo audio</label></div><div class="property"><label>Track order</label><select name="order"></select></div><div class="property-actions"><button class="button secondary track-mastering" type="button">Mastering…</button><button class="button secondary track-settings-cancel" type="button">Cancel</button><button class="button primary">Save</button></div></form>';
+  const dialog=document.createElement('dialog');
+  dialog.className='motion-dialog track-settings-dialog';
+  dialog.setAttribute('aria-labelledby','trackSettingsHeading');
+  dialog.innerHTML=`<form method="dialog">
+    <h2 id="trackSettingsHeading">Track settings</h2>
+    <div class="property"><label for="trackSettingsName">Name</label><input id="trackSettingsName" name="name" maxlength="90" required autofocus></div>
+    <div class="prop-row">
+      <div class="property"><label for="trackSettingsColor">Color</label><input id="trackSettingsColor" name="color" type="color"></div>
+      <div class="property"><label for="trackSettingsHeight">Height (px)</label><input id="trackSettingsHeight" name="height" type="number" min="42" max="150" required></div>
+    </div>
+    <div class="property"><label for="trackSettingsGain">Track gain (0–3)</label><input id="trackSettingsGain" name="gain" type="number" min="0" max="3" step=".01" required></div>
+    <div class="property"><label class="inline-check"><input name="solo" type="checkbox"> Solo audio</label></div>
+    <div class="property"><label for="trackSettingsOrder">Track order</label><select id="trackSettingsOrder" name="order"></select></div>
+    <div class="property-actions"><button class="button secondary track-mastering" type="button">Mastering…</button><button class="button secondary track-settings-cancel" type="button">Cancel</button><button class="button primary">Save</button></div>
+  </form>`;
   document.body.appendChild(dialog);const form=dialog.querySelector('form'),f=form.elements;
-  f.name.value=t.name;f.color.value=t.color||(t.type==='audio'?'#ad95da':'#79b4de');f.height.value=t.height||67;
+  f.name.value=t.name;f.color.value=t.color||defaultTrackColor(t.type);f.height.value=t.height||67;
   f.gain.value=t.volume;f.solo.checked=!!t.solo;
   state.tracks.forEach((track,i)=>{if(t.type===track.type&&track.role!=='captions')f.order.add(new Option((i+1)+' · '+track.name,String(i),false,track===t));});
   form.querySelector('.track-settings-cancel').onclick=()=>dialog.close();
@@ -92,29 +105,60 @@ function trackSettings(t){
 }
 function sourceMonitor(a) {
   if(a.missing)return toast('Relink the missing source first',true);
-  const dlg=document.createElement('dialog');dlg.className='motion-dialog';
+  const dlg=document.createElement('dialog');
+  dlg.className='motion-dialog source-dialog';
+  dlg.setAttribute('aria-labelledby','sourceMonitorHeading');
+  dlg.setAttribute('aria-describedby','sourceMonitorName');
   const still=a.kind==='image';
-  dlg.innerHTML='<h2>Source monitor</h2><p class="source-name"></p><div class="source-media"></div><div class="source-marks"></div><div class="property-actions"><button class="button secondary close-source">Close</button><select class="compact-select" aria-label="Placement" id="sourcePlacement"><option value="append">Append</option><option value="insert">Insert at playhead</option><option value="overwrite">Overwrite at playhead</option></select><button class="button primary insert-source">Place clip</button></div>';
-  document.body.appendChild(dlg);dlg.querySelector('.source-name').textContent=a.name;
+  dlg.innerHTML=`<h2 id="sourceMonitorHeading">Source Monitor</h2>
+    <p class="source-name" id="sourceMonitorName"></p>
+    <div class="source-media"></div><div class="source-marks"></div>
+    <p class="source-validation" role="status"></p>
+    <div class="property-actions source-placement">
+      <button class="button secondary close-source">Close</button>
+      <select class="compact-select" aria-label="Placement" id="sourcePlacement"><option value="append">Append</option><option value="insert">Insert at playhead</option><option value="overwrite">Overwrite at playhead</option></select>
+      <button class="button primary insert-source">Place clip</button>
+    </div>`;
+  document.body.appendChild(dlg);$('sourceMonitorName').textContent=a.name;
+  const message=dlg.querySelector('.source-validation');
   const media=document.createElement(still?'img':a.kind==='audio'?'audio':'video');
-  media.src=seekUrl(a.id);if(!still)media.controls=true;dlg.querySelector('.source-media').appendChild(media);
+  media.src=seekUrl(a.id);
+  if(still)media.alt=a.name;
+  else media.controls=true;
+  dlg.querySelector('.source-media').appendChild(media);
   let marks={start:0,end:a.duration};
   if(!still){
     const host=dlg.querySelector('.source-marks');
-    host.innerHTML='<div class="prop-row"><div class="property"><label>Source in (s)</label><input id="sourceIn" type="number" step="any" min="0"></div><div class="property"><label>Source out (s)</label><input id="sourceOut" type="number" step="any" min="0"></div></div><div class="property-actions"><button class="text-button" id="markIn">Mark in (I)</button><button class="text-button" id="markOut">Mark out (O)</button></div>';
+    host.innerHTML=`<div class="prop-row">
+      <div class="property"><label for="sourceIn">Source in (s)</label><input id="sourceIn" type="number" step="any" min="0"></div>
+      <div class="property"><label for="sourceOut">Source out (s)</label><input id="sourceOut" type="number" step="any" min="0"></div>
+    </div>
+    <div class="property-actions"><button class="text-button" id="markIn">Mark in (I)</button><button class="text-button" id="markOut">Mark out (O)</button></div>`;
     $('sourceIn').value=0;$('sourceOut').value=a.duration;
     $('markIn').onclick=()=>{$('sourceIn').value=media.currentTime;};$('markOut').onclick=()=>{$('sourceOut').value=media.currentTime;};
-    dlg.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key.toLowerCase()==='i')$('markIn').click();if(e.key.toLowerCase()==='o')$('markOut').click();};
+    host.oninput=()=>{message.textContent='';};
+    dlg.onkeydown=e=>{
+      if(e.target.matches('input, select, textarea')||e.ctrlKey||e.altKey||e.metaKey)return;
+      if(e.key.toLowerCase()==='i')$('markIn').click();
+      if(e.key.toLowerCase()==='o')$('markOut').click();
+    };
   }
   dlg.querySelector('.close-source').onclick=()=>dlg.close();dlg.onclose=()=>{media.pause?.();dlg.remove();};
   dlg.querySelector('.insert-source').onclick=()=>{
+    message.textContent='';
     if(!still){
       marks={start:$('sourceIn').valueAsNumber,end:$('sourceOut').valueAsNumber};
-      if(!Number.isFinite(marks.start)||!Number.isFinite(marks.end)||marks.start<0||marks.end>a.duration+.001||marks.end<=marks.start)return toast('Choose in and out points within the source',true);
+      if(!Number.isFinite(marks.start)||!Number.isFinite(marks.end)||marks.start<0||marks.end>a.duration+.001||marks.end<=marks.start){
+        message.textContent='Choose in and out points within the source.';
+        return;
+      }
     }
     const chosen=sel()?.track;
     const t=chosen&&canPlace(a,chosen)?chosen:defaultTrack(a.kind==='audio'?'audio':'video');
-    if(!t||t.locked)return toast('Unlock a compatible destination track',true);
+    if(!t||t.locked){
+      message.textContent='Unlock a compatible destination track.';
+      return;
+    }
     if(placeAsset(a,t,$('sourcePlacement').value,frameIndex(playhead),still?null:marks))dlg.close();
   };
   if(a.kind==='video')preciseSource(dlg,a,media);

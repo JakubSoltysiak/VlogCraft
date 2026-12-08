@@ -54,7 +54,17 @@ def verify_workspace(page, results):
         assert menu.evaluate("n=>n===document.activeElement")
     assert page.evaluate(signature)==baseline
     for name in ('Color','Audio','Export','Edit'):
-        page.locator('#workspacePreset').select_option(name)
+        button = page.get_by_role('navigation', name='Workspaces').get_by_role('button', name=name, exact=True)
+        if button.is_visible():
+            button.click()
+            assert button.get_attribute('aria-current') == 'true'
+        else:
+            page.locator('#workspacePreset').select_option(name)
+        assert page.locator('body').get_attribute('data-workspace') == name
+        if name == 'Audio':
+            first_group = page.locator('#inspectorContent > .inspector-group').first
+            assert first_group.get_attribute('data-section') in ('TRACK MASTERING', 'FINAL MIX')
+            assert first_group.get_attribute('open') is not None
         if name=='Export':
             page.wait_for_selector('#exportModal:visible')
             page.keyboard.press('Escape')
@@ -91,6 +101,11 @@ def verify_workspace(page, results):
     page.keyboard.press('Escape')
     clip = page.locator('.track-clip').first
     clip.click()
+    command('View', 'Color workspace')
+    grade_group = page.locator('#inspectorContent > .inspector-group').first
+    assert grade_group.get_attribute('data-section') == 'COLOR GRADE'
+    assert grade_group.locator('#gradeOpen').is_visible()
+    command('View', 'Edit workspace')
     command('Clip','Clip properties')
     assert page.locator('details[open] [data-prop=duration]').is_visible()
     command('Clip','Transform and effects')

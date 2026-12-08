@@ -26,7 +26,7 @@ def main(executable, results):
     master = results/'Edytowany HDR żółć.mp4'
     static = results/'static.mp4'
     with session(executable,results,offline=True) as (page,_,__,errors):
-        assert page.locator('[data-app-version]').all_text_contents() == [VERSION]*3
+        assert page.locator('[data-app-version]').all_text_contents() == [VERSION]
         page.evaluate("""async paths=>{
           const imported=await request('import','POST',{paths,autoProxy:false});
           if(imported.errors.length || imported.assets.length!==2)throw Error('Fixture import failed');
