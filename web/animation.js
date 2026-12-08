@@ -49,17 +49,20 @@ function animationControls(c) {
   if (!properties.includes(animationProperty)) animationProperty=properties[0];
   const keys = c.keys?.[animationProperty] || [];
   const key = keys.find(k=>Math.abs(k.time-sourceClock(c))<.00001);
+  const sourceTime=Math.max(c.start,Math.min(c.end,sourceClock(c)));
   const labels={x:'Horizontal position',y:'Vertical position',volume:'Audio gain',scale:'Scale',rotation:'Rotation (degrees)',opacity:'Opacity',maskRadius:'Mask radius',brightness:'Brightness',contrast:'Contrast',saturation:'Saturation'};
   const [lo,hi]=parameterLimits[animationProperty];
   return `<details id="animationPanel" ${sessionStorage.curvesOpen==='yes'?'open':''}><summary>Keyframe animation</summary>
-    <div class="property"><label>Parameter</label><select id="curveProperty">${properties.map(p=>`<option value="${p}" ${p===animationProperty?'selected':''}>${labels[p]}</option>`).join('')}</select></div>
+    <div class="property"><label for="curveProperty">Parameter</label><select id="curveProperty">${properties.map(p=>`<option value="${p}" ${p===animationProperty?'selected':''}>${labels[p]}</option>`).join('')}</select></div>
     <p class="dialog-note">${keys.length<2?'Add two keys with different values to create motion.':keys.length+' keyframes · source time in seconds'}</p>
     <div class="property"><label for="curveKeyList">Keyframe</label><select id="curveKeyList"><option value="">New key</option>${keys.map((item,index)=>`<option value="${index}" ${item===key?'selected':''}>${item.time.toFixed(4)} s · ${round(item.value)}</option>`).join('')}</select></div>
-    <canvas id="curvePlot" width="384" height="96" title="Click to seek along the clip"></canvas>
-    <div class="property"><label for="curveTime">Source time (s)</label><input id="curveTime" type="number" min="${c.start}" max="${c.end}" step="any" value="${Math.max(c.start,Math.min(c.end,sourceClock(c))).toFixed(8)}"></div>
-    <div class="prop-row"><div class="property"><label>Value</label><input id="curveValue" type="number" min="${lo}" max="${hi}" step=".01" value="${key?.value??round(animated(c,animationProperty))}"></div>
-    <div class="property"><label>Interpolation</label><select id="curveMode">${['linear','hold','ease-in','ease-out','ease-in-out','bezier'].map(v=>`<option ${v===key?.mode?'selected':''}>${v}</option>`).join('')}</select></div></div>
-    <div class="property" id="curveHandlesRow" ${key?.mode==='bezier'?'':'hidden'}><label>Bézier handles (x1, y1, x2, y2)</label><input id="curveHandles" value="${(key?.handles||[.25,.1,.25,1]).join(', ')}"></div>
+    <canvas id="curvePlot" width="384" height="96" tabindex="0" role="slider" aria-label="Seek along the animation curve"
+      aria-valuemin="${c.start}" aria-valuemax="${c.end}" aria-valuenow="${sourceTime}" aria-valuetext="${sourceTime.toFixed(3)} seconds"
+      title="Click or use arrow keys to seek along the clip"></canvas>
+    <div class="property"><label for="curveTime">Source time (s)</label><input id="curveTime" type="number" min="${c.start}" max="${c.end}" step="any" value="${sourceTime.toFixed(8)}"></div>
+    <div class="prop-row"><div class="property"><label for="curveValue">Value</label><input id="curveValue" type="number" min="${lo}" max="${hi}" step=".01" value="${key?.value??round(animated(c,animationProperty))}"></div>
+    <div class="property"><label for="curveMode">Interpolation</label><select id="curveMode">${['linear','hold','ease-in','ease-out','ease-in-out','bezier'].map(v=>`<option ${v===key?.mode?'selected':''}>${v}</option>`).join('')}</select></div></div>
+    <div class="property" id="curveHandlesRow" ${key?.mode==='bezier'?'':'hidden'}><label for="curveHandles">Bézier handles (x1, y1, x2, y2)</label><input id="curveHandles" value="${(key?.handles||[.25,.1,.25,1]).join(', ')}"></div>
     <div class="property-actions"><button class="text-button" id="keySet">${key?'Update key':'Add key'}</button><button class="text-button" id="keyRemove">Remove key</button>
     <button class="text-button" id="curveCopy">Copy curve</button><button class="text-button" id="curvePaste">Paste</button></div></details>`;
 }
@@ -72,10 +75,10 @@ function bindAnimation() {
   const plot=$('curvePlot'),ctx=plot.getContext('2d'),w=plot.width,h=plot.height;
   const [lo,hi]=parameterLimits[prop];
   const y=v=>h-5-(v-lo)/(hi-lo)*(h-10);
-  ctx.fillStyle='#0b131b';ctx.fillRect(0,0,w,h);
-  ctx.lineWidth=2;ctx.strokeStyle='#82cdbd';ctx.beginPath();
+  ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,w,h);
+  ctx.lineWidth=2;ctx.strokeStyle='#d4bc98';ctx.beginPath();
   for(let i=0;i<w;i++){const v=curveValue(keys,animated(c,prop),c.start+(c.end-c.start)*i/(w-1));if(i===0)ctx.moveTo(i,y(v));else ctx.lineTo(i,y(v));}
-  ctx.stroke();ctx.fillStyle='#f4bb80';
+  ctx.stroke();ctx.fillStyle='#eeeeee';
   for(const k of keys){ctx.fillRect((k.time-c.start)/(c.end-c.start)*(w-1)-3,y(k.value)-3,6,6);}
   plot.onclick=e=>{
     const rect=plot.getBoundingClientRect();
@@ -84,7 +87,16 @@ function bindAnimation() {
     if(Math.abs(nearest-at)/(c.end-c.start)*rect.width<7)at=nearest;
     seek(c.position+(at-c.start)/c.speed);renderInspector();
   };
-  $('curveProperty').onchange=e=>{animationProperty=e.target.value;renderInspector();};
+  plot.onkeydown=event=>{
+    const direction={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[event.key];
+    if(!direction&&event.key!=='Home'&&event.key!=='End')return;
+    event.preventDefault();
+    const at=Math.max(c.position,Math.min(endOf(c),playhead));
+    const next=direction?Math.max(c.position,Math.min(endOf(c),at+direction/sequenceRate())):
+      event.key==='Home'?c.position:endOf(c);
+    seek(next);renderInspector();$('curvePlot')?.focus({preventScroll:true});
+  };
+  $('curveProperty').onchange=e=>{animationProperty=e.target.value;renderInspector();$('curveProperty')?.focus({preventScroll:true});};
   $('curveKeyList').onchange=e=>{
     const chosen=e.target.value===''?null:keys[Number(e.target.value)];
     if(!chosen){$('keySet').textContent='Add key';return;}
@@ -191,8 +203,9 @@ function applyDefaultMotion(clip){
 function motionPresetDialog(){
   const dialog=document.createElement('dialog');
   dialog.className='motion-dialog';
+  dialog.setAttribute('aria-labelledby','motionPresetHeading');
   dialog.innerHTML=`<form>
-    <h2>Motion presets</h2>
+    <h2 id="motionPresetHeading">Motion presets</h2>
     <div class="property"><label for="motionScope">Apply to</label><select id="motionScope">
       <option value="selection">Selected clips</option><option value="track">Selected track</option>
       <option value="project">Whole project</option><option value="default">Newly placed clips</option>

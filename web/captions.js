@@ -129,7 +129,7 @@ function textStyleControls(style,{caption=false,disabled=false}={}){
     .map(([id,label])=>'<option value="'+esc(id)+'" '+(id===current?'selected':'')+'>'+esc(label)+'</option>').join('');
   const colors=Object.fromEntries(textColors.map(color=>[color,color]));
   if(style.color&&!Object.hasOwn(colors,style.color))colors[style.color]=style.color;
-  return `<fieldset class="text-style-fields" ${disabled?'disabled':''}>
+  return `<fieldset class="text-style-fields" aria-label="${caption?'Caption style':'Title style'}" ${disabled?'disabled':''}>
     <div class="prop-row"><div class="property"><label>Font<select name="titleFont">${options(textFonts,style.titleFont||'segoe')}</select></label></div>
     <div class="property"><label>Placement<select name="titleAlign">${options({center:'Center',lower:'Lower'},style.titleAlign||'center')}</select></label></div></div>
     <div class="prop-row"><div class="property"><label>Size (% of frame width)<input type="number" name="fontPercent" min="1" max="15" step="any" value="${Number(((style.fontScale||.055)*100).toFixed(4))}" required></label></div>
@@ -255,6 +255,7 @@ function openCaptionList(){
   const dialog=document.createElement('dialog');
   dialog.className='motion-dialog caption-list-dialog';
   dialog.setAttribute('aria-labelledby','captionListHeading');
+  dialog.setAttribute('aria-describedby','captionListInfo');
   dialog.innerHTML=`<h2 id="captionListHeading">Caption list</h2><p class="dialog-note" id="captionListInfo"></p>
     <ol class="caption-list"></ol><div class="property-actions caption-list-actions">
     <button class="button secondary" type="button" data-caption-style>Lane style…</button>
@@ -300,9 +301,10 @@ function openCaptionStyle(){
   const dialog=document.createElement('dialog');
   dialog.className='motion-dialog';
   dialog.setAttribute('aria-labelledby','captionStyleHeading');
+  dialog.setAttribute('aria-describedby','captionStyleNote');
   dialog.innerHTML=`<form><h2 id="captionStyleHeading">Caption lane style</h2>
     ${textStyleControls({...captionStyleDefaults,...lane.captionStyle},{caption:true})}
-    <p class="dialog-note">Save these defaults for new cues or also update the existing cues on this lane.</p>
+    <p id="captionStyleNote" class="dialog-note">Save these defaults for new cues or also update the existing cues on this lane.</p>
     <p id="graphicTextStatus" class="text-edit-error" data-text-error role="status"></p>
     <div class="property-actions"><button type="button" class="button secondary" data-cancel-style>Cancel</button>
     <button type="submit" class="button secondary" value="defaults">Save defaults</button>
@@ -337,7 +339,11 @@ function openCaptionStyle(){
     finally{checking=false;form.removeAttribute('aria-busy');}
   };
   dialog.querySelector('[data-cancel-style]').onclick=()=>dialog.close();
-  dialog.onclose=()=>dialog.remove();
+  dialog.onclose=()=>{
+    dialog.remove();
+    if(document.activeElement===document.body)
+      document.querySelector(`[data-track-settings="${lane.id}"]`)?.focus({preventScroll:true});
+  };
   document.body.append(dialog);dialog.showModal();
 }
 

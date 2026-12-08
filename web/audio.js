@@ -417,6 +417,7 @@ function bindMasteringControls(){
   const target=$('masterTargetTrack');
   if(target)target.onchange=()=>{
     masteringAbandon();masteringSelectionEpoch++;masteringTrack=target.value;renderInspector();
+    $('masterTargetTrack')?.focus({preventScroll:true});
   };
   document.querySelectorAll('[data-master-section]').forEach(panel=>{
     panel.ontoggle=()=>{
@@ -435,7 +436,12 @@ function bindMasteringControls(){
           else masteringAbandon();
         }else if(action==='analyze'||action==='measure')
           await startMasteringAnalysis(panel,action==='measure'?'mix':panel.dataset.masterEffect);
-        else await editMastering(panel,action);
+        else{
+          await editMastering(panel,action);
+          if(!panel.isConnected&&document.activeElement===document.body){
+            masteringActivePanel({key:panel.dataset.masterSection})?.firstElementChild.focus({preventScroll:true});
+          }
+        }
       }catch(error){toast(error.message,true);}
     });
     queueMicrotask(()=>{if(panel.isConnected)void refreshMasteringWarnings(panel);});

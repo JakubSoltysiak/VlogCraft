@@ -179,11 +179,15 @@ def run(exe,results):
         page.get_by_role('button',name='Unpin Located',exact=True).click()
         page.get_by_role('button',name='Remove Located from recent projects',exact=True).click()
         assert moved.exists()
-        page.once('dialog',lambda dialog:dialog.dismiss())
         page.click('#clearProjects')
+        decision=page.get_by_role('dialog',name='Clear recent projects?')
+        decision.get_by_role('button',name='Cancel').focus()
+        page.keyboard.press('Escape')
+        decision.wait_for(state='detached')
+        assert page.evaluate("document.activeElement.id==='clearProjects'")
         assert history.list(owner)['entries']
-        page.once('dialog',lambda dialog:dialog.accept())
         page.click('#clearProjects')
+        decision.get_by_role('button',name='Clear list').click()
         page.wait_for_function("document.querySelectorAll('.project-row').length===0")
         assert all(p.is_file() for p in (owner,moved,new,duplicate))
         assert not errors,errors

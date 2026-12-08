@@ -55,6 +55,13 @@ function recoveryDrain(){
  })().finally(()=>{recoveryFlight=null;if(recoveryPending&&!failed)recoveryDrain();});
 }
 async function recoverySettled(){while(recoveryFlight)await recoveryFlight;}
+function syncInspectorTabs(){
+ for(const button of document.querySelectorAll('[data-tab]')){
+  const active=button.dataset.tab===insTab;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-pressed',String(active));
+ }
+}
 async function recoveryInitialize(){
  if(!state?.desktop)return;
  const data=await request('desktop/recovery');recoveryEpoch=data.epoch;
@@ -65,7 +72,7 @@ async function recoveryInitialize(){
   if(typeof ui.useProxies==='boolean')useProxies=ui.useProxies;
   selectedId=ui.selectedId||null;selectedAssetId=ui.selectedAssetId||null;
   if(['clip','project'].includes(ui.insTab))insTab=ui.insTab;
-  document.querySelectorAll('[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===insTab));
+  syncInspectorTabs();
   $('snapBtn').classList.toggle('active',snap);
   $('snapBtn').setAttribute('aria-pressed',String(snap));
   if([...$('previewSource').options].some(o=>o.value===ui.source))$('previewSource').value=ui.source;

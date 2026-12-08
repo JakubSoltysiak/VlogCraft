@@ -69,7 +69,8 @@ test('startup waits for the desktop bridge before acknowledging initial recovery
 
 
 test('recovery restores project inspector, snap and source controls consistently',async()=>{
- const tabs=['clip','project'].map(tab=>({dataset:{tab},classList:{toggle(name,value){this.active=value}}}));
+ const tabs=['clip','project'].map(tab=>({dataset:{tab},classList:{toggle(name,value){this.active=value}},
+  setAttribute(name,value){this[name]=value}}));
  const nodes={programResolution:{value:'960',options:[{value:'960'}]},playbackEngine:{value:'live',options:[{value:'live'},{value:'rendered'}]},previewSource:{value:'auto',options:[{value:'auto'},{value:'original'}]},snapBtn:{classList:{toggle(name,value){this.active=value}},setAttribute(name,value){this[name]=value}}};
  const c=vm.createContext({state:{desktop:true},modified:0,window:{pywebview:{api:{checkpoint:async payload=>{
   const {epoch,sequence}=JSON.parse(payload);return {epoch,sequence,durable:true};}}}},document:{querySelectorAll:()=>tabs},$:id=>nodes[id],
@@ -78,6 +79,7 @@ test('recovery restores project inspector, snap and source controls consistently
   request:async path=>path==='desktop/recovery'?{epoch:4,restore:{insTab:'project',snap:false,useProxies:false,source:'original',engine:'rendered',resolution:'960',playhead:3,undo:[{tracks:[],name:'legacy'}],redo:[]}}:{ready:true}});
  vm.runInContext(fs.readFileSync('web/rendered_preview.js','utf8')+fs.readFileSync('web/recovery.js','utf8'),c);await vm.runInContext('recoveryInitialize()',c);
  assert.equal(c.insTab,'project');assert.equal(c.playhead,3);assert.equal(tabs[1].classList.active,true);
+ assert.deepEqual(tabs.map(tab=>tab['aria-pressed']),['false','true']);
  assert.equal(nodes.snapBtn.classList.active,false);assert.equal(nodes.snapBtn['aria-pressed'],'false');assert.equal(nodes.previewSource.value,'original');
  assert.equal(c.undoStack[0].name,'legacy');
 });

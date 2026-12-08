@@ -287,27 +287,31 @@ function updateManagedGradeExportNote(){
 function openProjectStorage(){
   const dialog=document.createElement('dialog');
   dialog.className='motion-dialog';
-  dialog.innerHTML='<h2>Project storage</h2><dl id="storageCategories"></dl>'+
-    '<p class="dialog-note">Original sources, backups and recovery data stay available. Temporary exports are handled by the export job.</p>'+
+  dialog.setAttribute('aria-labelledby','storageHeading');
+  dialog.innerHTML='<h2 id="storageHeading">Project storage</h2><dl id="storageCategories"></dl>'+
+    '<p id="storageStatus" class="dialog-note" role="status">Reading project storage…</p>'+
     '<div class="property-actions"><button type="button" id="clearRemovedThumbs" class="button secondary">Clear thumbnails of removed media</button>'+
     '<button type="button" id="clearAbandonedExports" class="button secondary">Clear abandoned export scratch</button>'+
-    '<button type="button" id="closeStorage" class="button primary">Close</button></div>';
+    '<button type="button" id="closeStorage" class="button primary" autofocus>Close</button></div>';
   document.body.appendChild(dialog);
+  const status=dialog.querySelector('#storageStatus');
+  const usage=dialog.querySelector('dl');
   async function refresh(){
     try{
       const data=await request('storage');
-      const container=dialog.querySelector('dl');
-      container.replaceChildren();
+      if(!dialog.open)return;
+      usage.replaceChildren();
       for(const [label,bytes] of Object.entries(data.bytes)){
         const name=document.createElement('dt'),value=document.createElement('dd');
         name.textContent=label;
         value.textContent=fileSize(bytes);
-        container.append(name,value);
+        usage.append(name,value);
       }
-    }catch(error){toast('Storage usage: '+error.message,true);}
+      status.textContent='Original sources, backups and recovery data stay available.';
+    }catch(error){status.textContent='Storage usage: '+error.message;}
   }
   $('clearRemovedThumbs').onclick=async()=>{
-    if(!confirm('Clear cached thumbnails for removed library items?'))return;
+    if(!await askEditor({title:'Clear cached thumbnails?',message:'This clears thumbnails for removed library items.',action:'Clear thumbnails',danger:true})||!dialog.open)return;
     try{
       const result=await request('storage/clear-removed-thumbnails','POST',{confirmed:true});
       toast('Cleared '+result.count+' cached thumbnail(s)');
@@ -315,7 +319,7 @@ function openProjectStorage(){
     }catch(error){toast(error.message,true);}
   };
   $('clearAbandonedExports').onclick=async()=>{
-    if(!confirm('Remove registered inactive export intermediates? Linked sources and active render jobs are protected.'))return;
+    if(!await askEditor({title:'Clear abandoned export scratch?',message:'Clear the intermediate files of abandoned export jobs. Linked sources and active render jobs stay available.',action:'Clear export scratch',danger:true})||!dialog.open)return;
     try{
       const result=await request('storage/clear-export-scratch','POST',{confirmed:true});
       toast('Cleared '+result.count+' abandoned export job(s)');

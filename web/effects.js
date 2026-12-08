@@ -2,11 +2,11 @@ function effectControls(c){
   const managed=!!state.output.color;
   const sdr=range('Brightness','brightness',c.brightness??0,-1,1,.01,false)+
     '<div class="property"><label><input type="checkbox" data-prop="chroma" '+(c.chroma?'checked':'')+'> Chroma key</label></div>'+
-    '<div class="property"><label>Key color</label><input type="color" data-prop="keyColor" value="'+(c.keyColor||'#00ff00')+'"></div>'+
+    '<div class="property"><label for="clip-keyColor">Key color</label><input id="clip-keyColor" type="color" data-prop="keyColor" value="'+(c.keyColor||'#00ff00')+'"></div>'+
     range('Similarity','similarity',c.similarity??.16,.01,1,.01)+range('Key blend','keyBlend',c.keyBlend??.08,0,1,.01);
   return '<details class="fx-panel"><summary>Color and mask</summary>'+
     range(managed?'Linear contrast':'Contrast','contrast',c.contrast??1,0,2,.01,false)+range('Saturation','saturation',c.saturation??1,0,3,.01,false)+
-    '<div class="property"><label>Mask</label><select data-prop="mask"><option value="none">None</option><option value="ellipse" '+(c.mask==='ellipse'?'selected':'')+'>Ellipse</option><option value="rectangle" '+(c.mask==='rectangle'?'selected':'')+'>Rectangle</option></select></div>'+
+    '<div class="property"><label for="clip-mask">Mask</label><select id="clip-mask" data-prop="mask"><option value="none">None</option><option value="ellipse" '+(c.mask==='ellipse'?'selected':'')+'>Ellipse</option><option value="rectangle" '+(c.mask==='rectangle'?'selected':'')+'>Rectangle</option></select></div>'+
     range('Mask radius','maskRadius',c.maskRadius??.5,.01,1,.01)+range('Edge feather','feather',c.feather??.1,0,1,.01)+
     (!managed || c.chroma || c.brightness ? sdr : '')+'</details>';
 }

@@ -6,11 +6,12 @@ function openMotion() {
     .filter(c=>c.id!==clip.id && c.kind!=='sequence' && !c.locked && c.position<endOf(clip) && endOf(c)>clip.position);
   const dialog=document.createElement('dialog');
   dialog.className='motion-dialog';
-  dialog.innerHTML=`<h2>Motion analysis</h2><div class="property"><label>Operation</label><select id="motionMode"><option value="stabilize">Stabilize camera translation</option><option value="stabilizeRotation">Stabilize translation and rotation</option><option value="track">Track a detail onto another layer</option></select></div>
+  dialog.setAttribute('aria-labelledby','motionAnalysisHeading');
+  dialog.innerHTML=`<h2 id="motionAnalysisHeading">Motion analysis</h2><div class="property"><label for="motionMode">Operation</label><select id="motionMode"><option value="stabilize">Stabilize camera translation</option><option value="stabilizeRotation">Stabilize translation and rotation</option><option value="track">Track a detail onto another layer</option></select></div>
     <div id="motionFrame"><img alt="First source frame"><i hidden></i></div>
-    <div class="property" id="motionStrength"><label>Smoothing strength</label><input type="range" min="0" max="1" step=".05" value=".8"></div>
-    <div class="property" id="motionTarget" hidden><label>Attach movement to</label><select>${targets.map(c=>`<option value="${c.id}">${esc(c.text||assetById(c.assetId)?.name||'Layer')} · ${timecode(c.position)}</option>`).join('')}</select></div>
-    <p id="motionInfo" role="status"></p><div class="property-actions"><button class="button secondary" id="motionClose">Close</button><button class="button primary" id="motionRun">Analyze</button><button class="button primary" id="motionApply" hidden>Apply keyframes</button></div>`;
+    <div class="property" id="motionStrength"><label for="motionSmoothing">Smoothing strength</label><input id="motionSmoothing" type="range" min="0" max="1" step=".05" value=".8"></div>
+    <div class="property" id="motionTarget" hidden><label for="motionTargetLayer">Attach movement to</label><select id="motionTargetLayer">${targets.map(c=>`<option value="${c.id}">${esc(c.text||assetById(c.assetId)?.name||'Layer')} · ${timecode(c.position)}</option>`).join('')}</select></div>
+    <p id="motionInfo" class="dialog-note" role="status"></p><div class="property-actions"><button class="button secondary" id="motionClose">Close</button><button class="button primary" id="motionRun">Analyze</button><button class="button primary" id="motionApply" hidden>Apply keyframes</button></div>`;
   document.body.appendChild(dialog);
   const mode=$('motionMode'), image=dialog.querySelector('img'), cross=dialog.querySelector('i');
   let point=null, result=null, busy=false;

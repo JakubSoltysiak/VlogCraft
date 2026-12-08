@@ -78,8 +78,9 @@ function setupBoundaryControl(){
 function openBoundaryTransition(track=sel()?.track,right=sel()?.clip){
   const dialog=document.createElement('dialog');
   dialog.className='motion-dialog';
+  dialog.setAttribute('aria-labelledby','boundaryHeading');
   dialog.innerHTML=`<form>
-    <h2>Boundary transition</h2>
+    <h2 id="boundaryHeading">Boundary transition</h2>
     <div class="property"><label>Apply to <select id="boundaryScope"><option value="selection">Selected incoming clips</option><option value="track">Selected track</option><option value="project">Whole project</option><option value="default">Newly placed clips</option></select></label></div>
     <div class="property"><label>Track type <select id="boundaryType"><option value="video">Video</option><option value="audio">Audio</option></select></label></div>
     <div class="property"><label>Transition <select id="boundaryKind"></select></label></div>
@@ -91,7 +92,7 @@ function openBoundaryTransition(track=sel()?.track,right=sel()?.clip){
     <div class="property-actions"><button type="button" class="button secondary">Close</button><button id="boundaryApply" class="button primary">Apply</button></div>
   </form>`;
   document.body.appendChild(dialog);
-  const type=$('boundaryType'), scope=$('boundaryScope'), preset=$('boundaryKind'), status=$('boundaryStatus');
+  const type=$('boundaryType'), scope=$('boundaryScope'), preset=$('boundaryKind'), status=$('boundaryStatus'), apply=$('boundaryApply');
   const choose=()=>{
     const audio=type.value==='audio', value=scope.value==='default'
       ? state.output[defaultBoundaryKey(type.value)]
@@ -114,7 +115,10 @@ function openBoundaryTransition(track=sel()?.track,right=sel()?.clip){
   dialog.querySelector('[type=button]').onclick=()=>dialog.close();
   dialog.querySelector('form').onsubmit=async event=>{
     event.preventDefault();
-    $('boundaryApply').disabled=true;
+    if(apply.disabled)return;
+    const project=state;
+    apply.disabled=true;
+    status.textContent='Checking transitions…';
     try{
       const kind=preset.value, noTransition=kind==='remove';
       const settings={kind,frames:$('boundaryFrames').valueAsNumber,ease:type.value==='video'?$('boundaryEase').value:'linear'};
@@ -140,7 +144,9 @@ function openBoundaryTransition(track=sel()?.track,right=sel()?.clip){
       }
       if(!edits.length)throw Error('Select an incoming clip at an eligible boundary.');
       await flushSave();
+      if(!dialog.open||state!==project)return;
       const result=await request('transition/check','POST',{edits});
+      if(!dialog.open||state!==project)return;
       if(result.accepted.length){
         snapshot();
         for(const edit of result.accepted){
@@ -157,7 +163,7 @@ function openBoundaryTransition(track=sel()?.track,right=sel()?.clip){
         toast('Updated '+result.accepted.length+' transition(s)');
       }
     }catch(error){status.textContent=error.message;}
-    finally{$('boundaryApply').disabled=false;}
+    finally{apply.disabled=false;}
   };
   dialog.onclose=()=>dialog.remove();
   dialog.showModal();

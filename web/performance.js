@@ -8,7 +8,9 @@ async function performanceTest(){
   if(report.status!=='complete')throw Error(report.reason||'Local diagnostics unavailable');
   performanceReport=report;const h=report.hardware,n=h.native;
   const gpu=h.gpu?.[0],cpu=h.cpu?.[0],disk=h.storage?.[0],storage=report.storage_test;
-  const lines=[cpu?.Name?.trim(),gpu?.Name+' · driver '+gpu?.DriverVersion,disk?.FriendlyName+' · '+disk?.BusType,
+  const gpuInfo=[gpu?.Name,gpu?.DriverVersion&&'driver '+gpu.DriverVersion].filter(Boolean).join(' · ');
+  const diskInfo=[disk?.FriendlyName,disk?.BusType].filter(Boolean).join(' · ');
+  const lines=[cpu?.Name?.trim()||'Processor details unavailable',gpuInfo||'Graphics adapter details unavailable',diskInfo||'Storage device details unavailable',
    h.ac_power?'AC power':'Battery power',n?'Active display: '+n.active_refresh_hz+' Hz':'Display timing unavailable',
    storage?.available?'Bounded storage test: '+Math.round(storage.sequential_read_MiB_s)+' MiB/s read, '+Math.round(storage.sequential_write_MiB_s)+' MiB/s write':'Storage benchmark not run',
    'Suggested Composited/Native monitor: '+report.recommendation.preview_width+' px wide. '+report.recommendation.reason,

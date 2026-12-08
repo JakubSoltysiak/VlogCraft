@@ -3,6 +3,12 @@
 // target completes. Releases and keyboard seeks bypass the wait.
 const nativeScrubDeadlineMs=65;
 const nativeState={available:false,blocked:false,seeking:false,seekFrame:0,prepared:false,hdr:false,busy:null,signature:'',generation:0,serial:0,node:null,audioAbort:null,sent:0,ack:null,start:0,metrics:null,timer:null,bounds:''};
+function showPlaybackAction(playing){
+ const button=$('playBtn'),label=playing?'Pause':'Play';
+ if(button.ariaLabel===label)return;
+ button.innerHTML=svg(playing?'pause':'play');
+ button.ariaLabel=label;
+}
 function* nativePCMBlocks(data,length){for(let offset=0;offset<length;offset+=32768)yield data.buffer.slice(offset,Math.min(length,offset+32768));}
 function nativeQualityOptions(){
  const native=nativeSelected(),select=$('programResolution'),source=$('previewSource');
@@ -79,7 +85,7 @@ async function nativeStop(){
  await request('native/stop','POST',{}).catch(()=>{});
 }
 function nativeFail(message,code){
- nativePause();nativeState.audioAbort?.abort();isPlaying=false;$('playBtn').innerHTML=svg('play');
+ nativePause();nativeState.audioAbort?.abort();isPlaying=false;showPlaybackAction(false);
  $('programPreviewStatus').hidden=false;$('programPreviewStatus').textContent=message;
  if(code==='mastering_admission'){
   nativeState.masteringRefusal={frame:nativePreviewFrame(),signature:nativeSignature()};
@@ -335,7 +341,7 @@ async function nativePlayPause(){
  isPlaying=true;
  if(nativeState.completionTrace)Object.assign(nativeState.completionTrace,{generation:nativeState.generation,play_call_ms:playCall,play_requested_ms:performance.now(),startup});
  node.port.postMessage({type:'play',generation:nativeState.generation,playing:true});
- $('playBtn').innerHTML=svg('pause');requestAnimationFrame(animate);
+ showPlaybackAction(true);requestAnimationFrame(animate);
 }
 async function setupNative(){
  const info=await request('native/capabilities');nativeState.available=info.available;
