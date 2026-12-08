@@ -6,8 +6,6 @@ import time
 import unittest
 from unittest.mock import patch
 
-import psutil
-
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'benchmarks'))
@@ -44,10 +42,12 @@ class GradeExportObserverTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform == 'win32', 'Windows job completion packets')
     def test_owned_nested_child_lifetime_and_submission_overlap(self):
         watch = observer.GradeExportObserver()
-        # Observe inert Python images without running the editor or FFmpeg.
-        with patch.object(observer, '_MEDIA_IMAGES', {psutil.Process().name().lower()}):
+        # A Windows venv launcher spawns an extra interpreter. Start the base
+        # executable directly so the test owns exactly the two intended PIDs.
+        python = sys._base_executable
+        with patch.object(observer, '_MEDIA_IMAGES', {Path(python).name.lower()}):
             with ProcessScope() as outside, ProcessScope() as owned, watch.attach(owned):
-                unrelated = outside.launch([sys.executable, '-c', 'import time; time.sleep(20)'])
+                unrelated = outside.launch([python, '-c', 'import time; time.sleep(20)'])
                 helper = (
                     'import sys; '
                     'from worker_process import popen; '
@@ -58,7 +58,7 @@ class GradeExportObserverTests(unittest.TestCase):
                     'sys.stdin.readline(); '
                     'child.communicate(b"done\\n", timeout=5)'
                 )
-                worker = owned.launch([sys.executable, '-c', helper], cwd=ROOT, stdin=subprocess.PIPE,
+                worker = owned.launch([python, '-c', helper], cwd=ROOT, stdin=subprocess.PIPE,
                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 try:
                     nested_pid = int(worker.stdout.readline())
