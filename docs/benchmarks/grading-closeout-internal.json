@@ -1,0 +1,4855 @@
+{
+  "diagnostic_packages": {
+    "parent": {
+      "base": "d27950e86d35280e402af39ee73c6df4b605169a",
+      "msi_sha256": "22dbb8c463436ff1035c5be1b1fc317ccc1f706087110f4992a044ee9e376339",
+      "exe_sha256": "ffc91c9e596f911dc06a3fa746b93b957424d150dedca4702c1441499c78120d",
+      "ffmpeg_sha256": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0",
+      "overlay": {
+        "server.py": "2fe90808b4b4f5e4259501dec2a3dbc72d9b1897f7f09ce797dbd9c0f61e2796",
+        "render_engine.py": "520d7c461ddde9ea585950ae18a16e598ffc528f8383b64548770983645df617",
+        "export_jobs.py": "d3ea0e98af859e6adc521c05339fb92e790bf4d92e462f235784995bfee110f5",
+        "windows_export_process.py": "c7bece4cc167e862aab966b858567214c0fe725645f5751ba88e9af05f5f9116",
+        "grade_export_trace_runtime.py": "d01d4f6fc66b5e7b7764182849fae7a7c612a5d8082f7c78b69ff0d767b17950"
+      }
+    },
+    "candidate": {
+      "base": "c9ec0a5a4030a207005fd9f56b6e0c73047f603e",
+      "msi_sha256": "74a0fe965b4bde1ef0daf677c1f97aa80507c7cc5b2c7c8d013aac47350e068c",
+      "exe_sha256": "a34fd6af33e17c3b021f365d95ec6f3628f916b323bffad7d55decfcec32bfad",
+      "ffmpeg_sha256": "589e50b766d251afdf181dd664d40bd94407e200b019989fd7468c7d118a28d0",
+      "overlay": {
+        "server.py": "41258d5d0d1994030d79f518822765ec65a801eeae7266e254090f19d02588d3",
+        "render_engine.py": "520d7c461ddde9ea585950ae18a16e598ffc528f8383b64548770983645df617",
+        "export_jobs.py": "d3ea0e98af859e6adc521c05339fb92e790bf4d92e462f235784995bfee110f5",
+        "windows_export_process.py": "c7bece4cc167e862aab966b858567214c0fe725645f5751ba88e9af05f5f9116",
+        "grade_export_trace_runtime.py": "d01d4f6fc66b5e7b7764182849fae7a7c612a5d8082f7c78b69ff0d767b17950"
+      }
+    }
+  },
+  "application_evidence": "Diagnostic controls only. Ordinary MSI acceptance is recorded separately.",
+  "sessions": [
+    {
+      "pair": 1,
+      "build": "parent",
+      "trace_enabled": false,
+      "valid": true,
+      "host_pid": 51348,
+      "job_id": "aa6dace1265e4c5ca1389305f4098a7a",
+      "delivery": {
+        "source_sha256": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5",
+        "decoded_video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "decoded_audio_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+        "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42",
+        "pictures": 48,
+        "fps": "60/1",
+        "audio_endpoint_samples": 38400,
+        "aac_priming_samples": 1024,
+        "decoded_including_aac_tail_samples": 38400
+      },
+      "metrics": {
+        "receipt_ms": 1113.6391162872314,
+        "post_to_receipt_order_ms": 7.1066,
+        "receipt_timestamp_to_client_done_ms": 55.32121658325195,
+        "receipt_start_to_mp4_creation_ms": 1021.1629867553711,
+        "mp4_write_ms": 40.70901870727539,
+        "mp4_last_write_to_receipt_ms": 51.76711082458496,
+        "terminal_receipt_last_write_to_client_done_ms": 54.3204,
+        "project_ready_ms": 4201.8444,
+        "additional_wait_ms": 1127.343300031498,
+        "peak_private_mib": 2285.89,
+        "available_mib": 8788,
+        "system_busy_pct": 45.09,
+        "client_ms": 1176.556,
+        "post_accepted_ms": 37.7541,
+        "cold_preview_seek_ms": 806.264300015755,
+        "reference_frame_0_ms": 638.6997000081465,
+        "reference_frame_33_ms": 494.6944999974221,
+        "reference_frame_7_ms": 238.05990000255406,
+        "reference_frame_47_ms": 481.6585999215022,
+        "reference_median_ms": 488.17654995946214
+      },
+      "polling": {
+        "cadence_ms": 25,
+        "count": 27,
+        "last_rendering_response_ms": 1143.5783,
+        "last_rendering_request_ms": null,
+        "first_done_response_ms": 1176.556,
+        "changes": [
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": false,
+            "request_ms": 37.7571,
+            "observed_ms": 47.2067
+          },
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 633.85,
+            "observed_ms": 646.6309
+          },
+          {
+            "stage": "audio",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 763.7334,
+            "observed_ms": 774.6701
+          },
+          {
+            "stage": "segment-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 835.7802,
+            "observed_ms": 870.6871
+          },
+          {
+            "stage": "final-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 967.3019,
+            "observed_ms": 976.7216
+          },
+          {
+            "stage": "final-mux",
+            "status": "done",
+            "positive_counter": true,
+            "request_ms": 1168.9647,
+            "observed_ms": 1176.556
+          }
+        ]
+      },
+      "owned_remaining": [
+        0,
+        0
+      ],
+      "ac_start": true,
+      "ac_end": true,
+      "pre_post_media_workers": []
+    },
+    {
+      "pair": 1,
+      "build": "parent",
+      "trace_enabled": true,
+      "valid": true,
+      "host_pid": 47904,
+      "job_id": "60855ee93cf54f0ab41afedd524eb046",
+      "delivery": {
+        "source_sha256": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5",
+        "decoded_video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "decoded_audio_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+        "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42",
+        "pictures": 48,
+        "fps": "60/1",
+        "audio_endpoint_samples": 38400,
+        "aac_priming_samples": 1024,
+        "decoded_including_aac_tail_samples": 38400
+      },
+      "metrics": {
+        "receipt_ms": 1209.5119953155518,
+        "post_to_receipt_order_ms": 6.6347,
+        "receipt_timestamp_to_client_done_ms": 36.588430404663086,
+        "receipt_start_to_mp4_creation_ms": 1113.7633323669434,
+        "mp4_write_ms": 45.839786529541016,
+        "mp4_last_write_to_receipt_ms": 49.90887641906738,
+        "terminal_receipt_last_write_to_client_done_ms": 35.5768,
+        "project_ready_ms": 2237.2668,
+        "additional_wait_ms": 1101.7372999340296,
+        "peak_private_mib": 2299.17,
+        "available_mib": 8912,
+        "system_busy_pct": 50.59,
+        "client_ms": 1253.38,
+        "post_accepted_ms": 21.2931,
+        "cold_preview_seek_ms": 810.2749000536278,
+        "reference_frame_0_ms": 200.56449994444847,
+        "reference_frame_33_ms": 481.65590001735836,
+        "reference_frame_7_ms": 242.34510003589094,
+        "reference_frame_47_ms": 642.1133999247104,
+        "reference_median_ms": 362.00050002662465
+      },
+      "polling": {
+        "cadence_ms": 25,
+        "count": 29,
+        "last_rendering_response_ms": 1219.9949,
+        "last_rendering_request_ms": null,
+        "first_done_response_ms": 1253.38,
+        "changes": [
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": false,
+            "request_ms": 21.2966,
+            "observed_ms": 29.6142
+          },
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 598.9563,
+            "observed_ms": 610.8802
+          },
+          {
+            "stage": "audio",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 829.1873,
+            "observed_ms": 838.8245
+          },
+          {
+            "stage": "segment-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 920.419,
+            "observed_ms": 931.0523
+          },
+          {
+            "stage": "final-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 1084.8366,
+            "observed_ms": 1093.9775
+          },
+          {
+            "stage": "final-mux",
+            "status": "done",
+            "positive_counter": true,
+            "request_ms": 1245.4417,
+            "observed_ms": 1253.38
+          }
+        ]
+      },
+      "owned_remaining": [
+        0,
+        0
+      ],
+      "ac_start": true,
+      "ac_end": true,
+      "pre_post_media_workers": [],
+      "trace_sha256": "891875cc927a0cf249560cc5edf3e7e46b2e993596fe1a2c925bbb5f1d02fa3f",
+      "qpc_analysis": {
+        "schema_version": 1,
+        "job_id": "60855ee93cf54f0ab41afedd524eb046",
+        "host_pid": 47904,
+        "timebase": "Windows QPC perf_counter_ns relative to client POST",
+        "post_to_durable_ns": 1219748000,
+        "durable_to_observed_ns": 33632000,
+        "post_to_observed_ns": 1253380000,
+        "waterfall": [
+          {
+            "step": "client_to_host_request",
+            "start_ns": 0,
+            "end_ns": 4065600,
+            "duration_ns": 4065600
+          },
+          {
+            "step": "request_parsing_and_dispatch",
+            "start_ns": 4065600,
+            "end_ns": 4112800,
+            "duration_ns": 47200
+          },
+          {
+            "step": "preliminary_admission",
+            "start_ns": 4112800,
+            "end_ns": 4119900,
+            "duration_ns": 7100
+          },
+          {
+            "step": "snapshot_copy",
+            "start_ns": 4119900,
+            "end_ns": 4209200,
+            "duration_ns": 89300
+          },
+          {
+            "step": "route_validation_and_destination_setup",
+            "start_ns": 4209200,
+            "end_ns": 5323600,
+            "duration_ns": 1114400
+          },
+          {
+            "step": "final_admission",
+            "start_ns": 5323600,
+            "end_ns": 5332800,
+            "duration_ns": 9200
+          },
+          {
+            "step": "initial_status_setup",
+            "start_ns": 5332800,
+            "end_ns": 5342400,
+            "duration_ns": 9600
+          },
+          {
+            "step": "receipt_catalog_and_font_pins",
+            "start_ns": 5342400,
+            "end_ns": 6128100,
+            "duration_ns": 785700
+          },
+          {
+            "step": "receipt_folder_and_owner_metadata",
+            "start_ns": 6128100,
+            "end_ns": 6525400,
+            "duration_ns": 397300
+          },
+          {
+            "step": "frozen_snapshot_encode",
+            "start_ns": 6525400,
+            "end_ns": 6630900,
+            "duration_ns": 105500
+          },
+          {
+            "step": "initial_receipt_record_setup",
+            "start_ns": 6630900,
+            "end_ns": 6664100,
+            "duration_ns": 33200
+          },
+          {
+            "step": "initial_project_write",
+            "start_ns": 6664100,
+            "end_ns": 9141500,
+            "duration_ns": 2477400
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 9141500,
+            "end_ns": 9145500,
+            "duration_ns": 4000
+          },
+          {
+            "step": "initial_status_write",
+            "start_ns": 9145500,
+            "end_ns": 12204900,
+            "duration_ns": 3059400
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 12204900,
+            "end_ns": 12215300,
+            "duration_ns": 10400
+          },
+          {
+            "step": "worker_setup",
+            "start_ns": 12215300,
+            "end_ns": 12249800,
+            "duration_ns": 34500
+          },
+          {
+            "step": "worker_dispatch",
+            "start_ns": 12249800,
+            "end_ns": 12689600,
+            "duration_ns": 439800
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 12689600,
+            "end_ns": 12701100,
+            "duration_ns": 11500
+          },
+          {
+            "step": "scratch_registration",
+            "start_ns": 12701100,
+            "end_ns": 21668000,
+            "duration_ns": 8966900
+          },
+          {
+            "step": "reference_renderer_setup",
+            "start_ns": 21668000,
+            "end_ns": 22804400,
+            "duration_ns": 1136400
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 22804400,
+            "end_ns": 22830300,
+            "duration_ns": 25900,
+            "stage": "video"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 22830300,
+            "end_ns": 24200200,
+            "duration_ns": 1369900,
+            "stage": "video"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 24200200,
+            "end_ns": 25222200,
+            "duration_ns": 1022000,
+            "stage": "video"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 25222200,
+            "end_ns": 26783800,
+            "duration_ns": 1561600,
+            "stage": "video"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 26783800,
+            "end_ns": 35719100,
+            "duration_ns": 8935300,
+            "stage": "video"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 35719100,
+            "end_ns": 36154900,
+            "duration_ns": 435800,
+            "stage": "video"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 36154900,
+            "end_ns": 819258200,
+            "duration_ns": 783103300,
+            "stage": "video"
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 819258200,
+            "end_ns": 819650700,
+            "duration_ns": 392500
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 819650700,
+            "end_ns": 819736400,
+            "duration_ns": 85700,
+            "stage": "audio"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 819736400,
+            "end_ns": 820753500,
+            "duration_ns": 1017100,
+            "stage": "audio"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 820753500,
+            "end_ns": 821256200,
+            "duration_ns": 502700,
+            "stage": "audio"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 821256200,
+            "end_ns": 822311900,
+            "duration_ns": 1055700,
+            "stage": "audio"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 822311900,
+            "end_ns": 828622200,
+            "duration_ns": 6310300,
+            "stage": "audio"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 828622200,
+            "end_ns": 829042300,
+            "duration_ns": 420100,
+            "stage": "audio"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 829042300,
+            "end_ns": 919275600,
+            "duration_ns": 90233300,
+            "stage": "audio"
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 919275600,
+            "end_ns": 919681900,
+            "duration_ns": 406300
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 919681900,
+            "end_ns": 919773500,
+            "duration_ns": 91600,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 919773500,
+            "end_ns": 919796700,
+            "duration_ns": 23200,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 919796700,
+            "end_ns": 920343100,
+            "duration_ns": 546400,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 920343100,
+            "end_ns": 921525900,
+            "duration_ns": 1182800,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 921525900,
+            "end_ns": 929704200,
+            "duration_ns": 8178300,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 929704200,
+            "end_ns": 930221600,
+            "duration_ns": 517400,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 930221600,
+            "end_ns": 1039404800,
+            "duration_ns": 109183200,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "segment_finalize",
+            "start_ns": 1039404800,
+            "end_ns": 1042024900,
+            "duration_ns": 2620100
+          },
+          {
+            "step": "final_mux_setup",
+            "start_ns": 1042024900,
+            "end_ns": 1043242600,
+            "duration_ns": 1217700
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 1043242600,
+            "end_ns": 1043311200,
+            "duration_ns": 68600,
+            "stage": "final-mux"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 1043311200,
+            "end_ns": 1043318400,
+            "duration_ns": 7200,
+            "stage": "final-mux"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 1043318400,
+            "end_ns": 1043756000,
+            "duration_ns": 437600,
+            "stage": "final-mux"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 1043756000,
+            "end_ns": 1044801000,
+            "duration_ns": 1045000,
+            "stage": "final-mux"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 1044801000,
+            "end_ns": 1051393100,
+            "duration_ns": 6592100,
+            "stage": "final-mux"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 1051393100,
+            "end_ns": 1051971500,
+            "duration_ns": 578400,
+            "stage": "final-mux"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 1051971500,
+            "end_ns": 1173473500,
+            "duration_ns": 121502000,
+            "stage": "final-mux"
+          },
+          {
+            "step": "staged_file_completion",
+            "start_ns": 1173473500,
+            "end_ns": 1173918300,
+            "duration_ns": 444800
+          },
+          {
+            "step": "publication_admission",
+            "start_ns": 1173918300,
+            "end_ns": 1174026900,
+            "duration_ns": 108600
+          },
+          {
+            "step": "publication_proof",
+            "start_ns": 1174026900,
+            "end_ns": 1204273900,
+            "duration_ns": 30247000
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 1204273900,
+            "end_ns": 1204297500,
+            "duration_ns": 23600
+          },
+          {
+            "step": "publication_intent_write",
+            "start_ns": 1204297500,
+            "end_ns": 1208002100,
+            "duration_ns": 3704600
+          },
+          {
+            "step": "publication_recheck",
+            "start_ns": 1208002100,
+            "end_ns": 1208928200,
+            "duration_ns": 926100
+          },
+          {
+            "step": "atomic_publication",
+            "start_ns": 1208928200,
+            "end_ns": 1209377000,
+            "duration_ns": 448800
+          },
+          {
+            "step": "post_publication_render_return",
+            "start_ns": 1209377000,
+            "end_ns": 1209448200,
+            "duration_ns": 71200
+          },
+          {
+            "step": "scratch_cleanup",
+            "start_ns": 1209448200,
+            "end_ns": 1216744300,
+            "duration_ns": 7296100
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 1216744300,
+            "end_ns": 1216756000,
+            "duration_ns": 11700
+          },
+          {
+            "step": "terminal_status_setup",
+            "start_ns": 1216756000,
+            "end_ns": 1216812800,
+            "duration_ns": 56800
+          },
+          {
+            "step": "terminal_status_write",
+            "start_ns": 1216812800,
+            "end_ns": 1219748000,
+            "duration_ns": 2935200
+          }
+        ],
+        "assigned_ns": 1218888000,
+        "unassigned_ns": 860000,
+        "closure_error_ns": 0,
+        "stages": {
+          "video": {
+            "child_pid": 54028,
+            "segment": 1,
+            "stage_to_host_wait_ns": 796453800,
+            "command_preparation_ns": 1369900,
+            "owned_launch_ns": 10932700,
+            "windows_create_process_ns": 8935300,
+            "create_return_to_host_wait_ns": 783539100,
+            "launch_return_to_host_wait_ns": 783103300,
+            "first_observed_positive_progress": {
+              "at_ns": 599129500,
+              "from_create_return_ns": 563410400,
+              "frame": 27,
+              "out_time_us": 450000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 819304000,
+              "from_create_return_ns": 783584900,
+              "relative_to_host_wait_return_ns": 45800
+            }
+          },
+          "audio": {
+            "child_pid": 27900,
+            "segment": 1,
+            "stage_to_host_wait_ns": 99624900,
+            "command_preparation_ns": 1017100,
+            "owned_launch_ns": 7786100,
+            "windows_create_process_ns": 6310300,
+            "create_return_to_host_wait_ns": 90653400,
+            "launch_return_to_host_wait_ns": 90233300,
+            "first_observed_positive_progress": {
+              "at_ns": 909759500,
+              "from_create_return_ns": 81137300,
+              "frame": 0,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 919153600,
+              "from_create_return_ns": 90531400,
+              "relative_to_host_wait_return_ns": -122000
+            }
+          },
+          "segment-mux": {
+            "child_pid": 27140,
+            "segment": 1,
+            "stage_to_host_wait_ns": 119722900,
+            "command_preparation_ns": 23200,
+            "owned_launch_ns": 9878500,
+            "windows_create_process_ns": 8178300,
+            "create_return_to_host_wait_ns": 109700600,
+            "launch_return_to_host_wait_ns": 109183200,
+            "first_observed_positive_progress": {
+              "at_ns": 1031479300,
+              "from_create_return_ns": 101775100,
+              "frame": 48,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 1039438800,
+              "from_create_return_ns": 109734600,
+              "relative_to_host_wait_return_ns": 34000
+            }
+          },
+          "final-mux": {
+            "child_pid": 15556,
+            "segment": 1,
+            "stage_to_host_wait_ns": 130230900,
+            "command_preparation_ns": 7200,
+            "owned_launch_ns": 8215500,
+            "windows_create_process_ns": 6592100,
+            "create_return_to_host_wait_ns": 122080400,
+            "launch_return_to_host_wait_ns": 121502000,
+            "first_observed_positive_progress": {
+              "at_ns": 1166249000,
+              "from_create_return_ns": 114855900,
+              "frame": 48,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 1173508700,
+              "from_create_return_ns": 122115600,
+              "relative_to_host_wait_return_ns": 35200
+            }
+          }
+        },
+        "inclusive": {
+          "request_through_admission_ns": 1267200,
+          "initial_receipt_ns": 6872900,
+          "thread_start_call_ns": 560200,
+          "http_request_handling_ns": 13603000,
+          "remember_export_folder_ns": 4651400,
+          "request_worker_overlap_ns": 4979000,
+          "remember_folder_worker_overlap_ns": 4651400,
+          "worker_enter_relative_to_thread_start_return_ns": -120400,
+          "post_to_final_mux_create_return_ns": 1051393100,
+          "post_to_staged_file_complete_ns": 1173918300,
+          "publish_from_staged_file_ns": 35458700,
+          "terminal_status_call_ns": 3001300,
+          "terminal_status_return_relative_to_durable_ns": 9300
+        },
+        "timeline": [
+          {
+            "event": "client_post",
+            "at_ns": 0
+          },
+          {
+            "event": "request_received",
+            "at_ns": 4065600
+          },
+          {
+            "event": "precheck_begin",
+            "at_ns": 4112800
+          },
+          {
+            "event": "snapshot_copy_begin",
+            "at_ns": 4119900
+          },
+          {
+            "event": "snapshot_copy_end",
+            "at_ns": 4209200
+          },
+          {
+            "event": "admission_begin",
+            "at_ns": 5323600
+          },
+          {
+            "event": "admitted",
+            "at_ns": 5332800
+          },
+          {
+            "event": "receipt_start_begin",
+            "at_ns": 5342400
+          },
+          {
+            "event": "receipt_id_allocated",
+            "at_ns": 6128100
+          },
+          {
+            "event": "frozen_snapshot_encode_begin",
+            "at_ns": 6525400
+          },
+          {
+            "event": "frozen_snapshot_encode_end",
+            "at_ns": 6630900
+          },
+          {
+            "event": "initial_project_write_begin",
+            "at_ns": 6664100
+          },
+          {
+            "event": "initial_project_write_end",
+            "at_ns": 9141500
+          },
+          {
+            "event": "initial_status_write_begin",
+            "at_ns": 9145500
+          },
+          {
+            "event": "initial_status_write_end",
+            "at_ns": 12204900
+          },
+          {
+            "event": "receipt_start_end",
+            "at_ns": 12215300
+          },
+          {
+            "event": "worker_start_call",
+            "at_ns": 12249800
+          },
+          {
+            "event": "worker_enter",
+            "at_ns": 12689600
+          },
+          {
+            "event": "scratch_registration_begin",
+            "at_ns": 12701100
+          },
+          {
+            "event": "worker_start_return",
+            "at_ns": 12810000
+          },
+          {
+            "event": "remember_export_folder_begin",
+            "at_ns": 12814900
+          },
+          {
+            "event": "remember_export_folder_end",
+            "at_ns": 17466300
+          },
+          {
+            "event": "request_returned",
+            "at_ns": 17668600
+          },
+          {
+            "event": "client_post_reply_observed",
+            "at_ns": 21293100
+          },
+          {
+            "event": "scratch_registration_end",
+            "at_ns": 21668000
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 22804400,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 22830300,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 24200200,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 25222200,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 26783800,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 35719100,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 54028
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 36154900,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 54028
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 599129500,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 54028,
+            "frame": 27,
+            "out_time_us": 450000
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 819258200,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 54028,
+            "code": 0
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 819304000,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 54028
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 819650700,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 819736400,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 820753500,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 821256200,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 822311900,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 828622200,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 27900
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 829042300,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 27900
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 909759500,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 27900,
+            "frame": 0,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 919153600,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 27900
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 919275600,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 27900,
+            "code": 0
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 919681900,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 919773500,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 919796700,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 920343100,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 921525900,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 929704200,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 27140
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 930221600,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 27140
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 1031479300,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 27140,
+            "frame": 48,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 1039404800,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 27140,
+            "code": 0
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 1039438800,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 27140
+          },
+          {
+            "event": "final_mux_setup_begin",
+            "at_ns": 1042024900,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 1043242600,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 1043311200,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 1043318400,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 1043756000,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 1044801000,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 1051393100,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 15556
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 1051971500,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 15556
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 1166249000,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 15556,
+            "frame": 48,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 1173473500,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 15556,
+            "code": 0
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 1173508700,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 15556
+          },
+          {
+            "event": "staged_file_complete",
+            "at_ns": 1173918300,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_proof_begin",
+            "at_ns": 1174026900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_proof_end",
+            "at_ns": 1204273900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_intent_write_begin",
+            "at_ns": 1204297500,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_intent_write_end",
+            "at_ns": 1208002100,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "atomic_publish_begin",
+            "at_ns": 1208928200,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "atomic_publish_end",
+            "at_ns": 1209377000,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "scratch_cleanup_begin",
+            "at_ns": 1209448200,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "scratch_cleanup_end",
+            "at_ns": 1216744300,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "terminal_status_begin",
+            "at_ns": 1216756000,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "status_write_begin",
+            "at_ns": 1216812800,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "status_write_end",
+            "at_ns": 1219748000,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "terminal_status_return",
+            "at_ns": 1219757300,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "client_done_observed",
+            "at_ns": 1253380000
+          }
+        ]
+      },
+      "approximate_file_creation": {
+        "from_post_via_submit_anchor_ns": 1120280100,
+        "from_post_via_done_anchor_ns": 1121042900,
+        "utc_anchor_disagreement_ns": 762800,
+        "elapsed_since_final_mux_create_return_ns": 68887000,
+        "remaining_to_final_mux_wait_ns": 53193400
+      }
+    },
+    {
+      "pair": 1,
+      "build": "candidate",
+      "trace_enabled": true,
+      "valid": true,
+      "host_pid": 43796,
+      "job_id": "24a4940330954a22a7f766a8e26b2e1e",
+      "delivery": {
+        "source_sha256": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5",
+        "decoded_video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "decoded_audio_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+        "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42",
+        "pictures": 48,
+        "fps": "60/1",
+        "audio_endpoint_samples": 38400,
+        "aac_priming_samples": 1024,
+        "decoded_including_aac_tail_samples": 38400
+      },
+      "metrics": {
+        "receipt_ms": 1146.0719108581543,
+        "post_to_receipt_order_ms": 8.3506,
+        "receipt_timestamp_to_client_done_ms": 26.026487350463867,
+        "receipt_start_to_mp4_creation_ms": 1047.3167896270752,
+        "mp4_write_ms": 45.72629928588867,
+        "mp4_last_write_to_receipt_ms": 53.02882194519043,
+        "terminal_receipt_last_write_to_client_done_ms": 25.0289,
+        "project_ready_ms": 4092.0917,
+        "additional_wait_ms": 1051.8407999770716,
+        "peak_private_mib": 2288.15,
+        "available_mib": 8646,
+        "system_busy_pct": 42.54,
+        "client_ms": 1179.7302,
+        "post_accepted_ms": 40.7495,
+        "cold_preview_seek_ms": 807.561399997212,
+        "reference_frame_0_ms": 648.6995000159368,
+        "reference_frame_33_ms": 472.3656999412924,
+        "reference_frame_7_ms": 295.02630000934005,
+        "reference_frame_47_ms": 533.3746999967843,
+        "reference_median_ms": 502.87019996903837
+      },
+      "polling": {
+        "cadence_ms": 25,
+        "count": 28,
+        "last_rendering_response_ms": 1146.3942,
+        "last_rendering_request_ms": null,
+        "first_done_response_ms": 1179.7302,
+        "changes": [
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": false,
+            "request_ms": 40.7535,
+            "observed_ms": 51.4431
+          },
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 660.6202,
+            "observed_ms": 672.5082
+          },
+          {
+            "stage": "audio",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 788.8794,
+            "observed_ms": 797.6127
+          },
+          {
+            "stage": "segment-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 891.5003,
+            "observed_ms": 901.484
+          },
+          {
+            "stage": "final-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 978.1539,
+            "observed_ms": 987.8644
+          },
+          {
+            "stage": "final-mux",
+            "status": "done",
+            "positive_counter": true,
+            "request_ms": 1171.7373,
+            "observed_ms": 1179.7302
+          }
+        ]
+      },
+      "owned_remaining": [
+        0,
+        0
+      ],
+      "ac_start": true,
+      "ac_end": true,
+      "pre_post_media_workers": [],
+      "trace_sha256": "75d8c4dad74d969db951ca437703aa0583aa5209fcc4904d23385129ea045859",
+      "qpc_analysis": {
+        "schema_version": 1,
+        "job_id": "24a4940330954a22a7f766a8e26b2e1e",
+        "host_pid": 43796,
+        "timebase": "Windows QPC perf_counter_ns relative to client POST",
+        "post_to_durable_ns": 1156877200,
+        "durable_to_observed_ns": 22853000,
+        "post_to_observed_ns": 1179730200,
+        "waterfall": [
+          {
+            "step": "client_to_host_request",
+            "start_ns": 0,
+            "end_ns": 5343900,
+            "duration_ns": 5343900
+          },
+          {
+            "step": "request_parsing_and_dispatch",
+            "start_ns": 5343900,
+            "end_ns": 5392400,
+            "duration_ns": 48500
+          },
+          {
+            "step": "preliminary_admission",
+            "start_ns": 5392400,
+            "end_ns": 5399000,
+            "duration_ns": 6600
+          },
+          {
+            "step": "snapshot_copy",
+            "start_ns": 5399000,
+            "end_ns": 5498200,
+            "duration_ns": 99200
+          },
+          {
+            "step": "route_validation_and_destination_setup",
+            "start_ns": 5498200,
+            "end_ns": 6764100,
+            "duration_ns": 1265900
+          },
+          {
+            "step": "final_admission",
+            "start_ns": 6764100,
+            "end_ns": 6786100,
+            "duration_ns": 22000
+          },
+          {
+            "step": "initial_status_setup",
+            "start_ns": 6786100,
+            "end_ns": 6798600,
+            "duration_ns": 12500
+          },
+          {
+            "step": "receipt_catalog_and_font_pins",
+            "start_ns": 6798600,
+            "end_ns": 7736900,
+            "duration_ns": 938300
+          },
+          {
+            "step": "receipt_folder_and_owner_metadata",
+            "start_ns": 7736900,
+            "end_ns": 8223000,
+            "duration_ns": 486100
+          },
+          {
+            "step": "frozen_snapshot_encode",
+            "start_ns": 8223000,
+            "end_ns": 8345100,
+            "duration_ns": 122100
+          },
+          {
+            "step": "initial_receipt_record_setup",
+            "start_ns": 8345100,
+            "end_ns": 8382300,
+            "duration_ns": 37200
+          },
+          {
+            "step": "initial_project_write",
+            "start_ns": 8382300,
+            "end_ns": 11558900,
+            "duration_ns": 3176600
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 11558900,
+            "end_ns": 11563600,
+            "duration_ns": 4700
+          },
+          {
+            "step": "initial_status_write",
+            "start_ns": 11563600,
+            "end_ns": 14270600,
+            "duration_ns": 2707000
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 14270600,
+            "end_ns": 14282000,
+            "duration_ns": 11400
+          },
+          {
+            "step": "worker_setup",
+            "start_ns": 14282000,
+            "end_ns": 14318700,
+            "duration_ns": 36700
+          },
+          {
+            "step": "worker_dispatch",
+            "start_ns": 14318700,
+            "end_ns": 14787600,
+            "duration_ns": 468900
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 14787600,
+            "end_ns": 14802200,
+            "duration_ns": 14600
+          },
+          {
+            "step": "scratch_registration",
+            "start_ns": 14802200,
+            "end_ns": 26948800,
+            "duration_ns": 12146600
+          },
+          {
+            "step": "reference_renderer_setup",
+            "start_ns": 26948800,
+            "end_ns": 28850800,
+            "duration_ns": 1902000
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 28850800,
+            "end_ns": 28887200,
+            "duration_ns": 36400,
+            "stage": "video"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 28887200,
+            "end_ns": 30297400,
+            "duration_ns": 1410200,
+            "stage": "video"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 30297400,
+            "end_ns": 30838200,
+            "duration_ns": 540800,
+            "stage": "video"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 30838200,
+            "end_ns": 32468600,
+            "duration_ns": 1630400,
+            "stage": "video"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 32468600,
+            "end_ns": 42727400,
+            "duration_ns": 10258800,
+            "stage": "video"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 42727400,
+            "end_ns": 43373200,
+            "duration_ns": 645800,
+            "stage": "video"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 43373200,
+            "end_ns": 782450900,
+            "duration_ns": 739077700,
+            "stage": "video"
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 782450900,
+            "end_ns": 782795800,
+            "duration_ns": 344900
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 782795800,
+            "end_ns": 782880900,
+            "duration_ns": 85100,
+            "stage": "audio"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 782880900,
+            "end_ns": 783717900,
+            "duration_ns": 837000,
+            "stage": "audio"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 783717900,
+            "end_ns": 784124700,
+            "duration_ns": 406800,
+            "stage": "audio"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 784124700,
+            "end_ns": 785095400,
+            "duration_ns": 970700,
+            "stage": "audio"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 785095400,
+            "end_ns": 791827200,
+            "duration_ns": 6731800,
+            "stage": "audio"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 791827200,
+            "end_ns": 792409000,
+            "duration_ns": 581800,
+            "stage": "audio"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 792409000,
+            "end_ns": 872410500,
+            "duration_ns": 80001500,
+            "stage": "audio"
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 872410500,
+            "end_ns": 872816800,
+            "duration_ns": 406300
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 872816800,
+            "end_ns": 872905000,
+            "duration_ns": 88200,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 872905000,
+            "end_ns": 872927000,
+            "duration_ns": 22000,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 872927000,
+            "end_ns": 873436100,
+            "duration_ns": 509100,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 873436100,
+            "end_ns": 874411400,
+            "duration_ns": 975300,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 874411400,
+            "end_ns": 881063600,
+            "duration_ns": 6652200,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 881063600,
+            "end_ns": 881456600,
+            "duration_ns": 393000,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 881456600,
+            "end_ns": 969040600,
+            "duration_ns": 87584000,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "segment_finalize",
+            "start_ns": 969040600,
+            "end_ns": 971381400,
+            "duration_ns": 2340800
+          },
+          {
+            "step": "final_mux_setup",
+            "start_ns": 971381400,
+            "end_ns": 972394500,
+            "duration_ns": 1013100
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 972394500,
+            "end_ns": 972485800,
+            "duration_ns": 91300,
+            "stage": "final-mux"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 972485800,
+            "end_ns": 972495600,
+            "duration_ns": 9800,
+            "stage": "final-mux"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 972495600,
+            "end_ns": 973279100,
+            "duration_ns": 783500,
+            "stage": "final-mux"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 973279100,
+            "end_ns": 974711900,
+            "duration_ns": 1432800,
+            "stage": "final-mux"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 974711900,
+            "end_ns": 981802500,
+            "duration_ns": 7090600,
+            "stage": "final-mux"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 981802500,
+            "end_ns": 982417000,
+            "duration_ns": 614500,
+            "stage": "final-mux"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 982417000,
+            "end_ns": 1110084600,
+            "duration_ns": 127667600,
+            "stage": "final-mux"
+          },
+          {
+            "step": "staged_file_completion",
+            "start_ns": 1110084600,
+            "end_ns": 1110503200,
+            "duration_ns": 418600
+          },
+          {
+            "step": "publication_admission",
+            "start_ns": 1110503200,
+            "end_ns": 1110619100,
+            "duration_ns": 115900
+          },
+          {
+            "step": "publication_proof",
+            "start_ns": 1110619100,
+            "end_ns": 1142738400,
+            "duration_ns": 32119300
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 1142738400,
+            "end_ns": 1142755400,
+            "duration_ns": 17000
+          },
+          {
+            "step": "publication_intent_write",
+            "start_ns": 1142755400,
+            "end_ns": 1146848200,
+            "duration_ns": 4092800
+          },
+          {
+            "step": "publication_recheck",
+            "start_ns": 1146848200,
+            "end_ns": 1147867900,
+            "duration_ns": 1019700
+          },
+          {
+            "step": "atomic_publication",
+            "start_ns": 1147867900,
+            "end_ns": 1148365700,
+            "duration_ns": 497800
+          },
+          {
+            "step": "post_publication_render_return",
+            "start_ns": 1148365700,
+            "end_ns": 1148445200,
+            "duration_ns": 79500
+          },
+          {
+            "step": "scratch_cleanup",
+            "start_ns": 1148445200,
+            "end_ns": 1154062900,
+            "duration_ns": 5617700
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 1154062900,
+            "end_ns": 1154072300,
+            "duration_ns": 9400
+          },
+          {
+            "step": "terminal_status_setup",
+            "start_ns": 1154072300,
+            "end_ns": 1154132600,
+            "duration_ns": 60300
+          },
+          {
+            "step": "terminal_status_write",
+            "start_ns": 1154132600,
+            "end_ns": 1156877200,
+            "duration_ns": 2744600
+          }
+        ],
+        "assigned_ns": 1156068900,
+        "unassigned_ns": 808300,
+        "closure_error_ns": 0,
+        "stages": {
+          "video": {
+            "child_pid": 46176,
+            "segment": 1,
+            "stage_to_host_wait_ns": 753600100,
+            "command_preparation_ns": 1410200,
+            "owned_launch_ns": 12535000,
+            "windows_create_process_ns": 10258800,
+            "create_return_to_host_wait_ns": 739723500,
+            "launch_return_to_host_wait_ns": 739077700,
+            "first_observed_positive_progress": {
+              "at_ns": 628745100,
+              "from_create_return_ns": 586017700,
+              "frame": 32,
+              "out_time_us": 533333
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 782490400,
+              "from_create_return_ns": 739763000,
+              "relative_to_host_wait_return_ns": 39500
+            }
+          },
+          "audio": {
+            "child_pid": 42620,
+            "segment": 1,
+            "stage_to_host_wait_ns": 89614700,
+            "command_preparation_ns": 837000,
+            "owned_launch_ns": 8284300,
+            "windows_create_process_ns": 6731800,
+            "create_return_to_host_wait_ns": 80583300,
+            "launch_return_to_host_wait_ns": 80001500,
+            "first_observed_positive_progress": {
+              "at_ns": 863181000,
+              "from_create_return_ns": 71353800,
+              "frame": 0,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 872290800,
+              "from_create_return_ns": 80463600,
+              "relative_to_host_wait_return_ns": -119700
+            }
+          },
+          "segment-mux": {
+            "child_pid": 29156,
+            "segment": 1,
+            "stage_to_host_wait_ns": 96223800,
+            "command_preparation_ns": 22000,
+            "owned_launch_ns": 8020500,
+            "windows_create_process_ns": 6652200,
+            "create_return_to_host_wait_ns": 87977000,
+            "launch_return_to_host_wait_ns": 87584000,
+            "first_observed_positive_progress": {
+              "at_ns": 963551200,
+              "from_create_return_ns": 82487600,
+              "frame": 48,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 969084800,
+              "from_create_return_ns": 88021200,
+              "relative_to_host_wait_return_ns": 44200
+            }
+          },
+          "final-mux": {
+            "child_pid": 19000,
+            "segment": 1,
+            "stage_to_host_wait_ns": 137690100,
+            "command_preparation_ns": 9800,
+            "owned_launch_ns": 9137900,
+            "windows_create_process_ns": 7090600,
+            "create_return_to_host_wait_ns": 128282100,
+            "launch_return_to_host_wait_ns": 127667600,
+            "first_observed_positive_progress": {
+              "at_ns": 1101769300,
+              "from_create_return_ns": 119966800,
+              "frame": 48,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 1110053200,
+              "from_create_return_ns": 128250700,
+              "relative_to_host_wait_return_ns": -31400
+            }
+          }
+        },
+        "inclusive": {
+          "request_through_admission_ns": 1442200,
+          "initial_receipt_ns": 7483400,
+          "thread_start_call_ns": 601000,
+          "http_request_handling_ns": 15971300,
+          "remember_export_folder_ns": 6131800,
+          "request_worker_overlap_ns": 6527600,
+          "remember_folder_worker_overlap_ns": 6131800,
+          "worker_enter_relative_to_thread_start_return_ns": -132100,
+          "post_to_final_mux_create_return_ns": 981802500,
+          "post_to_staged_file_complete_ns": 1110503200,
+          "publish_from_staged_file_ns": 37862500,
+          "terminal_status_call_ns": 2813800,
+          "terminal_status_return_relative_to_durable_ns": 8900
+        },
+        "timeline": [
+          {
+            "event": "client_post",
+            "at_ns": 0
+          },
+          {
+            "event": "request_received",
+            "at_ns": 5343900
+          },
+          {
+            "event": "precheck_begin",
+            "at_ns": 5392400
+          },
+          {
+            "event": "snapshot_copy_begin",
+            "at_ns": 5399000
+          },
+          {
+            "event": "snapshot_copy_end",
+            "at_ns": 5498200
+          },
+          {
+            "event": "admission_begin",
+            "at_ns": 6764100
+          },
+          {
+            "event": "admitted",
+            "at_ns": 6786100
+          },
+          {
+            "event": "receipt_start_begin",
+            "at_ns": 6798600
+          },
+          {
+            "event": "receipt_id_allocated",
+            "at_ns": 7736900
+          },
+          {
+            "event": "frozen_snapshot_encode_begin",
+            "at_ns": 8223000
+          },
+          {
+            "event": "frozen_snapshot_encode_end",
+            "at_ns": 8345100
+          },
+          {
+            "event": "initial_project_write_begin",
+            "at_ns": 8382300
+          },
+          {
+            "event": "initial_project_write_end",
+            "at_ns": 11558900
+          },
+          {
+            "event": "initial_status_write_begin",
+            "at_ns": 11563600
+          },
+          {
+            "event": "initial_status_write_end",
+            "at_ns": 14270600
+          },
+          {
+            "event": "receipt_start_end",
+            "at_ns": 14282000
+          },
+          {
+            "event": "worker_start_call",
+            "at_ns": 14318700
+          },
+          {
+            "event": "worker_enter",
+            "at_ns": 14787600
+          },
+          {
+            "event": "scratch_registration_begin",
+            "at_ns": 14802200
+          },
+          {
+            "event": "worker_start_return",
+            "at_ns": 14919700
+          },
+          {
+            "event": "remember_export_folder_begin",
+            "at_ns": 14927400
+          },
+          {
+            "event": "remember_export_folder_end",
+            "at_ns": 21059200
+          },
+          {
+            "event": "request_returned",
+            "at_ns": 21315200
+          },
+          {
+            "event": "scratch_registration_end",
+            "at_ns": 26948800
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 28850800,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 28887200,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 30297400,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 30838200,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 32468600,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "client_post_reply_observed",
+            "at_ns": 40749500
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 42727400,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 46176
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 43373200,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 46176
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 628745100,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 46176,
+            "frame": 32,
+            "out_time_us": 533333
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 782450900,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 46176,
+            "code": 0
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 782490400,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 46176
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 782795800,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 782880900,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 783717900,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 784124700,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 785095400,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 791827200,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 42620
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 792409000,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 42620
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 863181000,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 42620,
+            "frame": 0,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 872290800,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 42620
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 872410500,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 42620,
+            "code": 0
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 872816800,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 872905000,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 872927000,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 873436100,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 874411400,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 881063600,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 29156
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 881456600,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 29156
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 963551200,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 29156,
+            "frame": 48,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 969040600,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 29156,
+            "code": 0
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 969084800,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 29156
+          },
+          {
+            "event": "final_mux_setup_begin",
+            "at_ns": 971381400,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 972394500,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 972485800,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 972495600,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 973279100,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 974711900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 981802500,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 19000
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 982417000,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 19000
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 1101769300,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 19000,
+            "frame": 48,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 1110053200,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 19000
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 1110084600,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 19000,
+            "code": 0
+          },
+          {
+            "event": "staged_file_complete",
+            "at_ns": 1110503200,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_proof_begin",
+            "at_ns": 1110619100,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_proof_end",
+            "at_ns": 1142738400,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_intent_write_begin",
+            "at_ns": 1142755400,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_intent_write_end",
+            "at_ns": 1146848200,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "atomic_publish_begin",
+            "at_ns": 1147867900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "atomic_publish_end",
+            "at_ns": 1148365700,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "scratch_cleanup_begin",
+            "at_ns": 1148445200,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "scratch_cleanup_end",
+            "at_ns": 1154062900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "terminal_status_begin",
+            "at_ns": 1154072300,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "status_write_begin",
+            "at_ns": 1154132600,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "status_write_end",
+            "at_ns": 1156877200,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "terminal_status_return",
+            "at_ns": 1156886100,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "client_done_observed",
+            "at_ns": 1179730200
+          }
+        ]
+      },
+      "approximate_file_creation": {
+        "from_post_via_submit_anchor_ns": 1055383400,
+        "from_post_via_done_anchor_ns": 1054948700,
+        "utc_anchor_disagreement_ns": -434700,
+        "elapsed_since_final_mux_create_return_ns": 73580900,
+        "remaining_to_final_mux_wait_ns": 54701200
+      }
+    },
+    {
+      "pair": 1,
+      "build": "candidate",
+      "trace_enabled": false,
+      "valid": true,
+      "host_pid": 13536,
+      "job_id": "186fcd7358e142349069dbc645c0c3f1",
+      "delivery": {
+        "source_sha256": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5",
+        "decoded_video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "decoded_audio_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+        "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42",
+        "pictures": 48,
+        "fps": "60/1",
+        "audio_endpoint_samples": 38400,
+        "aac_priming_samples": 1024,
+        "decoded_including_aac_tail_samples": 38400
+      },
+      "metrics": {
+        "receipt_ms": 1055.6809902191162,
+        "post_to_receipt_order_ms": 5.8845,
+        "receipt_timestamp_to_client_done_ms": 33.54644775390625,
+        "receipt_start_to_mp4_creation_ms": 964.7469520568848,
+        "mp4_write_ms": 41.57567024230957,
+        "mp4_last_write_to_receipt_ms": 49.358367919921875,
+        "terminal_receipt_last_write_to_client_done_ms": 33.0413,
+        "project_ready_ms": 2145.9785,
+        "additional_wait_ms": 1059.8281999118626,
+        "peak_private_mib": 2248.33,
+        "available_mib": 8940,
+        "system_busy_pct": 37.27,
+        "client_ms": 1095.1516,
+        "post_accepted_ms": 19.1113,
+        "cold_preview_seek_ms": 707.1204000385478,
+        "reference_frame_0_ms": 163.90929999761283,
+        "reference_frame_33_ms": 418.62590005621314,
+        "reference_frame_7_ms": 252.91109993122518,
+        "reference_frame_47_ms": 601.4064999762923,
+        "reference_median_ms": 335.76849999371916
+      },
+      "polling": {
+        "cadence_ms": 25,
+        "count": 27,
+        "last_rendering_response_ms": 1061.18,
+        "last_rendering_request_ms": null,
+        "first_done_response_ms": 1095.1516,
+        "changes": [
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": false,
+            "request_ms": 19.1151,
+            "observed_ms": 26.3018
+          },
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 602.9087,
+            "observed_ms": 615.0341
+          },
+          {
+            "stage": "audio",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 699.5619,
+            "observed_ms": 708.4803
+          },
+          {
+            "stage": "segment-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 803.663,
+            "observed_ms": 813.3009
+          },
+          {
+            "stage": "final-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 927.1895,
+            "observed_ms": 936.5941
+          },
+          {
+            "stage": "final-mux",
+            "status": "done",
+            "positive_counter": true,
+            "request_ms": 1086.6691,
+            "observed_ms": 1095.1516
+          }
+        ]
+      },
+      "owned_remaining": [
+        0,
+        0
+      ],
+      "ac_start": true,
+      "ac_end": true,
+      "pre_post_media_workers": []
+    },
+    {
+      "pair": 2,
+      "build": "candidate",
+      "trace_enabled": false,
+      "valid": true,
+      "host_pid": 29324,
+      "job_id": "17b3b988f4e0423c95326f8ee31de0e5",
+      "delivery": {
+        "source_sha256": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5",
+        "decoded_video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "decoded_audio_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+        "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42",
+        "pictures": 48,
+        "fps": "60/1",
+        "audio_endpoint_samples": 38400,
+        "aac_priming_samples": 1024,
+        "decoded_including_aac_tail_samples": 38400
+      },
+      "metrics": {
+        "receipt_ms": 1063.750982284546,
+        "post_to_receipt_order_ms": 6.4474,
+        "receipt_timestamp_to_client_done_ms": 24.65534210205078,
+        "receipt_start_to_mp4_creation_ms": 972.2871780395508,
+        "mp4_write_ms": 40.87519645690918,
+        "mp4_last_write_to_receipt_ms": 50.58860778808594,
+        "terminal_receipt_last_write_to_client_done_ms": 23.6553,
+        "project_ready_ms": 2117.3238,
+        "additional_wait_ms": 1030.3982000332326,
+        "peak_private_mib": 2261.38,
+        "available_mib": 9084,
+        "system_busy_pct": 37.87,
+        "client_ms": 1094.5502,
+        "post_accepted_ms": 20.4039,
+        "cold_preview_seek_ms": 807.6195000903681,
+        "reference_frame_0_ms": 174.4110999861732,
+        "reference_frame_33_ms": 429.6006999211386,
+        "reference_frame_7_ms": 217.23950002342463,
+        "reference_frame_47_ms": 593.9055000199005,
+        "reference_median_ms": 323.4200999722816
+      },
+      "polling": {
+        "cadence_ms": 25,
+        "count": 27,
+        "last_rendering_response_ms": 1061.2065,
+        "last_rendering_request_ms": null,
+        "first_done_response_ms": 1094.5502,
+        "changes": [
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": false,
+            "request_ms": 20.4076,
+            "observed_ms": 27.8839
+          },
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 612.8764,
+            "observed_ms": 653.3212
+          },
+          {
+            "stage": "audio",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 714.9322,
+            "observed_ms": 723.5834
+          },
+          {
+            "stage": "segment-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 824.2167,
+            "observed_ms": 833.4265
+          },
+          {
+            "stage": "final-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 912.4564,
+            "observed_ms": 920.9298
+          },
+          {
+            "stage": "final-mux",
+            "status": "done",
+            "positive_counter": true,
+            "request_ms": 1086.6577,
+            "observed_ms": 1094.5502
+          }
+        ]
+      },
+      "owned_remaining": [
+        0,
+        0
+      ],
+      "ac_start": true,
+      "ac_end": true,
+      "pre_post_media_workers": []
+    },
+    {
+      "pair": 2,
+      "build": "candidate",
+      "trace_enabled": true,
+      "valid": true,
+      "host_pid": 7984,
+      "job_id": "1852f38355ea4e5397bab995891600fd",
+      "delivery": {
+        "source_sha256": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5",
+        "decoded_video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "decoded_audio_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+        "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42",
+        "pictures": 48,
+        "fps": "60/1",
+        "audio_endpoint_samples": 38400,
+        "aac_priming_samples": 1024,
+        "decoded_including_aac_tail_samples": 38400
+      },
+      "metrics": {
+        "receipt_ms": 1082.4551582336426,
+        "post_to_receipt_order_ms": 6.3223,
+        "receipt_timestamp_to_client_done_ms": 55.05943298339844,
+        "receipt_start_to_mp4_creation_ms": 977.3168563842773,
+        "mp4_write_ms": 46.952247619628906,
+        "mp4_last_write_to_receipt_ms": 58.18605422973633,
+        "terminal_receipt_last_write_to_client_done_ms": 54.0644,
+        "project_ready_ms": 2131.513,
+        "additional_wait_ms": 1063.804000033997,
+        "peak_private_mib": 2315.52,
+        "available_mib": 9070,
+        "system_busy_pct": 40.38,
+        "client_ms": 1144.4887,
+        "post_accepted_ms": 19.7303,
+        "cold_preview_seek_ms": 727.2417000494897,
+        "reference_frame_0_ms": 160.2081999881193,
+        "reference_frame_33_ms": 402.84949995111674,
+        "reference_frame_7_ms": 211.9630000088364,
+        "reference_frame_47_ms": 580.749399960041,
+        "reference_median_ms": 307.40624997997656
+      },
+      "polling": {
+        "cadence_ms": 25,
+        "count": 28,
+        "last_rendering_response_ms": 1078.0646,
+        "last_rendering_request_ms": null,
+        "first_done_response_ms": 1144.4887,
+        "changes": [
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": false,
+            "request_ms": 19.7335,
+            "observed_ms": 42.4259
+          },
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 643.2481,
+            "observed_ms": 653.9291
+          },
+          {
+            "stage": "audio",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 717.3665,
+            "observed_ms": 727.0201
+          },
+          {
+            "stage": "segment-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 786.6657,
+            "observed_ms": 796.255
+          },
+          {
+            "stage": "final-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 906.1889,
+            "observed_ms": 916.9009
+          },
+          {
+            "stage": "final-mux",
+            "status": "done",
+            "positive_counter": true,
+            "request_ms": 1135.6949,
+            "observed_ms": 1144.4887
+          }
+        ]
+      },
+      "owned_remaining": [
+        0,
+        0
+      ],
+      "ac_start": true,
+      "ac_end": true,
+      "pre_post_media_workers": [],
+      "trace_sha256": "87ccb0edc303107eb84207228241484bd4bfe250666575884f21303b5681cf59",
+      "qpc_analysis": {
+        "schema_version": 1,
+        "job_id": "1852f38355ea4e5397bab995891600fd",
+        "host_pid": 7984,
+        "timebase": "Windows QPC perf_counter_ns relative to client POST",
+        "post_to_durable_ns": 1092877000,
+        "durable_to_observed_ns": 51611700,
+        "post_to_observed_ns": 1144488700,
+        "waterfall": [
+          {
+            "step": "client_to_host_request",
+            "start_ns": 0,
+            "end_ns": 4297000,
+            "duration_ns": 4297000
+          },
+          {
+            "step": "request_parsing_and_dispatch",
+            "start_ns": 4297000,
+            "end_ns": 4344300,
+            "duration_ns": 47300
+          },
+          {
+            "step": "preliminary_admission",
+            "start_ns": 4344300,
+            "end_ns": 4350600,
+            "duration_ns": 6300
+          },
+          {
+            "step": "snapshot_copy",
+            "start_ns": 4350600,
+            "end_ns": 4434600,
+            "duration_ns": 84000
+          },
+          {
+            "step": "route_validation_and_destination_setup",
+            "start_ns": 4434600,
+            "end_ns": 5484100,
+            "duration_ns": 1049500
+          },
+          {
+            "step": "final_admission",
+            "start_ns": 5484100,
+            "end_ns": 5489400,
+            "duration_ns": 5300
+          },
+          {
+            "step": "initial_status_setup",
+            "start_ns": 5489400,
+            "end_ns": 5496800,
+            "duration_ns": 7400
+          },
+          {
+            "step": "receipt_catalog_and_font_pins",
+            "start_ns": 5496800,
+            "end_ns": 5976800,
+            "duration_ns": 480000
+          },
+          {
+            "step": "receipt_folder_and_owner_metadata",
+            "start_ns": 5976800,
+            "end_ns": 6237800,
+            "duration_ns": 261000
+          },
+          {
+            "step": "frozen_snapshot_encode",
+            "start_ns": 6237800,
+            "end_ns": 6319700,
+            "duration_ns": 81900
+          },
+          {
+            "step": "initial_receipt_record_setup",
+            "start_ns": 6319700,
+            "end_ns": 6347100,
+            "duration_ns": 27400
+          },
+          {
+            "step": "initial_project_write",
+            "start_ns": 6347100,
+            "end_ns": 8794200,
+            "duration_ns": 2447100
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 8794200,
+            "end_ns": 8797400,
+            "duration_ns": 3200
+          },
+          {
+            "step": "initial_status_write",
+            "start_ns": 8797400,
+            "end_ns": 10910500,
+            "duration_ns": 2113100
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 10910500,
+            "end_ns": 10918300,
+            "duration_ns": 7800
+          },
+          {
+            "step": "worker_setup",
+            "start_ns": 10918300,
+            "end_ns": 10950300,
+            "duration_ns": 32000
+          },
+          {
+            "step": "worker_dispatch",
+            "start_ns": 10950300,
+            "end_ns": 11235400,
+            "duration_ns": 285100
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 11235400,
+            "end_ns": 11243500,
+            "duration_ns": 8100
+          },
+          {
+            "step": "scratch_registration",
+            "start_ns": 11243500,
+            "end_ns": 20062200,
+            "duration_ns": 8818700
+          },
+          {
+            "step": "reference_renderer_setup",
+            "start_ns": 20062200,
+            "end_ns": 21147700,
+            "duration_ns": 1085500
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 21147700,
+            "end_ns": 21175300,
+            "duration_ns": 27600,
+            "stage": "video"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 21175300,
+            "end_ns": 22427000,
+            "duration_ns": 1251700,
+            "stage": "video"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 22427000,
+            "end_ns": 22868900,
+            "duration_ns": 441900,
+            "stage": "video"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 22868900,
+            "end_ns": 24127000,
+            "duration_ns": 1258100,
+            "stage": "video"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 24127000,
+            "end_ns": 32319100,
+            "duration_ns": 8192100,
+            "stage": "video"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 32319100,
+            "end_ns": 32860700,
+            "duration_ns": 541600,
+            "stage": "video"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 32860700,
+            "end_ns": 703585800,
+            "duration_ns": 670725100,
+            "stage": "video"
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 703585800,
+            "end_ns": 704151000,
+            "duration_ns": 565200
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 704151000,
+            "end_ns": 704262500,
+            "duration_ns": 111500,
+            "stage": "audio"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 704262500,
+            "end_ns": 705710800,
+            "duration_ns": 1448300,
+            "stage": "audio"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 705710800,
+            "end_ns": 706454100,
+            "duration_ns": 743300,
+            "stage": "audio"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 706454100,
+            "end_ns": 707754500,
+            "duration_ns": 1300400,
+            "stage": "audio"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 707754500,
+            "end_ns": 714247200,
+            "duration_ns": 6492700,
+            "stage": "audio"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 714247200,
+            "end_ns": 714636700,
+            "duration_ns": 389500,
+            "stage": "audio"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 714636700,
+            "end_ns": 789897400,
+            "duration_ns": 75260700,
+            "stage": "audio"
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 789897400,
+            "end_ns": 790453500,
+            "duration_ns": 556100
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 790453500,
+            "end_ns": 790537600,
+            "duration_ns": 84100,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 790537600,
+            "end_ns": 790557700,
+            "duration_ns": 20100,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 790557700,
+            "end_ns": 791054900,
+            "duration_ns": 497200,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 791054900,
+            "end_ns": 792242600,
+            "duration_ns": 1187700,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 792242600,
+            "end_ns": 798385400,
+            "duration_ns": 6142800,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 798385400,
+            "end_ns": 798749100,
+            "duration_ns": 363700,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 798749100,
+            "end_ns": 901275300,
+            "duration_ns": 102526200,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "segment_finalize",
+            "start_ns": 901275300,
+            "end_ns": 903761100,
+            "duration_ns": 2485800
+          },
+          {
+            "step": "final_mux_setup",
+            "start_ns": 903761100,
+            "end_ns": 905150400,
+            "duration_ns": 1389300
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 905150400,
+            "end_ns": 905223600,
+            "duration_ns": 73200,
+            "stage": "final-mux"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 905223600,
+            "end_ns": 905228800,
+            "duration_ns": 5200,
+            "stage": "final-mux"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 905228800,
+            "end_ns": 905728900,
+            "duration_ns": 500100,
+            "stage": "final-mux"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 905728900,
+            "end_ns": 906713000,
+            "duration_ns": 984100,
+            "stage": "final-mux"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 906713000,
+            "end_ns": 913621400,
+            "duration_ns": 6908400,
+            "stage": "final-mux"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 913621400,
+            "end_ns": 914057600,
+            "duration_ns": 436200,
+            "stage": "final-mux"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 914057600,
+            "end_ns": 1038924600,
+            "duration_ns": 124867000,
+            "stage": "final-mux"
+          },
+          {
+            "step": "staged_file_completion",
+            "start_ns": 1038924600,
+            "end_ns": 1039456400,
+            "duration_ns": 531800
+          },
+          {
+            "step": "publication_admission",
+            "start_ns": 1039456400,
+            "end_ns": 1039545600,
+            "duration_ns": 89200
+          },
+          {
+            "step": "publication_proof",
+            "start_ns": 1039545600,
+            "end_ns": 1072657900,
+            "duration_ns": 33112300
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 1072657900,
+            "end_ns": 1072683500,
+            "duration_ns": 25600
+          },
+          {
+            "step": "publication_intent_write",
+            "start_ns": 1072683500,
+            "end_ns": 1078161500,
+            "duration_ns": 5478000
+          },
+          {
+            "step": "publication_recheck",
+            "start_ns": 1078161500,
+            "end_ns": 1079252100,
+            "duration_ns": 1090600
+          },
+          {
+            "step": "atomic_publication",
+            "start_ns": 1079252100,
+            "end_ns": 1080685600,
+            "duration_ns": 1433500
+          },
+          {
+            "step": "post_publication_render_return",
+            "start_ns": 1080685600,
+            "end_ns": 1080913500,
+            "duration_ns": 227900
+          },
+          {
+            "step": "scratch_cleanup",
+            "start_ns": 1080913500,
+            "end_ns": 1089109500,
+            "duration_ns": 8196000
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 1089109500,
+            "end_ns": 1089119800,
+            "duration_ns": 10300
+          },
+          {
+            "step": "terminal_status_setup",
+            "start_ns": 1089119800,
+            "end_ns": 1089182900,
+            "duration_ns": 63100
+          },
+          {
+            "step": "terminal_status_write",
+            "start_ns": 1089182900,
+            "end_ns": 1092877000,
+            "duration_ns": 3694100
+          }
+        ],
+        "assigned_ns": 1091700700,
+        "unassigned_ns": 1176300,
+        "closure_error_ns": 0,
+        "stages": {
+          "video": {
+            "child_pid": 35540,
+            "segment": 1,
+            "stage_to_host_wait_ns": 682438100,
+            "command_preparation_ns": 1251700,
+            "owned_launch_ns": 9991800,
+            "windows_create_process_ns": 8192100,
+            "create_return_to_host_wait_ns": 671266700,
+            "launch_return_to_host_wait_ns": 670725100,
+            "first_observed_positive_progress": {
+              "at_ns": 614857000,
+              "from_create_return_ns": 582537900,
+              "frame": 37,
+              "out_time_us": 616667
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 703526400,
+              "from_create_return_ns": 671207300,
+              "relative_to_host_wait_return_ns": -59400
+            }
+          },
+          "audio": {
+            "child_pid": 31572,
+            "segment": 1,
+            "stage_to_host_wait_ns": 85746400,
+            "command_preparation_ns": 1448300,
+            "owned_launch_ns": 8182600,
+            "windows_create_process_ns": 6492700,
+            "create_return_to_host_wait_ns": 75650200,
+            "launch_return_to_host_wait_ns": 75260700,
+            "first_observed_positive_progress": {
+              "at_ns": 780724500,
+              "from_create_return_ns": 66477300,
+              "frame": 0,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 789773700,
+              "from_create_return_ns": 75526500,
+              "relative_to_host_wait_return_ns": -123700
+            }
+          },
+          "segment-mux": {
+            "child_pid": 53624,
+            "segment": 1,
+            "stage_to_host_wait_ns": 110821800,
+            "command_preparation_ns": 20100,
+            "owned_launch_ns": 7694200,
+            "windows_create_process_ns": 6142800,
+            "create_return_to_host_wait_ns": 102889900,
+            "launch_return_to_host_wait_ns": 102526200,
+            "first_observed_positive_progress": {
+              "at_ns": 894754300,
+              "from_create_return_ns": 96368900,
+              "frame": 48,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 901163600,
+              "from_create_return_ns": 102778200,
+              "relative_to_host_wait_return_ns": -111700
+            }
+          },
+          "final-mux": {
+            "child_pid": 31140,
+            "segment": 1,
+            "stage_to_host_wait_ns": 133774200,
+            "command_preparation_ns": 5200,
+            "owned_launch_ns": 8328700,
+            "windows_create_process_ns": 6908400,
+            "create_return_to_host_wait_ns": 125303200,
+            "launch_return_to_host_wait_ns": 124867000,
+            "first_observed_positive_progress": {
+              "at_ns": 1031262800,
+              "from_create_return_ns": 117641400,
+              "frame": 48,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 1038905300,
+              "from_create_return_ns": 125283900,
+              "relative_to_host_wait_return_ns": -19300
+            }
+          }
+        },
+        "inclusive": {
+          "request_through_admission_ns": 1192400,
+          "initial_receipt_ns": 5421500,
+          "thread_start_call_ns": 343100,
+          "http_request_handling_ns": 12106500,
+          "remember_export_folder_ns": 4639800,
+          "request_worker_overlap_ns": 5168100,
+          "remember_folder_worker_overlap_ns": 4639800,
+          "worker_enter_relative_to_thread_start_return_ns": -58000,
+          "post_to_final_mux_create_return_ns": 913621400,
+          "post_to_staged_file_complete_ns": 1039456400,
+          "publish_from_staged_file_ns": 41229200,
+          "terminal_status_call_ns": 3768800,
+          "terminal_status_return_relative_to_durable_ns": 11600
+        },
+        "timeline": [
+          {
+            "event": "client_post",
+            "at_ns": 0
+          },
+          {
+            "event": "request_received",
+            "at_ns": 4297000
+          },
+          {
+            "event": "precheck_begin",
+            "at_ns": 4344300
+          },
+          {
+            "event": "snapshot_copy_begin",
+            "at_ns": 4350600
+          },
+          {
+            "event": "snapshot_copy_end",
+            "at_ns": 4434600
+          },
+          {
+            "event": "admission_begin",
+            "at_ns": 5484100
+          },
+          {
+            "event": "admitted",
+            "at_ns": 5489400
+          },
+          {
+            "event": "receipt_start_begin",
+            "at_ns": 5496800
+          },
+          {
+            "event": "receipt_id_allocated",
+            "at_ns": 5976800
+          },
+          {
+            "event": "frozen_snapshot_encode_begin",
+            "at_ns": 6237800
+          },
+          {
+            "event": "frozen_snapshot_encode_end",
+            "at_ns": 6319700
+          },
+          {
+            "event": "initial_project_write_begin",
+            "at_ns": 6347100
+          },
+          {
+            "event": "initial_project_write_end",
+            "at_ns": 8794200
+          },
+          {
+            "event": "initial_status_write_begin",
+            "at_ns": 8797400
+          },
+          {
+            "event": "initial_status_write_end",
+            "at_ns": 10910500
+          },
+          {
+            "event": "receipt_start_end",
+            "at_ns": 10918300
+          },
+          {
+            "event": "worker_start_call",
+            "at_ns": 10950300
+          },
+          {
+            "event": "worker_enter",
+            "at_ns": 11235400
+          },
+          {
+            "event": "scratch_registration_begin",
+            "at_ns": 11243500
+          },
+          {
+            "event": "worker_start_return",
+            "at_ns": 11293400
+          },
+          {
+            "event": "remember_export_folder_begin",
+            "at_ns": 11297300
+          },
+          {
+            "event": "remember_export_folder_end",
+            "at_ns": 15937100
+          },
+          {
+            "event": "request_returned",
+            "at_ns": 16403500
+          },
+          {
+            "event": "client_post_reply_observed",
+            "at_ns": 19730300
+          },
+          {
+            "event": "scratch_registration_end",
+            "at_ns": 20062200
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 21147700,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 21175300,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 22427000,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 22868900,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 24127000,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 32319100,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 35540
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 32860700,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 35540
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 614857000,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 35540,
+            "frame": 37,
+            "out_time_us": 616667
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 703526400,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 35540
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 703585800,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 35540,
+            "code": 0
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 704151000,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 704262500,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 705710800,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 706454100,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 707754500,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 714247200,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 31572
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 714636700,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 31572
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 780724500,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 31572,
+            "frame": 0,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 789773700,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 31572
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 789897400,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 31572,
+            "code": 0
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 790453500,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 790537600,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 790557700,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 791054900,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 792242600,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 798385400,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 53624
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 798749100,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 53624
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 894754300,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 53624,
+            "frame": 48,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 901163600,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 53624
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 901275300,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 53624,
+            "code": 0
+          },
+          {
+            "event": "final_mux_setup_begin",
+            "at_ns": 903761100,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 905150400,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 905223600,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 905228800,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 905728900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 906713000,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 913621400,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 31140
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 914057600,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 31140
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 1031262800,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 31140,
+            "frame": 48,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 1038905300,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 31140
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 1038924600,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 31140,
+            "code": 0
+          },
+          {
+            "event": "staged_file_complete",
+            "at_ns": 1039456400,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_proof_begin",
+            "at_ns": 1039545600,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_proof_end",
+            "at_ns": 1072657900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_intent_write_begin",
+            "at_ns": 1072683500,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_intent_write_end",
+            "at_ns": 1078161500,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "atomic_publish_begin",
+            "at_ns": 1079252100,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "atomic_publish_end",
+            "at_ns": 1080685600,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "scratch_cleanup_begin",
+            "at_ns": 1080913500,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "scratch_cleanup_end",
+            "at_ns": 1089109500,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "terminal_status_begin",
+            "at_ns": 1089119800,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "status_write_begin",
+            "at_ns": 1089182900,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "status_write_end",
+            "at_ns": 1092877000,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "terminal_status_return",
+            "at_ns": 1092888600,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "client_done_observed",
+            "at_ns": 1144488700
+          }
+        ]
+      },
+      "approximate_file_creation": {
+        "from_post_via_submit_anchor_ns": 983807000,
+        "from_post_via_done_anchor_ns": 984291000,
+        "utc_anchor_disagreement_ns": 484000,
+        "elapsed_since_final_mux_create_return_ns": 70185600,
+        "remaining_to_final_mux_wait_ns": 55117600
+      }
+    },
+    {
+      "pair": 2,
+      "build": "parent",
+      "trace_enabled": true,
+      "valid": true,
+      "host_pid": 35536,
+      "job_id": "1c05e73bf04b4252aa1dfa0cff405989",
+      "delivery": {
+        "source_sha256": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5",
+        "decoded_video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "decoded_audio_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+        "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42",
+        "pictures": 48,
+        "fps": "60/1",
+        "audio_endpoint_samples": 38400,
+        "aac_priming_samples": 1024,
+        "decoded_including_aac_tail_samples": 38400
+      },
+      "metrics": {
+        "receipt_ms": 1150.8378982543945,
+        "post_to_receipt_order_ms": 8.1684,
+        "receipt_timestamp_to_client_done_ms": 33.48278999328613,
+        "receipt_start_to_mp4_creation_ms": 1064.5267963409424,
+        "mp4_write_ms": 38.77830505371094,
+        "mp4_last_write_to_receipt_ms": 47.53279685974121,
+        "terminal_receipt_last_write_to_client_done_ms": 32.484,
+        "project_ready_ms": 4053.3432,
+        "additional_wait_ms": 1042.1768999658525,
+        "peak_private_mib": 2311.62,
+        "available_mib": 8646,
+        "system_busy_pct": 44.65,
+        "client_ms": 1192.4771,
+        "post_accepted_ms": 23.2652,
+        "cold_preview_seek_ms": 984.6380999078974,
+        "reference_frame_0_ms": 627.8297000098974,
+        "reference_frame_33_ms": 476.15929995663464,
+        "reference_frame_7_ms": 261.0257000196725,
+        "reference_frame_47_ms": 542.9350000340492,
+        "reference_median_ms": 509.5471499953419
+      },
+      "polling": {
+        "cadence_ms": 25,
+        "count": 29,
+        "last_rendering_response_ms": 1160.2146,
+        "last_rendering_request_ms": null,
+        "first_done_response_ms": 1192.4771,
+        "changes": [
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": false,
+            "request_ms": 23.2691,
+            "observed_ms": 33.1724
+          },
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 644.0959,
+            "observed_ms": 656.9424
+          },
+          {
+            "stage": "audio",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 808.4263,
+            "observed_ms": 817.2111
+          },
+          {
+            "stage": "segment-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 876.6323,
+            "observed_ms": 886.4573
+          },
+          {
+            "stage": "final-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 997.5583,
+            "observed_ms": 1007.3507
+          },
+          {
+            "stage": "final-mux",
+            "status": "done",
+            "positive_counter": true,
+            "request_ms": 1185.4238,
+            "observed_ms": 1192.4771
+          }
+        ]
+      },
+      "owned_remaining": [
+        0,
+        0
+      ],
+      "ac_start": true,
+      "ac_end": true,
+      "pre_post_media_workers": [],
+      "trace_sha256": "0021aa174d3c94c8f93e46a6f0b5ce8fbaf51efecbfad1c10ab17a99ac5d69f2",
+      "qpc_analysis": {
+        "schema_version": 1,
+        "job_id": "1c05e73bf04b4252aa1dfa0cff405989",
+        "host_pid": 35536,
+        "timebase": "Windows QPC perf_counter_ns relative to client POST",
+        "post_to_durable_ns": 1161196000,
+        "durable_to_observed_ns": 31281100,
+        "post_to_observed_ns": 1192477100,
+        "waterfall": [
+          {
+            "step": "client_to_host_request",
+            "start_ns": 0,
+            "end_ns": 5460600,
+            "duration_ns": 5460600
+          },
+          {
+            "step": "request_parsing_and_dispatch",
+            "start_ns": 5460600,
+            "end_ns": 5508600,
+            "duration_ns": 48000
+          },
+          {
+            "step": "preliminary_admission",
+            "start_ns": 5508600,
+            "end_ns": 5516400,
+            "duration_ns": 7800
+          },
+          {
+            "step": "snapshot_copy",
+            "start_ns": 5516400,
+            "end_ns": 5614000,
+            "duration_ns": 97600
+          },
+          {
+            "step": "route_validation_and_destination_setup",
+            "start_ns": 5614000,
+            "end_ns": 6916900,
+            "duration_ns": 1302900
+          },
+          {
+            "step": "final_admission",
+            "start_ns": 6916900,
+            "end_ns": 6928200,
+            "duration_ns": 11300
+          },
+          {
+            "step": "initial_status_setup",
+            "start_ns": 6928200,
+            "end_ns": 6939000,
+            "duration_ns": 10800
+          },
+          {
+            "step": "receipt_catalog_and_font_pins",
+            "start_ns": 6939000,
+            "end_ns": 7601100,
+            "duration_ns": 662100
+          },
+          {
+            "step": "receipt_folder_and_owner_metadata",
+            "start_ns": 7601100,
+            "end_ns": 8049700,
+            "duration_ns": 448600
+          },
+          {
+            "step": "frozen_snapshot_encode",
+            "start_ns": 8049700,
+            "end_ns": 8164000,
+            "duration_ns": 114300
+          },
+          {
+            "step": "initial_receipt_record_setup",
+            "start_ns": 8164000,
+            "end_ns": 8198700,
+            "duration_ns": 34700
+          },
+          {
+            "step": "initial_project_write",
+            "start_ns": 8198700,
+            "end_ns": 11357400,
+            "duration_ns": 3158700
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 11357400,
+            "end_ns": 11362300,
+            "duration_ns": 4900
+          },
+          {
+            "step": "initial_status_write",
+            "start_ns": 11362300,
+            "end_ns": 13667800,
+            "duration_ns": 2305500
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 13667800,
+            "end_ns": 13679500,
+            "duration_ns": 11700
+          },
+          {
+            "step": "worker_setup",
+            "start_ns": 13679500,
+            "end_ns": 13719400,
+            "duration_ns": 39900
+          },
+          {
+            "step": "worker_dispatch",
+            "start_ns": 13719400,
+            "end_ns": 14048100,
+            "duration_ns": 328700
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 14048100,
+            "end_ns": 14055900,
+            "duration_ns": 7800
+          },
+          {
+            "step": "scratch_registration",
+            "start_ns": 14055900,
+            "end_ns": 22476000,
+            "duration_ns": 8420100
+          },
+          {
+            "step": "reference_renderer_setup",
+            "start_ns": 22476000,
+            "end_ns": 23837500,
+            "duration_ns": 1361500
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 23837500,
+            "end_ns": 23868300,
+            "duration_ns": 30800,
+            "stage": "video"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 23868300,
+            "end_ns": 25372800,
+            "duration_ns": 1504500,
+            "stage": "video"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 25372800,
+            "end_ns": 26022500,
+            "duration_ns": 649700,
+            "stage": "video"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 26022500,
+            "end_ns": 27767500,
+            "duration_ns": 1745000,
+            "stage": "video"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 27767500,
+            "end_ns": 37202600,
+            "duration_ns": 9435100,
+            "stage": "video"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 37202600,
+            "end_ns": 37708100,
+            "duration_ns": 505500,
+            "stage": "video"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 37708100,
+            "end_ns": 787879700,
+            "duration_ns": 750171600,
+            "stage": "video"
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 787879700,
+            "end_ns": 788193100,
+            "duration_ns": 313400
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 788193100,
+            "end_ns": 788280600,
+            "duration_ns": 87500,
+            "stage": "audio"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 788280600,
+            "end_ns": 789283100,
+            "duration_ns": 1002500,
+            "stage": "audio"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 789283100,
+            "end_ns": 789716600,
+            "duration_ns": 433500,
+            "stage": "audio"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 789716600,
+            "end_ns": 790773700,
+            "duration_ns": 1057100,
+            "stage": "audio"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 790773700,
+            "end_ns": 797388100,
+            "duration_ns": 6614400,
+            "stage": "audio"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 797388100,
+            "end_ns": 797854100,
+            "duration_ns": 466000,
+            "stage": "audio"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 797854100,
+            "end_ns": 880452200,
+            "duration_ns": 82598100,
+            "stage": "audio"
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 880452200,
+            "end_ns": 880760300,
+            "duration_ns": 308100
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 880760300,
+            "end_ns": 880846300,
+            "duration_ns": 86000,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 880846300,
+            "end_ns": 880868900,
+            "duration_ns": 22600,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 880868900,
+            "end_ns": 881690800,
+            "duration_ns": 821900,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 881690800,
+            "end_ns": 883157100,
+            "duration_ns": 1466300,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 883157100,
+            "end_ns": 890380600,
+            "duration_ns": 7223500,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 890380600,
+            "end_ns": 890806000,
+            "duration_ns": 425400,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 890806000,
+            "end_ns": 996252000,
+            "duration_ns": 105446000,
+            "stage": "segment-mux"
+          },
+          {
+            "step": "segment_finalize",
+            "start_ns": 996252000,
+            "end_ns": 998789900,
+            "duration_ns": 2537900
+          },
+          {
+            "step": "final_mux_setup",
+            "start_ns": 998789900,
+            "end_ns": 999854700,
+            "duration_ns": 1064800
+          },
+          {
+            "step": "stage_setup",
+            "start_ns": 999854700,
+            "end_ns": 999926500,
+            "duration_ns": 71800,
+            "stage": "final-mux"
+          },
+          {
+            "step": "command_preparation",
+            "start_ns": 999926500,
+            "end_ns": 999932700,
+            "duration_ns": 6200,
+            "stage": "final-mux"
+          },
+          {
+            "step": "process_io_setup",
+            "start_ns": 999932700,
+            "end_ns": 1000361800,
+            "duration_ns": 429100,
+            "stage": "final-mux"
+          },
+          {
+            "step": "owned_launch_setup",
+            "start_ns": 1000361800,
+            "end_ns": 1001669900,
+            "duration_ns": 1308100,
+            "stage": "final-mux"
+          },
+          {
+            "step": "windows_create_process",
+            "start_ns": 1001669900,
+            "end_ns": 1008152200,
+            "duration_ns": 6482300,
+            "stage": "final-mux"
+          },
+          {
+            "step": "owned_launch_return",
+            "start_ns": 1008152200,
+            "end_ns": 1008696900,
+            "duration_ns": 544700,
+            "stage": "final-mux"
+          },
+          {
+            "step": "child_execution_and_host_drain",
+            "start_ns": 1008696900,
+            "end_ns": 1118061800,
+            "duration_ns": 109364900,
+            "stage": "final-mux"
+          },
+          {
+            "step": "staged_file_completion",
+            "start_ns": 1118061800,
+            "end_ns": 1118418900,
+            "duration_ns": 357100
+          },
+          {
+            "step": "publication_admission",
+            "start_ns": 1118418900,
+            "end_ns": 1118523300,
+            "duration_ns": 104400
+          },
+          {
+            "step": "publication_proof",
+            "start_ns": 1118523300,
+            "end_ns": 1147498700,
+            "duration_ns": 28975400
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 1147498700,
+            "end_ns": 1147523300,
+            "duration_ns": 24600
+          },
+          {
+            "step": "publication_intent_write",
+            "start_ns": 1147523300,
+            "end_ns": 1151148700,
+            "duration_ns": 3625400
+          },
+          {
+            "step": "publication_recheck",
+            "start_ns": 1151148700,
+            "end_ns": 1152085100,
+            "duration_ns": 936400
+          },
+          {
+            "step": "atomic_publication",
+            "start_ns": 1152085100,
+            "end_ns": 1152509600,
+            "duration_ns": 424500
+          },
+          {
+            "step": "post_publication_render_return",
+            "start_ns": 1152509600,
+            "end_ns": 1152583100,
+            "duration_ns": 73500
+          },
+          {
+            "step": "scratch_cleanup",
+            "start_ns": 1152583100,
+            "end_ns": 1158706900,
+            "duration_ns": 6123800
+          },
+          {
+            "step": "unassigned",
+            "start_ns": 1158706900,
+            "end_ns": 1158715500,
+            "duration_ns": 8600
+          },
+          {
+            "step": "terminal_status_setup",
+            "start_ns": 1158715500,
+            "end_ns": 1158762900,
+            "duration_ns": 47400
+          },
+          {
+            "step": "terminal_status_write",
+            "start_ns": 1158762900,
+            "end_ns": 1161196000,
+            "duration_ns": 2433100
+          }
+        ],
+        "assigned_ns": 1160516900,
+        "unassigned_ns": 679100,
+        "closure_error_ns": 0,
+        "stages": {
+          "video": {
+            "child_pid": 32552,
+            "segment": 1,
+            "stage_to_host_wait_ns": 764042200,
+            "command_preparation_ns": 1504500,
+            "owned_launch_ns": 11685600,
+            "windows_create_process_ns": 9435100,
+            "create_return_to_host_wait_ns": 750677100,
+            "launch_return_to_host_wait_ns": 750171600,
+            "first_observed_positive_progress": {
+              "at_ns": 633489400,
+              "from_create_return_ns": 596286800,
+              "frame": 33,
+              "out_time_us": 550000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 787763000,
+              "from_create_return_ns": 750560400,
+              "relative_to_host_wait_return_ns": -116700
+            }
+          },
+          "audio": {
+            "child_pid": 19788,
+            "segment": 1,
+            "stage_to_host_wait_ns": 92259100,
+            "command_preparation_ns": 1002500,
+            "owned_launch_ns": 8137500,
+            "windows_create_process_ns": 6614400,
+            "create_return_to_host_wait_ns": 83064100,
+            "launch_return_to_host_wait_ns": 82598100,
+            "first_observed_positive_progress": {
+              "at_ns": 871761900,
+              "from_create_return_ns": 74373800,
+              "frame": 0,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 880345700,
+              "from_create_return_ns": 82957600,
+              "relative_to_host_wait_return_ns": -106500
+            }
+          },
+          "segment-mux": {
+            "child_pid": 50512,
+            "segment": 1,
+            "stage_to_host_wait_ns": 115491700,
+            "command_preparation_ns": 22600,
+            "owned_launch_ns": 9115200,
+            "windows_create_process_ns": 7223500,
+            "create_return_to_host_wait_ns": 105871400,
+            "launch_return_to_host_wait_ns": 105446000,
+            "first_observed_positive_progress": {
+              "at_ns": 989315800,
+              "from_create_return_ns": 98935200,
+              "frame": 48,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 996196900,
+              "from_create_return_ns": 105816300,
+              "relative_to_host_wait_return_ns": -55100
+            }
+          },
+          "final-mux": {
+            "child_pid": 51276,
+            "segment": 1,
+            "stage_to_host_wait_ns": 118207100,
+            "command_preparation_ns": 6200,
+            "owned_launch_ns": 8335100,
+            "windows_create_process_ns": 6482300,
+            "create_return_to_host_wait_ns": 109909600,
+            "launch_return_to_host_wait_ns": 109364900,
+            "first_observed_positive_progress": {
+              "at_ns": 1111357600,
+              "from_create_return_ns": 103205400,
+              "frame": 48,
+              "out_time_us": 800000
+            },
+            "child_exit_signal_observed": {
+              "at_ns": 1117957600,
+              "from_create_return_ns": 109805400,
+              "relative_to_host_wait_return_ns": -104200
+            }
+          }
+        },
+        "inclusive": {
+          "request_through_admission_ns": 1467600,
+          "initial_receipt_ns": 6740500,
+          "thread_start_call_ns": 422600,
+          "http_request_handling_ns": 13018400,
+          "remember_export_folder_ns": 4092800,
+          "request_worker_overlap_ns": 4430900,
+          "remember_folder_worker_overlap_ns": 4092800,
+          "worker_enter_relative_to_thread_start_return_ns": -93900,
+          "post_to_final_mux_create_return_ns": 1008152200,
+          "post_to_staged_file_complete_ns": 1118418900,
+          "publish_from_staged_file_ns": 34090700,
+          "terminal_status_call_ns": 2489300,
+          "terminal_status_return_relative_to_durable_ns": 8800
+        },
+        "timeline": [
+          {
+            "event": "client_post",
+            "at_ns": 0
+          },
+          {
+            "event": "request_received",
+            "at_ns": 5460600
+          },
+          {
+            "event": "precheck_begin",
+            "at_ns": 5508600
+          },
+          {
+            "event": "snapshot_copy_begin",
+            "at_ns": 5516400
+          },
+          {
+            "event": "snapshot_copy_end",
+            "at_ns": 5614000
+          },
+          {
+            "event": "admission_begin",
+            "at_ns": 6916900
+          },
+          {
+            "event": "admitted",
+            "at_ns": 6928200
+          },
+          {
+            "event": "receipt_start_begin",
+            "at_ns": 6939000
+          },
+          {
+            "event": "receipt_id_allocated",
+            "at_ns": 7601100
+          },
+          {
+            "event": "frozen_snapshot_encode_begin",
+            "at_ns": 8049700
+          },
+          {
+            "event": "frozen_snapshot_encode_end",
+            "at_ns": 8164000
+          },
+          {
+            "event": "initial_project_write_begin",
+            "at_ns": 8198700
+          },
+          {
+            "event": "initial_project_write_end",
+            "at_ns": 11357400
+          },
+          {
+            "event": "initial_status_write_begin",
+            "at_ns": 11362300
+          },
+          {
+            "event": "initial_status_write_end",
+            "at_ns": 13667800
+          },
+          {
+            "event": "receipt_start_end",
+            "at_ns": 13679500
+          },
+          {
+            "event": "worker_start_call",
+            "at_ns": 13719400
+          },
+          {
+            "event": "worker_enter",
+            "at_ns": 14048100
+          },
+          {
+            "event": "scratch_registration_begin",
+            "at_ns": 14055900
+          },
+          {
+            "event": "worker_start_return",
+            "at_ns": 14142000
+          },
+          {
+            "event": "remember_export_folder_begin",
+            "at_ns": 14148100
+          },
+          {
+            "event": "remember_export_folder_end",
+            "at_ns": 18240900
+          },
+          {
+            "event": "request_returned",
+            "at_ns": 18479000
+          },
+          {
+            "event": "scratch_registration_end",
+            "at_ns": 22476000
+          },
+          {
+            "event": "client_post_reply_observed",
+            "at_ns": 23265200
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 23837500,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 23868300,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 25372800,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 26022500,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 27767500,
+            "stage": "video",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 37202600,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 32552
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 37708100,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 32552
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 633489400,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 32552,
+            "frame": 33,
+            "out_time_us": 550000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 787763000,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 32552
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 787879700,
+            "stage": "video",
+            "segment": 1,
+            "child_pid": 32552,
+            "code": 0
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 788193100,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 788280600,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 789283100,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 789716600,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 790773700,
+            "stage": "audio",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 797388100,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 19788
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 797854100,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 19788
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 871761900,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 19788,
+            "frame": 0,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 880345700,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 19788
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 880452200,
+            "stage": "audio",
+            "segment": 1,
+            "child_pid": 19788,
+            "code": 0
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 880760300,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 880846300,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 880868900,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 881690800,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 883157100,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 890380600,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 50512
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 890806000,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 50512
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 989315800,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 50512,
+            "frame": 48,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 996196900,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 50512
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 996252000,
+            "stage": "segment-mux",
+            "segment": 1,
+            "child_pid": 50512,
+            "code": 0
+          },
+          {
+            "event": "final_mux_setup_begin",
+            "at_ns": 998789900,
+            "stage": "segment-mux",
+            "segment": 1
+          },
+          {
+            "event": "stage_enter",
+            "at_ns": 999854700,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_prepare_begin",
+            "at_ns": 999926500,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "command_ready",
+            "at_ns": 999932700,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "owned_launch_begin",
+            "at_ns": 1000361800,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_call",
+            "at_ns": 1001669900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "create_process_return",
+            "at_ns": 1008152200,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 51276
+          },
+          {
+            "event": "owned_launch_return",
+            "at_ns": 1008696900,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 51276
+          },
+          {
+            "event": "first_observed_positive_progress",
+            "at_ns": 1111357600,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 51276,
+            "frame": 48,
+            "out_time_us": 800000
+          },
+          {
+            "event": "child_exit_signal_observed",
+            "at_ns": 1117957600,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 51276
+          },
+          {
+            "event": "child_wait_return",
+            "at_ns": 1118061800,
+            "stage": "final-mux",
+            "segment": 1,
+            "child_pid": 51276,
+            "code": 0
+          },
+          {
+            "event": "staged_file_complete",
+            "at_ns": 1118418900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_proof_begin",
+            "at_ns": 1118523300,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_proof_end",
+            "at_ns": 1147498700,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_intent_write_begin",
+            "at_ns": 1147523300,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "publication_intent_write_end",
+            "at_ns": 1151148700,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "atomic_publish_begin",
+            "at_ns": 1152085100,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "atomic_publish_end",
+            "at_ns": 1152509600,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "scratch_cleanup_begin",
+            "at_ns": 1152583100,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "scratch_cleanup_end",
+            "at_ns": 1158706900,
+            "stage": "final-mux",
+            "segment": 1
+          },
+          {
+            "event": "terminal_status_begin",
+            "at_ns": 1158715500,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "status_write_begin",
+            "at_ns": 1158762900,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "status_write_end",
+            "at_ns": 1161196000,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "terminal_status_return",
+            "at_ns": 1161204800,
+            "stage": "final-mux",
+            "state": "done",
+            "segment": 1
+          },
+          {
+            "event": "client_done_observed",
+            "at_ns": 1192477100
+          }
+        ]
+      },
+      "approximate_file_creation": {
+        "from_post_via_submit_anchor_ns": 1072043900,
+        "from_post_via_done_anchor_ns": 1072683200,
+        "utc_anchor_disagreement_ns": 639300,
+        "elapsed_since_final_mux_create_return_ns": 63891700,
+        "remaining_to_final_mux_wait_ns": 46017900
+      }
+    },
+    {
+      "pair": 2,
+      "build": "parent",
+      "trace_enabled": false,
+      "valid": true,
+      "host_pid": 49292,
+      "job_id": "a656c969d20d421fbecd58432d93209c",
+      "delivery": {
+        "source_sha256": "a275058e8d190d047bc7a6717fa4ee859058f1fe18a593d1c754bde41d2988b5",
+        "decoded_video_sha256": "a7733835103ab8d3fa70731983489e5dad4bb3aaa31c73579ac4b0fa393367f2",
+        "decoded_audio_sha256": "2dabaca3d9b3b7605d22b0af246abe695e72de700cb5f2d62ea012678d5b2ac4",
+        "aac_packet_sha256": "7bcec0a0f034614780c1f7bb8e321ae84b68d023f0729713e71a289e833d4d42",
+        "pictures": 48,
+        "fps": "60/1",
+        "audio_endpoint_samples": 38400,
+        "aac_priming_samples": 1024,
+        "decoded_including_aac_tail_samples": 38400
+      },
+      "metrics": {
+        "receipt_ms": 1122.0080852508545,
+        "post_to_receipt_order_ms": 5.8523,
+        "receipt_timestamp_to_client_done_ms": 34.34014320373535,
+        "receipt_start_to_mp4_creation_ms": 1025.010108947754,
+        "mp4_write_ms": 44.523000717163086,
+        "mp4_last_write_to_receipt_ms": 52.4749755859375,
+        "terminal_receipt_last_write_to_client_done_ms": 34.3398,
+        "project_ready_ms": 2271.6226,
+        "additional_wait_ms": 1082.390800002031,
+        "peak_private_mib": 2266.46,
+        "available_mib": 8856,
+        "system_busy_pct": 43.01,
+        "client_ms": 1162.3549,
+        "post_accepted_ms": 19.1067,
+        "cold_preview_seek_ms": 791.7513999855146,
+        "reference_frame_0_ms": 172.17050003819168,
+        "reference_frame_33_ms": 406.9024999625981,
+        "reference_frame_7_ms": 219.9298000195995,
+        "reference_frame_47_ms": 663.2417999207973,
+        "reference_median_ms": 313.4161499910988
+      },
+      "polling": {
+        "cadence_ms": 25,
+        "count": 27,
+        "last_rendering_response_ms": 1128.8753,
+        "last_rendering_request_ms": null,
+        "first_done_response_ms": 1162.3549,
+        "changes": [
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": false,
+            "request_ms": 19.1102,
+            "observed_ms": 26.4813
+          },
+          {
+            "stage": "video",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 612.4868,
+            "observed_ms": 624.1937
+          },
+          {
+            "stage": "audio",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 746.8594,
+            "observed_ms": 756.4346
+          },
+          {
+            "stage": "segment-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 870.3998,
+            "observed_ms": 880.3738
+          },
+          {
+            "stage": "final-mux",
+            "status": "rendering",
+            "positive_counter": true,
+            "request_ms": 960.0196,
+            "observed_ms": 968.6983
+          },
+          {
+            "stage": "final-mux",
+            "status": "done",
+            "positive_counter": true,
+            "request_ms": 1154.3687,
+            "observed_ms": 1162.3549
+          }
+        ]
+      },
+      "owned_remaining": [
+        0,
+        0
+      ],
+      "ac_start": true,
+      "ac_end": true,
+      "pre_post_media_workers": []
+    }
+  ],
+  "trace_on_divided_by_off_within_pair": {
+    "parent": [
+      {
+        "pair": 1,
+        "receipt_ms": 1.0860897193948713,
+        "client_ms": 1.0652956595351177
+      },
+      {
+        "pair": 2,
+        "receipt_ms": 1.0256948353425586,
+        "client_ms": 1.0259148045059217
+      }
+    ],
+    "candidate": [
+      {
+        "pair": 1,
+        "receipt_ms": 1.0856233289000274,
+        "client_ms": 1.077230038288763
+      },
+      {
+        "pair": 2,
+        "receipt_ms": 1.0175832278988142,
+        "client_ms": 1.045624677607295
+      }
+    ]
+  }
+}
