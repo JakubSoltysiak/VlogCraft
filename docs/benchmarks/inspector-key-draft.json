@@ -1,0 +1,633 @@
+{
+  "baseline": {
+    "branch_checkpoint": "2862ae84dcb39d73184cbddb676682f81f9b51ba",
+    "tested_source": "3eceecf61fec8523e52413660204445f1e1b6460",
+    "msi_sha256": "1e245bdeca07054080df646e70efe3319917e059d01c693052b74388aa834f7e"
+  },
+  "candidate": {
+    "source": "e10ec227e275aa95d8b2e9c218ef722682c70a32",
+    "msi_sha256": "5dab9ca0b4ec800ab1375ed28cbb388ef101a8c8ff7821241beeb1ab1b62dd92",
+    "exe_sha256": "e479df03a363563ccd259c65631b31e5bbb3957e82a3bd8be07dba12bb7e7c7a"
+  },
+  "baseline_observed": {
+    "Color": {
+      "mounted_A": {
+        "Property": "x",
+        "KeyList": "0",
+        "Time": "0.00000000",
+        "Value": "0",
+        "Mode": "linear",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "selected_B": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.42, 0, 0.58, 1"
+      },
+      "pending": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "0.7",
+        "Mode": "ease-out",
+        "Handles": "0.42, 0, 0.58, 1"
+      },
+      "returned": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1.00000000",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.42, 0, 0.58, 1"
+      },
+      "paused_frame": 30,
+      "navigation": [
+        "Workspaces button",
+        "Workspaces button"
+      ],
+      "project_and_history_unchanged": true
+    },
+    "Audio": {
+      "mounted_A": {
+        "Property": "x",
+        "KeyList": "0",
+        "Time": "0.00000000",
+        "Value": "0",
+        "Mode": "linear",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "selected_B": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.42, 0, 0.58, 1"
+      },
+      "pending": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "0.7",
+        "Mode": "ease-out",
+        "Handles": "0.42, 0, 0.58, 1"
+      },
+      "returned": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1.00000000",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.42, 0, 0.58, 1"
+      },
+      "paused_frame": 30,
+      "navigation": [
+        "Workspaces button",
+        "Workspaces button"
+      ],
+      "project_and_history_unchanged": true
+    }
+  },
+  "candidate_observed": {
+    "Color": {
+      "mounted_A": {
+        "Property": "x",
+        "KeyList": "0",
+        "Time": "0",
+        "Value": "0",
+        "Mode": "linear",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "selected_B": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "pending": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "0.7",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "returned": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "0.7",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "paused_frame": 30,
+      "navigation": [
+        "Workspaces button",
+        "Workspaces button"
+      ],
+      "project_and_history_unchanged": true
+    },
+    "Audio": {
+      "mounted_A": {
+        "Property": "x",
+        "KeyList": "0",
+        "Time": "0",
+        "Value": "0",
+        "Mode": "linear",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "selected_B": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "pending": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "0.7",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "returned": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "0.7",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "paused_frame": 30,
+      "navigation": [
+        "Workspaces button",
+        "Workspaces button"
+      ],
+      "project_and_history_unchanged": true
+    }
+  },
+  "workflow": {
+    "related_fields_pending": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 30,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1.5",
+        "Value": "0.7",
+        "Mode": "bezier",
+        "Handles": "0.31, 0.12, 0.71, 0.96"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1,
+          "value": 1,
+          "mode": "ease-out"
+        }
+      ],
+      "undo": 0,
+      "redo": 1
+    },
+    "related_fields_restored": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 30,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1.5",
+        "Value": "0.7",
+        "Mode": "bezier",
+        "Handles": "0.31, 0.12, 0.71, 0.96"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1,
+          "value": 1,
+          "mode": "ease-out"
+        }
+      ],
+      "undo": 0,
+      "redo": 1
+    },
+    "keyframe_invalidation": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 30,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1,
+          "value": 1,
+          "mode": "ease-out"
+        }
+      ],
+      "undo": 0,
+      "redo": 0
+    },
+    "parameter_invalidation": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 30,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1,
+          "value": 1,
+          "mode": "ease-out"
+        }
+      ],
+      "undo": 0,
+      "redo": 0
+    },
+    "other_clip": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate B.png",
+      "playhead_frame": 30,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "0.4",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1,
+          "value": 0.4,
+          "mode": "ease-out"
+        }
+      ],
+      "undo": 0,
+      "redo": 0
+    },
+    "clip_invalidation": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 30,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1,
+          "value": 1,
+          "mode": "ease-out"
+        }
+      ],
+      "undo": 0,
+      "redo": 0
+    },
+    "committed_curve_invalidation": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 30,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "0.4",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1,
+          "value": 0.4,
+          "mode": "ease-out"
+        }
+      ],
+      "undo": 1,
+      "redo": 0
+    },
+    "updated": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 45,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1.5",
+        "Value": "0.7",
+        "Mode": "bezier",
+        "Handles": "0.31, 0.12, 0.71, 0.96"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1.5,
+          "value": 0.7,
+          "mode": "bezier",
+          "handles": [
+            0.31,
+            0.12,
+            0.71,
+            0.96
+          ]
+        }
+      ],
+      "undo": 1,
+      "redo": 0
+    },
+    "undone": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 30,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1",
+        "Value": "1",
+        "Mode": "ease-out",
+        "Handles": "0.25, 0.1, 0.25, 1"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1,
+          "value": 1,
+          "mode": "ease-out"
+        }
+      ],
+      "undo": 0,
+      "redo": 1
+    },
+    "redone": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 45,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1.5",
+        "Value": "0.7",
+        "Mode": "bezier",
+        "Handles": "0.31, 0.12, 0.71, 0.96"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1.5,
+          "value": 0.7,
+          "mode": "bezier",
+          "handles": [
+            0.31,
+            0.12,
+            0.71,
+            0.96
+          ]
+        }
+      ],
+      "undo": 1,
+      "redo": 0
+    },
+    "reopened": {
+      "workspace": "Edit",
+      "inspector_tab": "clip",
+      "clip": "Draft slate A.png",
+      "playhead_frame": 45,
+      "fps": 30,
+      "playing": false,
+      "fields": {
+        "Property": "x",
+        "KeyList": "1",
+        "Time": "1.5",
+        "Value": "0.7",
+        "Mode": "bezier",
+        "Handles": "0.31, 0.12, 0.71, 0.96"
+      },
+      "action": "Update key",
+      "committed": [
+        {
+          "time": 0,
+          "value": 0,
+          "mode": "linear"
+        },
+        {
+          "time": 1.5,
+          "value": 0.7,
+          "mode": "bezier",
+          "handles": [
+            0.31,
+            0.12,
+            0.71,
+            0.96
+          ]
+        }
+      ],
+      "undo": 1,
+      "redo": 0
+    }
+  },
+  "controls": {
+    "session": "Local Windows WebView2 pointer and keyboard automation; fixture creation and state inspection are programmatic.",
+    "fps": 30,
+    "note": "Off-grid selection, explicit New key and project replacement have additional JavaScript fixture coverage."
+  },
+  "javascript": {
+    "before": {
+      "existing_passes": 6,
+      "new_case": "Audio round-trip",
+      "actual": "1",
+      "expected": "0.7"
+    },
+    "after_all_passed": 107,
+    "after_focused_passed": 12
+  },
+  "isolated_installation": {
+    "initial-check": {
+      "exit": 0,
+      "seconds": 1.657
+    },
+    "initial-remove": {
+      "exit": 0,
+      "seconds": 8.36
+    },
+    "baseline-install": {
+      "exit": 0,
+      "seconds": 14.75
+    },
+    "build": {
+      "exit": 0,
+      "seconds": 174.609
+    },
+    "baseline-remove": {
+      "exit": 0,
+      "seconds": 7.844
+    },
+    "candidate-install": {
+      "exit": 0,
+      "seconds": 15.156
+    },
+    "bundle": {
+      "exit": 0,
+      "seconds": 4.0
+    },
+    "installed-key": {
+      "exit": 0,
+      "seconds": 29.594
+    },
+    "caption-canvas": {
+      "exit": 0,
+      "seconds": 29.563
+    },
+    "candidate-remove": {
+      "exit": 0,
+      "seconds": 7.563
+    },
+    "initial-restore": {
+      "exit": 0,
+      "seconds": 14.297
+    },
+    "protection": {
+      "exit": 0,
+      "seconds": 3.015
+    }
+  },
+  "restoration": {
+    "initial_and_restored_product": "{95F53EAA-F070-4331-8EDC-60A2070FD467}",
+    "initial_and_restored_exe_sha256": "370dedd71fc0b75cc127722e2dc30f38a8766640e51f45e0ff7c153fdbdd1785",
+    "protected_files": 8
+  },
+  "owned_sessions": {
+    "after/reopen": {
+      "remaining_owned_processes": 0,
+      "unrelated_processes_targeted": 0,
+      "job_members_at_cleanup": 0,
+      "forced_member_roles": {}
+    },
+    "after/session": {
+      "remaining_owned_processes": 0,
+      "unrelated_processes_targeted": 0,
+      "job_members_at_cleanup": 0,
+      "forced_member_roles": {}
+    },
+    "before/session": {
+      "remaining_owned_processes": 0,
+      "unrelated_processes_targeted": 0,
+      "job_members_at_cleanup": 0,
+      "forced_member_roles": {}
+    },
+    "caption-canvas/session": {
+      "remaining_owned_processes": 0,
+      "unrelated_processes_targeted": 0,
+      "job_members_at_cleanup": 0,
+      "forced_member_roles": {}
+    }
+  }
+}

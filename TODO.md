@@ -19,6 +19,8 @@ PR #26 remains the daily editor. Phase 3A export, Phase 3B playback and Phase 3C
 3. Next, implement broader managed RGB/LUT operations with independently measured color and preserved route admission. Retain the earlier PR #32-to-#33 allocation finding and the separate immediate-baseline cohort for the refined workspace. Long-session GPU/renderer attribution and parity remain open.
 4. Continue the color, editing and release work in this roadmap. Camera Log/HLG interpretation, calibrated HDR presentation, long-form throughput, listening checks and release promotion retain their own gates.
 
+**Inspector keyframe drafts.** Installed qualification on draft #33 reproduced a pending change from 1 to 0.7 reverting to 1 after returning through either Color or Audio. The corrected Inspector restores the edit only for the same key and committed curve. Both routes retained 0.7. Update, Undo, Redo and save/reopen passed, along with existing caption and canvas checks. The application commit, MSI hash, regression counts and installed limitations are recorded with the measurements. Broader managed RGB/LUT operations remain next. [Verification](VERIFICATION.md#december-8-inspector-animation-draft-correction) · [Final published head and CI](https://github.com/JakubSoltysiak/VlogCraft/pull/33#issuecomment-7529375818)
+
 **Inherited editing milestones and acceptance boundaries**
 
 1. Absolute timeline markers, linked clip Copy/Cut/Paste and configurable keyboard shortcuts are implemented on draft #28 and inherited by the audio and captions branches. [Commands and editing rules](docs/EDITING_TOOLS.md).
