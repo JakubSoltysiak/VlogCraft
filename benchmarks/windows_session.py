@@ -11,7 +11,7 @@ from window_geometry import editor_title
 ROOT=Path(__file__).resolve().parents[1]
 
 @contextmanager
-def session(executable,results,*,offline=False,project_path=None,entrypoint=None,legacy_viewport=False,legacy_focus_emulation=False,process_observer=None):
+def session(executable,results,*,offline=False,project_path=None,entrypoint=None,legacy_viewport=False,legacy_focus_emulation=False,process_observer=None,automation=None):
     results=results.resolve();results.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='lab-',dir=results,ignore_cleanup_errors=True) as folder:
         project=Path(project_path).resolve() if project_path else Path(folder)/'architecture-lab.vlogcraft'
@@ -47,7 +47,9 @@ def session(executable,results,*,offline=False,project_path=None,entrypoint=None
                     except OSError:pass
                     if process.poll() is not None:raise RuntimeError('Native app exited during launch')
                     time.sleep(.1)
-                with sync_playwright() as pw:
+                # Multiple independently owned desktops can share one Playwright
+                # driver while keeping distinct CDP ports and Windows Job Objects.
+                with (nullcontext(automation) if automation else sync_playwright()) as pw:
                     browser=pw.chromium.connect_over_cdp(f'http://127.0.0.1:{port}',no_defaults=not legacy_focus_emulation)
                     browser.on('disconnected',lambda:observe('cdp_disconnected'))
                     context=browser.contexts[0]
