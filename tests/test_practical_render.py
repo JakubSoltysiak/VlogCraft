@@ -32,6 +32,20 @@ class PracticalRenderTests(unittest.TestCase):
             self.assertIsNone(hdr_layers.creative_region(c,None,(128,72),(48,72),True,False,False))
             self.assertIsNone(hdr_layers.creative_region(c,None,(128,72),(48,72),False,True,False))
 
+    def test_unit_coverage_camera_matches_original_alpha_compositor_across_cuts(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            portrait=source(root,'subject',900,width=48,height=72,ramp=True)
+            base=source(root,'base',80)
+            state=project([portrait,base])
+            c=state['tracks'][0]['clips'][0]
+            c.update(managedGrade=grade(rgb=CURVES),opacity=1,position=2/24,start=1/24,end=9/24)
+            for working in (True,False):
+                with patch.object(hdr_layers,'creative_region',return_value=None):
+                    original=composed(state,root,'baseline',0,12,working=working)
+                actual=composed(state,root,'candidate',0,12,working=working)
+                np.testing.assert_array_equal(actual,original)
+
     def test_tiled_general_grid_matches_original_precision_at_edges(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)

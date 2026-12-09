@@ -161,6 +161,23 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    assemble=None
    if patch:
     back,assemble=hdr_layers.patch_canvas(filters,back,f'patch{n}',(w,h),patch)
+   # An untouched contained YUV camera has unit coverage throughout this
+   # rectangle. Resample its linear colour at precisely the old dimensions.
+   # The transparent borders and the finite clip interval are still explicit.
+   opaque_rect=(patch and not still and not adjusted and gain==1 and alpha=='1' and
+                a.get('pixelFormat') in ('yuv420p','yuv420p10le','yuv422p10le','yuv444p10le','p010le','nv12'))
+   if opaque_rect:
+    straight=(hdr_layers.camera_linear(profile,r,contract['sdrWhiteNits'])
+              if profile in color.CAMERA_PROFILES else convert)
+    chain=f'[{n}:v]{cadence}{straight},format=gbrpf32le,{oriented}'
+    if source!=layer_canvas:
+     chain+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrpf32le'
+    chain,_=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=layer_canvas)
+    filters.append(chain+f',trim=end_frame={count},setpts=PTS-STARTPTS,'+
+                   f'tpad=start={local_first-first}:stop={last-local_last}:start_mode=clone:stop_mode=clone[lay{n}]')
+    filters.append(f"[{back}][lay{n}]blend=all_mode=normal:all_opacity=0:enable='gte(n,{local_first-first})*lt(n,{local_last-first})'[base{n}]")
+    filters.append(assemble(f'[base{n}]')+f'null[patched{n}]')
+    return f'patched{n}'
    input_chain=(hdr_layers.linear_still(filters,n,convert,crop=region_title) if still else
                 f'[{n}:v]{cadence}{convert},format=gbrapf32le')
    chain=input_chain+f',{oriented},premultiply=inplace=1'
