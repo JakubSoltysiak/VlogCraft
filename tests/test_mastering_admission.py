@@ -207,9 +207,28 @@ class MasteringAdmission(unittest.TestCase):
             connection.request('GET', '/')
             page = connection.getresponse().read()
             self.assertLess(page.index(b'src="programme_audio.js"'),page.index(b'src="rendered_preview.js"'))
-            connection.request('GET', '/programme_audio.js')
-            script = connection.getresponse()
-            self.assertEqual(script.status,200)
-            self.assertIn(b'class ProgrammeAudioTransport',script.read())
+            # Check the shipped page through the same HTTP allowlist as WebView.
+            # A script existing on disk isn't enough to make it available offline.
+            from html.parser import HTMLParser
+            from urllib.parse import urljoin, urlsplit
+            urls = []
+            class Scripts(HTMLParser):
+                def handle_starttag(self, tag, attrs):
+                    src = dict(attrs).get('src')
+                    if tag == 'script' and src:
+                        urls.append(src)
+            Scripts().feed(page.decode('utf8'))
+            self.assertIn('programme_audio.js', urls)
+            for src in urls:
+                with self.subTest(script=src):
+                    target = urlsplit(urljoin('http://127.0.0.1/', src))
+                    self.assertEqual(target.netloc, '127.0.0.1')
+                    connection.request('GET', target.path)
+                    response = connection.getresponse()
+                    content = response.read()
+                    self.assertEqual(response.status, 200)
+                    self.assertGreater(len(content), 0)
+                    if src == 'programme_audio.js':
+                        self.assertIn(b'class ProgrammeAudioTransport', content)
         finally:
             connection.close()
