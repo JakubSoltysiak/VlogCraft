@@ -76,5 +76,83 @@
       "control_s": 4.706417900044471,
       "first_candidate_s": 4.800147800007835
     }
-  ]
+  ],
+  "input_thread_probe": {
+    "output": "Six complete float RGB frames and their frame records; only equality and durations are published for camera material.",
+    "rows": [
+      {
+        "source": "chart",
+        "threads": 1,
+        "seconds": 4.1512810999993235,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 4,
+        "seconds": 2.0125490999780595,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 8,
+        "seconds": 1.9205096999648958,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 8,
+        "seconds": 1.9774055000161752,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 4,
+        "seconds": 2.0764633999206126,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 1,
+        "seconds": 3.885740999947302,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "threads": 1,
+        "seconds": 4.6050851999316365,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "threads": 4,
+        "seconds": 2.1720191000495106,
+        "exact": false
+      },
+      {
+        "source": "camera",
+        "threads": 8,
+        "seconds": 2.22756750008557,
+        "exact": false
+      },
+      {
+        "source": "camera",
+        "threads": 8,
+        "seconds": 2.236791900009848,
+        "exact": false
+      },
+      {
+        "source": "camera",
+        "threads": 4,
+        "seconds": 2.158681600005366,
+        "exact": false
+      },
+      {
+        "source": "camera",
+        "threads": 1,
+        "seconds": 4.798056400031783,
+        "exact": true
+      }
+    ],
+    "decision": "Rejected direct multithreaded zscale. The real PQ source differed at 4 and 8 threads despite exact chart results."
+  }
 }

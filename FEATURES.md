@@ -1,5 +1,16 @@
 # Professional editing capability matrix
 
+## Practical rendering and transport on draft #36
+
+| Capability | Scope and evidence |
+| --- | --- |
+| General cross-channel steep 3D LUT | Implemented on the managed software route. Focused float-reference tests pass. Narrow canvases retain the original precision path. |
+| Contained-shot and caption composition | Implemented with full-canvas fallback for transforms and masks. Source tests compare working and encoded pictures. |
+| Audio preparation, preview cancellation and project ownership | Implemented, with installed candidate qualification tracked separately. Device transport, cold preparation, cached preparation and owner listening each require their own evidence. |
+
+[Paired Windows measurements, rejected experiments and remaining gates](docs/PRACTICAL_RENDERING.md).
+
+
 | Integrated development capability | Current verification |
 |---|---|
 | Integrated editing stabilization, draft #35 | Explicit HLG reference-display and Samsung Log scene normalization, managed grade evaluation, bounded sequential original-audio mixing, keyboard workspace navigation, truthful Program Monitor states, rotated SDR edge coverage and deep export publication. [Measured scope, installed verification and limitations](docs/EDIT_STABILITY.md). |

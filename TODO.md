@@ -2,11 +2,20 @@
 
 **Canonical living document for the owner, ChatGPT, and Codex.**  
 **Project:** [JakubSoltysiak/VlogCraft](https://github.com/JakubSoltysiak/VlogCraft)  
-**Last consolidated:** 2026-12-09\
+**Last consolidated:** 2026-12-10\
 **Source of requirements:** discussions about VlogCraft Studio, the Kenya travel vlog, Samsung Galaxy footage, the 3.0–3.4 development history, and GitHub PR #1.  
 **Current development state:** `codex/studio-3.6.0-unified` on [draft #26](https://github.com/JakubSoltysiak/VlogCraft/pull/26) is the canonical 3.6 development baseline. Main retains the verified 3.3 foundation. Draft [#27](https://github.com/JakubSoltysiak/VlogCraft/pull/27) continues joint export, playback and recovery qualification. Full-project HDR10+, consistent three-layer playback and long-session reliability remain open. [Inclusion and installer](docs/DEVELOPMENT_3_6_BASELINE.md) · [History and sync policy](docs/DEVELOPMENT_3_6_AUDIT.md).
 
 > **Mission:** A free, private, offline-first, genuinely capable Windows filmmaking editor. Give one person Premiere-like creative freedom and professional picture/audio quality without cloud processing, subscriptions, arbitrary source-size limits, or unnecessary complexity. Prioritize editing actual travel/wildlife footage over collecting features. It should be delightful for a casual annual vlog yet powerful when needed.
+
+## Practical rendering, transport and workspace qualification
+
+[Draft #36](https://github.com/JakubSoltysiak/VlogCraft/pull/36) is stacked above #35. PR #26 remains the daily installation. [Render control and decision rules](docs/PRACTICAL_RENDERING.md) · [Installed editing and process ownership](docs/PRACTICAL_EDITING_RESOURCES.md).
+
+- **Implemented, focused tests passed.** Precise tiled 3D LUT lookup, rectangular composition and a three-plane path for qualifying opaque shots. Verify paired fresh preview, Reference and export against the original software renderer.
+- **Implemented, installed qualification in progress.** Cancel superseded transport operations, reuse verified audio partitions, release old preview work on project switch, and avoid fetching the final Composited range twice. Keep cold-seek and physical-output transport gates separate from adjacent-range speed.
+- **Open software gates.** Longer-camera readiness, dense edited audio at real output, sustained editing latency and resource ownership, integrated frozen deliveries, and independent HDR10+ statistics. Preserve earlier failures when a later attempt passes.
+- **Requires other evidence.** Actual camera HLG and Samsung Log originals with confirmed interpretation, calibrated HDR presentation, another physical local output volume and owner visual/listening review. Broader device coverage, 4K120/8K60 and the full deferred Phase 3 campaigns are unchanged.
 
 ## Current owner priority — everyday editing tools
 
