@@ -33,13 +33,13 @@ def ready(host, page):
     raise TimeoutError('No one-second media-worker idle interval within 150 seconds')
 
 
-def preview(page):
+def preview(page, timeout=150):
     started = time.perf_counter()
     status = page.evaluate("request('preview','POST',{frame:2,width:640,proxies:false,foreground:true})")
     hit = bool(status.get('cacheHit'))
     while status['status'] in ('queued', 'rendering'):
-        if time.perf_counter() - started > 150:
-            raise TimeoutError('Composited request exceeded 150 seconds')
+        if time.perf_counter() - started > timeout:
+            raise TimeoutError(f'Composited request exceeded {timeout} seconds')
         time.sleep(.05)
         status = page.evaluate("id=>request('preview/status?id='+id)", status['id'])
     assert status['status'] == 'ready', status
@@ -65,10 +65,11 @@ def observe(host, stop, rows):
         stop.wait(.1)
 
 
-def trial(exe, charts, dest, mode):
+def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150):
     dest.mkdir(parents=True, exist_ok=False)
     doc = dest/'Short UHD.vlogcraft'
-    write_chart(charts/'hdr', doc, mode, frames=6)
+    if make_project:make_project(doc,mode)
+    else:write_chart(charts/'hdr', doc, mode, frames=6)
     row = dict(mode=mode, start_power=power_line(), idle_sample_cpu_percent=psutil.cpu_percent(interval=1),
                available_start_mib=round(psutil.virtual_memory().available/2**20))
     assert row['start_power']=='AC', row
@@ -80,8 +81,8 @@ def trial(exe, charts, dest, mode):
             start=time.perf_counter()
             picture=image(ref(page,2))
             row.update(reference_seconds=time.perf_counter()-start,reference_sha256=hashlib.sha256(picture.tobytes()).hexdigest())
-            row['fresh']=preview(page)
-            row['cached']=preview(page)
+            row['fresh']=preview(page,preview_timeout)
+            row['cached']=preview(page,preview_timeout)
             assert not row['fresh']['hit'] and row['cached']['hit'] and row['fresh']['key']==row['cached']['key'],row
             stop=threading.Event()
             sampled={}
