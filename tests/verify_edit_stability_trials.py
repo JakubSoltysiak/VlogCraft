@@ -11,9 +11,9 @@ def sha_media(path, stream, codec):
     return subprocess.check_output(args).decode().strip().split('=')[-1]
 
 
-def collect(root):
+def collect(root, candidate_prefix='final'):
     all_rows=[]
-    for group in ('p1','final-c1','final-c2','p2'):
+    for group in ('p1',candidate_prefix+'-c1',candidate_prefix+'-c2','p2'):
         for folder in sorted((root/group).glob('*')):
             d=json.loads((folder/'timing.json').read_bytes())
             assert d['end_power']==d['start_power']=='AC'
@@ -48,4 +48,4 @@ def collect(root):
 
 
 if __name__=='__main__':
-    rows=collect(Path(sys.argv[1]).resolve());Path(sys.argv[2]).write_text(json.dumps(rows,indent=2))
+    rows=collect(Path(sys.argv[1]).resolve(), *sys.argv[3:]);Path(sys.argv[2]).write_text(json.dumps(rows,indent=2))

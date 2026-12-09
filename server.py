@@ -669,11 +669,12 @@ def export_destination(value, assets):
     if PureWindowsPath(path.name).is_reserved() or any(ord(c)<32 or c in '<>:"|?*' for c in path.name):
         raise ValueError('Enter a valid Windows output filename')
     path = path.resolve()
-    if not path.parent.is_dir() or (path.exists() and not path.is_file()):
+    local = project_store.io_path(path)
+    if not local.parent.is_dir() or (local.exists() and not local.is_file()):
         raise ValueError('Choose an existing output folder and an MP4 filename')
     for asset in assets:
         source = Path(asset['path']).resolve()
-        if path == source or (path.exists() and source.exists() and path.samefile(source)):
+        if path == source or (local.exists() and project_store.io_path(source).exists() and local.samefile(project_store.io_path(source))):
             raise ValueError('Refusing to overwrite your original footage')
     return path
 
@@ -898,6 +899,10 @@ def update_export_progress(fields):
 
 def publish_export(part, dest, assets, overwrite):
     export_destination(str(dest), assets)
+    # Preserve the ordinary short-path publication boundary and expose clean
+    # paths in receipts. Extended spelling is only needed for long OS calls.
+    if os.name == 'nt' and any(len(str(p).encode('utf-16-le',errors='surrogatepass'))//2 >= 248 for p in (part,dest)):
+        part,dest=project_store.io_path(part),project_store.io_path(dest)
     if overwrite:
         os.replace(part,dest)
     elif os.name == 'nt':
@@ -1012,7 +1017,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
     job_id = JOBS['export'].get('_receipt', {}).get('job_id')
     owned=ExitStack()
     try:
-        temp=owned.enter_context(export_scratch.create(WORK,dest))
+        temp,publication=export_scratch.render_directories(owned,WORK,dest)
         encoder=snapshot['output'].get('encoder','libx264')
         fallback=''
         if not review and encoder.split('_')[-1] in encoders.BACKENDS and encoder not in encoders.available():
@@ -1055,6 +1060,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
             if mixed and comparison is not None:
                 from mixed_project_delivery import protect_comparison_master
                 protect_comparison_master(target,comparison)
+            part=export_scratch.stage_for_publication(part,publication,CANCEL['export'].is_set)
             publish_job_export(job_id,part,target,snapshot['assets'],overwrite)
         def deliver():
             return engine.render(snapshot,dest,temp,review=review,cancelled=CANCEL['export'].is_set,
@@ -1140,11 +1146,13 @@ def run_hdr10plus_copy(snapshot,path,overwrite):
 
     try:
         stage('Checking original HDR10+ pictures and metadata',1)
-        with export_scratch.create(WORK,dest) as scratch:
+        with ExitStack() as stack:
+            scratch, publication = export_scratch.render_directories(stack,WORK,dest)
             part = scratch/'preserved.mp4'
             frames = hdr10plus_export.render(snapshot,part,lambda c,d:exec_process(c,d,'export'),stage,cancelled)
             if cancelled():
                 raise RuntimeError('Export cancelled')
+            part=export_scratch.stage_for_publication(part,publication,cancelled)
             publish_job_export(job_id,part,dest,snapshot['assets'],overwrite)
         job_status('export',status='done',percent=100,path=str(dest),frames=frames,
                    message='Verified HDR10+ copy completed',_finished=time.monotonic())
