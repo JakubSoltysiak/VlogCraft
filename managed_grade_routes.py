@@ -1,5 +1,6 @@
 """Admission for the versioned per-video grade across program and delivery routes."""
 import managed_grade
+from color_management import CAMERA_PROFILES
 
 REMEDY = ('Choose managed Composited monitoring or ordinary managed SDR, HDR10 or HDR10+ '
           'Edited Master export, or bypass the managed creative grade.')
@@ -19,7 +20,20 @@ def active_clips(tracks, library=None):
                 yield from active_clips(clip['children'], library)
 
 
+def cameras(tracks):
+    for track in tracks:
+        if track.get('hidden') or track['type'] != 'video':
+            continue
+        for clip in track['clips']:
+            if clip.get('inputColor', {}).get('profile') in CAMERA_PROFILES:
+                yield clip
+            if clip.get('kind') == 'sequence':
+                yield from cameras(clip['children'])
+
+
 def refuse(state, route, error=ValueError):
+    if next(cameras(state['tracks']), None) is not None:
+        raise error(f'{route} cannot apply the selected camera input interpretation. Choose managed Composited monitoring or ordinary managed delivery.')
     clip = next(active_clips(state['tracks'], state.get('luts', {})), None)
     if clip is not None:
         name = 'managed creative grade' if clip[managed_grade.FIELD]['version'] == 2 else 'managed luminance curve'
@@ -28,23 +42,28 @@ def refuse(state, route, error=ValueError):
 
 def implementation(tracks):
     from sequences import clips
+    camera = bool(next(cameras(tracks), None))
+    suffix = "+camera-input-v1" if camera else ""
     version_one_active = False
     for clip in clips(tracks):
         grade = clip.get(managed_grade.FIELD)
         if grade is None:
             continue
         if grade['version'] == 2:
-            return managed_grade.RGB_IMPLEMENTATION
+            return managed_grade.RGB_IMPLEMENTATION + suffix
         version_one_active |= managed_grade.active(clip)
-    return managed_grade.IMPLEMENTATION if version_one_active else None
+    return managed_grade.IMPLEMENTATION + suffix if version_one_active else ("camera-input-v1" if camera else None)
 
 
 def check_delivery(state, request, review):
     """Check project and effective output before encoder discovery, receipts or media work."""
     clips = list(active_clips(state['tracks'], state.get('luts', {})))
-    if not clips:
+    camera = list(cameras(state['tracks']))
+    if not clips and not camera:
         return False
     grade = 'managed creative grade' if any(c[managed_grade.FIELD]['version'] == 2 for c in clips) else 'managed luminance curve'
+    if camera:
+        grade = 'managed camera input interpretation'
     if not state['output'].get('color'):
         raise ValueError(f'The {grade} needs a managed project output. {REMEDY}')
     delivery = request.get('delivery', 'render')
@@ -73,6 +92,6 @@ def check_delivery(state, request, review):
         raise ValueError(f'The {grade} requires a supported CPU delivery. {REMEDY}')
     import hdr_render
     assets = {asset['id']: asset for asset in state['assets']}
-    for clip in clips:
+    for clip in clips + camera:
         hdr_render.layer_contract(assets, clip, output['width'], output['height'])
     return True

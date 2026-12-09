@@ -76,7 +76,7 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
                                      video[0][1]['kind']!='video'):
   raise ValueError('An original picture context requires one camera')
  if (opaque_camera or camera_context is not None or camera_seek is not None) and any(
-     managed_grade.active(c) for _,c in video):
+     managed_grade.active(c) or c.get('inputColor',{}).get('profile') in color.CAMERA_PROFILES for _,c in video):
   raise ValueError('Managed creative grades require ordinary managed rendering; bypass the grade to use a camera shortcut')
  copy_opaque_camera=False
  if opaque_camera:
@@ -91,7 +91,8 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
   opaque_camera=bool(orientation and source[0]*h!=source[1]*w)
  # Parallelize independent rows. Decode and zimg's resampling/dither
  # remain serial to preserve picture selection and the original raster.
- filter_threads=min(4,os.cpu_count() or 1)
+ active_rgb=any(managed_grade.has_rgb_work(c,library) for _,c in video)
+ filter_threads=min(8 if active_rgb else 4,os.cpu_count() or 1)
  cmd=['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-noauto_conversion_filters',
       '-filter_complex_threads',str(filter_threads),'-y']
  filters=[];back='base0'
@@ -131,7 +132,8 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
   cadence=f'setpts=PTS/{engine._num(c.get("speed",1))},fps={fps}:start_time=0:round=up,'
   if camera_context is not None and (skip:=local_first-timing.frame_at(seek_at,fps))>0:
    cadence+=f'trim=start_frame={skip}:end_frame={skip+count},setpts=PTS-STARTPTS,'
-  convert=hdr_layers.luma_linear(p,t,m,r)
+  convert=(hdr_layers.camera_linear(profile,r,contract['sdrWhiteNits'],alpha=spatial)
+           if profile in color.CAMERA_PROFILES else hdr_layers.luma_linear(p,t,m,r))
   oriented=(orientation+',' if orientation else '')+'setsar=1'
   if opaque_camera:
    # Each covered pixel is the neutral camera on a black canvas. Skip the
@@ -154,7 +156,16 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    if animated_still and not opacity_only:chain+=hold
    if has_mask:chain+=','+hdr_layers.soft_mask(c,at)
    if transform:chain+=','+hdr_layers.transform(c,at)
-   chain+=',unpremultiply=inplace=1,'+hdr_layers.matte_expression(c,at,None if opacity_only else alpha,gain)
+   chain+=',unpremultiply=inplace=1'
+   # Integer YUV input without a coverage plane plus transparent letterbox
+   # pads has alpha exactly zero or one. With unit gain/opacity, matte is
+   # just a four-plane copy. Keep the general pass for transformed coverage.
+   basic_matte=(not still and not transform and not has_mask and not adjusted and
+                gain==1 and alpha=='1' and a.get('pixelFormat','') in
+                ('yuv420p','yuv420p10le','yuv422p10le','yuv444p10le','p010le','nv12') and
+                managed_grade.has_rgb_work(c,library))
+   if not basic_matte:
+    chain+=','+hdr_layers.matte_expression(c,at,None if opacity_only else alpha,gain)
    chain,_=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=(w,h),alpha=True)
    tail=f',trim=end_frame={count},setpts=PTS-STARTPTS'
    if local_first>first or local_last<last:

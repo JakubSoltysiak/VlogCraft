@@ -276,6 +276,31 @@ class ManagedRGBRenderTests(unittest.TestCase):
             self.assertEqual(len(list(root.glob('managed_*.cube'))), 4)
             self.assertEqual(len(list(root.glob('lut_*.raw'))), 2)
 
+    def test_axis_compilation_uses_original_samples_and_double_precision(self):
+        for size in (58,65):
+            # Independent axes with exact flats, linear slopes and discontinuities
+            # in slope. Boundary-adjacent/off-grid coordinates and extended RGB.
+            def steps(r,g,b):
+                return (-.25 if r<.25 else .875, g, .125 if b<.5 else 1.5)
+            ident,library,table=embedded_cube(steps,size=size)
+            lut=lut_choice(ident,.77)
+            self.assertIsNotNone(managed_grade._axis_filter(lut,table,'rb',True))
+            other=table.copy()
+            other[2,3,4,0]+=1/64
+            self.assertIsNone(managed_grade._axis_filter(lut,other,'rb',True))
+            axis=np.arange(size)*10/(size-1)
+            values=np.concatenate((axis,axis-.0123,axis+.041,[-2,12]))
+            pixels=np.tile(np.stack([values,values[::-1],np.roll(values,3),values/16],axis=-1).astype('<f4'),(4,1,1))
+            for strength in (.25,1):
+                authored=grade(lut=lut_choice(ident,strength))
+                with tempfile.TemporaryDirectory() as folder:
+                    got=unpack_float(raw_grade(pixels,authored,library,Path(folder)),len(values),4,4)[0]
+                    self.assertFalse(list(Path(folder).glob('*.raw')))
+                expected=rgb_reference(pixels[0,:,:3],authored,table)
+                np.testing.assert_allclose(got[0,:,:3],expected,**FLOAT_ERROR)
+                self.assertEqual(got[...,1].tobytes(),pixels[...,1].tobytes())
+                self.assertEqual(got[...,3].tobytes(),pixels[...,3].tobytes())
+
     def test_exact_identity_components_in_both_lut_paths(self):
         rgb = np.array([[-0.0, .37, .82], [-1, 2, 1], [.63, .14, .77], [12, 0, 2]], dtype='<f4')
         alpha = np.array([-0.0, .27, .73, 1], dtype='<f4')
@@ -283,7 +308,7 @@ class ManagedRGBRenderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for fn in (lambda r, g, b: (r, .9*g + .1*b, .95*b),
-                       lambda r, g, b: (r, g, -1 if round(b*3) % 2 else 2)):
+                       lambda r, g, b: (r, g, -1 if (round(b*3)+round(g*3)) % 2 else 2)):
                 ident, library, table = embedded_cube(fn, size=4)
                 authored = grade(lut=lut_choice(ident))
                 result = unpack_float(raw_grade(pixels, authored, library, root), len(rgb), 4, 4)[0]
@@ -295,7 +320,7 @@ class ManagedRGBRenderTests(unittest.TestCase):
 
     def test_precise_lut_fractional_clock_and_spatial_coverage(self):
         def sharp(r, g, b):
-            return (2 if r else -1, 2 if g else -1, -1 if b else 2)
+            return (2 if r else -1, 2 if g else -1, -1 if bool(b) ^ bool(g) else 2)
 
         ident, library, table = embedded_cube(sharp, size=2)
         authored = grade(lut=lut_choice(ident))

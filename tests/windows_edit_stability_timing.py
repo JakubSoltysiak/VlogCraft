@@ -1,0 +1,112 @@
+"""Paired ordinary installed-software timings using PR #34's two UHD grades."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import threading
+import time
+from unittest.mock import patch
+
+import psutil
+from windows_managed_rgb_delivery import image, power_line, ref, session, timed, write_chart
+
+
+def ready(host, page):
+    page.evaluate('document.fonts.ready.then(()=>true)')
+    owner = psutil.Process(host.pid)
+    started = time.monotonic()
+    quiet = None
+    while time.monotonic() - started < 150:
+        running = False
+        for child in owner.children(recursive=True):
+            try:
+                running |= child.name().lower() in ('ffmpeg.exe', 'ffprobe.exe')
+            except psutil.NoSuchProcess:
+                pass
+        now = time.monotonic()
+        quiet = None if running else (quiet or now)
+        if quiet and now - quiet >= 1:
+            return now - started
+        time.sleep(.1)
+    raise TimeoutError('No one-second media-worker idle interval within 150 seconds')
+
+
+def preview(page):
+    started = time.perf_counter()
+    status = page.evaluate("request('preview','POST',{frame:2,width:640,proxies:false,foreground:true})")
+    hit = bool(status.get('cacheHit'))
+    while status['status'] in ('queued', 'rendering'):
+        if time.perf_counter() - started > 150:
+            raise TimeoutError('Composited request exceeded 150 seconds')
+        time.sleep(.05)
+        status = page.evaluate("id=>request('preview/status?id='+id)", status['id'])
+    assert status['status'] == 'ready', status
+    return dict(seconds=time.perf_counter()-started, hit=hit, key=status['id'])
+
+
+def observe(host, stop, rows):
+    parent = psutil.Process(host.pid)
+    while not stop.is_set():
+        for proc in parent.children(recursive=True):
+            try:
+                if proc.name().lower() != 'ffmpeg.exe':
+                    continue
+                args = proc.cmdline()
+                kind = ('video filter graph and encode' if '-an' in args and 'libx265' in args else
+                        'audio' if '-vn' in args or any(str(a).endswith('.wav') for a in args[-1:]) else 'mux or other media')
+                now = time.perf_counter()
+                row = rows.setdefault((proc.pid,proc.create_time()), dict(kind=kind,first=now,last=now,cpu_s=0.))
+                cpu = proc.cpu_times()
+                row.update(last=now,cpu_s=cpu.user+cpu.system)
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                pass
+        stop.wait(.1)
+
+
+def trial(exe, charts, dest, mode):
+    dest.mkdir(parents=True, exist_ok=False)
+    doc = dest/'Short UHD.vlogcraft'
+    write_chart(charts/'hdr', doc, mode, frames=6)
+    row = dict(mode=mode, start_power=power_line(), idle_sample_cpu_percent=psutil.cpu_percent(interval=1),
+               available_start_mib=round(psutil.virtual_memory().available/2**20))
+    assert row['start_power']=='AC', row
+    opened=time.perf_counter()
+    with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR':str(dest/'prefs')}):
+        with session(exe,dest/'session',offline=True,project_path=doc) as (page,host,_,errors):
+            row['window_seconds']=time.perf_counter()-opened
+            row['startup_media_seconds']=ready(host,page)
+            start=time.perf_counter()
+            picture=image(ref(page,2))
+            row.update(reference_seconds=time.perf_counter()-start,reference_sha256=hashlib.sha256(picture.tobytes()).hexdigest())
+            row['fresh']=preview(page)
+            row['cached']=preview(page)
+            assert not row['fresh']['hit'] and row['cached']['hit'] and row['fresh']['key']==row['cached']['key'],row
+            stop=threading.Event()
+            sampled={}
+            worker=threading.Thread(target=observe,args=(host,stop,sampled))
+            worker.start()
+            try:
+                row.update(timed(page,host,dest,'short','render'))
+            finally:
+                stop.set()
+                worker.join()
+            row['processes']=[dict(kind=x['kind'],sampled_wall_s=x['last']-x['first'],cpu_s=x['cpu_s']) for x in sampled.values()]
+            assert not errors,errors
+    result=subprocess.check_output(['ffmpeg','-v','error','-i',dest/'short.mp4','-map','0:v:0','-pix_fmt','yuv420p10le','-fps_mode','passthrough','-f','hash','-hash','sha256','-'])
+    row.update(decoded_sha256=result.decode().strip().split('=')[-1],end_power=power_line())
+    assert row['end_power']=='AC' and not list(dest.glob('.vlogcraft_*'))
+    assert json.loads((dest/'session/process-ownership.json').read_bytes())['remaining_owned_processes']==0
+    (dest/'timing.json').write_text(json.dumps(row,indent=2))
+    print(mode, row['client_seconds'], row['fresh']['seconds'],flush=True)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    for key in ('exe','charts','destination'):
+        parser.add_argument(key,type=Path)
+    parser.add_argument('modes',nargs='+',choices=['combined','sharp'])
+    args=parser.parse_args()
+    for i,mode in enumerate(args.modes,1):
+        trial(args.exe.resolve(),args.charts.resolve(),args.destination.resolve()/f'{i}-{mode}',mode)

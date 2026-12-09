@@ -61,16 +61,19 @@ function inputColorControls(c,a){
  const index=a?.codec==='hevc' && a.colorTransfer==='smpte2084' && a.colorPrimaries==='bt2020';
  const observed=m?.dynamicHDR10PlusDetected?'HDR10+ sample detected':'';
  return '<details class="fx-panel"><summary>Technical input color</summary><p class="dialog-note">Detected: '+esc([a?.colorPrimaries,a?.colorTransfer,a?.colorRange,m?.bitDepth?m.bitDepth+'-bit':'depth unknown',observed].filter(Boolean).join(' · '))+'</p>'+
- '<div class="property"><label for="inputColorProfile">Interpretation</label><select id="inputColorProfile"><option value="">Source tags</option><option value="rec709">Rec.709</option><option value="pq2020">Rec.2020 PQ</option></select></div>'+
+ '<div class="property"><label for="inputColorProfile">Interpretation</label><select id="inputColorProfile"><option value="">Source tags</option><option value="rec709">Rec.709</option><option value="pq2020">Rec.2020 PQ</option><option value="hlg-bt2100-1000-v1">HLG · Rec.2020, 1000-nit reference display</option><option value="samsung-log-2025-v1">Samsung Log · Rec.2020, scene white at project white</option></select></div>'+
  '<div class="property"><label for="inputColorRange">Range</label><select id="inputColorRange"><option value="auto">Source range</option><option value="limited">Limited</option><option value="full">Full</option></select></div>'+
  '<div class="property"><label for="inputPixelAspect">Pixel aspect</label><select id="inputPixelAspect"><option value="source">Source metadata</option><option value="square">Explicitly interpret as square pixels</option></select></div>'+
- '<p class="dialog-note">Overrides apply to this clip without changing its source. They require managed color in Export → Color setup. HLG and Samsung Log transforms remain unsupported.</p>'+
+ '<p class="dialog-note">Overrides apply to this clip without changing its source. They require managed color in Export → Color setup. HLG uses a 1000-nit reference display. Select Samsung Log only when the recording profile is known. Both use the Rec.2020 gamut and require an explicit choice.</p>'+
  (index?'<button type="button" id="indexHdr10Plus" class="button secondary">Scan HDR10+ metadata</button> <button type="button" id="cancelHdr10Plus" class="button secondary" hidden>Cancel scan</button><p id="hdr10PlusStatus" class="dialog-note" role="status"></p>':'')+
  (state.output.color?field('Linear exposure (stops)','hdrExposure',c.hdrExposure||0,-8,8,.1):'')+'</details>';
 }
 function bindInputColor(){
  const c=sel()?.clip,profileControl=$('inputColorProfile'),rangeControl=$('inputColorRange'),aspectControl=$('inputPixelAspect');
  if(!profileControl||!c)return;
+ if(['hlg2020','samsung-log'].includes(c.inputColor?.profile)){
+  const option=new Option('Legacy interpretation (unqualified)',c.inputColor.profile);option.disabled=true;profileControl.add(option);
+ }
  profileControl.value=c.inputColor?.profile==='source'?'':c.inputColor?.profile||'';
  if(rangeControl)rangeControl.value=c.inputColor?.range||'auto';
  if(aspectControl)aspectControl.value=c.inputColor?.pixelAspect||'source';
