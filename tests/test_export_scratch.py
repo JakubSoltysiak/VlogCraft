@@ -12,6 +12,21 @@ import export_scratch
 
 
 class ExportScratchTests(unittest.TestCase):
+    def test_dense_mastering_files_reclaimed_without_accepting_arbitrary_pcm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for unknown in (False,True):
+                with export_scratch.create(root,root/'output.mp4') as folder:
+                    for name in ('graph_segment_00000.txt','programme-track-1.ffgraph','programme-track-1-premix.f64',
+                                 'programme-track-5-part.f64','programme-premix.f64','programme-part.f64'):
+                        (folder/name).write_bytes(b'generated')
+                    if unknown:
+                        (folder/'foreign-premix.f64').write_bytes(b'original')
+                self.assertEqual(folder.exists(),unknown)
+                if unknown:
+                    self.assertEqual(export_scratch.clear(root,[]),0)
+                    self.assertEqual((folder/'foreign-premix.f64').read_bytes(),b'original')
+
     def test_long_worker_staging_leases_and_cross_volume_copy(self):
         from contextlib import ExitStack
         from project_store import io_path

@@ -123,6 +123,8 @@ def study(exe,fixture,root,*,verify_delivery=False):
         if verify_delivery:
             page.evaluate('nativeStop()')
             delivery=dense_delivery(page,root)
+            assert not list(root.glob('.vlogcraft_*')), 'Dense delivery retained worker or publication scratch'
+            assert not list((root/'Boundary.vlogcraft.data'/'export-ownership').iterdir()), 'Dense delivery retained a lease or catalog entry'
         assert not errors,errors
     assert sha256(src.read_bytes()).digest()==digest
     print(json.dumps(dict(edit_64_to_65=True,reopen=True,undo_redo=True,mute_unmute=True,

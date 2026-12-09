@@ -18,7 +18,8 @@ TOKEN=re.compile('[0-9a-f]{32}')
 ARTIFACT=re.compile(
     r'(segment_\d{5,}(?:_video|_audio)?\.(?:mp4|mov|wav)|'
     r'hdr_graph_segment_\d{5,}\.txt|(?:hdr_)?graph_segment_\d{5,}_video\.txt|graph_segment_\d{5,}_audio\.txt|'
-    r'canvas-text-[0-9a-f]{64}\.png|programme\.(?:ffgraph|wav)|'
+    r'graph_segment_\d{5,}\.txt|canvas-text-[0-9a-f]{64}\.png|programme\.(?:ffgraph|wav)|'
+    r'programme-track-\d+\.ffgraph|programme(?:-track-\d+)?-(?:part|premix)\.f64|'
     r'title_\d+\.txt|hdr-title-[0-9a-f]{64}\.png|alpha_\d+\.cmd|'
     r'(?:managed_[0-9a-f]{64}\.cube|lut_[0-9a-f]{64}_[1-9][0-9]*_gbra?pf32le\.raw)'
     r'(?:\.writing-[a-z0-9_]{8}\.tmp)?|vc-lut-write-[a-z0-9_]{8}\.tmp|'
