@@ -1,0 +1,2776 @@
+{
+  "control": {
+    "exe_sha256": "7df6445343769c8d20667a7e8e6d2ef6a334c507aa1a7dfc87385fd1754d6333",
+    "requested_cycles": 3,
+    "cycle_seconds": 45,
+    "idle_seconds": 60,
+    "source_sha256": {
+      "hlg.mkv": "c9eb539f05471bbd24fc35dbcb172ddf6c1810952f358b8996a990a9a9092900",
+      "log.mkv": "63e6a718a476cb743e6a25e442fecc1c975670598405011e828a98da9e39fda9",
+      "Music bed.wav": "f1a7767f8f6417c7b0314fb8e1290fa1cc4f819b9c1ac1698944098a7cedd265",
+      "pq.mkv": "82929dd57013a0fd0ef22e5d7cd45eb785444c3159c5b5cbda693a3a4dd05f9c",
+      "rec709.mkv": "1311bdd7b67d5420af8bffc9eaa05b1b8a541b244419a3af517c55b8d09c44a5",
+      "Secondary motion and stereo.mp4": "21c17eefc4b996d50fa89f44660eba3932efe2c67fbb1a6b222f5fcdd7d30d35"
+    },
+    "active_elapsed_seconds": 135.07879109994974,
+    "elapsed_seconds": 215.8623294000281,
+    "power": "AC",
+    "end_power": "AC",
+    "power_scheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Zr˘wnowaľony)",
+    "background_cpu_percent": 16.7,
+    "initial_pressure": {
+      "system_commit_available": 11358765056,
+      "available_ram": 11272536064,
+      "free_disk": 89431715840,
+      "free_temp_disk": 89431715840
+    },
+    "workspace_median_second_frame_ms": {
+      "Audio": 15.100000023841858,
+      "Edit": 19.100000023841858,
+      "Color": 13.899999976158142
+    },
+    "reference_held_save": {
+      "submitted_frames": [
+        11,
+        40
+      ],
+      "latest_only": false
+    },
+    "drag_burst": {
+      "synchronous_style_mutations": 16,
+      "geometry_changed": true,
+      "restored_preference": false
+    },
+    "observed_preview_staging_remaining": 0,
+    "ownership": {
+      "primary": {
+        "Windows_job": true,
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "unrelated_processes_targeted": 0,
+        "forced_member_roles": {},
+        "visible_terminal_windows_before": 1,
+        "owned_visible_terminal_windows_at_cleanup": 0,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0,
+        "diagnostic_failure_type": null,
+        "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+      },
+      "secondary": {
+        "Windows_job": true,
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "unrelated_processes_targeted": 0,
+        "forced_member_roles": {},
+        "visible_terminal_windows_before": 1,
+        "owned_visible_terminal_windows_at_cleanup": 0,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0,
+        "diagnostic_failure_type": null,
+        "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+      }
+    },
+    "cycles": [
+      {
+        "index": 1,
+        "workspace": {
+          "Audio": {
+            "handler_ms": 9.899999976158142,
+            "second_frame_ms": 22.399999976158142,
+            "active": "Audio",
+            "visibility": "visible",
+            "has_focus": true,
+            "layouts": 4,
+            "style_recalculations": 9
+          },
+          "Edit": {
+            "handler_ms": 12.100000023841858,
+            "second_frame_ms": 27.899999976158142,
+            "active": "Edit",
+            "visibility": "visible",
+            "has_focus": true,
+            "layouts": 6,
+            "style_recalculations": 12
+          },
+          "Color": {
+            "handler_ms": 7.700000047683716,
+            "second_frame_ms": 22,
+            "active": "Color",
+            "visibility": "visible",
+            "has_focus": true,
+            "layouts": 3,
+            "style_recalculations": 11
+          }
+        },
+        "fresh": {
+          "seconds": 5.382481400039978,
+          "key": "3ecfb2a546f5deaaaa8e6fa875c0e1f3b6d79a9cf44ae6cb24d692927ce759fe",
+          "cache_hit": false,
+          "frames": [
+            0,
+            72
+          ]
+        },
+        "cached": {
+          "seconds": 0.06976029998622835,
+          "key": "3ecfb2a546f5deaaaa8e6fa875c0e1f3b6d79a9cf44ae6cb24d692927ce759fe",
+          "cache_hit": true,
+          "frames": [
+            0,
+            72
+          ]
+        },
+        "preview_sha256": {
+          "picture": "927e41f89f48803e2142a499f581ed3536d0ca7819a711afe98080a3cb5b83b9",
+          "programme_pcm": "5f271a6b90271021302bec649239669d57c7fad02e7b9e9e6717116c0bb914e6"
+        },
+        "reference": {
+          "seconds": 0.48373989993706346,
+          "frame": 40,
+          "image_sha256": "0225c96f00d9b95836d8c0040d026d9a90d30093c60230f2c0ccbef5410486f9",
+          "released_src": false
+        },
+        "transport": {
+          "play_seconds": 0.12658280006144196,
+          "three_seeks_seconds": 0.005030700005590916,
+          "pause_seconds": 0.15306520008016378,
+          "resume_and_stop_seconds": 0.3363917999668047,
+          "state": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 0.6585506421987541,
+            "referenceOwned": true,
+            "compositedMedia": 2,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 2,
+            "pcmBytes": 1845040,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          }
+        },
+        "route_handoff": {
+          "preview_submit": "queued",
+          "preview_terminal": "cancelled",
+          "ownership": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 0,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "outward": {
+            "seconds": 0.13619569991715252,
+            "foreground_seconds": null,
+            "foreground": false,
+            "owned_focus_recovery": true,
+            "old_transport": {
+              "isPlaying": false,
+              "route": "rendered",
+              "playhead": 0.6585506421987541,
+              "referenceOwned": true,
+              "compositedMedia": 2,
+              "compositedDecodes": 0,
+              "interactiveMedia": 0,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 2,
+              "pcmBytes": 1845040,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": true
+            }
+          },
+          "returning": {
+            "seconds": 0.2562647999729961,
+            "foreground_seconds": 0.2957304000156,
+            "foreground": true,
+            "owned_focus_recovery": false,
+            "old_transport": {
+              "isPlaying": false,
+              "route": "interactive",
+              "playhead": 0,
+              "referenceOwned": false,
+              "compositedMedia": 0,
+              "compositedDecodes": 0,
+              "interactiveMedia": 1,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 0,
+              "pcmBytes": 0,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": true
+            }
+          }
+        },
+        "export": {
+          "seconds": 6.121389999985695,
+          "cancellation_seconds": 0.27434010000433773,
+          "snapshot_sha256": "9ea14e72fa937dd712971dd77b76afa70bfc5f5f7103d357e58f2b77b3b0ebe6",
+          "outward": {
+            "seconds": 0.8256051999051124,
+            "foreground_seconds": null,
+            "foreground": false,
+            "owned_focus_recovery": true,
+            "old_transport": {
+              "isPlaying": false,
+              "route": "rendered",
+              "playhead": 0.6585506421987541,
+              "referenceOwned": true,
+              "compositedMedia": 2,
+              "compositedDecodes": 0,
+              "interactiveMedia": 0,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 2,
+              "pcmBytes": 1845040,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": true
+            }
+          },
+          "returning": {
+            "seconds": 0.4366477000294253,
+            "foreground_seconds": 0.7029077999759465,
+            "foreground": true,
+            "owned_focus_recovery": false,
+            "old_transport": {
+              "isPlaying": true,
+              "route": "interactive",
+              "playhead": 0.696,
+              "referenceOwned": false,
+              "compositedMedia": 0,
+              "compositedDecodes": 0,
+              "interactiveMedia": 1,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 0,
+              "pcmBytes": 0,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": false
+            }
+          }
+        },
+        "actions_elapsed_seconds": 15.780807900009677,
+        "paced_elapsed_seconds": 45.00170659995638
+      },
+      {
+        "index": 2,
+        "workspace": {
+          "Audio": {
+            "handler_ms": 6.200000047683716,
+            "second_frame_ms": 15.100000023841858,
+            "active": "Audio",
+            "visibility": "visible",
+            "has_focus": true,
+            "layouts": 4,
+            "style_recalculations": 8
+          },
+          "Edit": {
+            "handler_ms": 6.5,
+            "second_frame_ms": 19.100000023841858,
+            "active": "Edit",
+            "visibility": "visible",
+            "has_focus": true,
+            "layouts": 2,
+            "style_recalculations": 8
+          },
+          "Color": {
+            "handler_ms": 5.200000047683716,
+            "second_frame_ms": 13.899999976158142,
+            "active": "Color",
+            "visibility": "visible",
+            "has_focus": true,
+            "layouts": 2,
+            "style_recalculations": 6
+          }
+        },
+        "fresh": {
+          "seconds": 5.0251295999623835,
+          "key": "d88a765a724add7003317dc8588a7507e79b9e7159530866bfb7931bcd04d36a",
+          "cache_hit": false,
+          "frames": [
+            0,
+            72
+          ]
+        },
+        "cached": {
+          "seconds": 0.07578760001342744,
+          "key": "d88a765a724add7003317dc8588a7507e79b9e7159530866bfb7931bcd04d36a",
+          "cache_hit": true,
+          "frames": [
+            0,
+            72
+          ]
+        },
+        "preview_sha256": {
+          "picture": "aef2931bd0e42014b6b17093d4d3484df44704a783af5f766561773d3de74fe0",
+          "programme_pcm": "5f271a6b90271021302bec649239669d57c7fad02e7b9e9e6717116c0bb914e6"
+        },
+        "reference": {
+          "seconds": 0.6190104999113828,
+          "frame": 40,
+          "image_sha256": "d1d04ee5815253b095d7f22dcb4174cc0e703dbf467404653dd471c8836f6b5e",
+          "released_src": false
+        },
+        "transport": {
+          "play_seconds": 0.03367559995967895,
+          "three_seeks_seconds": 0.004631799994967878,
+          "pause_seconds": 0.0500830999808386,
+          "resume_and_stop_seconds": 0.05236309999600053,
+          "state": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 0.5672301504574426,
+            "referenceOwned": true,
+            "compositedMedia": 2,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 2,
+            "pcmBytes": 1845040,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          }
+        },
+        "route_handoff": {
+          "preview_submit": "queued",
+          "preview_terminal": "cancelled",
+          "ownership": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 0.7013333333333334,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "outward": {
+            "seconds": 0.10402129997964948,
+            "foreground_seconds": null,
+            "foreground": false,
+            "owned_focus_recovery": true,
+            "old_transport": {
+              "isPlaying": false,
+              "route": "rendered",
+              "playhead": 0.5672301504574426,
+              "referenceOwned": true,
+              "compositedMedia": 2,
+              "compositedDecodes": 0,
+              "interactiveMedia": 0,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 2,
+              "pcmBytes": 1845040,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": true
+            }
+          },
+          "returning": {
+            "seconds": 0.10623220005072653,
+            "foreground_seconds": 0.13759060006123036,
+            "foreground": true,
+            "owned_focus_recovery": false,
+            "old_transport": {
+              "isPlaying": false,
+              "route": "interactive",
+              "playhead": 0.7013333333333334,
+              "referenceOwned": false,
+              "compositedMedia": 0,
+              "compositedDecodes": 0,
+              "interactiveMedia": 1,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 0,
+              "pcmBytes": 0,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": true
+            }
+          }
+        },
+        "export": {
+          "seconds": 3.291073500062339,
+          "cancellation_seconds": 0.30943349993322045,
+          "snapshot_sha256": "f494e3a6588330c229e0f004497a824ed2553b714b06428465f1b3922bac6acd",
+          "outward": {
+            "seconds": 0.10344159998930991,
+            "foreground_seconds": null,
+            "foreground": false,
+            "owned_focus_recovery": true,
+            "old_transport": {
+              "isPlaying": false,
+              "route": "rendered",
+              "playhead": 0.5672301504574426,
+              "referenceOwned": true,
+              "compositedMedia": 2,
+              "compositedDecodes": 0,
+              "interactiveMedia": 0,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 2,
+              "pcmBytes": 1845040,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": true
+            }
+          },
+          "returning": {
+            "seconds": 0.15912399999797344,
+            "foreground_seconds": 0.214721699943766,
+            "foreground": true,
+            "owned_focus_recovery": false,
+            "old_transport": {
+              "isPlaying": true,
+              "route": "interactive",
+              "playhead": 0.9413333333333334,
+              "referenceOwned": false,
+              "compositedMedia": 0,
+              "compositedDecodes": 0,
+              "interactiveMedia": 1,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 0,
+              "pcmBytes": 0,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": false
+            }
+          }
+        },
+        "actions_elapsed_seconds": 11.7713131000055,
+        "paced_elapsed_seconds": 45.01604599994607
+      },
+      {
+        "index": 3,
+        "workspace": {
+          "Audio": {
+            "handler_ms": 5,
+            "second_frame_ms": 14.199999928474426,
+            "active": "Audio",
+            "visibility": "visible",
+            "has_focus": true,
+            "layouts": 4,
+            "style_recalculations": 8
+          },
+          "Edit": {
+            "handler_ms": 5.899999976158142,
+            "second_frame_ms": 15.100000023841858,
+            "active": "Edit",
+            "visibility": "visible",
+            "has_focus": true,
+            "layouts": 2,
+            "style_recalculations": 8
+          },
+          "Color": {
+            "handler_ms": 3.5,
+            "second_frame_ms": 9.600000023841858,
+            "active": "Color",
+            "visibility": "visible",
+            "has_focus": true,
+            "layouts": 2,
+            "style_recalculations": 6
+          }
+        },
+        "fresh": {
+          "seconds": 5.195087500032969,
+          "key": "9f2fecf691b0feb1828916ec47f672b85c30ef269b54ba2a751bd82e18cb4e84",
+          "cache_hit": false,
+          "frames": [
+            0,
+            72
+          ]
+        },
+        "cached": {
+          "seconds": 0.06759109999984503,
+          "key": "9f2fecf691b0feb1828916ec47f672b85c30ef269b54ba2a751bd82e18cb4e84",
+          "cache_hit": true,
+          "frames": [
+            0,
+            72
+          ]
+        },
+        "preview_sha256": {
+          "picture": "ff43c42b0293bddd6881520b17fd5c4762a03ed2199562b27da9957004d0b8fa",
+          "programme_pcm": "5f271a6b90271021302bec649239669d57c7fad02e7b9e9e6717116c0bb914e6"
+        },
+        "reference": {
+          "seconds": 0.7638162000803277,
+          "frame": 40,
+          "image_sha256": "f943aa873bae7bc9aa1bdd6d00d8d0748471ab85dfc87c7b0f481abc54c129fa",
+          "released_src": false
+        },
+        "transport": {
+          "play_seconds": 0.0396459000185132,
+          "three_seeks_seconds": 0.004431999986991286,
+          "pause_seconds": 0.058389500016346574,
+          "resume_and_stop_seconds": 0.047847599955275655,
+          "state": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 0.5672301504574426,
+            "referenceOwned": true,
+            "compositedMedia": 2,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 2,
+            "pcmBytes": 1845040,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          }
+        },
+        "route_handoff": {
+          "preview_submit": "queued",
+          "preview_terminal": "cancelled",
+          "ownership": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 0.9413333333333334,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "outward": {
+            "seconds": 0.08064749999903142,
+            "foreground_seconds": null,
+            "foreground": false,
+            "owned_focus_recovery": true,
+            "old_transport": {
+              "isPlaying": false,
+              "route": "rendered",
+              "playhead": 0.5672301504574426,
+              "referenceOwned": true,
+              "compositedMedia": 2,
+              "compositedDecodes": 0,
+              "interactiveMedia": 0,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 2,
+              "pcmBytes": 1845040,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": true
+            }
+          },
+          "returning": {
+            "seconds": 0.09964759997092187,
+            "foreground_seconds": 0.12433669995516539,
+            "foreground": true,
+            "owned_focus_recovery": false,
+            "old_transport": {
+              "isPlaying": false,
+              "route": "interactive",
+              "playhead": 0.9413333333333334,
+              "referenceOwned": false,
+              "compositedMedia": 0,
+              "compositedDecodes": 0,
+              "interactiveMedia": 1,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 0,
+              "pcmBytes": 0,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": true
+            }
+          }
+        },
+        "export": {
+          "seconds": 3.2282369000604376,
+          "cancellation_seconds": 0.36057420005090535,
+          "snapshot_sha256": "46c27686ca99c817032f407a3610deda8130a9a9854e590faea2b06859ee96a9",
+          "outward": {
+            "seconds": 0.13468560006003827,
+            "foreground_seconds": null,
+            "foreground": false,
+            "owned_focus_recovery": true,
+            "old_transport": {
+              "isPlaying": false,
+              "route": "rendered",
+              "playhead": 0.5672301504574426,
+              "referenceOwned": true,
+              "compositedMedia": 2,
+              "compositedDecodes": 0,
+              "interactiveMedia": 0,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 2,
+              "pcmBytes": 1845040,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": true
+            }
+          },
+          "returning": {
+            "seconds": 0.15657640004064888,
+            "foreground_seconds": 0.2093810000224039,
+            "foreground": true,
+            "owned_focus_recovery": false,
+            "old_transport": {
+              "isPlaying": true,
+              "route": "interactive",
+              "playhead": 1.1706666666666763,
+              "referenceOwned": false,
+              "compositedMedia": 0,
+              "compositedDecodes": 0,
+              "interactiveMedia": 1,
+              "waitingMedia": 0,
+              "reusableMedia": 0,
+              "renderedTimelineAudio": 0,
+              "pcmBuffers": 0,
+              "pcmBytes": 0,
+              "nativePrepared": false,
+              "nativeQueuedSamples": 0,
+              "pausedDomMedia": false
+            }
+          }
+        },
+        "actions_elapsed_seconds": 11.635675400029868,
+        "paced_elapsed_seconds": 45.02647949999664
+      }
+    ],
+    "snapshots": [
+      {
+        "phase": "before_cycles",
+        "elapsed_seconds": 12.343767800019123,
+        "pressure": {
+          "system_commit_available": 7322079232,
+          "available_ram": 9118478336,
+          "free_disk": 89464762368,
+          "free_temp_disk": 89464762368
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 141815808,
+              "private_bytes": 872960000,
+              "handles": 733,
+              "threads": 44
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 130314240,
+              "private_bytes": 41783296,
+              "handles": 1289,
+              "threads": 56
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 10825728,
+              "private_bytes": 2838528,
+              "handles": 160,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 1011847168,
+              "private_bytes": 990531584,
+              "handles": 2341,
+              "threads": 73
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 86343680,
+              "private_bytes": 29978624,
+              "handles": 802,
+              "threads": 49
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 139980800,
+              "private_bytes": 78204928,
+              "handles": 322,
+              "threads": 20
+            }
+          },
+          "working_set_bytes": 1521127424,
+          "private_bytes": 2016296960,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 3,
+              "bytes": 570728
+            },
+            "preview_movies": 1,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 4,
+            "nodes": 8109,
+            "jsEventListeners": 555
+          },
+          "heap": {
+            "usedSize": 5441632,
+            "totalSize": 8003584,
+            "embedderHeapUsedSize": 25944824,
+            "backingStorageSize": 1822657
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 1.3346666666666667,
+            "referenceOwned": false,
+            "compositedMedia": 1,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 1,
+            "pcmBytes": 922520,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        },
+        "secondary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 135761920,
+              "private_bytes": 868229120,
+              "handles": 704,
+              "threads": 44
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 110354432,
+              "private_bytes": 34164736,
+              "handles": 1168,
+              "threads": 52
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 10805248,
+              "private_bytes": 2809856,
+              "handles": 160,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 603607040,
+              "private_bytes": 587247616,
+              "handles": 3436,
+              "threads": 113
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 88473600,
+              "private_bytes": 31809536,
+              "handles": 848,
+              "threads": 50
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 97103872,
+              "private_bytes": 45481984,
+              "handles": 387,
+              "threads": 33
+            }
+          },
+          "working_set_bytes": 1046106112,
+          "private_bytes": 1569742848,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 0,
+              "bytes": 0
+            },
+            "preview_movies": 0,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2345,
+            "jsEventListeners": 215
+          },
+          "heap": {
+            "usedSize": 2009212,
+            "totalSize": 3739648,
+            "embedderHeapUsedSize": 3084968,
+            "backingStorageSize": 415243
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 0,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": false,
+            "foreground_owned": false,
+            "foreground_is_editor_window": false,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "export_active",
+        "elapsed_seconds": 26.416956300032325,
+        "pressure": {
+          "system_commit_available": 6315331584,
+          "available_ram": 8230895616,
+          "free_disk": 89460699136,
+          "free_temp_disk": 89460699136
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 145313792,
+              "private_bytes": 877162496,
+              "handles": 793,
+              "threads": 46
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 131469312,
+              "private_bytes": 41234432,
+              "handles": 1312,
+              "threads": 56
+            },
+            "ffmpeg.exe": {
+              "processes": 1,
+              "working_set_bytes": 747536384,
+              "private_bytes": 859074560,
+              "handles": 351,
+              "threads": 39
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "working_set_bytes": 7987200,
+              "private_bytes": 1298432,
+              "handles": 99,
+              "threads": 3
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 10825728,
+              "private_bytes": 2838528,
+              "handles": 160,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 935698432,
+              "private_bytes": 922841088,
+              "handles": 2375,
+              "threads": 75
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 88727552,
+              "private_bytes": 30470144,
+              "handles": 835,
+              "threads": 50
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 178507776,
+              "private_bytes": 111837184,
+              "handles": 337,
+              "threads": 22
+            }
+          },
+          "working_set_bytes": 2246066176,
+          "private_bytes": 2846756864,
+          "media_workers": 1,
+          "storage": {
+            "preview": {
+              "files": 6,
+              "bytes": 1140848
+            },
+            "preview_movies": 2,
+            "registered_export_dirs": 1,
+            "registered_export_bytes": 38012,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 4,
+            "nodes": 11137,
+            "jsEventListeners": 755
+          },
+          "heap": {
+            "usedSize": 6513580,
+            "totalSize": 7757824,
+            "embedderHeapUsedSize": 40262728,
+            "backingStorageSize": 6285482
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 0.6585506421987541,
+            "referenceOwned": true,
+            "compositedMedia": 2,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 2,
+            "pcmBytes": 1845040,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        },
+        "secondary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 140828672,
+              "private_bytes": 872894464,
+              "handles": 726,
+              "threads": 44
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 138280960,
+              "private_bytes": 42004480,
+              "handles": 1556,
+              "threads": 69
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 10801152,
+              "private_bytes": 2809856,
+              "handles": 160,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 548020224,
+              "private_bytes": 520687616,
+              "handles": 2336,
+              "threads": 72
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89292800,
+              "private_bytes": 32002048,
+              "handles": 860,
+              "threads": 51
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 119050240,
+              "private_bytes": 62582784,
+              "handles": 412,
+              "threads": 38
+            }
+          },
+          "working_set_bytes": 1046274048,
+          "private_bytes": 1532981248,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 0,
+              "bytes": 0
+            },
+            "preview_movies": 0,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2383,
+            "jsEventListeners": 228
+          },
+          "heap": {
+            "usedSize": 3628476,
+            "totalSize": 5906432,
+            "embedderHeapUsedSize": 5430624,
+            "backingStorageSize": 418697
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 0.7013333333333334,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": false,
+            "foreground_owned": false,
+            "foreground_is_editor_window": false,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "cycle_settled",
+        "elapsed_seconds": 27.987018499989063,
+        "pressure": {
+          "system_commit_available": 7026442240,
+          "available_ram": 8800722944,
+          "free_disk": 89460596736,
+          "free_temp_disk": 89460596736
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 145526784,
+              "private_bytes": 877367296,
+              "handles": 705,
+              "threads": 44
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 131866624,
+              "private_bytes": 41627648,
+              "handles": 1312,
+              "threads": 56
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 10825728,
+              "private_bytes": 2838528,
+              "handles": 160,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 1045909504,
+              "private_bytes": 1035304960,
+              "handles": 2361,
+              "threads": 75
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 88752128,
+              "private_bytes": 30490624,
+              "handles": 835,
+              "threads": 50
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 190390272,
+              "private_bytes": 124411904,
+              "handles": 336,
+              "threads": 22
+            }
+          },
+          "working_set_bytes": 1613271040,
+          "private_bytes": 2112040960,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 6,
+              "bytes": 1140848
+            },
+            "preview_movies": 2,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 4,
+            "nodes": 12421,
+            "jsEventListeners": 886
+          },
+          "heap": {
+            "usedSize": 6098304,
+            "totalSize": 9068544,
+            "embedderHeapUsedSize": 45673080,
+            "backingStorageSize": 9098783
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 0.6585506421987541,
+            "referenceOwned": true,
+            "compositedMedia": 1,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 1,
+            "pcmBytes": 922520,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        },
+        "secondary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 140877824,
+              "private_bytes": 872894464,
+              "handles": 726,
+              "threads": 44
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 138301440,
+              "private_bytes": 42000384,
+              "handles": 1555,
+              "threads": 69
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 10801152,
+              "private_bytes": 2809856,
+              "handles": 160,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 545992704,
+              "private_bytes": 518553600,
+              "handles": 2333,
+              "threads": 72
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89292800,
+              "private_bytes": 32002048,
+              "handles": 860,
+              "threads": 51
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 119107584,
+              "private_bytes": 62722048,
+              "handles": 409,
+              "threads": 38
+            }
+          },
+          "working_set_bytes": 1044373504,
+          "private_bytes": 1530982400,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 0,
+              "bytes": 0
+            },
+            "preview_movies": 0,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2383,
+            "jsEventListeners": 228
+          },
+          "heap": {
+            "usedSize": 3642048,
+            "totalSize": 5906432,
+            "embedderHeapUsedSize": 5430624,
+            "backingStorageSize": 418697
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 0.7013333333333334,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": false,
+            "foreground_owned": false,
+            "foreground_is_editor_window": false,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "export_active",
+        "elapsed_seconds": 67.10840010002721,
+        "pressure": {
+          "system_commit_available": 6768132096,
+          "available_ram": 8640323584,
+          "free_disk": 89454456832,
+          "free_temp_disk": 89454456832
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 145518592,
+              "private_bytes": 877510656,
+              "handles": 759,
+              "threads": 43
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 137691136,
+              "private_bytes": 41725952,
+              "handles": 1319,
+              "threads": 55
+            },
+            "ffmpeg.exe": {
+              "processes": 1,
+              "working_set_bytes": 254033920,
+              "private_bytes": 362577920,
+              "handles": 312,
+              "threads": 33
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "working_set_bytes": 7991296,
+              "private_bytes": 1310720,
+              "handles": 99,
+              "threads": 3
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13742080,
+              "private_bytes": 3411968,
+              "handles": 191,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 1011843072,
+              "private_bytes": 1004478464,
+              "handles": 2379,
+              "threads": 75
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89567232,
+              "private_bytes": 30027776,
+              "handles": 830,
+              "threads": 48
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 164868096,
+              "private_bytes": 94842880,
+              "handles": 428,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1825255424,
+          "private_bytes": 2415886336,
+          "media_workers": 1,
+          "storage": {
+            "preview": {
+              "files": 9,
+              "bytes": 1710601
+            },
+            "preview_movies": 3,
+            "registered_export_dirs": 1,
+            "registered_export_bytes": 10877,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 4060,
+            "jsEventListeners": 352
+          },
+          "heap": {
+            "usedSize": 4747404,
+            "totalSize": 6955008,
+            "embedderHeapUsedSize": 9499016,
+            "backingStorageSize": 2285877
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 0.5672301504574426,
+            "referenceOwned": true,
+            "compositedMedia": 2,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 2,
+            "pcmBytes": 1845040,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        },
+        "secondary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 142286848,
+              "private_bytes": 874201088,
+              "handles": 747,
+              "threads": 44
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 139538432,
+              "private_bytes": 42426368,
+              "handles": 1555,
+              "threads": 67
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 19746816,
+              "private_bytes": 3735552,
+              "handles": 217,
+              "threads": 12
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 570540032,
+              "private_bytes": 547876864,
+              "handles": 2335,
+              "threads": 72
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89260032,
+              "private_bytes": 31932416,
+              "handles": 845,
+              "threads": 52
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 122916864,
+              "private_bytes": 65269760,
+              "handles": 417,
+              "threads": 39
+            }
+          },
+          "working_set_bytes": 1084289024,
+          "private_bytes": 1565442048,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 0,
+              "bytes": 0
+            },
+            "preview_movies": 0,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2363,
+            "jsEventListeners": 228
+          },
+          "heap": {
+            "usedSize": 3454724,
+            "totalSize": 5382144,
+            "embedderHeapUsedSize": 3473664,
+            "backingStorageSize": 418476
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 0.9413333333333334,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": false,
+            "foreground_owned": false,
+            "foreground_is_editor_window": false,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "cycle_settled",
+        "elapsed_seconds": 68.95413800003007,
+        "pressure": {
+          "system_commit_available": 7053348864,
+          "available_ram": 8855552000,
+          "free_disk": 89454444544,
+          "free_temp_disk": 89454444544
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 146042880,
+              "private_bytes": 878919680,
+              "handles": 760,
+              "threads": 41
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 138301440,
+              "private_bytes": 42336256,
+              "handles": 1319,
+              "threads": 55
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13742080,
+              "private_bytes": 3411968,
+              "handles": 191,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 1008693248,
+              "private_bytes": 985579520,
+              "handles": 2363,
+              "threads": 75
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89812992,
+              "private_bytes": 30224384,
+              "handles": 830,
+              "threads": 48
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 170749952,
+              "private_bytes": 101384192,
+              "handles": 427,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1567342592,
+          "private_bytes": 2041856000,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 9,
+              "bytes": 1710601
+            },
+            "preview_movies": 3,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 3422,
+            "jsEventListeners": 332
+          },
+          "heap": {
+            "usedSize": 5356276,
+            "totalSize": 7217152,
+            "embedderHeapUsedSize": 6930272,
+            "backingStorageSize": 2757353
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 0.5672301504574426,
+            "referenceOwned": true,
+            "compositedMedia": 1,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 1,
+            "pcmBytes": 922520,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        },
+        "secondary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 142282752,
+              "private_bytes": 874164224,
+              "handles": 747,
+              "threads": 41
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 139460608,
+              "private_bytes": 42348544,
+              "handles": 1554,
+              "threads": 67
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 19746816,
+              "private_bytes": 3735552,
+              "handles": 217,
+              "threads": 12
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 569020416,
+              "private_bytes": 546013184,
+              "handles": 2332,
+              "threads": 72
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89260032,
+              "private_bytes": 31932416,
+              "handles": 845,
+              "threads": 52
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 122851328,
+              "private_bytes": 65265664,
+              "handles": 414,
+              "threads": 39
+            }
+          },
+          "working_set_bytes": 1082621952,
+          "private_bytes": 1563459584,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 0,
+              "bytes": 0
+            },
+            "preview_movies": 0,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2363,
+            "jsEventListeners": 228
+          },
+          "heap": {
+            "usedSize": 3471068,
+            "totalSize": 5382144,
+            "embedderHeapUsedSize": 3473664,
+            "backingStorageSize": 418487
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 0.9413333333333334,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": false,
+            "foreground_owned": false,
+            "foreground_is_editor_window": false,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "export_active",
+        "elapsed_seconds": 112.1837125000311,
+        "pressure": {
+          "system_commit_available": 6730153984,
+          "available_ram": 8611573760,
+          "free_disk": 89449881600,
+          "free_temp_disk": 89449881600
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 146014208,
+              "private_bytes": 879235072,
+              "handles": 816,
+              "threads": 43
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 138625024,
+              "private_bytes": 42590208,
+              "handles": 1313,
+              "threads": 54
+            },
+            "ffmpeg.exe": {
+              "processes": 1,
+              "working_set_bytes": 253394944,
+              "private_bytes": 361820160,
+              "handles": 309,
+              "threads": 30
+            },
+            "conhost.exe": {
+              "processes": 1,
+              "working_set_bytes": 7987200,
+              "private_bytes": 1306624,
+              "handles": 99,
+              "threads": 3
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13742080,
+              "private_bytes": 3411968,
+              "handles": 191,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 1038438400,
+              "private_bytes": 1018761216,
+              "handles": 2382,
+              "threads": 75
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89718784,
+              "private_bytes": 30113792,
+              "handles": 830,
+              "threads": 48
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 171601920,
+              "private_bytes": 99897344,
+              "handles": 431,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1859522560,
+          "private_bytes": 2437136384,
+          "media_workers": 1,
+          "storage": {
+            "preview": {
+              "files": 12,
+              "bytes": 2280749
+            },
+            "preview_movies": 4,
+            "registered_export_dirs": 1,
+            "registered_export_bytes": 37976,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 3753,
+            "jsEventListeners": 337
+          },
+          "heap": {
+            "usedSize": 4706612,
+            "totalSize": 8003584,
+            "embedderHeapUsedSize": 5943760,
+            "backingStorageSize": 2729287
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 0.5672301504574426,
+            "referenceOwned": true,
+            "compositedMedia": 2,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 2,
+            "pcmBytes": 1845040,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        },
+        "secondary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 143298560,
+              "private_bytes": 875061248,
+              "handles": 698,
+              "threads": 41
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 143577088,
+              "private_bytes": 41226240,
+              "handles": 1559,
+              "threads": 66
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13709312,
+              "private_bytes": 3383296,
+              "handles": 191,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 575115264,
+              "private_bytes": 551264256,
+              "handles": 2336,
+              "threads": 72
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89518080,
+              "private_bytes": 31084544,
+              "handles": 844,
+              "threads": 49
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 122695680,
+              "private_bytes": 64032768,
+              "handles": 423,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1087913984,
+          "private_bytes": 1566052352,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 0,
+              "bytes": 0
+            },
+            "preview_movies": 0,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2371,
+            "jsEventListeners": 228
+          },
+          "heap": {
+            "usedSize": 3590824,
+            "totalSize": 5382144,
+            "embedderHeapUsedSize": 3695848,
+            "backingStorageSize": 418535
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 1.1706666666666763,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": false,
+            "foreground_owned": false,
+            "foreground_is_editor_window": false,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "cycle_settled",
+        "elapsed_seconds": 114.24023959995247,
+        "pressure": {
+          "system_commit_available": 7056809984,
+          "available_ram": 8781578240,
+          "free_disk": 89449869312,
+          "free_temp_disk": 89449869312
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 147132416,
+              "private_bytes": 879792128,
+              "handles": 817,
+              "threads": 41
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 139243520,
+              "private_bytes": 43159552,
+              "handles": 1312,
+              "threads": 54
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13742080,
+              "private_bytes": 3411968,
+              "handles": 191,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 1065893888,
+              "private_bytes": 1048199168,
+              "handles": 2367,
+              "threads": 75
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89763840,
+              "private_bytes": 30158848,
+              "handles": 830,
+              "threads": 48
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 173797376,
+              "private_bytes": 104460288,
+              "handles": 427,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1629573120,
+          "private_bytes": 2109181952,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 12,
+              "bytes": 2280749
+            },
+            "preview_movies": 4,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2869,
+            "jsEventListeners": 276
+          },
+          "heap": {
+            "usedSize": 4684540,
+            "totalSize": 5906432,
+            "embedderHeapUsedSize": 4993424,
+            "backingStorageSize": 5071578
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 0.5672301504574426,
+            "referenceOwned": true,
+            "compositedMedia": 1,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 1,
+            "pcmBytes": 922520,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        },
+        "secondary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 143298560,
+              "private_bytes": 875061248,
+              "handles": 698,
+              "threads": 41
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 143577088,
+              "private_bytes": 41226240,
+              "handles": 1558,
+              "threads": 66
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13709312,
+              "private_bytes": 3383296,
+              "handles": 191,
+              "threads": 11
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 573554688,
+              "private_bytes": 549335040,
+              "handles": 2333,
+              "threads": 72
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89518080,
+              "private_bytes": 31084544,
+              "handles": 844,
+              "threads": 49
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 121561088,
+              "private_bytes": 62844928,
+              "handles": 420,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1085218816,
+          "private_bytes": 1562935296,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 0,
+              "bytes": 0
+            },
+            "preview_movies": 0,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2371,
+            "jsEventListeners": 228
+          },
+          "heap": {
+            "usedSize": 3600312,
+            "totalSize": 5382144,
+            "embedderHeapUsedSize": 3695848,
+            "backingStorageSize": 418535
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 1.1706666666666763,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": false,
+            "foreground_owned": false,
+            "foreground_is_editor_window": false,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "before_secondary_close",
+        "elapsed_seconds": 149.23280320002232,
+        "pressure": {
+          "system_commit_available": 7696023552,
+          "available_ram": 9435992064,
+          "free_disk": 89449652224,
+          "free_temp_disk": 89449652224
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 146636800,
+              "private_bytes": 879071232,
+              "handles": 708,
+              "threads": 39
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 138649600,
+              "private_bytes": 41222144,
+              "handles": 1306,
+              "threads": 52
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13705216,
+              "private_bytes": 3346432,
+              "handles": 189,
+              "threads": 10
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 831197184,
+              "private_bytes": 801546240,
+              "handles": 2363,
+              "threads": 74
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89608192,
+              "private_bytes": 29855744,
+              "handles": 807,
+              "threads": 44
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 171921408,
+              "private_bytes": 99786752,
+              "handles": 428,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1391718400,
+          "private_bytes": 1854828544,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 12,
+              "bytes": 2280749
+            },
+            "preview_movies": 4,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2910,
+            "jsEventListeners": 280
+          },
+          "heap": {
+            "usedSize": 5114272,
+            "totalSize": 6049792,
+            "embedderHeapUsedSize": 6889168,
+            "backingStorageSize": 1774642
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 1.3346666666666667,
+            "referenceOwned": true,
+            "compositedMedia": 1,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 1,
+            "pcmBytes": 922520,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        },
+        "secondary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 143269888,
+              "private_bytes": 875028480,
+              "handles": 696,
+              "threads": 40
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 144691200,
+              "private_bytes": 40873984,
+              "handles": 1549,
+              "threads": 64
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13672448,
+              "private_bytes": 3317760,
+              "handles": 189,
+              "threads": 10
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 420519936,
+              "private_bytes": 390828032,
+              "handles": 2327,
+              "threads": 70
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89370624,
+              "private_bytes": 30806016,
+              "handles": 821,
+              "threads": 45
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 118190080,
+              "private_bytes": 60112896,
+              "handles": 419,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 929714176,
+          "private_bytes": 1400967168,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 0,
+              "bytes": 0
+            },
+            "preview_movies": 0,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2371,
+            "jsEventListeners": 228
+          },
+          "heap": {
+            "usedSize": 3702536,
+            "totalSize": 5382144,
+            "embedderHeapUsedSize": 3838960,
+            "backingStorageSize": 418535
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "interactive",
+            "playhead": 1.1706666666666763,
+            "referenceOwned": false,
+            "compositedMedia": 0,
+            "compositedDecodes": 0,
+            "interactiveMedia": 1,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 0,
+            "pcmBytes": 0,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": false,
+            "foreground_owned": false,
+            "foreground_is_editor_window": false,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "post_close_idle_0s",
+        "elapsed_seconds": 152.82672719995026,
+        "pressure": {
+          "system_commit_available": 9192132608,
+          "available_ram": 10032082944,
+          "free_disk": 89448738816,
+          "free_temp_disk": 89448738816
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 146636800,
+              "private_bytes": 879071232,
+              "handles": 708,
+              "threads": 39
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 138862592,
+              "private_bytes": 41422848,
+              "handles": 1306,
+              "threads": 52
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13705216,
+              "private_bytes": 3346432,
+              "handles": 189,
+              "threads": 10
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 831860736,
+              "private_bytes": 799633408,
+              "handles": 2361,
+              "threads": 74
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89608192,
+              "private_bytes": 29855744,
+              "handles": 807,
+              "threads": 44
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 169750528,
+              "private_bytes": 99786752,
+              "handles": 425,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1390424064,
+          "private_bytes": 1853116416,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 12,
+              "bytes": 2280749
+            },
+            "preview_movies": 4,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2910,
+            "jsEventListeners": 280
+          },
+          "heap": {
+            "usedSize": 5132028,
+            "totalSize": 6049792,
+            "embedderHeapUsedSize": 6889168,
+            "backingStorageSize": 1775770
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 1.3346666666666667,
+            "referenceOwned": true,
+            "compositedMedia": 1,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 1,
+            "pcmBytes": 922520,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "post_close_idle_30s",
+        "elapsed_seconds": 182.81466929998714,
+        "pressure": {
+          "system_commit_available": 9591627776,
+          "available_ram": 10345844736,
+          "free_disk": 89448591360,
+          "free_temp_disk": 89448591360
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 146636800,
+              "private_bytes": 879071232,
+              "handles": 708,
+              "threads": 39
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 137576448,
+              "private_bytes": 40230912,
+              "handles": 1306,
+              "threads": 52
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13680640,
+              "private_bytes": 3293184,
+              "handles": 185,
+              "threads": 9
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 564465664,
+              "private_bytes": 525627392,
+              "handles": 2361,
+              "threads": 75
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89608192,
+              "private_bytes": 29855744,
+              "handles": 806,
+              "threads": 44
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 169775104,
+              "private_bytes": 99807232,
+              "handles": 425,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1121742848,
+          "private_bytes": 1577885696,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 12,
+              "bytes": 2280749
+            },
+            "preview_movies": 4,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2910,
+            "jsEventListeners": 280
+          },
+          "heap": {
+            "usedSize": 5224880,
+            "totalSize": 6311936,
+            "embedderHeapUsedSize": 7208288,
+            "backingStorageSize": 1787050
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 1.3346666666666667,
+            "referenceOwned": true,
+            "compositedMedia": 1,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 1,
+            "pcmBytes": 922520,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        }
+      },
+      {
+        "phase": "post_close_idle_60s",
+        "elapsed_seconds": 212.8138264999725,
+        "pressure": {
+          "system_commit_available": 9640513536,
+          "available_ram": 10423918592,
+          "free_disk": 89450283008,
+          "free_temp_disk": 89450283008
+        },
+        "primary": {
+          "roles": {
+            "host": {
+              "processes": 1,
+              "working_set_bytes": 146636800,
+              "private_bytes": 879071232,
+              "handles": 708,
+              "threads": 39
+            },
+            "webview_browser": {
+              "processes": 1,
+              "working_set_bytes": 137555968,
+              "private_bytes": 40177664,
+              "handles": 1301,
+              "threads": 51
+            },
+            "webview_other": {
+              "processes": 1,
+              "working_set_bytes": 13651968,
+              "private_bytes": 3235840,
+              "handles": 179,
+              "threads": 8
+            },
+            "webview_gpu-process": {
+              "processes": 1,
+              "working_set_bytes": 516263936,
+              "private_bytes": 474640384,
+              "handles": 2361,
+              "threads": 75
+            },
+            "webview_utility": {
+              "processes": 3,
+              "working_set_bytes": 89505792,
+              "private_bytes": 29757440,
+              "handles": 806,
+              "threads": 44
+            },
+            "webview_renderer": {
+              "processes": 1,
+              "working_set_bytes": 167723008,
+              "private_bytes": 99823616,
+              "handles": 424,
+              "threads": 40
+            }
+          },
+          "working_set_bytes": 1071337472,
+          "private_bytes": 1526706176,
+          "media_workers": 0,
+          "storage": {
+            "preview": {
+              "files": 12,
+              "bytes": 2280749
+            },
+            "preview_movies": 4,
+            "registered_export_dirs": 0,
+            "registered_export_bytes": 0,
+            "observed_preview_staging": []
+          },
+          "dom": {
+            "documents": 2,
+            "nodes": 2910,
+            "jsEventListeners": 280
+          },
+          "heap": {
+            "usedSize": 5317652,
+            "totalSize": 6311936,
+            "embedderHeapUsedSize": 7376448,
+            "backingStorageSize": 1798330
+          },
+          "transport": {
+            "isPlaying": false,
+            "route": "rendered",
+            "playhead": 1.3346666666666667,
+            "referenceOwned": true,
+            "compositedMedia": 1,
+            "compositedDecodes": 0,
+            "interactiveMedia": 0,
+            "waitingMedia": 0,
+            "reusableMedia": 0,
+            "renderedTimelineAudio": 0,
+            "pcmBuffers": 1,
+            "pcmBytes": 922520,
+            "nativePrepared": false,
+            "nativeQueuedSamples": 0,
+            "pausedDomMedia": true
+          },
+          "display": {
+            "visible": true,
+            "surface_replaced_during_sample": false,
+            "sampled_native_surface": false,
+            "minimized": false,
+            "editor_topmost": false,
+            "preview_center_unobscured": true,
+            "foreground_owned": true,
+            "foreground_is_editor_window": true,
+            "editor_is_launcher": true
+          }
+        }
+      }
+    ],
+    "process_sampler": {
+      "samples": 119,
+      "peak_combined_private_bytes": 4394180608,
+      "peak_combined_working_set_bytes": 3305197568,
+      "maximum_observed_staging_dirs": 1,
+      "maximum_observed_staging_bytes": 47570
+    },
+    "application_source": "8b8f73a6780c294d465363dc3369914c41a3c406",
+    "msi_sha256": "c4d9418dd9ffed19702cffa27669a02b2e922d1b03cf9b03852517b086cbdcc6"
+  },
+  "retained_control_attempts": [
+    {
+      "attempt": "baseline",
+      "failure": "Observer compared saved tick members with canonical frozen tracks.",
+      "ownership": {
+        "primary": {
+          "Windows_job": true,
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "visible_terminal_windows_before": 1,
+          "owned_visible_terminal_windows_at_cleanup": 0,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0,
+          "diagnostic_failure_type": null,
+          "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+        },
+        "secondary": {
+          "Windows_job": true,
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "visible_terminal_windows_before": 1,
+          "owned_visible_terminal_windows_at_cleanup": 0,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0,
+          "diagnostic_failure_type": null,
+          "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+        }
+      }
+    },
+    {
+      "attempt": "baseline-r2",
+      "failure": "Observer compared UI asset metadata with the frozen source rows.",
+      "ownership": {
+        "primary": {
+          "Windows_job": true,
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "visible_terminal_windows_before": 1,
+          "owned_visible_terminal_windows_at_cleanup": 0,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0,
+          "diagnostic_failure_type": null,
+          "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+        },
+        "secondary": {
+          "Windows_job": true,
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "unrelated_processes_targeted": 0,
+          "forced_member_roles": {},
+          "visible_terminal_windows_before": 1,
+          "owned_visible_terminal_windows_at_cleanup": 0,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0,
+          "diagnostic_failure_type": null,
+          "terminal_scope": "Before/after snapshots; no titles, global window changes or termination of unowned terminals. Brief intermediate flashes are not excluded by snapshots."
+        }
+      }
+    }
+  ]
+}

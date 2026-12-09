@@ -11,3 +11,23 @@ Capture total and per-role working set, private bytes, handles and threads, WebV
 The preflight and cycle guard reserves at least 3 GiB system commit and 8 GiB free scratch disk. If the machine crosses either bound, stop the owned run and keep the partial report. Each async action has a bounded timeout. A run must close both job scopes without forced cleanup or remaining descendants, preserve fixture sources and pre-existing export sentinels, and release canceled export scratch. Cache entries must stay within the 12-movie and 512 MiB production budgets once work settles. The sustained run must observe eviction of the first creative revision and regenerate it with the original preview key and content within the same package. Confirm fresh and cached content agree and check the presented preview belongs to the newest demand. Guard the retained Inspector drafts and export freeze through ordinary editor controls.
 
 The candidate must leave the previous project's transport paused after a successful activation and must submit only the latest Reference demand after the held-save diagnostic. The controls retain either failure if reproduced. Workspace acceptance uses the inherited maximum +3 ms difference in median second-frame timing for each workspace in the matched prefixes. Drag coalescing has a separate input-burst diagnostic. Long-tail latency, early and late resource deltas, natural idle and post-close behavior are reported as observations within this fixture. They carry no long-session plateau acceptance or Phase 3 campaign closure.
+
+## Installed PR #35 control
+
+The verified `8b8f73a6780c294d465363dc3369914c41a3c406` Development package completed all three cycles in 135.08 active seconds and 215.86 seconds through idle and shutdown. It started on AC with Balanced power and 16.7% sampled background CPU. The earlier attempts stopped after cancellation when the observer compared serialized timeline ticks, then UI-only asset properties, to the frozen worker document. The successful attempt compares the persisted project's decoded canonical state. All six session scopes from those three attempts reported zero remaining owned processes.
+
+The held-save test submitted the obsolete frame 11 before frame 40. Reference hid its displayed image while retaining its source in each cycle. The 16-event pane-drag burst made 16 synchronous style mutations, and pointer cancellation replaced the pre-gesture setting with a pixel value. Each successful switch away from the playing secondary project left its transport running. Windows did not foreground the secondary window on any of the six outbound commands in this CDP-driven control. The harness explicitly focused the owned target before continuing. Windows foregrounded the primary on all six returns, so the former secondary transport was observed after real foreground transfer.
+
+| Installed control operation | Samples |
+|---|---|
+| Audio workspace, second frame | 22.4 / 15.1 / 14.2 ms |
+| Edit workspace, second frame | 27.9 / 19.1 / 15.1 ms |
+| Color workspace, second frame | 22.0 / 13.9 / 9.6 ms |
+| Fresh Composited adoption after grade edit | 5.383 / 5.025 / 5.195 s |
+| Cached Composited adoption | 69.8 / 75.8 / 67.6 ms |
+| Paused Reference | 0.484 / 0.619 / 0.764 s |
+| Cancellation to terminal export state | 274 / 309 / 361 ms |
+
+All three obsolete secondary Composited ranges reached `cancelled` and showed no retained Composited media after Interactive took ownership. All three interrupted exports preserved their destinations and frozen edits, reclaimed registered scratch and returned to zero observed media workers by the settled sample. The matched programme PCM hashes held across creative edits. The preview cache held four movies by the end, within the intended short-control exposure.
+
+Across 119 process observations, the two process trees peaked at 4,190.6 MiB private bytes and 3,152.1 MiB working set. The primary tree went from 1,767.3 MiB private after secondary close to 1,456.0 MiB after 60 seconds of idle. Its WebView GPU process went from 762.6 to 452.7 MiB private, and its WebView renderer went from 95.2 to 95.2 MiB. The sampler observed one preview staging directory at a time, with up to 47,570 bytes, and observed directories were gone at shutdown. These observations cover the generated short control and natural workload reclamation. [Control timings and ownership](benchmarks/practical-editing.json).
