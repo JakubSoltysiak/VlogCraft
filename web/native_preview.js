@@ -2,7 +2,7 @@
 // A transient seek can reuse the decode opportunity when its previous
 // target completes. Releases and keyboard seeks bypass the wait.
 const nativeScrubDeadlineMs=65;
-const nativeState={available:false,blocked:false,seeking:false,seekFrame:0,prepared:false,hdr:false,busy:null,stopping:null,startRequest:null,signature:'',generation:0,serial:0,node:null,audioAbort:null,sent:0,ack:null,start:0,metrics:null,timer:null,bounds:''};
+const nativeState={available:false,blocked:false,seeking:false,seekFrame:0,prepared:false,hdr:false,busy:null,stopping:null,startRequest:null,boundsRequest:null,signature:'',generation:0,serial:0,node:null,audioAbort:null,sent:0,ack:null,start:0,metrics:null,timer:null,bounds:''};
 function showPlaybackAction(playing){
  const button=$('playBtn'),label=playing?'Pause':'Play';
  if(button.ariaLabel===label)return;
@@ -100,11 +100,11 @@ function nativeStop(){
  nativeState.prepared=false;nativeState.seeking=false;nativeState.scrubbing=false;nativeState.activeSeek=null;nativeState.scrubRequest=null;nativeState.ack=null;clearInterval(nativeState.timer);nativeState.timer=null;
  if(nativeState.stopping)return nativeState.stopping;
  const sendStop=()=>request('native/stop','POST',{}).catch(()=>{});
- const preparing=nativeState.busy,starting=nativeState.startRequest;
- // Invalidate server-side preparation promptly. If a posted start still
- // succeeded, a second stop owns its worker before another start is allowed.
- const stopped=Promise.all([sendStop(),preparing,starting?.then(()=>true,()=>false)])
-  .then(([, ,started])=>started?sendStop():undefined)
+ const ownedRequests=[nativeState.startRequest,nativeState.boundsRequest].filter(Boolean);
+ // Invalidate server-side preparation promptly. A late successful Start or
+ // bounds update can still create or show a surface, so drain it before reuse.
+ const stopped=Promise.all([sendStop(),nativeState.busy,Promise.allSettled(ownedRequests)])
+  .then(([, ,replies])=>replies.some(reply=>reply.status==='fulfilled')?sendStop():undefined)
   .finally(()=>{nativeState.stopping=null;});
  nativeState.stopping=stopped;
  return stopped;
@@ -291,7 +291,13 @@ async function nativePrepare(){
    nativeState.polling=true;
    try{
     const rect=nativeBoundsRect(),visible=!nativeState.seeking&&!document.querySelector('dialog[open],[data-editor-popover]:not([hidden]),.modal-overlay:not([hidden]),#dropOverlay:not([hidden]),#transferOverlay:not([hidden])')&&(isPlaying||!($('referenceButton').classList.contains('active')||$('scopeChoice').value)),bounds=JSON.stringify([rect,visible]);
-    if(bounds!==nativeState.bounds){nativeState.bounds=bounds;await request('native/bounds','POST',{rect,visible});}
+    if(bounds!==nativeState.bounds){
+      nativeState.bounds=bounds;
+      const update=request('native/bounds','POST',{rect,visible});
+      nativeState.boundsRequest=update;
+      try{await update;}finally{nativeState.boundsRequest=null;}
+      if(generation!==nativeState.generation||serial!==nativeState.serial||!nativeState.prepared)return;
+    }
     // The seek request already placed the exact paused clock anchor.
     // Read complete status without waking the clock loop to repeat that anchor.
     const metrics=nativeState.seeking||nativeState.scrubbing?await request('native/status'):

@@ -14,14 +14,15 @@ test('coalesced network PCM is split below the ring capacity without losing byte
  assert.equal(new Uint8Array(parts[0])[0],123);assert.equal(new Uint8Array(parts.at(-1)).at(-1),77);
 });
 
-test('Native reactivation waits for an old start and its matching stop to finish',async()=>{
+test('Native reactivation waits for older start and bounds replies and their matching stop',async()=>{
  const ctx=transportContext(),calls=[],stops=[];
  const turn=()=>new Promise(resolve=>setImmediate(resolve));
- let finishOld;
+ let finishOld,finishBounds;
  const oldStart=new Promise(resolve=>{finishOld=resolve;});
+ const oldBounds=new Promise(resolve=>{finishBounds=resolve;});
  const controls={playbackEngine:{value:'native'},programResolution:{value:'960'},programPreviewStatus:{dataset:{}}};
  Object.assign(ctx,{
-  $:name=>controls[name],state:{tracks:[],output:{width:960},assets:[]},
+  $:name=>controls[name],state:{tracks:[],output:{width:960},assets:[]},oldBounds,
   isPlaying:false,playhead:1,frameIndex:time=>Math.round(time*60),duration:()=>10,
   flushSave:async()=>{},setInterval:()=>1,clearInterval(){},
   request:async(path,method,payload)=>{
@@ -36,10 +37,12 @@ test('Native reactivation waits for an old start and its matching stop to finish
   nativeAudio=async()=>{};
   globalThis.prepare=nativePrepare;
   globalThis.stop=nativeStop;
+  globalThis.holdPriorBounds=()=>nativeState.boundsRequest=oldBounds;
   globalThis.ready=()=>nativeState.prepared;
  `,ctx);
 
  const old=ctx.prepare();await turn();
+ ctx.holdPriorBounds();
  const stopped=ctx.stop();
  ctx.playhead=2;
  const superseded=ctx.prepare();
@@ -50,6 +53,8 @@ test('Native reactivation waits for an old start and its matching stop to finish
 
  stops.shift()();finishOld({generation:4});await turn();
  assert.equal(ctx.ready(),false);
+ assert.deepEqual(calls,[['native/start',1000000],['native/stop',undefined]]);
+ finishBounds();await turn();
  assert.deepEqual(calls,[['native/start',1000000],['native/stop',undefined],['native/stop',undefined]]);
  stops.shift()();
  await Promise.all([old,stopped,superseded,latest]);
