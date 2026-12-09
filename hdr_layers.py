@@ -389,10 +389,56 @@ def picture_alpha(filters, label, result, number, *, hold='', tail='', opacity=N
                        f'mergeplanes=0x000000:format=gbrpf32le[{result}mask]')
 
 
-def linear_still(filters, index, transfer):
+def bounded_title(path, canvas):
+    """Integer support of a generated, already output-sized text raster."""
+    with Image.open(path) as image:
+        if image.mode != 'RGBA' or image.size != canvas:return None
+        box=image.getchannel('A').getbbox()
+    if not box:return None
+    x,y,r,b=box
+    # Keep zimg's small-plane minimum and amortize the background rebuild.
+    if min(r-x,b-y)<16 or (r-x)*(b-y)>canvas[0]*canvas[1]//2:return None
+    return (x,y,r-x,b-y)
+
+
+def creative_region(clip,path,canvas,source,transform,has_mask,adjusted):
+    if transform or has_mask:return None
+    if clip['kind']=='title':
+        return None if adjusted else bounded_title(path,canvas)
+    if clip['kind']!='video' or clip.get('fit','contain')!='contain':return None
+    w,h=canvas
+    rw,rh=fitted_size(source,canvas,'contain')
+    if min(rw,rh)<16 or (rw,rh)==canvas:return None
+    return ((w-rw)//2,(h-rh)//2,rw,rh)
+
+
+def patch_canvas(filters, background, label, canvas, patch):
+    """Split only the unchanged borders around a rectangular working-RGB patch."""
+    w,h=canvas;x,y,rw,rh=patch
+    rects={'center':(x,y,rw,rh)}
+    if y:rects['top']=(0,0,w,y)
+    if y+rh<h:rects['bottom']=(0,y+rh,w,h-y-rh)
+    if x:rects['left']=(0,y,x,rh)
+    if x+rw<w:rects['right']=(x+rw,y,w-x-rw,rh)
+    f=lambda suffix:'['+label+suffix+']'
+    filters.append('['+background+']split='+str(len(rects))+''.join(f(k+'in') for k in rects))
+    for k,(at,bt,cw,ch) in rects.items():
+        filters.append(f(k+'in')+f'crop={cw}:{ch}:{at}:{bt}'+f(k))
+    def assemble(picture):
+        for axis,before,after in [('h','left','right'),('v','top','bottom')]:
+            bands=([f(before)] if before in rects else [])+[picture]+([f(after)] if after in rects else [])
+            if len(bands)>1:
+                picture=f(axis)
+                filters.append(''.join(bands)+f'{axis}stack=inputs={len(bands)}:shortest=1'+picture)
+        return picture
+    return label+'center',assemble
+
+
+def linear_still(filters, index, transfer, *, crop=None):
     original=f'photo{index}'
     r,g,b,a=[original+plane for plane in 'rgba']
-    filters.append(f'[{index}:v]scale=in_range=auto:out_range=full,format=gbrap16le,'
+    region = f'crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]},' if crop else ''
+    filters.append(f'[{index}:v]{region}scale=in_range=auto:out_range=full,format=gbrap16le,'
                    f'extractplanes=r+g+b+a[{r}][{g}][{b}][{a}]')
     # zimg's alpha-aware transfer associates straight RGB in its input
     # encoding. Decode RGB independently so linearization precedes premultiply.
@@ -429,11 +475,17 @@ def camera_linear(profile, signal_range, white, *, alpha=False):
     return encoded+','+inverse
 
 
-def canvas_fit(filters, chain, label, *, source, canvas, fit, fps, opaque_camera=False):
+def fitted_size(source, canvas, fit):
     sw,sh=source
     w,h=canvas
     scale=(max if fit=='cover' else min)(w/sw,h/sh)
-    rw,rh=max(1,round(sw*scale)),max(1,round(sh*scale))
+    return max(1,round(sw*scale)),max(1,round(sh*scale))
+
+
+def canvas_fit(filters, chain, label, *, source, canvas, fit, fps, opaque_camera=False, reuse_padding=False):
+    sw,sh=source
+    w,h=canvas
+    rw,rh=fitted_size(source,canvas,fit)
     pixel_format = 'gbrpf32le' if opaque_camera else FLOAT_ALPHA
     if (rw,rh)!=(sw,sh):
         chain+=f',zscale=threads=1:w={rw}:h={rh}:filter=bilinear,format={pixel_format}'
@@ -449,7 +501,7 @@ def canvas_fit(filters, chain, label, *, source, canvas, fit, fps, opaque_camera
             if extent:
                 ww,hh=sizes(extent)
                 name=label+('h' if horizontal else 'v')+suffix
-                hold = f',trim=end_frame=1,loop=loop=-1:size=1:start=0,setpts=N/(({fps})*TB)' if opaque_camera else ''
+                hold = f',trim=end_frame=1,loop=loop=-1:size=1:start=0,setpts=N/(({fps})*TB)' if opaque_camera or reuse_padding else ''
                 filters.append(f'color=black@0:s={ww}x{hh}:r={fps},format=gbrap16le,{matte},'
                                f'format={pixel_format}{hold}[{name}]')
                 pads.append(f'[{name}]')

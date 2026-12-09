@@ -1,0 +1,47 @@
+"""Collate the balanced physical trials without dropping a failed or incomplete arm."""
+from datetime import datetime
+import argparse
+import json
+from pathlib import Path
+
+
+def compare(root):
+    modes=('combined','sharp','cross','long')
+    attempts=[]; gates={}; unresolved=[]
+    for group in ('p1','c1','c2','p2'):
+        for index,mode in enumerate(modes if group in ('p1','c1') else modes[::-1],1):
+            folder=root/group/f'{index}-{mode}'
+            row={'arm':group,'mode':mode,'error_receipt':(folder/'attempt-error.log').exists()}
+            attempts.append(row)
+            if (folder/'timing.json').exists():
+                result=json.loads((folder/'timing.json').read_bytes())
+                row.update(window=result['window_seconds'],startup=result['startup_media_seconds'],reference=result['reference_seconds'],
+                           fresh=result['fresh']['seconds'],cached=result['cached']['seconds'],export=result['client_seconds'],
+                           memory_mib=result['peak_private_mib'],start_available_mib=result['available_start_mib'],
+                           background_cpu=result['idle_sample_cpu_percent'],processes=result['processes'])
+                row['conditions_ok']=(result['start_power']==result['end_power']=='AC' and not result['fresh']['hit'] and result['cached']['hit'] and result['fresh']['key']==result['cached']['key'])
+                jobs=list(folder.glob('*.vlogcraft.data/export-jobs/*/status.json'))
+                done=[t for f in jobs if (t:=json.loads(f.read_bytes()))['status']['status']=='done']
+                if len(done)==1:
+                    t=done[0];row['application_export']=(datetime.fromisoformat(t['updated_utc'])-datetime.fromisoformat(t['started_utc'])).total_seconds()
+            if (folder/'witness.json').exists():row['witness']=json.loads((folder/'witness.json').read_bytes())
+            if row['error_receipt'] or not row.get('conditions_ok') or 'witness' not in row:
+                unresolved.append(f'{group}/{mode}: missing evidence or failed')
+    for mode in modes:
+        rows=[r for r in attempts if r['mode']==mode]
+        ok=all('witness' in r and r.get('conditions_ok') and not r['error_receipt'] for r in rows)
+        same=ok and all(r['witness']==rows[0]['witness'] for r in rows)
+        gates[mode]={'all_witnesses_identical':same}
+        if not same:unresolved.append(f'{mode}: output agreement open')
+        if all('export' in r for r in rows):
+            p1,c1,c2,p2=rows
+            for key in ('export','fresh','cached','startup','reference','window','memory_mib'):
+                pairs=[c1[key]/p1[key],c2[key]/p2[key]]
+                gates[mode][key]={'candidate_over_control':pairs,'improved_both_pairs':same and max(pairs)<1}
+    return {'units':'seconds except process-tree private memory in MiB and background CPU percent','attempts':attempts,'gates':gates,'unresolved':unresolved}
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('root',type=Path);p.add_argument('out',type=Path)
+    a=p.parse_args();d=compare(a.root);a.out.write_text(json.dumps(d,indent=2))
+    if d['unresolved']:raise SystemExit('; '.join(d['unresolved']))
