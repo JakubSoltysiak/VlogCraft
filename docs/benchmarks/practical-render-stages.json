@@ -1,0 +1,80 @@
+{
+  "scope": "Serial exploratory 6-picture 640x360 process timings; independent cumulative FFmpeg invocations including startup. First tiled/rectangular implementation at 2f0c1a2; no unit-coverage specialization.",
+  "observations": [
+    {
+      "stage": "decode",
+      "control_s": 0.08441910007968545,
+      "first_candidate_s": 0.04756380000617355
+    },
+    {
+      "stage": "linear",
+      "control_s": 0.15745470009278506,
+      "first_candidate_s": 0.1147943000542
+    },
+    {
+      "stage": "HLG",
+      "control_s": 0.33795509999617934,
+      "first_candidate_s": 0.2818565000779927
+    },
+    {
+      "stage": "Samsung",
+      "control_s": 0.18100850004702806,
+      "first_candidate_s": 0.16134029999375343
+    },
+    {
+      "stage": "luminance",
+      "control_s": 0.33655070001259446,
+      "first_candidate_s": 0.29423840006347746
+    },
+    {
+      "stage": "component",
+      "control_s": 0.5789172999793664,
+      "first_candidate_s": 0.4925366999814287
+    },
+    {
+      "stage": "cross",
+      "control_s": 2.362189200008288,
+      "first_candidate_s": 1.4236848999280483
+    },
+    {
+      "stage": "merge",
+      "control_s": 2.3570841000182554,
+      "first_candidate_s": 1.4270070999627933
+    },
+    {
+      "stage": "pq",
+      "control_s": 2.55263529997319,
+      "first_candidate_s": 1.539505600114353
+    },
+    {
+      "stage": "encode",
+      "control_s": 2.397896100068465,
+      "first_candidate_s": 1.647664799937047
+    },
+    {
+      "stage": "actual-0",
+      "control_s": 0.08107349998317659,
+      "first_candidate_s": 0.05810740008018911
+    },
+    {
+      "stage": "actual-1",
+      "control_s": 0.12512839992996305,
+      "first_candidate_s": 0.07137660006992519
+    },
+    {
+      "stage": "actual-2",
+      "control_s": 4.713522600010037,
+      "first_candidate_s": 4.528310099965893
+    },
+    {
+      "stage": "actual-3",
+      "control_s": 4.971712699974887,
+      "first_candidate_s": 4.434547100099735
+    },
+    {
+      "stage": "actual-quantize",
+      "control_s": 4.706417900044471,
+      "first_candidate_s": 4.800147800007835
+    }
+  ]
+}
