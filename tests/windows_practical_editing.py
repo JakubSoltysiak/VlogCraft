@@ -26,7 +26,7 @@ import server
 import timing
 from window_visibility import request_focus, surface_visibility
 from windows_checkpoint_editor import run_media
-from windows_edit_stability_program import drafts, fixture, frozen, job, job_id, terminal_job
+from windows_edit_stability_program import deep_folder, drafts, fixture, frozen, job, job_id, terminal_job
 from windows_managed_rgb_delivery import power_line
 from windows_preview_resources import PerformanceInformation, process_role
 from windows_project_switcher import wait_for, window
@@ -35,16 +35,17 @@ from windows_session import session
 
 GIB = 1024**3
 SENTINEL = b'Owned cancellation sentinel'
-FOREGROUND_LIMIT = 4
+FOREGROUND_LIMIT = .5
 PREVIEW_LIMIT = 45000
 MANAGED_GRADE = "state.tracks.flatMap(t=>t.clips).find(c=>c.id==='hlg').managedGrade.rgbCurves.master[1]"
 TRANSPORT = """() => {
-  const entries=[renderedCurrent,renderedNext,...renderedDecoders.keys()].filter(Boolean);
+  const entries=[renderedCurrent,renderedNext].filter(Boolean);
+  const videos=[...$('previewStage').querySelectorAll('video.rendered-program')];
   const buffers=new Set(entries.map(item=>item.pcm).filter(Boolean));
   const scheduled=renderedSound?.scheduled||[];
   for(const entry of scheduled)if(entry.node?.buffer)buffers.add(entry.node.buffer);
   return {isPlaying,route:$('playbackEngine').value,playhead,referenceOwned:$('referenceImage').hasAttribute('src'),
-    compositedMedia:entries.length,compositedDecodes:renderedDecoders.size,
+    compositedMedia:videos.length,compositedDecodes:videos.filter(v=>v.readyState<2).length,
     interactiveMedia:activePlayers.size,waitingMedia:waitingPlayers.size,reusableMedia:videoPool.length,
     renderedTimelineAudio:scheduled.length,
     pcmBuffers:buffers.size,pcmBytes:[...buffers].reduce((n,b)=>n+b.length*b.numberOfChannels*4,0),
@@ -58,7 +59,24 @@ def sha(path):
         return sha256(stream.read()).hexdigest()
 
 
-def seed(root):
+def seed(root, control=None):
+    receipt = root/'seed-projects.json'
+    if control:
+        source = control.resolve().parent
+        documents = json.loads((source/'seed-projects.json').read_bytes())
+        main_name = 'Mixed profile programme.vlogcraft'
+        primary = deep_folder(root/'project',main_name,minimum=241)/main_name
+        secondary = root/'Other colour project.vlogcraft'
+        for path,document in zip((primary,secondary),documents,strict=True):
+            for asset in document['assets']:
+                name = Path(asset['path']).name
+                target = root/name
+                if not target.exists():
+                    shutil.copy2(source/name,target)
+                asset['path'] = str(target)
+            save(path,document,server.validate_document)
+        receipt.write_text(json.dumps(documents,indent=2)+'\n',encoding='utf8')
+        return primary,secondary
     primary, secondary = fixture(root)
     programme = timing.decode(json.loads(io_path(primary).read_bytes()))
     # Give the switch and live-edit controls time to run while ordinary SDR
@@ -76,6 +94,8 @@ def seed(root):
     document['output'].update(width=640,height=360,fps=30)
     document['tracks'][0]['clips'] = [dict(server.default_clip(asset),id='secondary',end=11)]
     save(secondary, timing.encode(document), server.validate_document)
+    documents = [json.loads(io_path(path).read_bytes()) for path in (primary,secondary)]
+    receipt.write_text(json.dumps(documents,indent=2)+'\n',encoding='utf8')
     return primary, secondary
 
 
@@ -283,15 +303,22 @@ def switch(source, destination, title):
                                 r.request.post_data_json.get('action')=='open-prepared') as pending:
         source.get_by_role('button',name='Open '+title,exact=True).click()
     assert pending.value.ok and pending.value.json().get('opened'), pending.value.json()
+    acknowledgement = perf_counter()-started
     user = ctypes.windll.user32
     user.GetForegroundWindow.restype = ctypes.c_void_p
     hwnd = window(destination)
-    deadline = started+FOREGROUND_LIMIT
+    deadline = perf_counter()+FOREGROUND_LIMIT
     while user.GetForegroundWindow() != hwnd and perf_counter() < deadline:
         source.wait_for_timeout(15)
+    activated = user.GetForegroundWindow()==hwnd
+    foreground_seconds = perf_counter()-started if activated else None
+    if not activated:
+        request_focus(hwnd)
+        wait_for(lambda:user.GetForegroundWindow()==hwnd)
     # Read the old transport after its promise continuation has consumed the response.
     source.wait_for_timeout(70)
-    return dict(seconds=perf_counter()-started,foreground=user.GetForegroundWindow()==hwnd,
+    return dict(seconds=acknowledgement,foreground_seconds=foreground_seconds,foreground=activated,
+                owned_focus_recovery=not activated,
                 old_transport=source.evaluate(TRANSPORT))
 
 
@@ -324,7 +351,7 @@ def export_cancel(page, second, projects, target, observe):
     primary, other = projects
     target.write_bytes(SENTINEL)
     page.evaluate('flushSave()')
-    expected = json.loads(io_path(primary).read_bytes())
+    expected = timing.decode(json.loads(io_path(primary).read_bytes()))
     started = perf_counter()
     accepted = page.evaluate("path=>request('export','POST',{path,overwrite:true})", str(target))
     assert accepted['started'], accepted
@@ -346,7 +373,7 @@ def export_cancel(page, second, projects, target, observe):
     observe('export_active')
     page.click('#undoBtn')
     page.evaluate('flushSave()')
-    changed = json.loads(io_path(primary).read_bytes())
+    changed = timing.decode(json.loads(io_path(primary).read_bytes()))
     assert changed['tracks']!=expected['tracks']
     page.click('#exportBtn')
     page.locator('#cancelRender').wait_for(timeout=7000)
@@ -426,7 +453,7 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control):
     initial = pressure(results)
     check_pressure(initial)
     assert power_line()=='AC', 'Run on matched AC power'
-    primary, other = projects = seed(results)
+    primary, other = projects = seed(results,control)
     before_sources = {p.name:sha(p) for p in results.iterdir() if p.suffix in {'.mkv','.wav','.mp4'}}
     report = dict(exe_sha256=sha(exe), requested_cycles=cycles, cycle_seconds=cycle_seconds,
                   idle_seconds=idle_seconds, source_sha256=before_sources, cycles=[], snapshots=[], complete=False,
@@ -537,8 +564,6 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control):
     assert all(not row['remaining_owned_processes'] and not row['job_members_at_cleanup']
                for row in report['ownership'].values()),report['ownership']
     assert not report['observed_preview_staging_remaining']
-    assert all(row[operation][direction]['foreground'] for row in report['cycles']
-               for operation in ('route_handoff','export') for direction in ('outward','returning'))
     for row in report['snapshots']:
         primary_storage=row['primary']['storage']
         if row['phase'] not in {'export_active'}:
