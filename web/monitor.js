@@ -6,15 +6,18 @@ function setProgramStatus(phase,text=''){
 }
 
 let referenceTimer=null,referenceBusy=false,referenceDemand=null;
-function referenceChanged(){
+function releaseReference(){
   clearTimeout(referenceTimer);
   referenceDemand=null;
   const image=$('referenceImage');
   image.hidden=true;
   image.removeAttribute('src');
   $('referenceColorLabel').hidden=true;
-  const showReference=$('referenceButton').classList.contains('active'),scope=$('scopeChoice').value;
   $('scopeCanvas').hidden=true;
+}
+function referenceChanged(){
+  releaseReference();
+  const showReference=$('referenceButton').classList.contains('active'),scope=$('scopeChoice').value;
   if((!showReference&&!scope)||isPlaying||!state||activeGradeDialog?.open||textMonitorNeedsHdrChoice()||
     (managedGradeMonitor&&!state.output.color))return;
   const frame=frameIndex(playhead);
