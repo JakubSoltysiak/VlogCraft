@@ -40,7 +40,7 @@ TRACE = """() => ({
     contextHz: typeof mixer === 'undefined' ? null : mixer?.sampleRate,
     pending: renderedEnabled() ? renderedLoading : !!(nativeState.seeking || nativeState.seekAudio),
     program: renderedCurrent && {id: renderedCurrent.id, master: renderedCurrent.mastered,
-        start: renderedCurrent.firstFrame, end: renderedCurrent.lastFrame},
+        start: renderedCurrent.firstFrame, end: renderedCurrent.lastFrame, pcm: renderedCurrent.pcm?.length || 0},
     generation: nativeSelected() ? nativeState.generation : null,
     sent: nativeSelected() ? nativeState.sent : null,
     waiting: nativeSelected() ? nativeState.ack?.waiting : null
