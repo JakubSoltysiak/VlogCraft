@@ -882,7 +882,7 @@ async function playPause(){
  try{
   try{await initializeMixer();transportClock=mixer.state==='running'?mixer:null;}catch{transportClock=null;}
   if(pendingPlayback!==intent||state!==intent.project||$('playbackEngine').value!==intent.engine)return;
-  if(playhead>=duration()-.001)playhead=0;
+  if(playbackAtEnd()||!renderedEnabled()&&playhead>=duration()-.001)playhead=0;
   isPlaying=true;playAt=playhead;playStart=transportNow();syncPreview(true);schedulePlaybackFrame();
  }finally{
   if(pendingPlayback===intent){pendingPlayback=null;if(!isPlaying)showPlaybackAction(false);}
@@ -890,6 +890,9 @@ async function playPause(){
 }
 function schedulePlaybackFrame(){
  if(isPlaying&&playbackFrame===null)playbackFrame=requestAnimationFrame(animate);
+}
+function playbackAtEnd(){
+ return renderedEnabled()?programmeFrame(playhead)>=frameIndex(duration()):playhead>=duration();
 }
 function animate(){playbackFrame=null;if(!isPlaying)return;updateMeter();playhead=nativeSelected()?nativeClock():renderedEnabled()?renderedClock():playAt+(transportNow()-playStart)/1000;
  if(nativeSelected()&&playhead>=nativeDuration()){
@@ -899,7 +902,9 @@ function animate(){playbackFrame=null;if(!isPlaying)return;updateMeter();playhea
   if(trace?.generation===nativeState.generation)trace.gui_stopped_ms=performance.now();
   return;
  }
- if(!nativeSelected()&&playhead>=duration()){stopPlayback();seek(duration());return;}
+ if(!nativeSelected()&&playbackAtEnd()){
+  const end=renderedEnabled()?programmeDuration():duration();stopPlayback();seek(end);return;
+ }
  positionPlayhead();syncPreview(false);followTimelinePlayhead();schedulePlaybackFrame();
 }
 

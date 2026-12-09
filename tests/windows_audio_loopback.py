@@ -343,7 +343,7 @@ class Transport:
                 const previous = fetchProgram;
                 fetchProgram = async (...args) => {
                     const item = await previous(...args);
-                    if (args.length === 2 && item.mastered) connectProgram(item);
+                    if ((args.length === 2 || args.length === 3 && args[2]?.controller) && item.mastered) connectProgram(item);
                     return item;
                 };
             }""")

@@ -69,3 +69,27 @@ test('the WAV reader preserves stereo PCM samples and rejects a different payloa
   assert.deepEqual(Array.from(channels[1]),[.25,32767/32768]);
   assert.throws(()=>vm.runInNewContext('programmeAudioBuffer(bytes,1)',context),/sample budget/);
 });
+
+test('Composited natural end stops at the programme frame and replays from zero',async()=>{
+  const rate=30000/1001,end=72/rate,commands=[];
+  const app=fs.readFileSync('web/app.js','utf8');
+  const functions=app.slice(app.indexOf('async function playPause()'),app.indexOf('function followTimelinePlayhead()'));
+  const context={playhead:end,isPlaying:true,state:{},nativeState:{},mixer:{state:'running'},transportClock:null,
+    playAt:0,playStart:0,pendingPlayback:null,playbackFrame:null,
+    duration:()=>end+.004,sequenceRate:()=>rate,frameIndex:t=>Math.round(t*rate),
+    renderedEnabled:()=>true,renderedClock:()=>end,nativeSelected:()=>false,
+    managedMonitorRefusal:()=>false,textMonitorNeedsHdrChoice:()=>false,$:()=>({value:'rendered'}),
+    initializeMixer:async()=>{},transportNow:()=>0,showPlaybackAction(){},updateMeter(){},
+    seek:where=>commands.push(['seek',where]),syncPreview:()=>commands.push(['start']),requestAnimationFrame:()=>1};
+  context.stopPlayback=()=>{commands.push(['stop']);context.isPlaying=false;};
+  vm.runInNewContext(fs.readFileSync('web/rendered_preview.js','utf8')+functions+`
+    renderedEnabled=()=>true;renderedClock=()=>${end};
+    globalThis.advance=animate;globalThis.play=playPause;
+  `,context);
+  context.advance();
+  assert.deepEqual(commands,[['stop'],['seek',end]]);
+  await context.play();
+  assert.equal(context.playhead,0);
+  assert.equal(context.isPlaying,true);
+  assert.deepEqual(commands,[['stop'],['seek',end],['start']]);
+});
