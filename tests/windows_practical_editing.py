@@ -420,7 +420,7 @@ def reference_race(page):
     return dict(submitted_frames=frames,latest_only=frames==[40])
 
 
-def adjacent_window(primary_page, second, projects):
+def adjacent_window(primary_page, second, projects, observe):
     primary,other=projects
     switch(primary_page,other,other.stem)
     # Keep the matched three cycles identical. Extend the already-owned
@@ -443,7 +443,10 @@ def adjacent_window(primary_page, second, projects):
       markerTick:state.markers[0].positionTick})""")
     assert join['frame']==[240,240] and join['sample']==[384384,384384],join
     assert join['firstKey']!=join['secondKey'],join
-    assert second.evaluate("nextTimelineMarker()"),join
+    observe('adjacent_pcm_active')
+    join['marker_seek'] = second.evaluate("""()=>({moved:nextTimelineMarker(),
+        frame:programmeFrame(playhead),marker:activeTimelineMarkerId})""")
+    assert join['marker_seek']==dict(moved=True,frame=240,marker='join'),join
     second.wait_for_function("renderedCurrent?.firstFrame===240 && isPlaying",timeout=7000)
     second.wait_for_function("!isPlaying && programmeFrame(playhead)===frameIndex(duration())",timeout=16000)
     join['final']=second.evaluate("""()=>({frame:programmeFrame(playhead),sample:renderedCurrent.lastSample,
@@ -579,7 +582,7 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control, f
                     assert not row['cache_hit'] and row['key']==key and row['preview_sha256']==first['preview_sha256'],row
                     report['evicted_and_regenerated'] = row
                 if candidate:
-                    report['adjacent_rational_window'] = adjacent_window(page,second,projects)
+                    report['adjacent_rational_window'] = adjacent_window(page,second,projects,observe)
                 report['drag_burst'] = drag_burst(page)
                 observe('before_secondary_close')
             request_focus(window(primary))
