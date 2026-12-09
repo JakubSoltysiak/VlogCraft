@@ -2,7 +2,7 @@
 // A transient seek can reuse the decode opportunity when its previous
 // target completes. Releases and keyboard seeks bypass the wait.
 const nativeScrubDeadlineMs=65;
-const nativeState={available:false,blocked:false,seeking:false,seekFrame:0,prepared:false,hdr:false,busy:null,signature:'',generation:0,serial:0,node:null,audioAbort:null,sent:0,ack:null,start:0,metrics:null,timer:null,bounds:''};
+const nativeState={available:false,blocked:false,seeking:false,seekFrame:0,prepared:false,hdr:false,busy:null,stopping:null,startRequest:null,signature:'',generation:0,serial:0,node:null,audioAbort:null,sent:0,ack:null,start:0,metrics:null,timer:null,bounds:''};
 function showPlaybackAction(playing){
  const button=$('playBtn'),label=playing?'Pause':'Play';
  if(button.ariaLabel===label)return;
@@ -93,12 +93,21 @@ function cancelNativePlay(){
   nativeSetAudioPlaying(false);nativeReleaseAudio(true);nativeState.ack=null;
  }
 }
-async function nativeStop(){
+function nativeStop(){
  nativeState.pendingPlay=null;
  if(nativeState.startupWait)nativeState.startupWait.cancelled=true;
  nativeState.serial++;nativeState.pendingSeek=null;nativeState.prepareSeek=null;nativeReleaseAudio();nativeState.metrics=null;nativeState.signature='';nativeState.bounds='';
  nativeState.prepared=false;nativeState.seeking=false;nativeState.scrubbing=false;nativeState.activeSeek=null;nativeState.scrubRequest=null;nativeState.ack=null;clearInterval(nativeState.timer);nativeState.timer=null;
- await request('native/stop','POST',{}).catch(()=>{});
+ if(nativeState.stopping)return nativeState.stopping;
+ const sendStop=()=>request('native/stop','POST',{}).catch(()=>{});
+ const preparing=nativeState.busy,starting=nativeState.startRequest;
+ // Invalidate server-side preparation promptly. If a posted start still
+ // succeeded, a second stop owns its worker before another start is allowed.
+ const stopped=Promise.all([sendStop(),preparing,starting?.then(()=>true,()=>false)])
+  .then(([, ,started])=>started?sendStop():undefined)
+  .finally(()=>{nativeState.stopping=null;});
+ nativeState.stopping=stopped;
+ return stopped;
 }
 function nativeFail(message,code){
  nativeState.pendingPlay=null;nativePause();nativeReleaseAudio(true);isPlaying=false;showPlaybackAction(false);
@@ -241,6 +250,11 @@ function nativePreviewSeek(frame,scrubbing){
  void seek.catch(error=>{if(serial===nativeState.serial&&nativeState.prepared&&nativeSelected())nativeFail(error.message,error.code);});
 }
 async function nativePrepare(){
+ if(nativeState.stopping){
+  const serial=nativeState.serial;
+  await nativeState.stopping;
+  if(serial!==nativeState.serial||!nativeSelected()||!duration())return;
+ }
  if(nativeState.busy)return nativeState.busy;
  nativePause();nativeState.audioAbort?.abort();
  const serial=++nativeState.serial,replacingSeek=nativeState.seeking||nativeState.scrubbing;
@@ -254,7 +268,9 @@ async function nativePrepare(){
    await flushSave();
    if(!nativeSelected()||serial!==nativeState.serial)return;
    signature=nativeSignature();frame=nativePreviewFrame();
-   result=await request('native/start','POST',{rect:nativeRect(),width:Number($('programResolution').value),microseconds:Math.round(frame/sequenceRate()*1e6)});
+   const start=request('native/start','POST',{rect:nativeRect(),width:Number($('programResolution').value),microseconds:Math.round(frame/sequenceRate()*1e6)});
+   nativeState.startRequest=start;
+   try{result=await start;}finally{nativeState.startRequest=null;}
    if(!nativeSelected()||serial!==nativeState.serial)return;
   }while(nativeState.prepareSeek&&signature!==nativeSignature());
   const seek=nativeState.prepareSeek;nativeState.prepareSeek=null;

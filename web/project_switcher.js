@@ -68,6 +68,11 @@ function setupProjectSwitcher() {
     dialog.returnValue='cancel';dialog.showModal();
     return new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));
   }
+  function resumePreview(){
+    if(!restorePreview)return;
+    restorePreview=false;
+    syncPreview(true);
+  }
   async function switchTo(operation,id) {
     if(busy)return;
     busy=true;close(false);clearTimeout(saveTimer);saveTimer=null;
@@ -107,6 +112,7 @@ function setupProjectSwitcher() {
       busy=false;
       if(modified>persisted&&!saveTimer)saveTimer=setTimeout(()=>void flushSave(),600);
       if(!opened)button.focus();
+      else if(document.hasFocus())resumePreview();
     }
   }
   button.hidden=false;button.textContent=state.name+' ▾';
@@ -132,11 +138,7 @@ function setupProjectSwitcher() {
   };
   document.addEventListener('pointerdown',e=>{if(!activeDecision&&!panel.hidden&&!panel.contains(e.target)&&!button.contains(e.target))close(false);});
   document.addEventListener('focusin',e=>{if(!activeDecision&&!panel.hidden&&!panel.contains(e.target)&&e.target!==button)close(false);});
-  window.addEventListener('focus',()=>{
-    if(!restorePreview)return;
-    restorePreview=false;
-    syncPreview(true);
-  });
+  window.addEventListener('focus',resumePreview);
   void desktop('projects').then(display).catch(error=>toast(error.message,true));
 }
 

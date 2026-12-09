@@ -12,6 +12,8 @@ The preflight and cycle guard reserves at least 3 GiB system commit and 8 GiB fr
 
 The candidate must leave the previous project's transport paused after a successful activation and must submit only the latest Reference demand after the held-save diagnostic. The controls retain either failure if reproduced. Workspace acceptance uses the inherited maximum +3 ms difference in median second-frame timing for each workspace in the matched prefixes. Drag coalescing has a separate input-burst diagnostic. Long-tail latency, early and late resource deltas, natural idle and post-close behavior are reported as observations within this fixture. They carry no long-session plateau acceptance or Phase 3 campaign closure.
 
+A delayed-request regression places Native Stop ahead of an earlier Start response and requests reactivation while teardown is pending. The editor drains that earlier request and finishes its Stop before sending the new Start. A separate focus test restores the transient preview when the original window regains focus before the project-switch acknowledgement arrives. Cancelled or failed project activation preserves the original preparation.
+
 ## Installed PR #35 control
 
 The verified `8b8f73a6780c294d465363dc3369914c41a3c406` Development package completed all three cycles in 135.08 active seconds and 215.86 seconds through idle and shutdown. It started on AC with Balanced power and 16.7% sampled background CPU. The earlier attempts stopped after cancellation when the observer compared serialized timeline ticks, then UI-only asset properties, to the frozen worker document. The successful attempt compares the persisted project's decoded canonical state. All six session scopes from those three attempts reported zero remaining owned processes.

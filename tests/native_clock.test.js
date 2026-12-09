@@ -13,6 +13,50 @@ test('coalesced network PCM is split below the ring capacity without losing byte
  assert(parts.every(p=>p.byteLength<=32768&&p.byteLength%4===0));
  assert.equal(new Uint8Array(parts[0])[0],123);assert.equal(new Uint8Array(parts.at(-1)).at(-1),77);
 });
+
+test('Native reactivation waits for an old start and its matching stop to finish',async()=>{
+ const ctx=transportContext(),calls=[],stops=[];
+ const turn=()=>new Promise(resolve=>setImmediate(resolve));
+ let finishOld;
+ const oldStart=new Promise(resolve=>{finishOld=resolve;});
+ const controls={playbackEngine:{value:'native'},programResolution:{value:'960'},programPreviewStatus:{dataset:{}}};
+ Object.assign(ctx,{
+  $:name=>controls[name],state:{tracks:[],output:{width:960},assets:[]},
+  isPlaying:false,playhead:1,frameIndex:time=>Math.round(time*60),duration:()=>10,
+  flushSave:async()=>{},setInterval:()=>1,clearInterval(){},
+  request:async(path,method,payload)=>{
+   calls.push([path,payload.microseconds]);
+   if(path==='native/stop')return new Promise(resolve=>stops.push(resolve));
+   if(payload.microseconds===1000000)return oldStart;
+   return {generation:8,width:960,height:540,endFrame:600};
+  },
+ });
+ vm.runInNewContext(`
+  nativeRect=()=>({x:0,y:0,width:960,height:540,dpr:1});
+  nativeAudio=async()=>{};
+  globalThis.prepare=nativePrepare;
+  globalThis.stop=nativeStop;
+  globalThis.ready=()=>nativeState.prepared;
+ `,ctx);
+
+ const old=ctx.prepare();await turn();
+ const stopped=ctx.stop();
+ ctx.playhead=2;
+ const superseded=ctx.prepare();
+ assert.equal(ctx.stop(),stopped);
+ ctx.playhead=3;
+ const latest=ctx.prepare();
+ assert.deepEqual(calls,[['native/start',1000000],['native/stop',undefined]]);
+
+ stops.shift()();finishOld({generation:4});await turn();
+ assert.equal(ctx.ready(),false);
+ assert.deepEqual(calls,[['native/start',1000000],['native/stop',undefined],['native/stop',undefined]]);
+ stops.shift()();
+ await Promise.all([old,stopped,superseded,latest]);
+ assert.equal(ctx.ready(),true);
+ assert.deepEqual(calls.at(-1),['native/start',3000000]);
+ assert.equal(calls.length,4);
+});
 test('audio clock excludes pause and underrun gaps without moving backward',()=>{
  const segments=[[1,2,0,48000],[3,4,48000,96000]];
  assert.equal(ctx.samplesAt(segments,.5),0);assert.equal(ctx.samplesAt(segments,1.5),24000);
@@ -321,9 +365,9 @@ test('a user seek during native start owns the next picture and PCM',async()=>{
  ctx.isPlaying=false;ctx.state.tracks=[];
  const changingMode=vm.runInNewContext('nativePreview(true);nativeState.busy',ctx);
  await turn();
- ctx.seek(5);controls.playbackEngine.value='rendered';await ctx.stop();
+ ctx.seek(5);controls.playbackEngine.value='rendered';const stopping=ctx.stop();
  finishStart({generation:12,width:960,height:540,endFrame:600});
- await changingMode;
+ await Promise.all([changingMode,stopping]);
  assert.deepEqual(seeks,[[240,8]]);
  assert.deepEqual(audio,[[240,9]]);
  assert.deepEqual(played,[[240,9]]);
