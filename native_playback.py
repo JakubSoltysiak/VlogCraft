@@ -57,7 +57,7 @@ class Controller:
   self.window=window;self.cache=Path(cache)/'native-preview';self.cache.mkdir(exist_ok=True)
   self.bundle=Path(bundle);self.guard=threading.RLock();self.process=None;self.panel=None;self.latest={};self.generation=0;self.snapshot=None
   self.stop_lock=threading.Lock()
-  self.audio_processes=set();self.closed=False;self.reader_thread=None;self.clock_position=0
+  self.audio_processes=set();self.audio_preparations=0;self.closed=False;self.reader_thread=None;self.clock_position=0
   completion_path=os.environ.get('VLOGCRAFT_COMPLETION_TRACE')
   self.completion_trace=CompletionTrace(completion_path) if completion_path else None
  def runtime(self):
@@ -183,17 +183,19 @@ class Controller:
  def audio(self,generation,frame):
   with self.guard:
    if self.closed or generation!=self.generation or self.snapshot is None:raise ValueError('Obsolete native audio request')
-   if sum(p.poll() is None for p in self.audio_processes)>=2:raise ValueError('Native PCM stream budget is busy')
+   if self.audio_preparations+sum(p.poll() is None for p in self.audio_processes)>=2:raise ValueError('Native PCM stream budget is busy')
    # Published snapshots are immutable: seek changes generation, start replaces
    # the snapshot, and Stop releases it. Retain the old reference only while
    # preparing, without blocking clock delivery or native status ingestion.
    snapshot=self.snapshot
-  state=deepcopy(snapshot);fps=timing.rate(state['output']['fps']);total=timing.frame_at(render_engine.sequence_duration(state),fps)
-  frame=int(frame)
-  if frame<0 or frame>=total:raise ValueError('Native audio frame outside sequence')
-  end=min(total,frame+timing.nearest(8*fps));samples=timing.sample_at(end,fps)-timing.sample_at(frame,fps)
-  folder=tempfile.TemporaryDirectory(prefix='pcm-',dir=self.cache)
+   self.audio_preparations+=1
+  folder=None
   try:
+   state=deepcopy(snapshot);fps=timing.rate(state['output']['fps']);total=timing.frame_at(render_engine.sequence_duration(state),fps)
+   frame=int(frame)
+   if frame<0 or frame>=total:raise ValueError('Native audio frame outside sequence')
+   end=min(total,frame+timing.nearest(8*fps));samples=timing.sample_at(end,fps)-timing.sample_at(frame,fps)
+   folder=tempfile.TemporaryDirectory(prefix='pcm-',dir=self.cache)
    root=Path(folder.name)
    from mastering_settings import active
    if active(state):
@@ -206,12 +208,14 @@ class Controller:
     cmd=cmd[:-1]+['-f','s16le','pipe:1']
    with self.guard:
     if self.closed or generation!=self.generation or self.snapshot is not snapshot:raise ValueError('Obsolete native audio preparation')
-    if sum(p.poll() is None for p in self.audio_processes)>=2:raise ValueError('Native PCM stream budget is busy')
     with (root/'error.log').open('wb') as error:
      p=worker_process.popen(cmd,cwd=root,stdout=subprocess.PIPE,stderr=error,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     self.audio_processes.add(p)
   except BaseException:
-   folder.cleanup();raise
+   if folder is not None:folder.cleanup()
+   raise
+  finally:
+   with self.guard:self.audio_preparations-=1
   def chunks():
    count=0
    try:

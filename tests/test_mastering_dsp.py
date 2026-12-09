@@ -144,6 +144,27 @@ class MasteringDspTests(unittest.TestCase):
         self.assertLess(gain(1500, 1510), -3)
         self.assertAlmostEqual(gain(2700, 2800), 0, delta=0.02)
 
+    def test_partitioned_mix_keeps_float_order_and_continuous_limiter_beyond_64_cuts(self):
+        asset = self.source('texture', 'aevalsrc=.64*sin(2*PI*225*t*t)|.83*sin(2*PI*315*t*t):s=44100:d=3')
+        bed = self.source('bed', 'aevalsrc=.3*sin(2*PI*83*t)|.4*sin(2*PI*71*t):s=48000:d=8')
+        for i in range(65):
+            self.clip(asset, at=i*3, start=(1+i%17)/30, end=(5+i%17)/30, fadeIn=.006, speed=1.25,
+                      mastering={'version':1, 'compressor': {'thresholdDb':-25,'ratio':2.5,
+                          'attackMs':10,'releaseMs':120,'kneeDb':5,'makeupDb':3}})
+        self.clip(bed, track=3, at=1, volume=.7, fadeOut=.12)
+        self.state['tracks'][3]['mastering'] = {'version':1, 'duck': {'points': [
+            [i*9000, -6 if i%2 else 0] for i in range(43)]}}
+        end = dsp.bounds(self.state)
+        first = timing.sample_at(117, self.rate)+13
+        for limiter in ({'ceilingDbtp': -5}, {'ceilingDbtp': -5, 'enabled': False}):
+            self.state['output']['mastering'] = {'version':1, 'limiter':limiter}
+            dsp.check_admission(self.state)
+            with patch.object(dsp, 'PARTITION_INPUTS', 80):
+                reference = self.run_audio(0, end, floating=True)
+            self.assertEqual(len(reference), end*8)
+            self.assertEqual(self.run_audio(0, end, floating=True), reference)
+            self.assertEqual(self.run_audio(first, end, floating=True), reference[first*8:])
+
     def test_frozen_ducking_multiplies_manual_gain_and_does_not_change_other_audio(self):
         music = self.source('constant', 'aevalsrc=.5|.25:s=48000:d=2.002')
         other = self.source('other', 'aevalsrc=.1|-.15:s=48000:d=2.002')
@@ -181,7 +202,7 @@ class MasteringDspTests(unittest.TestCase):
         np.testing.assert_array_equal(samples[:, 0], samples[:, 1])
         self.assertGreater(np.abs(samples).max(), .07)
         self.state['tracks'][2]['clips'] = [{**clip, 'id': f'clip{i}'} for i in range(dsp.MAX_INPUTS+1)]
-        with self.assertRaisesRegex(ValueError, 'audible clips'):
+        with self.assertRaisesRegex(ValueError, 'simultaneous audible clips'):
             dsp.admit(self.state)
 
         child_track = deepcopy(self.state['tracks'][2])

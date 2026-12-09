@@ -93,11 +93,15 @@ class MasteringDelivery(unittest.TestCase):
                     self.assertEqual(b''.join(stream),expected[offset:offset+count*4])
                     key,project=preview_dependencies.project(state,first,last,160)
                     monitor=root/(key+'.mp4')
+                    pcm=monitor.with_suffix('.wav')
                     render_engine.render_range(project,float(first/rate),float(last/rate),monitor,
-                                               root,'preview',programme=project['_programme'])
+                                               root,'preview',programme=project['_programme'],programme_pcm=pcm)
                     result=subprocess.check_output(['ffmpeg','-v','error','-i',monitor,'-map','0:a:0',
                                                     '-f','s16le','pipe:1'])
                     self.assertEqual(result,expected[offset:offset+count*4])
+                    with wave.open(str(pcm),'rb') as wav:
+                        self.assertEqual(wav.getnframes(),count)
+                        self.assertEqual(wav.readframes(count),result)
             finally:
                 native.close()
             self.assertFalse(native.audio_processes)

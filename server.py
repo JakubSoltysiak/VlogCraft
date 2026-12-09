@@ -1509,8 +1509,10 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/preview/status':
                 return self.json_response(PROGRAM_PREVIEW.status(parse_qs(parsed.query).get('id',[''])[0]))
             if path.startswith('/preview/'):
-                key=path.rsplit('/',1)[-1].removesuffix('.mp4')
-                return self.file_response(PROGRAM_PREVIEW.path(key),'video/mp4')
+                key=path.rsplit('/',1)[-1]
+                if key.endswith('.wav'):
+                    return self.file_response(PROGRAM_PREVIEW.path(key.removesuffix('.wav'),pcm=True),'audio/wav')
+                return self.file_response(PROGRAM_PREVIEW.path(key.removesuffix('.mp4')),'video/mp4')
             if path=='/api/source/status':
                 return self.json_response(FRAME_INDEX.status(parse_qs(parsed.query).get('assetId',[''])[0]))
             if path=='/api/encoders':return self.json_response(encoders.available())

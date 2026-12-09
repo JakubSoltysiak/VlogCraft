@@ -103,7 +103,7 @@ class PreviewCache:
                     self._cancel(job);self.counters['invalidated']+=1
             if key in self.jobs:
                 job=self.jobs[key]
-                if job['status']=='ready' and self._stat(job['path'])!=job.get('_fingerprint'):
+                if job['status']=='ready' and self._fingerprint(job)!=job.get('_fingerprint'):
                     job['status']='error';self.counters['invalidated']+=1
                 if job['status'] not in ('error','cancelled'):
                     self.jobs.move_to_end(key);self.counters['hits']+=1
@@ -117,6 +117,9 @@ class PreviewCache:
                  'start':float(first/rate),'end':float(last/rate),'fps':str(rate),
                  'cancel':threading.Event(),'process':None,'path':self.folder/(key+'.mp4'),
                  'error':None,'_width':width,'mastered':'_programme' in snapshot}
+            if job['mastered']:
+                job.update(firstSample=timing.sample_at(first,rate),lastSample=timing.sample_at(last,rate),
+                           audioUrl='/preview/'+key+'.wav')
             self.jobs[key]=job
             if self._restore(job):
                 self.counters['hits']+=1;self.counters['diskHits']+=1;self._prune()
@@ -129,15 +132,21 @@ class PreviewCache:
             self.condition.notify()
             return self.status(key)|{'cacheHit':False}
 
+    def _fingerprint(self,job):
+        path=job['path']
+        return self._stat(path), self._stat(path.with_suffix('.wav')) if job['mastered'] else None
+
     def _restore(self,job):
         path=job['path'];manifest=path.with_suffix('.json')
         try:
-            stat=self._stat(path)
+            stat,pcm=self._fingerprint(job)
             if not stat or stat[0]>self.max_bytes or manifest.stat().st_size>16384:return False
             data=json.loads(manifest.read_bytes())
             if data['format']!=preview_dependencies.FORMAT or data['id']!=job['id']:return False
             if data['bytes']!=stat[0] or data['sha256']!=self._digest(path):return False
-            job.update(status='ready',percent=100,_fingerprint=stat)
+            if job['mastered'] and (not pcm or pcm[0]+stat[0]>self.max_bytes or
+                    data['pcmBytes']!=pcm[0] or data['pcmSha256']!=self._digest(path.with_suffix('.wav'))):return False
+            job.update(status='ready',percent=100,_fingerprint=(stat,pcm))
             return True
         except (OSError,ValueError,KeyError,TypeError):return False
 
@@ -164,23 +173,27 @@ class PreviewCache:
             job['status']='rendering'
         try:
             with tempfile.TemporaryDirectory(dir=self.render_folder,prefix='range-') as directory:
-                work=Path(directory);dest=work/'program.mp4'
+                work=Path(directory);dest=work/'program.mp4';pcm=dest.with_suffix('.wav') if job['mastered'] else None
                 render_engine.render_range(state,job['start'],job['end'],dest,work,'preview',
                                            lambda command,cwd:self._execute(job,command,cwd),
                                            lambda name:job.update(_stage=name),
-                                           **({'programme':state['_programme'], 'cancelled':job['cancel'].is_set}
+                                           **({'programme':state['_programme'], 'programme_pcm':pcm,
+                                               'cancelled':job['cancel'].is_set}
                                               if '_programme' in state else {}))
                 size=dest.stat().st_size
-                if size>self.max_bytes:raise ValueError('Preview cache budget exceeded; choose a lower monitor resolution')
+                if size+(pcm.stat().st_size if pcm else 0)>self.max_bytes:
+                    raise ValueError('Preview cache budget exceeded; choose a lower monitor resolution')
                 if self.render_folder is None:
                     # The system temporary directory can be on another volume.
                     # Copy to the cache volume before the final atomic rename.
                     with tempfile.TemporaryDirectory(dir=self.folder,prefix='publish-') as staging:
                         local=Path(staging)/dest.name
                         shutil.copyfile(dest,local)
-                        self._publish(job,local,size)
+                        local_pcm=local.with_suffix('.wav') if pcm else None
+                        if pcm:shutil.copyfile(pcm,local_pcm)
+                        self._publish(job,local,size,local_pcm)
                 else:
-                    self._publish(job,dest,size)
+                    self._publish(job,dest,size,pcm)
         except mastering_dsp.AdmissionError as error:
             with self.guard:
                 if not job['cancel'].is_set():job.update(error.response(),status='error')
@@ -188,23 +201,27 @@ class PreviewCache:
             with self.guard:
                 if not job['cancel'].is_set():job.update(status='error',error=str(error))
 
-    def _publish(self,job,dest,size):
-        path=job['path'];manifest=path.with_suffix('.json')
+    def _publish(self,job,dest,size,pcm=None):
+        path=job['path'];manifest=path.with_suffix('.json');audio=path.with_suffix('.wav')
         metadata={'format':preview_dependencies.FORMAT,'id':job['id'],
                   'bytes':size,'sha256':self._digest(dest)}
+        if pcm:
+            metadata.update(pcmBytes=pcm.stat().st_size,pcmSha256=self._digest(pcm))
         with self.guard:
             if job['cancel'].is_set():return
-            if path in self.protected or manifest in self.protected:
+            if path in self.protected or manifest in self.protected or (pcm and audio in self.protected):
                 raise ValueError('Preview cache destination is linked as a source')
             # The movie is the last file published. A failed sidecar write
             # cannot leave a new movie behind, and readers validate both files.
             project_store.atomic_write(manifest,json.dumps(metadata).encode())
             try:
+                if pcm:os.replace(pcm,audio)
                 os.replace(dest,path)
             except OSError:
                 self._discard(manifest)
+                if pcm:self._discard(audio)
                 raise
-            job.update(status='ready',percent=100,_fingerprint=self._stat(path))
+            job.update(status='ready',percent=100,_fingerprint=self._fingerprint(job))
             self._prune()
 
     def _execute(self,job,command,cwd):
@@ -241,20 +258,25 @@ class PreviewCache:
             if not path.match('*.mp4') or not self._owned(path) or path in self.protected:continue
             try:files[path]=path.stat()
             except OSError:continue
-        total=sum(info.st_size for info in files.values())
+        sizes={path:info.st_size for path,info in files.items()}
+        for path in files:
+            audio=self._stat(path.with_suffix('.wav'))
+            if audio:sizes[path]+=audio[0]
+        total=sum(sizes.values())
         order={j['path']:n for n,j in enumerate(self.jobs.values())}
         # Previous-session files precede the current in-memory LRU.
         for path in sorted(files,key=lambda p:(p in order,order.get(p,0),files[p].st_mtime_ns)):
             if len(files)<=self.max_files and total<=self.max_bytes:break
             if not self._discard(path):continue
-            manifest=path.with_suffix('.json')
-            if manifest not in self.protected:self._discard(manifest)
-            total-=files.pop(path).st_size
+            for sidecar in (path.with_suffix('.json'),path.with_suffix('.wav')):
+                if sidecar not in self.protected:self._discard(sidecar)
+            total-=sizes.pop(path)
+            files.pop(path)
             old=self.jobs.get(path.stem)
             if old and old['status'] not in ('queued','rendering'):self.jobs.pop(path.stem,None)
             self.counters['evicted']+=1
         for path in entries:
-            if not path.match('*.json') or not self._owned(path) or path in self.protected:continue
+            if path.suffix not in ('.json','.wav') or not self._owned(path) or path in self.protected:continue
             try:orphan=not path.with_suffix('.mp4').exists()
             except OSError:continue
             if orphan:self._discard(path)
@@ -271,12 +293,12 @@ class PreviewCache:
     def metrics(self):
         with self.guard:return dict(self.counters)
 
-    def path(self,key):
+    def path(self,key,*,pcm=False):
         with self.guard:
             job=self.jobs.get(key)
-            if not job or job['status']!='ready':raise ValueError('Preview range is not ready')
+            if not job or job['status']!='ready' or (pcm and not job['mastered']):raise ValueError('Preview range is not ready')
             self.jobs.move_to_end(key)
-            return job['path']
+            return job['path'].with_suffix('.wav') if pcm else job['path']
 
     def cancel(self):
         with self.guard:

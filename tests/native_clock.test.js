@@ -232,6 +232,7 @@ test('a user seek during native start owns the next picture and PCM',async()=>{
  Object.assign(ctx,{
   $:name=>controls[name],state:{tracks:[],output:{width:960},assets:[]},document:{querySelector:()=>null},
   isPlaying:false,playhead:2,mixer:null,frameIndex:time=>Math.round(time*60),duration:()=>10,
+  renderedEnabled:()=>false,
   frameTime:time=>Math.round(time*60)/60,clamp:(time,lo,hi)=>Math.max(lo,Math.min(time,hi)),
   positionPlayhead(){},recoveryCheckpoint(){},flushSave:async()=>{},initializeMixer:async()=>{},
   svg:()=>'',animate(){},requestAnimationFrame(){},

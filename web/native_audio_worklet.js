@@ -1,5 +1,6 @@
 /* Bounded PCM consumer. Sample count, not UI wall time, owns experimental transport. */
 class VlogCraftPCM extends AudioWorkletProcessor {
+ static get parameterDescriptors(){return [{name:'monitor',defaultValue:1,minValue:0,maxValue:1,automationRate:'k-rate'}];}
  constructor(){
   super();this.active=true;this.capacity=96000;this.ring=new Float32Array(this.capacity*2);this.reset(0);this.report=0;
   this.port.onmessage=event=>{
@@ -19,10 +20,10 @@ class VlogCraftPCM extends AudioWorkletProcessor {
   };
  }
  reset(generation){this.generation=generation;this.read=0;this.write=0;this.queued=0;this.samples=0;this.playing=false;this.ended=false;this.underruns=0;this.sampleContextEnd=0;this.segments=[];this.flowing=false;}
- process(inputs,outputs){
+ process(inputs,outputs,parameters){
   if(!this.active)return false;
   const output=outputs[0];if(!output.length)return true;const count=output[0].length;let used=0;
-  if(this.playing){
+  if(this.playing&&(parameters?.monitor?.[0]??1)){
    used=Math.min(count,this.queued);
    for(let i=0;i<used;i++){const at=((this.read+i)%this.capacity)*2;output[0][i]=this.ring[at];if(output[1])output[1][i]=this.ring[at+1];}
    if(used&&!this.flowing){this.segments.push([currentTime,currentTime,this.samples,this.samples]);if(this.segments.length>128)this.segments.shift();}

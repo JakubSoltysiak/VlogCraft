@@ -572,6 +572,7 @@ function positionPlayhead(){
  if(head.textContent!==value)head.textContent=value;if(total.textContent!==end)total.textContent=end;
 }
 function seek(t,{scrubbing=false,marker=false}={}){
+ if(renderedEnabled()&&renderedSound)pauseRendered();
  playhead=marker?t:clamp(frameTime(t),0,Math.max(0,duration()));
  if(isPlaying){playAt=playhead;playStart=transportNow();}
  positionPlayhead();syncPreview(true,scrubbing);
@@ -814,7 +815,7 @@ function syncPreview(force=false,scrubbing=false){if(!state)return;
  if((transitionsOnTimeline()||state.output.color)&&$('playbackEngine').value==='interactive')chooseAutomaticComposited();
  $('programResolution').hidden=!(renderedEnabled()||nativeSelected());
  if(nativeSelected()||renderedEnabled())releaseInteractivePlayers();
- if(nativePreview(force,scrubbing)||renderedPreview(force))return;
+ if(nativePreview(force,scrubbing)||renderedPreview(force,scrubbing))return;
  $('previewLayers').hidden=false;setProgramStatus('interactive');
  if(force)referenceChanged();
  const active=getActiveClips();
@@ -858,7 +859,7 @@ function syncAudio(force=false){const active=[];
   if(isPlaying&&m.paused)m.play().catch(()=>{});else if(!isPlaying&&!m.paused)m.pause();
  }
 }
-function stopPlayback(){isPlaying=false;recoveryCheckpoint(false);updateMeter.peak=0;updateMeter.lastPaint=undefined;nativePause();pauseRendered();$('masterMeter').value=-60;referenceChanged();showPlaybackAction(false);for(const p of activePlayers.values())p.media?.pause?.();for(const p of audioPlayers.values())p.pause();}
+function stopPlayback(){isPlaying=false;nativePause();pauseRendered();recoveryCheckpoint(false);updateMeter.peak=0;updateMeter.lastPaint=undefined;$('masterMeter').value=-60;referenceChanged();showPlaybackAction(false);for(const p of activePlayers.values())p.media?.pause?.();for(const p of audioPlayers.values())p.pause();}
 async function playPause(){if(managedMonitorRefusal())return syncPreview(true);if(nativeSelected())return nativePlayPause();if(textMonitorNeedsHdrChoice())return syncPreview(true);if(isPlaying){stopPlayback();return;}if(duration()<=0)return toast('Add footage first',true);if(playhead>=duration()-.001)playhead=0;try{await initializeMixer();transportClock=mixer.state==='running'?mixer:null;}catch{transportClock=null;}
  isPlaying=true;playAt=playhead;playStart=transportNow();showPlaybackAction(true);syncPreview(true);requestAnimationFrame(animate);}
 function animate(){if(!isPlaying)return;updateMeter();playhead=nativeSelected()?nativeClock():renderedEnabled()?renderedClock():playAt+(transportNow()-playStart)/1000;
