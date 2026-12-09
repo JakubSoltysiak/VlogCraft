@@ -10,6 +10,15 @@ Capture total and per-role working set, private bytes, handles and threads, WebV
 
 The preflight and cycle guard reserves at least 3 GiB system commit and 8 GiB free scratch disk. If the machine crosses either bound, stop the owned run and keep the partial report. Each async action has a bounded timeout. A run must close both job scopes without forced cleanup or remaining descendants, preserve fixture sources and pre-existing export sentinels, and release canceled export scratch. Cache entries must stay within the 12-movie and 512 MiB production budgets once work settles. The sustained run must observe eviction of the first creative revision and regenerate it with the original preview key and content within the same package. Confirm fresh and cached content agree and check the presented preview belongs to the newest demand. Guard the retained Inspector drafts and export freeze through ordinary editor controls.
 
+Run the harness with the repository's Windows test Python after verifying each installed executable. Use a fresh results directory in each arm. The candidate's `--control` argument copies the original fixture and computes the comparison. The reverse control's `--fixture` argument copies the same inputs for separate timing.
+
+```powershell
+$exe = Join-Path $env:LOCALAPPDATA 'Programs/VlogCraft Studio Development/VlogCraftStudio.exe'
+python tests/windows_practical_editing.py $exe build/qa/practical-editing/control --cycles 3 --cycle-seconds 45 --idle-seconds 60
+python tests/windows_practical_editing.py $exe build/qa/practical-editing/candidate --cycles 14 --cycle-seconds 45 --idle-seconds 60 --candidate --control build/qa/practical-editing/control/editing.json
+python tests/windows_practical_editing.py $exe build/qa/practical-editing/reverse --cycles 3 --cycle-seconds 45 --idle-seconds 60 --fixture build/qa/practical-editing/control/editing.json
+```
+
 The candidate must leave the previous project's transport paused after a successful activation and must submit only the latest Reference demand after the held-save diagnostic. The controls retain either failure if reproduced. Workspace acceptance uses the inherited maximum +3 ms difference in median second-frame timing for each workspace in the matched prefixes. Drag coalescing has a separate input-burst diagnostic. Long-tail latency, early and late resource deltas, natural idle and post-close behavior are reported as observations within this fixture. They carry no long-session plateau acceptance or Phase 3 campaign closure.
 
 A delayed-request regression places Native Stop ahead of an earlier Start response and requests reactivation while teardown is pending. The editor drains that earlier request and finishes its Stop before sending the new Start. A separate focus test restores the transient preview when the original window regains focus before the project-switch acknowledgement arrives. Cancelled or failed project activation preserves the original preparation.
