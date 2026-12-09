@@ -758,6 +758,18 @@ function makePlayer(c,t,z){const a=assetById(c.assetId);if(!a)return null;const 
  if(a.kind==='image')media.src='/media/'+a.id;if(media.tagName==='VIDEO'){media.preload='metadata';media.playsInline=true;media.autoplay=false;media.muted=false;media.disablePictureInPicture=true;}media.style.objectFit=c.fit==='cover'?'cover':'contain';wrap.appendChild(media);$('previewLayers').appendChild(wrap);return {media,wrap,clipId:c.id,aId:a.id};}
 function syncPreview(force=false,scrubbing=false){if(!state)return;
  if(force)gradeDialogContextChanged();
+ const empty=!state.tracks.some(t=>t.clips.length);
+ if($('emptyPreview').hidden===empty)$('emptyPreview').hidden=!empty;
+ if(empty||!duration()){
+   if(renderedCurrent||renderedNext||renderedLoading||renderedPrefetch)invalidateRendered();
+   if(nativeState.prepared||nativeState.busy)void nativeStop();
+   releaseInteractivePlayers();
+   $('previewLayers').hidden=true;$('programResolution').hidden=true;
+   if(empty)setProgramStatus('empty');
+   else setProgramStatus('unsupported','No playable clips. Show a timeline track to preview it.');
+   if(force)referenceChanged();
+   return;
+ }
  const refusal=managedMonitorRefusal();
  if(refusal){
    if(!managedMonitorBlocked){
@@ -765,54 +777,47 @@ function syncPreview(force=false,scrubbing=false){if(!state)return;
      if(nativeState.prepared||nativeState.busy)void nativeStop();
    }
    managedMonitorBlocked=true;
-   $('previewLayers').hidden=true;$('emptyPreview').hidden=true;
-   $('programResolution').hidden=true;$('programPreviewStatus').hidden=false;
-   $('programPreviewStatus').textContent=refusal;
+   releaseInteractivePlayers();
+   $('previewLayers').hidden=true;$('programResolution').hidden=true;
+   setProgramStatus('unsupported',refusal);
    if(force)referenceChanged();
    return;
  }
- if(managedMonitorBlocked){
-   managedMonitorBlocked=false;
-   $('programPreviewStatus').hidden=!renderedEnabled()&&!nativeSelected();
-   $('programResolution').hidden=!renderedEnabled()&&!nativeSelected();
-   $('previewLayers').hidden=renderedEnabled()||nativeSelected();
- }
- if(managedGradeMonitor&&$('playbackEngine').value==='interactive'){
-   chooseAutomaticComposited();
-   $('programResolution').hidden=false;$('programPreviewStatus').hidden=false;
-   $('programPreviewStatus').textContent='Preparing Composited preview · SDR tone-mapped monitor';
- }
+ managedMonitorBlocked=false;
+ if(managedGradeMonitor&&$('playbackEngine').value==='interactive')chooseAutomaticComposited();
  if(textMonitorNeedsHdrChoice()){
    if(renderedEnabled()){
      $('playbackEngine').value='interactive';
      invalidateRendered();
    }
-   $('previewLayers').hidden=true;$('emptyPreview').hidden=true;
+   $('previewLayers').hidden=true;
    $('programResolution').hidden=true;
    stopPlayback();
-   $('programPreviewStatus').hidden=false;
-   $('programPreviewStatus').textContent='Titles and captions need Composited preview. Select it for a tone-mapped SDR monitor.';
+   releaseInteractivePlayers();
+   setProgramStatus('unsupported','Titles and captions need Composited preview. Select it for a tone-mapped SDR monitor.');
    return;
  }
  if($('playbackEngine').value==='interactive'&&accurateTextMonitor){
    chooseAutomaticComposited();
-   $('programResolution').hidden=false;
-   $('programPreviewStatus').hidden=false;
-   $('programPreviewStatus').textContent='Preparing Composited preview for titles and captions';
-   stopPlayback();refreshPlayers();return;
+   stopPlayback();
  }
  if($('playbackEngine').value==='interactive'&&masteredMonitor){
    if(masteredHdrSource){
      stopPlayback();
-     $('programPreviewStatus').hidden=false;
-     $('programPreviewStatus').textContent='Mastered audio with HDR footage: select Native GPU or choose Composited for an SDR monitor.';
+     releaseInteractivePlayers();
+     $('previewLayers').hidden=true;$('programResolution').hidden=true;
+     setProgramStatus('unsupported','Mastered audio with HDR footage: select Native GPU or choose Composited for an SDR monitor.');
      return;
    }
-   stopPlayback();chooseAutomaticComposited();$('programResolution').hidden=false;
-   $('programPreviewStatus').hidden=false;$('programPreviewStatus').textContent='Preparing mastered programme audio';
-   refreshPlayers();return;
+   stopPlayback();chooseAutomaticComposited();
  }
- if((transitionsOnTimeline()||state.output.color)&&$('playbackEngine').value==='interactive')chooseAutomaticComposited();if(nativePreview(force,scrubbing))return;if(renderedPreview(force))return;if(force)referenceChanged();const active=getActiveClips();$('emptyPreview').hidden=state.tracks.some(t=>t.clips.length);
+ if((transitionsOnTimeline()||state.output.color)&&$('playbackEngine').value==='interactive')chooseAutomaticComposited();
+ $('programResolution').hidden=!(renderedEnabled()||nativeSelected());
+ if(nativeSelected()||renderedEnabled())releaseInteractivePlayers();
+ if(nativePreview(force,scrubbing)||renderedPreview(force))return;
+ $('previewLayers').hidden=false;setProgramStatus('interactive');
+ if(force)referenceChanged();
+ const active=getActiveClips();
  const activeIds=new Set(active.map(x=>x.c.id));
  for(const [id,p] of activePlayers)if(!activeIds.has(id)||p.type!=='video'){
   recycleVideo(p);p.wrap?.remove();activePlayers.delete(id);

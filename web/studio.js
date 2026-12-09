@@ -56,16 +56,21 @@ async function importNative(paths) {
   }
 }
 
-function refreshPlayers() {
-  invalidateRendered();
+function releaseInteractivePlayers(){
+  if(!activePlayers.size&&!audioPlayers.size&&!waitingPlayers.size&&!videoPool.length)return;
   clearPlaybackCache();
   for (const player of activePlayers.values()) {
-    player.media?.pause?.();releaseStrip(player.media);
+    releaseInteractiveMedia(player.media);
     player.wrap.remove();
   }
-  for (const player of audioPlayers.values()) { player.pause();releaseStrip(player); player.remove(); }
+  for (const player of audioPlayers.values()) { releaseInteractiveMedia(player);player.remove(); }
   activePlayers.clear();
   audioPlayers.clear();
+}
+
+function refreshPlayers() {
+  invalidateRendered();
+  releaseInteractivePlayers();
   syncPreview(true);
 }
 

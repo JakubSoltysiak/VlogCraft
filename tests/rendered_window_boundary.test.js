@@ -7,9 +7,9 @@ test('fractional-rate joins use the same half-open frame for requests, adoption 
   const rate=30000/1001,at=16.016+8.008;
   assert.ok(at<24.024); // Observed JS and Python representations of frame 720.
   const context={sequenceRate:()=>rate,frameIndex:t=>Math.round(t*rate),
-    $:id=>id==='playbackEngine'?{value:'rendered'}:{},duration:()=>124.124,
+    $:id=>id==='playbackEngine'?{value:'rendered'}:{dataset:{}},duration:()=>124.124,
     playhead:at,isPlaying:false,state:{output:{}},hdrMonitorSource:false,calls:0};
-  vm.runInNewContext(fs.readFileSync('web/rendered_preview.js','utf8')+`
+  vm.runInNewContext(fs.readFileSync('web/monitor.js','utf8')+fs.readFileSync('web/rendered_preview.js','utf8')+`
     releaseProgram=()=>{};connectProgram=()=>{};
     globalThis.use=async()=>{
       const item={start:24.024,end:32.032,firstFrame:720,lastFrame:960,media:{currentTime:0}};
