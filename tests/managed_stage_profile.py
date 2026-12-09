@@ -1,8 +1,8 @@
 """Diagnostic stage times on synthetic PQ input. Each row is a whole FFmpeg invocation."""
-import argparse, hashlib, json, os, subprocess, sys, time
+import json, subprocess, sys, time
 from pathlib import Path
 import numpy as np
-from test_managed_rgb_render import grade, lut_choice, ffmpeg, CURVES
+from test_managed_rgb_render import grade, lut_choice, CURVES
 from test_managed_grade_render import MIX_LIFT
 import grading, managed_grade as mg, hdr_layers
 
@@ -15,9 +15,6 @@ def main(root, threads):
         n=65
         b,g,r=np.indices((n,n,n))/64
         rgb=np.stack((r,g,np.where(b<.25,.05,.9) if steep else .875*b+.125*r),axis=-1).astype('<f4')
-        import base64
-        raw=rgb.tobytes()
-        ident=hashlib.sha256(raw).hexdigest()
         # Use the regular importer and its sample validation.
         import io
         buf=io.StringIO();np.savetxt(buf,rgb.reshape(-1,3),fmt='%.9g',header='LUT_3D_SIZE 65',comments='')

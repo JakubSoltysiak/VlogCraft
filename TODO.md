@@ -2,7 +2,7 @@
 
 **Canonical living document for the owner, ChatGPT, and Codex.**  
 **Project:** [JakubSoltysiak/VlogCraft](https://github.com/JakubSoltysiak/VlogCraft)  
-**Last consolidated:** 2026-12-08\
+**Last consolidated:** 2026-12-09\
 **Source of requirements:** discussions about VlogCraft Studio, the Kenya travel vlog, Samsung Galaxy footage, the 3.0–3.4 development history, and GitHub PR #1.  
 **Current development state:** `codex/studio-3.6.0-unified` on [draft #26](https://github.com/JakubSoltysiak/VlogCraft/pull/26) is the canonical 3.6 development baseline. Main retains the verified 3.3 foundation. Draft [#27](https://github.com/JakubSoltysiak/VlogCraft/pull/27) continues joint export, playback and recovery qualification. Full-project HDR10+, consistent three-layer playback and long-session reliability remain open. [Inclusion and installer](docs/DEVELOPMENT_3_6_BASELINE.md) · [History and sync policy](docs/DEVELOPMENT_3_6_AUDIT.md).
 
@@ -20,6 +20,8 @@ PR #26 remains the daily editor. Phase 3A export, Phase 3B playback and Phase 3C
 4. Continue the color, editing and release work in this roadmap. Camera Log/HLG interpretation, calibrated HDR presentation, long-form throughput, listening checks and release promotion retain their own gates.
 
 **Inspector keyframe drafts.** Installed qualification on draft #33 reproduced a pending change from 1 to 0.7 reverting to 1 after returning through either Color or Audio. The corrected Inspector restores the edit only for the same key and committed curve. Both routes retained 0.7. Update, Undo, Redo and save/reopen passed, along with existing caption and canvas checks. The application commit, MSI hash, regression counts and installed limitations are recorded with the measurements. Draft #34 inherits this correction in the managed creative grading workflow. [Verification](VERIFICATION.md#december-8-inspector-animation-draft-correction) · [Final published head and CI](https://github.com/JakubSoltysiak/VlogCraft/pull/33#issuecomment-7529375818)
+
+**Integrated editing and stabilization on [draft #35](https://github.com/JakubSoltysiak/VlogCraft/pull/35).** The current batch combines bounded UHD grading cost, explicit HLG and Samsung Log inputs, practical original-timeline mastering, and honest Program Monitor states. The [shared qualification record](docs/EDIT_STABILITY.md) separates source checks, installed observations, retained failures and remaining acceptance. The [input guide](docs/CAMERA_INPUTS.md) defines the optional transforms. Owner listening and visual acceptance, dedicated HLG/Log camera validation, calibrated HDR viewing, 4K120/8K60 and long-session resource behavior remain open. No full-project HDR10+ master or Phase 3 campaign has been authorized by this milestone.
 
 **Inherited editing milestones and acceptance boundaries**
 
