@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 import json,logging,os,subprocess,tempfile,threading,time
 import managed_grade_routes
-import native_plan,render_engine,timing,sequences,worker_process
+import native_plan,project_store,render_engine,timing,sequences,worker_process
 
 
 class CompletionTrace:
@@ -55,7 +55,7 @@ class CompletionTrace:
 
 class Controller:
  def __init__(self,window,cache,bundle):
-  self.window=window;self.cache=Path(cache)/'native-preview';self.cache.mkdir(exist_ok=True)
+  self.window=window;self.cache=Path(cache)/'native-preview';project_store.io_path(self.cache).mkdir(exist_ok=True)
   self.bundle=Path(bundle);self.guard=threading.RLock();self.process=None;self.panel=None;self.latest={};self.generation=0;self.snapshot=None
   self.stop_lock=threading.Lock()
   self.audio_processes=set();self.audio_preparations=Counter();self.audio_ready=threading.Condition(self.guard)
@@ -122,11 +122,12 @@ class Controller:
    exe,dll=self.runtime()
    if not exe.is_file():raise native_plan.Unsupported('Native runtime is not installed; the reference renderer remains available')
    parent=self._panel(data['rect'])
-   target=self.cache/'sequence.plan';target.write_text(plan['text'],encoding='utf8')
+   target=self.cache/'sequence.plan';project_store.io_path(target).write_text(plan['text'],encoding='utf8')
    env=dict(os.environ,PATH=str(dll)+os.pathsep+os.environ['PATH'])
    started_ns=time.perf_counter_ns() if self.completion_trace else None
-   with (self.cache/'native-errors.log').open('w',encoding='utf8') as log:
-    process=worker_process.popen([str(exe),'--plan',str(target),'--parent',str(parent)],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,text=True,encoding='utf8',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+   plan_path=target if len(str(target).encode('utf-16-le',errors='surrogatepass'))//2<260 else project_store.io_path(target)
+   with project_store.io_path(self.cache/'native-errors.log').open('w',encoding='utf8') as log:
+    process=worker_process.popen([str(exe),'--plan',str(plan_path),'--parent',str(parent)],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,text=True,encoding='utf8',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
    self.process=process;self.snapshot=working;self.generation+=1;generation=self.generation;self.latest={'event':'starting'}
    if self.completion_trace:self.completion_trace.start(process,plan,started_ns)
    self.reader_thread=threading.Thread(target=self._read,args=(process,),daemon=True);self.reader_thread.start()
@@ -208,7 +209,7 @@ class Controller:
    frame=int(frame)
    if frame<0 or frame>=total:raise ValueError('Native audio frame outside sequence')
    end=min(total,frame+timing.nearest(8*fps));samples=timing.sample_at(end,fps)-timing.sample_at(frame,fps)
-   folder=tempfile.TemporaryDirectory(prefix='pcm-',dir=self.cache)
+   folder=tempfile.TemporaryDirectory(prefix='pcm-',dir=worker_process.render_staging_parent(self.cache))
    root=Path(folder.name)
    from mastering_settings import active
    if active(state):

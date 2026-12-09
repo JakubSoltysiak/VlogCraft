@@ -25,20 +25,7 @@ def _cache_path(path):
 class PreviewCache:
     def __init__(self,folder,*,max_files=12,max_bytes=512*1024**2):
         self.folder=_cache_path(folder)
-        render_folder=Path(os.path.abspath(folder))
-        if os.name == 'nt':
-            name=str(render_folder)
-            if name.upper().startswith('\\\\?\\UNC\\'):
-                name='\\\\'+name[8:]
-            elif name.startswith('\\\\?\\'):
-                name=name[4:]
-            render_folder=Path(name)
-            # Child processes need a short working directory. Allow space for
-            # the randomly named staging folder and the renderer's artifacts.
-            # range-XXXXXXXX plus the managed atlas name with a SHA-256, width and pixel format.
-            if len(name.encode('utf-16-le', errors='surrogatepass'))//2 + 112 >= 260:
-                render_folder=None
-        self.render_folder=render_folder
+        self.render_folder=worker_process.render_staging_parent(folder)
         self.guard=threading.RLock()
         self.condition=threading.Condition(self.guard)
         self.jobs=OrderedDict()

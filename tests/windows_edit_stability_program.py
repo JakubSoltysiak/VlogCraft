@@ -17,10 +17,11 @@ import psutil
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT/'tests'), str(ROOT/'benchmarks')]
 from color_management import HLG_REFERENCE, SAMSUNG_LOG
+from export_scratch import read_entry
 from hdr10plus_bitstream import probe_streams
 import mastering_dsp
 from original_timeline_audio import encode_aac, render_pcm, verify_aac
-from project_history import ProjectHistory
+from project_history import ProjectHistory, project_key
 from project_store import io_path, save
 import server
 from test_hdr_color import CONTRACT
@@ -82,7 +83,8 @@ def camera(root, name, codes, metadata, sound=False):
 def deep_folder(root, leaf, minimum=216):
     parent = root
     while len(str(parent/leaf)) < minimum:
-        parent /= 'Program qualification – original media'
+        needed = max(1,minimum-len(str(parent/leaf))-1)
+        parent /= 'Program qualification – original media'[:needed]
     parent.mkdir(parents=True, exist_ok=True)
     return parent
 
@@ -126,7 +128,7 @@ def fixture(root):
     caption = dict(server.default_title(seconds(3)), id='caption', textLayout='caption', text='Łódź 100%',
                    titleAlign='lower', end=seconds(8), fadeIn=0, fadeOut=0, captionBackground=True)
     state['tracks'].insert(0, dict(server.make_track('video',3), role='captions', clips=[caption]))
-    doc = deep_folder(root/'project', 'Mixed profile programme.vlogcraft')/'Mixed profile programme.vlogcraft'
+    doc = deep_folder(root/'project', 'Mixed profile programme.vlogcraft', minimum=241)/'Mixed profile programme.vlogcraft'
     doc.parent.mkdir(parents=True, exist_ok=True)
     other = root/'Other colour project.vlogcraft'
     save(doc, timing.encode(state), server.validate_document)
@@ -351,18 +353,22 @@ def fail_worker(page, host, doc, dest):
     assert response['started']
     deadline = time.monotonic()+30
     worker = None
+    scratch = None
+    catalog = io_path(doc.parent/(doc.name+'.data')/'export-ownership')
     while time.monotonic()<deadline and worker is None:
         status = job(page)
         assert status['status']=='rendering', status
         if status.get('stage')=='video':
+            active = {read_entry(entry) for entry in catalog.glob('*.json')}
             for child in psutil.Process(host.pid).children(recursive=True):
                 try:
                     if child.name().lower()!='ffmpeg.exe':
                         continue
                     command = child.cmdline()
-                    scratch = Path(command[-1]).parent
-                    if '-c:v' in command and scratch.parent==dest.parent and scratch.name.startswith('.vlogcraft_'):
+                    output_dir = Path(command[-1]).parent
+                    if '-c:v' in command and output_dir in active:
                         worker = child
+                        scratch = output_dir
                         break
                 except psutil.NoSuchProcess:
                     continue
@@ -374,7 +380,7 @@ def fail_worker(page, host, doc, dest):
     worker.wait(timeout=5)
     terminal = terminal_job(page)
     assert terminal['status']=='error' and not terminal.get('cleanupWarning'), terminal
-    assert not dest.exists()
+    assert not dest.exists() and not io_path(scratch).exists()
     return job_id(doc,dest)
 
 
@@ -425,7 +431,7 @@ def run(exe, results):
     doc, other = fixture(results)
     original = server.validate_document(read_json(io_path(doc)))
     initial = {asset['path']: digest(Path(asset['path'])) for asset in original['assets']}
-    targets = deep_folder(results/'delivery', 'Authored software master.mp4')
+    targets = deep_folder(results/'delivery', 'Authored software master.mp4', minimum=245)
     sdr, hdr, authored = (targets/(label+'.mp4') for label in ('SDR', 'HDR10', 'Authored software master'))
     report = dict(generated_profiles=PROFILES, sequence_frames=PICTURES, rate=str(RATE),
                   project_path_length=len(str(doc)), destination_path_length=len(str(authored)))
@@ -436,15 +442,20 @@ def run(exe, results):
 
     prefs = results/'preferences'
     ProjectHistory(prefs).visit(other)
+    webview_profile = prefs/'webview-profiles'/project_key(doc)
     with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR': str(prefs)}):
         with session(exe,results/'editing',project_path=doc,offline=True) as (page,host,_,errors):
             page.set_default_timeout(25000)
             page.wait_for_function("$('programPreviewStatus').dataset.state==='ready'",timeout=60000)
+            assert (webview_profile/'EBWebView').is_dir()
+            profile_created = webview_profile.stat().st_ctime_ns
+            report['deep_webview_profile'] = 'Project-specific persistent profile in isolated editor preferences'
             profile_authoring(page)
             report['technical_color_controls'] = 'HLG and Samsung Log both committed; Undo and Redo preserved the explicit profiles'
             drafts(page)
             report['workspace_drafts'] = ['caption text and selection', 'canvas dimensions', 'managed master curve']
             references = {frame: image(ref(page, frame)) for frame in INSPECT}
+            record()
             report['sdr_job'] = start(page,doc,sdr)
             completed(page,sdr,report['sdr_job'])
             record()
@@ -475,6 +486,7 @@ def run(exe, results):
             record()
             assert not errors, errors
         with session(exe,results/'reopen',project_path=doc,offline=True) as (page,_,__,errors):
+            assert webview_profile.stat().st_ctime_ns==profile_created
             assert page.evaluate("""() => {
               const clips=state.tracks.flatMap(track=>track.clips);
               const pick=id=>clips.find(clip=>clip.id===id);

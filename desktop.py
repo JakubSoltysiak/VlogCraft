@@ -7,6 +7,7 @@ import msvcrt
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 from copy import deepcopy
 from http.server import ThreadingHTTPServer
@@ -15,12 +16,29 @@ from pathlib import Path
 import webview
 from webview.dom import DOMEventHandler
 from app_version import DAILY_NAME, DEVELOPMENT_NAME, DEVELOPMENT_MARKER
+from project_history import project_key
+from project_store import io_path
 from webview_response_adapter import configure_window, source_edge_overlay
 
 BUNDLE = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
 DEV_BUILD = getattr(sys, 'frozen', False) and (BUNDLE / DEVELOPMENT_MARKER).is_file()
 APP_NAME = DEVELOPMENT_NAME if DEV_BUILD else DAILY_NAME
 APP_DATA = Path(os.environ.get('VLOGCRAFT_PREFERENCES_DIR', Path(os.getenv('LOCALAPPDATA', Path.home())) / APP_NAME))
+
+
+def webview_profile_path(project, cache):
+    """Keep the original profile when Windows can provision it in the project cache."""
+    project_profile = cache / 'webview'
+    def can_create(path):
+        size = len(str(path).encode('utf-16-le', errors='surrogatepass')) // 2
+        return size < 248
+    if can_create(project_profile) or project_profile.is_dir():
+        return project_profile
+    profile = APP_DATA / 'webview-profiles' / project_key(project)
+    if can_create(profile):
+        return profile
+    # Keep profiles isolated even when QA or a portable configuration supplies deep preferences.
+    return Path(tempfile.gettempdir()) / APP_NAME / 'webview-profiles' / project_key(APP_DATA) / project_key(project)
 
 
 def run(project, *, explicit=True, observe_web_responses=False):
@@ -32,11 +50,12 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('VlogCraft.Studio.Development' if DEV_BUILD else 'VlogCraft.Studio')
     project = project.resolve()
     cache = project.parent / (project.name + '.data')
-    cache.mkdir(parents=True, exist_ok=True)
-    logging.basicConfig(filename=cache / 'studio.log', encoding='utf8', level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s')
+    webview_profile = webview_profile_path(project, cache)
+    io_path(cache).mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(filename=io_path(cache / 'studio.log'), encoding='utf8', level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s')
     if response_adapter_fallback:
         logging.warning('Using original pywebview response events because %s', response_adapter_fallback)
-    lock_file = (cache / 'editor.lock').open('a+b')
+    lock_file = io_path(cache / 'editor.lock').open('a+b')
     lock_file.seek(0)
     try:
         msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
@@ -49,7 +68,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     import server
 
     for folder in (server.MEDIA, server.THUMBS, server.PROXIES, server.REVIEWS, server.EXPORTS):
-        folder.mkdir(parents=True, exist_ok=True)
+        io_path(folder).mkdir(parents=True, exist_ok=True)
     server.reconcile_export_jobs()
     # A window owns this cache exclusively. These are interrupted transfers.
     for part in server.MEDIA.glob('*.part'):
@@ -85,7 +104,6 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     server.EDITOR_PREFERENCES = APP_DATA / 'editor-preferences'
 
     from desktop_projects import DesktopProjects
-    from project_history import project_key
 
     def select_project(action, previous):
         opening = action == 'open'
@@ -171,7 +189,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     server.NATIVE_PLAYBACK=native_playback.Controller(window,cache,BUNDLE)
     import performance_profile
     server.PERFORMANCE_DIAGNOSTICS=performance_profile.Diagnostics(BUNDLE,cache)
-    recovery=WindowsRecovery(window,server,cache,url);recovery_bridge._host=recovery;server.DESKTOP_RECOVERY=recovery
+    recovery=WindowsRecovery(window,server,cache,url,webview_storage=webview_profile);recovery_bridge._host=recovery;server.DESKTOP_RECOVERY=recovery
 
     def on_drop(event):
         files = event.get('dataTransfer', {}).get('files', [])
@@ -244,7 +262,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     window.events.closing += on_closing
     threading.Thread(target=http.serve_forever, daemon=True).start()
     try:
-        webview.start(gui='edgechromium', private_mode=False, storage_path=str(cache / 'webview'),
+        webview.start(gui='edgechromium', private_mode=False, storage_path=str(webview_profile),
                       icon=str(BUNDLE / 'web/branding/vlogcraft-approved.ico'))
     finally:
         import audio_cache

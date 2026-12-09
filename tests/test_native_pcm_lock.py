@@ -1,10 +1,24 @@
 """Deterministic compiler barrier: no timing benchmark or real encoder needed."""
-import io,tempfile,threading,unittest
+import io,os,tempfile,threading,unittest
 from pathlib import Path
 from unittest import mock
 import native_playback
+from project_store import io_path
 
 class PCMPreparationLockTests(unittest.TestCase):
+    @unittest.skipUnless(os.name=='nt','Exercises Windows long filesystem paths')
+    def test_controller_opens_a_deep_project_cache(self):
+        with tempfile.TemporaryDirectory(dir=io_path(tempfile.gettempdir())) as folder:
+            original=Path(folder.removeprefix('\\\\?\\'))
+            cache=original
+            while len(str(cache))<247:
+                cache/='directory-16characters'
+            io_path(cache).mkdir(parents=True)
+            controller=native_playback.Controller(None,cache,original)
+            self.assertTrue(io_path(controller.cache).is_dir())
+            self.assertIsNone(native_playback.worker_process.render_staging_parent(controller.cache))
+            controller.close()
+
     def run_case(self,stop=False,seek=False):
         with tempfile.TemporaryDirectory() as folder:
             c=native_playback.Controller(None,Path(folder),Path(folder));c.generation=1

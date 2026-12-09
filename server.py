@@ -1344,7 +1344,7 @@ def reference_frame(snap, frame):
     out=snap['output'];scale=min(1,960/max(out['width'],out['height']))
     snap['_textCanvas'] = (out['width'], out['height'])
     out.update(width=max(2,round(out['width']*scale/2)*2),height=max(2,round(out['height']*scale/2)*2))
-    with tempfile.TemporaryDirectory(prefix='monitor-',dir=WORK) as directory:
+    with tempfile.TemporaryDirectory(prefix='monitor-',dir=worker_process.render_staging_parent(WORK)) as directory:
         jobdir=Path(directory);dest=jobdir/'program.png'
         cmd=engine.segment_command(snap,float(frame/fps),float((frame+1)/fps),dest,jobdir,'frame')
         engine._run(cmd,str(jobdir))
