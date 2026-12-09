@@ -20,13 +20,15 @@ def verify(exe, root):
     asset = dict(id='a'*32, kind='video', name=src.name, path=str(src), size=src.stat().st_size, **server.probe(src))
     state=server.default_state()
     state.update(name='Rotation coverage',assets=[asset])
-    state['output'].update(width=320,height=180,fps=24,crf=14,preset='veryfast')
+    state['output'].update(width=320,height=180,fps=24,crf=16,preset='veryfast')
     c=server.default_clip(asset)
     c.update(position=.25,keys={'rotation':[{'time':0,'value':-35,'mode':'linear'},
                                            {'time':1,'value':35,'mode':'linear'}]})
     state['tracks'][1]['clips']=[c]
     project=root/'Rotation.vlogcraft'
-    project_store.save(project,timing.encode(state),server.validate_document)
+    document=timing.encode(state)
+    server.validate_document(document)
+    project_store.save(project,document,server.validate_document)
     preview,export=root/'composited.mp4',root/'export.mp4'
     with session(exe,root/'session',project_path=project,offline=True) as (page,_,__,errors):
         assert composited(page,17,preview)==0

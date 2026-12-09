@@ -2,7 +2,9 @@
 
 ## December 9 integrated editing and stabilization
 
-[Draft #35](https://github.com/JakubSoltysiak/VlogCraft/pull/35) combines explicit HLG and Samsung Log, managed grading performance, practical audio, Program Monitor and export recovery. The [integrated verification record](docs/EDIT_STABILITY.md) distinguishes installed measurements from source tests and retains rejected candidates. Historical results below remain associated with their original builds.
+[Draft #35](https://github.com/JakubSoltysiak/VlogCraft/pull/35) combines explicit HLG and Samsung Log, managed grading performance, practical audio, Program Monitor and export recovery. The [integrated verification record](docs/EDIT_STABILITY.md) distinguishes installed measurements from source tests and retains rejected candidates. Historical results below remain associated with their original builds. The final ordinary Development MSI from `8b8f73a6` passed installed mixed-project recovery and the rotation comparison. Its SHA-256 is `c4d9418dd9ffed19702cffa27669a02b2e922d1b03cf9b03852517b086cbdcc6`.
+
+The final local gates passed 521 standard tests, 521 offline tests, 117 JavaScript tests, the native build and six cross-phase groups. The independent split encoder diagnostic also reproduced both ordinary installed UHD deliveries after restoring the headerless raster’s signal properties. All 73 recorded installed sessions ended with zero surviving owned processes. The previous Development installation and all eight protected hashes were verified. [Full per-arm receipts](docs/benchmarks/edit-stability-qualification.json) · [Workspace and Monitor receipts](docs/benchmarks/edit-stability-workspace.json).
 
 ## December 8 managed Master/RGB curves and creative LUTs
 
