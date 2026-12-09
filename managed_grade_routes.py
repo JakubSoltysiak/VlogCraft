@@ -22,7 +22,9 @@ def active_clips(tracks, library=None):
 
 def cameras(tracks):
     for track in tracks:
-        if track.get('hidden') or track['type'] != 'video':
+        # Checkpoint picture recipes already contain only picture tracks and
+        # deliberately omit the track type to keep soundtrack edits independent.
+        if track.get('hidden') or track.get('type', 'video') != 'video':
             continue
         for clip in track['clips']:
             if clip.get('inputColor', {}).get('profile') in CAMERA_PROFILES:
