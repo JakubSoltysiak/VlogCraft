@@ -85,6 +85,9 @@ def project(state,first,last,width,proxy_paths=None):
     implementation=managed_grade_routes.implementation(tracks)
     if implementation:
         payload.append(implementation)
+    if not output.get('color') and any(c.get('rotation',0) or c.get('keys',{}).get('rotation')
+                                          for _,c in video):
+        payload.append('legacy-sdr-rotation-transparent-coverage-v1')
     if font_pins:
         snapshot['_textCanvas']=[output['width'],output['height']]
         snapshot['_textFonts']=font_pins

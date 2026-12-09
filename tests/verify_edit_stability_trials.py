@@ -38,14 +38,17 @@ def collect(root, candidate_prefix='final'):
                             cached=d['cached']['seconds'],export=d['client_seconds'],application=application,
                             peak_private_mib=d['peak_private_mib'],processes=d['processes'],hashes=witness))
     assert len(all_rows)==8
+    return all_rows
+
+
+def require_identical(all_rows):
     for mode in ('combined','sharp'):
         rows=[r for r in all_rows if r['mode']==mode]
         assert len(rows)==4
         for key in ('preview','reference','video','audio'):
-            if len({r['hashes'][key] for r in rows})!=1:
-                print(mode,key,'varies across trials; preserve and investigate',flush=True)
-    return all_rows
+            assert len({r['hashes'][key] for r in rows}) == 1, (mode,key,'varies across trials')
 
 
 if __name__=='__main__':
     rows=collect(Path(sys.argv[1]).resolve(), *sys.argv[3:]);Path(sys.argv[2]).write_text(json.dumps(rows,indent=2))
+    require_identical(rows)

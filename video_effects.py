@@ -43,7 +43,8 @@ def filters(c,start,count,jobdir,*,alpha=True):
     if active(c,'rotation',0):
         angle=value(c,'rotation',start,0)
         diameter='ceil(hypot(iw,ih)/2)*2'
-        parts.append(f"rotate=angle='({angle})*PI/180':ow='{diameter}':oh='{diameter}':fillcolor=none")
+        # 'none' leaves reused frame memory untouched, including its alpha.
+        parts.append(f"rotate=angle='({angle})*PI/180':ow='{diameter}':oh='{diameter}':fillcolor=black@0")
     if c.get('keys',{}).get('scale'):
         scale=value(c,'scale',start,1)
         parts.append(f"scale=w='max(2,2*round(iw*({scale})/2))':h='max(2,2*round(ih*({scale})/2))':eval=frame")

@@ -22,7 +22,10 @@ def verify(exe, root, evidence):
     paths=[dest,doc,*{Path(a['path']) for a in json.loads(doc.read_bytes())['assets']}]
     before={p:digest(p) for p in paths}
     size=sum(p.stat().st_size for p in scratch.iterdir() if p.is_file())
-    with session(exe,evidence/'session',project_path=doc,offline=True) as (page,_,__,errors):
+    evidence.mkdir(parents=True,exist_ok=True)
+    # The installed harness deliberately requires a document owned by the
+    # parent of its session directory. Keep that isolation for old receipts.
+    with session(exe,root/'reclaim-session',project_path=doc,offline=True) as (page,_,__,errors):
         result=page.evaluate("request('storage/clear-export-scratch','POST',{confirmed:true})")
         assert result=={'count':1} and not errors,result
     assert not list(catalog.iterdir()) and not scratch.exists()
