@@ -37,6 +37,7 @@ GIB = 1024**3
 SENTINEL = b'Owned cancellation sentinel'
 FOREGROUND_LIMIT = .5
 PREVIEW_LIMIT = 45000
+STAGING_KINDS = {'range':'Composited preview','monitor':'Reference frame','pcm':'Native audio'}
 MANAGED_GRADE = "state.tracks.flatMap(t=>t.clips).find(c=>c.id==='hlg').managedGrade.rgbCurves.master[1]"
 TRANSPORT = """() => {
   const entries=[renderedCurrent,renderedNext].filter(Boolean);
@@ -115,6 +116,11 @@ def owned_sizes(path):
     return sizes
 
 
+def owned_staging(paths):
+    return [dict(kind=STAGING_KINDS[path.name.split('-',1)[0]],**owned_sizes(path))
+            for path in sorted(paths) if path.exists()]
+
+
 def tree(host, tracked_ranges):
     owner = psutil.Process(host.pid)
     roles = {}
@@ -131,7 +137,7 @@ def tree(host, tracked_ranges):
                 group['threads'] += process.num_threads()
                 if role == 'ffmpeg.exe':
                     cwd = io_path(Path(process.cwd()))
-                    if cwd.name.startswith('range-'):
+                    if cwd.name.split('-',1)[0] in STAGING_KINDS:
                         tracked_ranges.add(cwd)
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
@@ -142,10 +148,12 @@ def tree(host, tracked_ranges):
 
 
 def sample_processes(stop, hosts, rows, ranges, started):
-    while not stop.wait(.75):
-        observations = {name:tree(host,ranges) for name,host in hosts.items()}
-        rows.append(dict(elapsed_seconds=perf_counter()-started,trees=observations,
-                         preview_staging=[owned_sizes(directory) for directory in sorted(ranges) if directory.exists()]))
+    try:
+        while not stop.wait(.75):
+            observations = {name:tree(host,ranges) for name,host in hosts.items()}
+            rows.append(dict(elapsed_seconds=perf_counter()-started,trees=observations,preview_staging=owned_staging(ranges)))
+    except (OSError,psutil.Error) as error:
+        rows.append(dict(elapsed_seconds=perf_counter()-started,sampling_error=str(error)))
 
 
 def pressure(results):
@@ -173,7 +181,7 @@ def sample(page, host, project, cdp, ranges):
     sizes = [owned_sizes(directory) for directory in registered]
     return dict(**media, storage=dict(preview=owned_sizes(preview), preview_movies=len(list(preview.glob('*.mp4'))),
         registered_export_dirs=len(registered), registered_export_bytes=sum(s['bytes'] for s in sizes),
-        observed_preview_staging=[owned_sizes(directory) for directory in sorted(ranges) if directory.exists()]),
+        observed_preview_staging=owned_staging(ranges)),
         dom=cdp.send('Memory.getDOMCounters'), heap=cdp.send('Runtime.getHeapUsage'),
         transport=page.evaluate(TRANSPORT), display=surface_visibility(host,window(project)))
 
@@ -571,6 +579,7 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control, f
                     sampler.join()
                     ranges.update(ranges_observed)
                     (results/'process-samples.json').write_text(json.dumps(process_rows,indent=2)+'\n',encoding='utf8')
+                assert process_rows and not any('sampling_error' in row for row in process_rows),process_rows[-1:]
                 report['active_elapsed_seconds'] = perf_counter()-active
                 report['reference_held_save'] = reference_race(page)
                 if cycles >= 14:
