@@ -472,7 +472,11 @@ def compare(control, candidate):
     metrics.update(fresh_seconds=lambda row:row['fresh']['seconds'], cached_seconds=lambda row:row['cached']['seconds'],
                    reference_seconds=lambda row:row['reference']['seconds'],
                    project_switch_seconds=lambda row:row['export']['returning']['seconds'],
-                   export_cancel_seconds=lambda row:row['export']['cancellation_seconds'])
+                   export_cancel_seconds=lambda row:row['export']['cancellation_seconds'],
+                   play_seconds=lambda row:row['transport']['play_seconds'],
+                   three_seeks_seconds=lambda row:row['transport']['three_seeks_seconds'],
+                   pause_seconds=lambda row:row['transport']['pause_seconds'],
+                   resume_and_stop_seconds=lambda row:row['transport']['resume_and_stop_seconds'])
     def summary(values):
         return dict(median=median(values),min=min(values),max=max(values),samples=values)
     result={}
@@ -485,13 +489,13 @@ def compare(control, candidate):
     return result
 
 
-def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control):
+def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control, fixture_receipt):
     results = results.resolve()
     results.mkdir(parents=True,exist_ok=False)
     initial = pressure(results)
     check_pressure(initial)
     assert power_line()=='AC', 'Run on matched AC power'
-    primary, other = projects = seed(results,control)
+    primary, other = projects = seed(results,fixture_receipt or control)
     before_sources = {p.name:sha(p) for p in results.iterdir() if p.suffix in {'.mkv','.wav','.mp4'}}
     report = dict(exe_sha256=sha(exe), requested_cycles=cycles, cycle_seconds=cycle_seconds,
                   idle_seconds=idle_seconds, source_sha256=before_sources, cycles=[], snapshots=[], complete=False,
@@ -634,8 +638,9 @@ if __name__=='__main__':
     parser.add_argument('--idle-seconds',type=int,default=60)
     parser.add_argument('--candidate',action='store_true')
     parser.add_argument('--control',type=Path,help='Compare with the three-cycle control editing.json')
+    parser.add_argument('--fixture',type=Path,help='Clone an earlier run’s seed without comparing timing')
     args = parser.parse_args()
     if min(args.cycles,args.cycle_seconds,args.idle_seconds)<1 or args.cycles>14:
         parser.error('Choose between one and fourteen cycles and positive pacing and idle durations')
     hide_console_children()
-    run(args.exe,args.results,args.cycles,args.cycle_seconds,args.idle_seconds,args.candidate,args.control)
+    run(args.exe,args.results,args.cycles,args.cycle_seconds,args.idle_seconds,args.candidate,args.control,args.fixture)
