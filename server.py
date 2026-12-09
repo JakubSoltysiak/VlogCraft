@@ -1922,7 +1922,7 @@ class Handler(BaseHTTPRequestHandler):
                     choice=choose_save_path(choice)
                     if not choice:return self.json_response({'cancelled':True})
                 dest=export_destination(choice,assets)
-                return self.json_response({'path':str(dest),'exists':dest.exists()})
+                return self.json_response({'path':str(dest),'exists':project_store.io_path(dest).exists()})
             if path=='/api/export/open-folder':
                 with JOB_LOCK:
                     job=JOBS['export']
@@ -2004,7 +2004,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not save_to:return self.json_response({'cancelled':True})
                     dest=export_destination(save_to,snap['assets'])
                 overwrite=not review and (data.get('overwrite') is True or not data.get('path'))
-                if dest.exists() and not overwrite:
+                if project_store.io_path(dest).exists() and not overwrite:
                     raise ValueError('Output already exists. Confirm replacement to export.')
                 if {'checkpointExport','frameRange','checkpointGrid','checkpointCamera','checkpointX265Pool',
                     'checkpointRasterOverlap'} & data.keys():
@@ -2049,9 +2049,9 @@ class Handler(BaseHTTPRequestHandler):
                     if not comparison.is_absolute() or comparison.suffix.lower()!='.mp4' or not comparison.is_file():
                         raise ValueError('Choose a verified local MP4 comparison master')
                     comparison=comparison.resolve()
-                    if comparison==dest.resolve() or (dest.exists() and comparison.samefile(dest)):
+                    if comparison==dest.resolve() or (project_store.io_path(dest).exists() and project_store.io_path(comparison).samefile(project_store.io_path(dest))):
                         raise ValueError('Choose a destination different from the comparison master')
-                dest.parent.mkdir(parents=True,exist_ok=True)
+                project_store.io_path(dest).parent.mkdir(parents=True,exist_ok=True)
                 with JOB_LOCK:
                     require_export_slot()
                     CANCEL['export'].clear()
