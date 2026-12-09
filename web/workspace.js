@@ -456,12 +456,20 @@ function setupWorkspace(saved, shortcutOverrides) {
     const narrow=matchMedia('(max-width: 850px)');
     const min=()=>vertical?139:narrow.matches?143:160;
     const max=()=>Math.max(min(),vertical?innerHeight-260:Math.min(550,innerWidth*(narrow.matches ? .29 : .34)));
-    const set=n=>{prefs[property]=Math.round(clamp(n,min(),max()));applyLayout();};
+    const set=n=>{
+      const value=Math.round(clamp(n,min(),max()));
+      if(prefs[property]===value)return;
+      prefs[property]=value;
+      const target=vertical?panel:grid;
+      target.style.setProperty(vertical?'--timeline-height':'--inspector-width',value+'px');
+      nativeState.geometryDirty=true;
+    };
     const status=()=>{
-      if(size()<min())return;
-      grip.setAttribute('aria-valuenow',size());
-      grip.setAttribute('aria-valuemin',min());
-      grip.setAttribute('aria-valuemax',Math.floor(max()));
+      const value=size(),minimum=min();
+      if(value<minimum)return;
+      for(const [name,next] of [['aria-valuenow',value],['aria-valuemin',minimum],['aria-valuemax',Math.floor(max())]]){
+        if(grip.getAttribute(name)!==String(next))grip.setAttribute(name,next);
+      }
     };
     new ResizeObserver(status).observe(panel);
     grip.onkeydown=e=>{
@@ -473,11 +481,23 @@ function setupWorkspace(saved, shortcutOverrides) {
       if(e.button!==0)return;
       e.preventDefault();grip.focus();grip.setPointerCapture(e.pointerId);
       const origin=vertical?e.clientY:e.clientX,initial=size();
-      grip.onpointermove=m=>set(initial+origin-(vertical?m.clientY:m.clientX));
+      const previous=prefs[property];
+      let pending=null,frame=null;
+      grip.onpointermove=m=>{
+        pending=initial+origin-(vertical?m.clientY:m.clientX);
+        if(frame===null)frame=requestAnimationFrame(()=>{
+          frame=null;set(pending);pending=null;
+        });
+      };
       const finish=event=>{
         grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;
-        if(event.type==='pointercancel')set(initial);
-        else persist();
+        if(frame!==null)cancelAnimationFrame(frame);
+        if(event.type==='pointercancel'){
+          if(prefs[property]!==previous){prefs[property]=previous;applyLayout();}
+        }else{
+          if(pending!==null)set(pending);
+          persist();
+        }
       };
       grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=finish;
     };

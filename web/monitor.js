@@ -5,11 +5,13 @@ function setProgramStatus(phase,text=''){
   if(status.hidden===!!text)status.hidden=!text;
 }
 
-let referenceRevision=0,referenceTimer=null,referenceBusy=false,referenceQueued=false;
+let referenceTimer=null,referenceBusy=false,referenceDemand=null;
 function referenceChanged(){
-  const rev=++referenceRevision;
   clearTimeout(referenceTimer);
-  $('referenceImage').hidden=true;
+  referenceDemand=null;
+  const image=$('referenceImage');
+  image.hidden=true;
+  image.removeAttribute('src');
   $('referenceColorLabel').hidden=true;
   const showReference=$('referenceButton').classList.contains('active'),scope=$('scopeChoice').value;
   $('scopeCanvas').hidden=true;
@@ -17,28 +19,39 @@ function referenceChanged(){
     (managedGradeMonitor&&!state.output.color))return;
   const frame=frameIndex(playhead);
   if(frame>=frameIndex(duration()))return;
-  referenceTimer=setTimeout(async()=>{
-    if(referenceBusy){referenceQueued=true;return;}
-    referenceBusy=true;
-    try{
-      if(modified>persisted)await flushSave();
-      const result=await request('program/frame','POST',{frame});
-      if(rev===referenceRevision){
-        const image=new Image();image.src=result.image;await image.decode();
-        if(rev!==referenceRevision)return;
-        if(showReference){
-          $('referenceImage').src=image.src;$('referenceImage').hidden=false;
-          $('referenceColorLabel').hidden=!state.output.color;
-        }
-        if(scope){
-          const canvas=$('scopeCanvas'),choice=$('scopeChoice');
-          canvas.setAttribute('aria-label',choice.selectedOptions[0].label+' for the paused program frame');
-          canvas.hidden=false;drawScopes(image);
-        }
-      }
-    }catch(err){if(rev===referenceRevision)toast('Reference monitor: '+err.message,true);}
-    finally{referenceBusy=false;if(referenceQueued){referenceQueued=false;referenceChanged();}}
-  },90);
+  const demand={project:state,frame,showReference,scope,ready:false};
+  referenceDemand=demand;
+  referenceTimer=setTimeout(()=>{demand.ready=true;void renderReference();},90);
+}
+
+async function renderReference(){
+  const demand=referenceDemand;
+  if(referenceBusy||!demand?.ready)return;
+  const {project,frame,showReference,scope}=demand;
+  const ownsMonitor=()=>referenceDemand===demand&&state===project&&!isPlaying;
+  referenceBusy=true;
+  try{
+    if(modified>persisted)await flushSave();
+    if(!ownsMonitor())return;
+    const result=await request('program/frame','POST',{frame});
+    if(!ownsMonitor())return;
+    const image=new Image();image.src=result.image;await image.decode();
+    if(!ownsMonitor())return;
+    if(showReference){
+      $('referenceImage').src=image.src;$('referenceImage').hidden=false;
+      $('referenceColorLabel').hidden=!state.output.color;
+    }
+    if(scope){
+      const canvas=$('scopeCanvas'),choice=$('scopeChoice');
+      canvas.setAttribute('aria-label',choice.selectedOptions[0].label+' for the paused program frame');
+      canvas.hidden=false;drawScopes(image);
+    }
+  }catch(err){if(ownsMonitor())toast('Reference monitor: '+err.message,true);}
+  finally{
+    referenceBusy=false;
+    if(referenceDemand===demand)referenceDemand=null;
+    else void renderReference();
+  }
 }
 function setupReference(){
   $('scopeChoice').onchange=referenceChanged;

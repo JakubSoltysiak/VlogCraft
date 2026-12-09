@@ -83,7 +83,10 @@ function setupProjectSwitcher() {
         if(choice==='save')await flushSave();
       }
       const result=await desktop('open-prepared',{ticket:prepared.ticket});
-      if(result.opened){invalidateTimelineClipboard();invalidateGradeSession();}
+      if(result.opened){
+        if(isPlaying||pendingPlayback||nativeState.pendingPlay)stopPlayback();
+        invalidateTimelineClipboard();invalidateGradeSession();
+      }
       if(result.opened && choice==='discard'){
         const published=await request('state');
         state=published;undoStack=acknowledgedUndo.slice();redoStack=acknowledgedRedo.slice();
