@@ -1,4 +1,5 @@
 """Local experimental child process, native panel and cancellable bounded PCM streams."""
+from collections import Counter
 from copy import deepcopy
 from pathlib import Path
 import json,logging,os,subprocess,tempfile,threading,time
@@ -57,7 +58,8 @@ class Controller:
   self.window=window;self.cache=Path(cache)/'native-preview';self.cache.mkdir(exist_ok=True)
   self.bundle=Path(bundle);self.guard=threading.RLock();self.process=None;self.panel=None;self.latest={};self.generation=0;self.snapshot=None
   self.stop_lock=threading.Lock()
-  self.audio_processes=set();self.audio_preparations=0;self.closed=False;self.reader_thread=None;self.clock_position=0
+  self.audio_processes=set();self.audio_preparations=Counter();self.audio_ready=threading.Condition(self.guard)
+  self.closed=False;self.reader_thread=None;self.clock_position=0
   completion_path=os.environ.get('VLOGCRAFT_COMPLETION_TRACE')
   self.completion_trace=CompletionTrace(completion_path) if completion_path else None
  def runtime(self):
@@ -145,6 +147,7 @@ class Controller:
    if generation is not None and generation!=self.generation:return {'stale':True,'generation':self.generation}
    if self.snapshot is None:raise ValueError('Native preview is not prepared')
    fps=timing.rate(self.snapshot['output']['fps']);self.generation+=1;generation=self.generation;audio=list(self.audio_processes)
+   self.audio_ready.notify_all()
   self.clock(round(int(frame)/fps*1000000),False,generation)
   for p in audio:self._terminate(p)
   return {'generation':generation}
@@ -163,6 +166,7 @@ class Controller:
   with self.guard:
    process=self.process;self.process=None;self.snapshot=None;self.generation+=1;reader=self.reader_thread;self.reader_thread=None
    generation=self.generation
+   self.audio_ready.notify_all()
    audio=list(self.audio_processes)
    if process and process.poll() is None:
     try:process.stdin.write('CLOSE\n');process.stdin.flush()
@@ -180,15 +184,24 @@ class Controller:
   with self.guard:self.closed=True
   self.stop()
   if self.completion_trace:self.completion_trace.save()
+ def _reserve_audio(self,generation):
+  with self.audio_ready:
+   deadline=time.monotonic()+.35
+   while True:
+    if self.closed or generation!=self.generation or self.snapshot is None:raise ValueError('Obsolete native audio request')
+    if sum(self.audio_preparations.values())+sum(p.poll() is None for p in self.audio_processes)<2:
+     self.audio_preparations[generation]+=1
+     return self.snapshot
+    # A superseded partition releases its slot as the cancellation poll reaps
+    # its worker. Allow that cleanup without admitting additional processes.
+    remaining=deadline-time.monotonic()
+    if remaining<=0 or not any(old!=generation for old in self.audio_preparations):
+     raise ValueError('Native PCM stream budget is busy')
+    self.audio_ready.wait(remaining)
  def audio(self,generation,frame):
-  with self.guard:
-   if self.closed or generation!=self.generation or self.snapshot is None:raise ValueError('Obsolete native audio request')
-   if self.audio_preparations+sum(p.poll() is None for p in self.audio_processes)>=2:raise ValueError('Native PCM stream budget is busy')
-   # Published snapshots are immutable: seek changes generation, start replaces
-   # the snapshot, and Stop releases it. Retain the old reference only while
-   # preparing, without blocking clock delivery or native status ingestion.
-   snapshot=self.snapshot
-   self.audio_preparations+=1
+  # Retain this immutable snapshot during preparation without holding the
+  # decoder's clock or status lock across source probes or FFmpeg partitions.
+  snapshot=self._reserve_audio(generation)
   folder=None
   try:
    state=deepcopy(snapshot);fps=timing.rate(state['output']['fps']);total=timing.frame_at(render_engine.sequence_duration(state),fps)
@@ -215,7 +228,10 @@ class Controller:
    if folder is not None:folder.cleanup()
    raise
   finally:
-   with self.guard:self.audio_preparations-=1
+   with self.audio_ready:
+    self.audio_preparations[generation]-=1
+    if not self.audio_preparations[generation]:del self.audio_preparations[generation]
+    self.audio_ready.notify_all()
   def chunks():
    count=0
    try:

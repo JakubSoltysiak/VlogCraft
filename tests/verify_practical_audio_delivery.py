@@ -67,7 +67,7 @@ def verify(fixture,reference,root):
               original_hashes=len(original_hashes),audition_seconds=stop/48000)))
 
 
-def location_listening(fixture, camera, root):
+def location_listening(fixture, camera, root, *, offset=2):
     """Make a local audition pair using an owner-supplied location recording, offline."""
     from practical_audio_fixture import analyze
     import server
@@ -82,7 +82,7 @@ def location_listening(fixture, camera, root):
             return file_digest(original, 'sha256').digest()
     before = digest()
     location = root/'location.wav'
-    execute(['ffmpeg','-nostdin','-v','error','-ss','2','-i',camera,'-t','13',
+    execute(['ffmpeg','-nostdin','-v','error','-ss',str(offset),'-i',camera,'-t','13',
              '-map',f"0:{audio['index']}",'-vn','-sn','-dn','-map_metadata','-1','-c:a','pcm_s16le',location],root)
     state=load(fixture/'Admitted.vlogcraft')
     _,picture,music,voice,air=state['tracks']
@@ -142,6 +142,8 @@ def check_installed_monitor(capture,reference):
                 pcm=subprocess.check_output(['ffmpeg','-v','error','-i',path,'-map','0:a:0','-f','s16le','-'])
                 continuous.setpos(a)
                 assert len(pcm)==(b-a)*4 and pcm==continuous.readframes(b-a),(route,window['start'],window['end'])
+                with wave.open(str(path.with_suffix('.wav')),'rb') as scheduled:
+                    assert scheduled.getnframes()==b-a and scheduled.readframes(b-a)==pcm
                 results.append(dict(first=window['start'],last=window['end'],samples=b-a,sha256=sha256(pcm).hexdigest()))
             assert any(r.get('samples') for r in results)
             print(json.dumps(dict(route=route,installed_monitor_ranges=results)))

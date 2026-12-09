@@ -10,6 +10,38 @@ import sys
 from windows_audio_mastering import command, session
 
 
+def browser_clock_proof(page):
+    return page.evaluate("""async () => {
+      const rate=48000, starts=[0,1601,3203], seek=97;
+      const output=new OfflineAudioContext(2,5120,rate);
+      const clock=new ProgrammeAudioTransport(output,output.destination);
+      const pattern=(sample,channel)=>((sample*13+channel*23)%199-99)/128;
+      const ranges=[0,1].map(i=>{
+        const first=starts[i],last=starts[i+1];
+        const pcm=output.createBuffer(2,last-first,rate);
+        for(let ch=0;ch<2;ch++){
+          const samples=pcm.getChannelData(ch);
+          for(let index=first;index<last;index++)samples[index-first]=pattern(index,ch);
+        }
+        return {firstSample:first,lastSample:last,start:first/rate,end:last/rate,pcm};
+      });
+      clock.start(ranges[0],seek/rate);
+      if(!clock.append(ranges[1]))throw Error('The Web Audio transport skipped a ready range');
+      const delay=Math.round(clock.scheduled[0].when*rate);
+      const result=await output.startRendering();
+      let differences=0;
+      for(let channel=0;channel<2;channel++){
+        const samples=result.getChannelData(channel);
+        for(let index=0;index<samples.length;index++){
+          const original=index-delay+seek;
+          const expected=index<delay||original>=starts[2]?0:pattern(original,channel);
+          if(samples[index]!==expected)differences++;
+        }
+      }
+      return {rate,samplesPerChannel:starts[2]-seek,differences};
+    }""")
+
+
 def study(exe,fixture,root):
     root.mkdir(exist_ok=False,parents=True)
     os.environ['VLOGCRAFT_PREFERENCES_DIR']=str(root/'prefs')
@@ -51,13 +83,16 @@ def study(exe,fixture,root):
         page.evaluate('seek(atFrame(3700))')
         page.wait_for_function('renderedCurrent?.firstFrame===3600 && renderedCurrent?.pcm?.length>0')
         assert page.input_value('#playbackEngine')=='rendered'
+        clock=browser_clock_proof(page)
+        assert clock['differences']==0,clock
         page.select_option('#playbackEngine','native')
         page.wait_for_function('nativeState.prepared && !nativeState.seeking && nativeState.ack?.queued>0')
         assert page.input_value('#playbackEngine')=='native'
         assert not errors,errors
     assert sha256(src.read_bytes()).digest()==digest
     print(json.dumps(dict(edit_64_to_65=True,reopen=True,undo_redo=True,mute_unmute=True,
-                          native_pcm=True,composited_pcm=True,export_admitted=True,original_intact=True)))
+                          native_pcm=True,composited_pcm=True,export_admitted=True,original_intact=True,
+                          browser_clock=clock)))
 
 
 if __name__=='__main__':

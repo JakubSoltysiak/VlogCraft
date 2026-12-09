@@ -1,11 +1,13 @@
 """Time the original timeline compiler and verify every sample against a continuous render."""
 import argparse
 from hashlib import sha256
+import inspect
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import wave
@@ -61,12 +63,36 @@ def measure_range(state,root,first,last,label,reference_file):
         with dsp._source_cache_lock:
             dsp._source_cache.clear()
     begin=time.perf_counter()
-    script=root/'measure.ffgraph'
-    cmd=dsp.command(state,first,last,None,pipe=True,graph_path=script)
-    prepared=time.perf_counter()
+    with tempfile.TemporaryDirectory(prefix='pcm-',dir=root) as scratch:
+        scratch=Path(scratch)
+        script=scratch/'measure.ffgraph'
+        stages=[]
+        def run_partition(cmd,cwd):
+            _, report, _ = observe(cmd,cwd)
+            stages.append(report)
+        options={'runner':run_partition} if 'runner' in inspect.signature(dsp.command).parameters else {}
+        cmd=dsp.command(state,first,last,None,pipe=True,graph_path=script,**options)
+        prepared=time.perf_counter()
+        data,usage,arrived=observe(cmd,scratch,pcm=True)
+        finished=time.perf_counter()
+    with wave.open(str(reference_file),'rb') as wav:
+        wav.setpos(first)
+        expected=wav.readframes(last-first)
+    assert len(data)==(last-first)*4 and data==expected,(label,first,last,len(data),len(expected))
+    return dict(label=label,first=first,last=last,pcm_sha256=sha256(data).hexdigest(),
+                prepare_ms=round((prepared-begin)*1000,1),spawn_to_pcm_ms=round((arrived-prepared)*1000,1),
+                first_pcm_ms=round((arrived-begin)*1000,1),total_ms=round((finished-begin)*1000,1),
+                final_worker=usage,partition_workers=stages,
+                maximum_worker_mib=max(item['working_set_mib'] for item in [*stages,usage]),
+                maximum_worker_handles=max(item['handles'] for item in [*stages,usage]),
+                maximum_scratch_bytes=max(item['scratch_bytes'] for item in [*stages,usage]))
+
+
+def observe(command,folder,*,pcm=False):
+    begin=time.perf_counter()
     stop=threading.Event()
-    usage={'working_set_mib':0,'handles':0,'children':0,'scratch_bytes':script.stat().st_size}
-    with subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,stdin=subprocess.DEVNULL) as p:
+    usage={'working_set_mib':0,'handles':0,'children':0}
+    with subprocess.Popen(command,cwd=folder,stdout=subprocess.PIPE,stderr=subprocess.PIPE,stdin=subprocess.DEVNULL) as p:
         owned=psutil.Process(p.pid)
         def sample():
             while not stop.is_set():
@@ -81,7 +107,7 @@ def measure_range(state,root,first,last,label,reference_file):
         observer=threading.Thread(target=sample)
         observer.start()
         try:
-            head=p.stdout.read(4)
+            head=p.stdout.read(4) if pcm else b''
             arrived=time.perf_counter()
             tail,err=p.communicate(timeout=180)
             finished=time.perf_counter()
@@ -90,14 +116,9 @@ def measure_range(state,root,first,last,label,reference_file):
             observer.join()
         if p.returncode:
             raise RuntimeError(err.decode(errors='replace')[-1000:])
-    with wave.open(str(reference_file),'rb') as wav:
-        wav.setpos(first)
-        expected=wav.readframes(last-first)
-    data=head+tail
-    assert len(data)==(last-first)*4 and data==expected,(label,first,last,len(data),len(expected))
-    return dict(label=label,first=first,last=last,pcm_sha256=sha256(data).hexdigest(),
-                prepare_ms=round((prepared-begin)*1000,1),spawn_to_pcm_ms=round((arrived-prepared)*1000,1),
-                total_ms=round((finished-begin)*1000,1),**usage)
+    usage.update(elapsed_ms=round((finished-begin)*1000,1),
+                 scratch_bytes=sum(path.stat().st_size for path in Path(folder).iterdir() if path.is_file()))
+    return head+tail,usage,arrived
 
 
 def cache_check(state,root,frame,reference_file):

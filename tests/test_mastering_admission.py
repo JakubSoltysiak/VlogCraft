@@ -39,7 +39,7 @@ class MasteringAdmission(unittest.TestCase):
         beds['clips'] = [server.default_clip(audio), server.default_clip(audio)]
         edits['clips'] = [dict(server.default_clip(audio, tick*3), end=3) for tick in range(62)]
         state['tracks'].append(extra)
-        self.extra = [dict(server.default_clip(audio, 186), end=3) for _ in range(62)]
+        self.extra = [dict(server.default_clip(audio, 185), end=4) for _ in range(62)]
         self.profile = state
         self.cache = preview_cache.PreviewCache(root/'preview')
         self.addCleanup(self.cache.close)
