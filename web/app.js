@@ -903,7 +903,11 @@ function animate(){playbackFrame=null;if(!isPlaying)return;updateMeter();playhea
   return;
  }
  if(!nativeSelected()&&playbackAtEnd()){
-  const end=renderedEnabled()?programmeDuration():duration();stopPlayback();seek(end);return;
+  stopPlayback();
+  if(renderedEnabled()){
+   playhead=programmeDuration();positionPlayhead();syncPreview(true);recoveryCheckpoint(false);
+  }else seek(duration());
+  return;
  }
  positionPlayhead();syncPreview(false);followTimelinePlayhead();schedulePlaybackFrame();
 }
