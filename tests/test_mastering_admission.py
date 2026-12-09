@@ -200,3 +200,16 @@ class MasteringAdmission(unittest.TestCase):
         self.profile['output']['mastering'] = LIMITER
         self.profile['tracks'][-1]['clips'].append(self.extra[0])
         self.assertNotIn('masteringAdmission', self.save(self.profile))
+
+    def test_composited_audio_scheduler_is_served_to_the_editor(self):
+        connection = HTTPConnection('127.0.0.1', self.http.server_port, timeout=5)
+        try:
+            connection.request('GET', '/')
+            page = connection.getresponse().read()
+            self.assertLess(page.index(b'src="programme_audio.js"'),page.index(b'src="rendered_preview.js"'))
+            connection.request('GET', '/programme_audio.js')
+            script = connection.getresponse()
+            self.assertEqual(script.status,200)
+            self.assertIn(b'class ProgrammeAudioTransport',script.read())
+        finally:
+            connection.close()

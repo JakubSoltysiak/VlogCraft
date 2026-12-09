@@ -77,6 +77,7 @@ def study(exe,fixture,root):
         assert not errors,errors
     with session(exe,root/'reopen',project_path=study,offline=True) as (page,_,__,errors):
         playable(page)
+        assert page.evaluate("typeof ProgrammeAudioTransport==='function'"), 'Packaged programme audio script was not served'
         assert page.evaluate("state.tracks[3].clips.length")==63
         assert page.evaluate("hasMastering()&&state.tracks[2].clips[0].keys.volume.length===2")
         page.select_option('#playbackEngine','rendered')
