@@ -66,19 +66,20 @@ class PremixCache:
         self.lock=Lock()
 
     def _discard(self,key):
-        path,size=self.entries[key]
-        path.unlink(missing_ok=True)
+        source,size=self.entries[key]
+        source.close()
         del self.entries[key]
         self.bytes-=size
 
     def copy(self,key,size,output,cancelled):
         with self.lock:
             if key not in self.entries:return False
-            path,expected=self.entries[key]
-            if expected!=size or not path.is_file() or path.stat().st_size!=expected:
+            source,expected=self.entries[key]
+            if expected!=size or os.fstat(source.fileno()).st_size!=expected:
                 self._discard(key)
                 return False
-            _copy_partition(path,output,cancelled)
+            source.seek(0)
+            _copy_partition(source,output,cancelled)
             self.entries.move_to_end(key)
             self.hits+=1
             return True
@@ -87,15 +88,28 @@ class PremixCache:
         if size>self.max_bytes:return
         with self.lock:
             if self.closed or cancelled() or key in self.entries:return
+            target=source=None
             try:
-                while self.bytes+size>self.max_bytes:self._discard(next(iter(self.entries)))
+                while self.bytes+size>self.max_bytes or len(self.entries)>=12:
+                    self._discard(next(iter(self.entries)))
                 if self.folder is None:self.folder=TemporaryDirectory(prefix='vc-audio-',dir=self.parent)
                 target=Path(self.folder.name)/(key+'.f64')
                 os.replace(path,target)
+                # The OS reclaims these anonymous / delete-on-close files even
+                # when the editor process exits without running its shutdown hooks.
+                if os.name=='nt':
+                    source=os.fdopen(os.open(target,os.O_RDONLY|os.O_BINARY|os.O_TEMPORARY),'rb')
+                else:
+                    source=target.open('rb')
+                    target.unlink()
             except OSError:
                 # This cache is optional. Canonical PCM already owns the verified partition.
+                if source is not None:source.close()
+                if target is not None:
+                    try:target.unlink(missing_ok=True)
+                    except OSError:pass
                 return
-            self.entries[key]=(target,size)
+            self.entries[key]=(source,size)
             self.bytes+=size
 
     def clear(self):
@@ -107,8 +121,8 @@ class PremixCache:
     def close(self):
         with self.lock:
             self.closed=True
+            while self.entries:self._discard(next(iter(self.entries)))
             if self.folder is not None:self.folder.cleanup()
-            self.entries.clear();self.bytes=0
 
 
 def _db_gain(db):
@@ -577,11 +591,10 @@ def _partitions(tracks, first, last):
         wanted.update(entering)
 
 
-def _copy_partition(path,output,cancelled):
-    with path.open('rb') as source:
-        while block := source.read(1024*1024):
-            _check_cancelled(cancelled, 'Audio mastering preparation')
-            output.write(block)
+def _copy_partition(source,output,cancelled):
+    while block := source.read(1024*1024):
+        _check_cancelled(cancelled, 'Audio mastering preparation')
+        output.write(block)
 
 
 def _premix(tracks, first, last, endpoint, graph, layouts, runner, cancelled, cache):
@@ -609,10 +622,12 @@ def _premix(tracks, first, last, endpoint, graph, layouts, runner, cancelled, ca
                     paths=sorted({asset['path'] for _, clips in selected for _, asset, _, _ in clips})
                     key=sha256(json.dumps([VERSION,begin,end,args,filters,[identities[path] for path in paths]],
                                           separators=(',',':'),allow_nan=False).encode()).hexdigest()
-                    if all(audio_source_identity(path,cancelled=cancelled)==identities[path] for path in paths):
-                        if cache.copy(key,size,output,cancelled):continue
-                    else:
+                    if any(audio_source_identity(path,cancelled=cancelled)!=identities[path] for path in paths):
                         raise AdmissionError('An original changed during audio preparation. Retry monitoring.')
+                    if cache.copy(key,size,output,cancelled):
+                        if any(audio_source_identity(path,cancelled=cancelled)!=identities[path] for path in paths):
+                            raise AdmissionError('An original changed during audio preparation. Retry monitoring.')
+                        continue
                 _write_graph(args, filters, graph, cancelled)
                 args += ['-map', '[programme]', '-c:a', 'pcm_f64le', '-f', 'f64le', str(part)]
                 _check_command_length(args)
@@ -626,7 +641,7 @@ def _premix(tracks, first, last, endpoint, graph, layouts, runner, cancelled, ca
                     raise ValueError('A mastering partition did not reach its original sample endpoint')
                 if cache and any(audio_source_identity(path,cancelled=cancelled)!=identities[path] for path in paths):
                     raise AdmissionError('An original changed during audio preparation. Retry monitoring.')
-                _copy_partition(part,output,cancelled)
+                with part.open('rb') as source:_copy_partition(source,output,cancelled)
                 if cache:cache.retain(key,part,size,cancelled)
                 part.unlink(missing_ok=True)
     except BaseException:
