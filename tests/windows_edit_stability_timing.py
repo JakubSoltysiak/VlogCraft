@@ -58,6 +58,16 @@ def observe(host, stop, rows):
                         'audio' if '-vn' in args or any(str(a).endswith('.wav') for a in args[-1:]) else 'mux or other media')
                 now = time.perf_counter()
                 row = rows.setdefault((proc.pid,proc.create_time()), dict(kind=kind,first=now,last=now,cpu_s=0.))
+                if 'whole_frame_input' not in row:
+                    row['whole_frame_input']=any('colorLane' in arg for arg in args)
+                    row['tiled_general_lut']=False
+                    if '-/filter_complex' in args:
+                        script=Path(args[args.index('-/filter_complex')+1])
+                        try:
+                            if script.is_file() and script.stat().st_size<=2**20:
+                                row['tiled_general_lut']=':i=bilinear,crop=' in script.read_text(encoding='utf8')
+                        except (OSError,ValueError):
+                            pass
                 cpu = proc.cpu_times()
                 row.update(last=now,cpu_s=cpu.user+cpu.system)
             except (psutil.NoSuchProcess, psutil.AccessDenied):
@@ -113,7 +123,7 @@ def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150, re
             finally:
                 stop.set()
                 worker.join()
-            row['processes']=[dict(kind=x['kind'],sampled_wall_s=x['last']-x['first'],cpu_s=x['cpu_s']) for x in sampled.values()]
+            row['processes']=[dict(kind=x['kind'],sampled_wall_s=x['last']-x['first'],cpu_s=x['cpu_s'],whole_frame_input=x.get('whole_frame_input',False),tiled_general_lut=x.get('tiled_general_lut',False)) for x in sampled.values()]
             assert not errors,errors
     if retain_reference:
         from PIL import Image
