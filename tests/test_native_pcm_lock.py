@@ -6,6 +6,21 @@ import native_playback
 from project_store import io_path
 
 class PCMPreparationLockTests(unittest.TestCase):
+    def test_audio_cancel_leaves_picture_generation_and_newer_tokens_alive(self):
+        with tempfile.TemporaryDirectory() as folder:
+            controller=native_playback.Controller(None,Path(folder),Path(folder))
+            controller.generation=1;controller.snapshot={'output':{'fps':60}}
+            controller._reserve_audio(1,1)
+            self.assertTrue(controller.cancel_audio(1,1))
+            self.assertTrue(controller._audio_obsolete(1,1))
+            self.assertFalse(controller._audio_obsolete(1,2))
+            self.assertEqual(controller.generation,1)
+            self.assertIs(controller._reserve_audio(1,2),controller.snapshot)
+            self.assertFalse(controller.cancel_audio(0,2))
+            with self.assertRaisesRegex(ValueError,'Obsolete'):
+                controller._reserve_audio(1,1)
+            controller.close()
+
     @unittest.skipUnless(os.name=='nt','Exercises Windows long filesystem paths')
     def test_controller_opens_a_deep_project_cache(self):
         with tempfile.TemporaryDirectory(dir=io_path(tempfile.gettempdir())) as folder:

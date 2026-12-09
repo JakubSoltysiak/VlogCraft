@@ -55,6 +55,7 @@ test('Composited retains a refused prefetched range until it reaches that bounda
   duration:()=>20,sequenceRate:()=>30,frameIndex:at=>Math.round(at*30),
   isPlaying:true,playhead:4,persisted:1,modified:1,useProxies:true,
   state:{output:{}},
+  AbortController,crypto:require('node:crypto'),
   request:async()=>{requests++;return {status:'error',...refusal};},
   stopPlayback:()=>stops++,toast:message=>toasts.push(message),
  };

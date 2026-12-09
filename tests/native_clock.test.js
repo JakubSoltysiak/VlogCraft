@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('web/monitor.js','utf8')+fs.readFileSync('web/native_preview.js','utf8');
 function transportContext(){
- const sandbox={setTimeout,performance,sequenceRate:()=>60};
+ const sandbox={setTimeout,performance,sequenceRate:()=>60,schedulePlaybackFrame(){}};
  vm.runInNewContext(source+'\nglobalThis.samplesAt=nativeSamplesAt;globalThis.blocks=nativePCMBlocks;',sandbox);
  return sandbox;
 }
@@ -84,6 +84,34 @@ test('rapid seeks keep the newest destination and advance backend generation in 
  ctx.isPlaying=false;
  vm.runInNewContext('nativePause=()=>{};nativeAudio=async(frame)=>recordAudio(frame);globalThis.scrub=async()=>{nativeState.generation=2;await Promise.all([nativeSeek(10),nativeSeek(20),nativeSeek(30)]);return nativeState.generation;};',Object.assign(ctx,{recordAudio:frame=>audio.push(frame)}));
  assert.equal(await ctx.scrub(),4);assert.deepEqual(seeks,[10,30]);assert.deepEqual(audio,[30]);
+});
+
+test('Stop cancels a cold play intent before it can start a superseded PCM stream',async()=>{
+ const ctx=transportContext(),timers=[],calls=[],buttons=[];
+ Object.assign(ctx,{
+  $:name=>({playbackEngine:{value:'native'},playBtn:{}}[name]),
+  duration:()=>1,frameIndex:t=>Math.round(t*60),playhead:0,isPlaying:false,
+  initializeMixer:async()=>{},setTimeout:cb=>timers.push(cb),
+  request:async(path,method,payload)=>{calls.push([path,payload]);},recordButton:value=>buttons.push(value),
+ });
+ vm.runInNewContext(`
+  nativeState.prepared=true;nativeState.generation=4;
+  nativeState.audioOwner={generation:4,token:6};nativeState.audioAbort={abort(){}};
+  showPlaybackAction=recordButton;
+  stopPlayback=()=>{cancelNativePlay();showPlaybackAction(false);};
+  globalThis.play=nativePlayPause;
+ `,Object.assign(ctx,{stopPlayback(){}}));
+ const starting=ctx.play();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(buttons,[true]);
+ await ctx.play(); // The second activation is Pause while the first is preparing.
+ timers.shift()();
+ await starting;
+ assert.deepEqual(buttons,[true,false]);
+ assert.equal(ctx.isPlaying,false);
+ assert.equal(calls.length,1);
+ assert.equal(calls[0][0],'native/audio-cancel');
+ assert.equal(calls[0][1].token,6);
 });
 
 test('ruler preview seeks anchor the playhead and prepare PCM only at release',async()=>{

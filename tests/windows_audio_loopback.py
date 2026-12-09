@@ -247,7 +247,7 @@ class Transport:
             self.page.wait_for_timeout(100)
         raise RuntimeError("Owned WebView2 AudioService PID was not uniquely enumerated")
 
-    def calibrate(self, app_pid, *, stop_control=False):
+    def calibrate(self, app_pid, *, stop_control=False, worklet_stop_control=False):
         start = {"name": "calibration", "qpc_before": qpc_100ns()}
         self.page.click("#loopbackCalibration", timeout=5000)
         start["qpc_after"] = qpc_100ns()
@@ -286,13 +286,52 @@ class Transport:
                 self.page.wait_for_timeout(600)
                 self.quiet(stop["name"], stop["qpc_after"])
                 self.page.evaluate("window.loopbackCalibration.control.disconnect()")
+        if worklet_stop_control:
+            self.page.evaluate("window.loopbackCalibration.context.audioWorklet.addModule('native_audio_worklet.js')")
+            for attempt in range(3):
+                self.page.evaluate("""() => {
+                    const {context, source, meter} = window.loopbackCalibration;
+                    const node = new AudioWorkletNode(context, 'vlogcraft-pcm', {
+                        numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2]
+                    });
+                    const frames = 96000, pcm = new Int16Array(frames * 2);
+                    for (let channel = 0; channel < 2; channel++) {
+                        const samples = source.buffer.getChannelData(Math.min(channel, source.buffer.numberOfChannels - 1));
+                        for (let i = 0; i < frames; i++) pcm[i * 2 + channel] = Math.round(samples[i] * 32768);
+                    }
+                    node.connect(meter);
+                    node.port.postMessage({type:'reset', generation:1});
+                    node.port.postMessage({type:'push', generation:1, data:pcm.buffer}, [pcm.buffer]);
+                    node.port.postMessage({type:'play', generation:1, playing:true});
+                    window.loopbackCalibration.worklet = node;
+                }""")
+                self.page.wait_for_timeout(1450)
+                peak = self.page.evaluate("""() => {
+                    const {meter} = window.loopbackCalibration;
+                    const frames = new Float32Array(meter.fftSize);meter.getFloatTimeDomainData(frames);
+                    return frames.reduce((p, x) => Math.max(p, Math.abs(x)), 0);
+                }""")
+                if peak < 0.005:
+                    raise RuntimeError(f"Direct worklet control {attempt} had no measurable signal before Stop")
+                stop = self.command(f"raw_worklet_stop_{attempt}", """
+                    const {context, worklet} = window.loopbackCalibration;
+                    worklet.parameters.get('monitor').setValueAtTime(0, context.currentTime);
+                    worklet.port.postMessage({type:'play', generation:1, playing:false});
+                """)
+                self.page.wait_for_timeout(600)
+                self.quiet(stop["name"], stop["qpc_after"])
+                self.page.evaluate("""() => {
+                    const {worklet} = window.loopbackCalibration;
+                    worklet.port.postMessage({type:'dispose'});
+                    worklet.port.close();worklet.disconnect();
+                }""")
         self.page.evaluate("""async () => {
             await window.loopbackCalibration.context.close();
             document.querySelector('#loopbackCalibration').remove();
             delete window.loopbackCalibration;
         }""")
 
-    def exercise(self, route, *, early_joins_only=False, preconnect_probe=False):
+    def exercise(self, route, *, early_joins_only=False, preconnect_probe=False, intent_only=False):
         page = self.page
         if route != 'native' and page.evaluate("""() =>
             [...document.scripts].some(script=>script.getAttribute('src')==='programme_audio.js') &&
@@ -338,6 +377,28 @@ class Transport:
             raise ValueError(f"Unexpected practical fixture extent: {total} frames at {rate}")
         self.events["route"] = dict(name=route, source=source, picture=picture, frames=total, fps=rate)
         self.persist()
+        if intent_only:
+            self.seek("prepare_cold_toggle", 3240)
+            self.command("arm_cold_play", "$('playBtn').click()")
+            page.wait_for_timeout(45)
+            cancelled = self.command("cancel_cold_play", "$('playBtn').click()")
+            page.wait_for_timeout(6000)
+            self.quiet("cold_play_cancelled", cancelled['qpc_after'])
+            cold_stayed_paused = page.evaluate("!isPlaying")
+            self.command("stop_after_cold_probe", "stopPlayback()")
+            self.seek("prepare_rapid_toggle", 360)
+            self.command("play_for_rapid_toggle", "$('playBtn').click()")
+            self.reached(385, engine)
+            paused = self.command("rapid_pause", "$('playBtn').click()")
+            page.wait_for_timeout(45)
+            resumed = self.command("rapid_resume", "$('playBtn').click()")
+            self.reached(435, engine)
+            stop = self.command("stop_after_rapid_resume", "stopPlayback()")
+            self.finish("rapid_resume", resumed, stop['qpc_before'], resumed['previous']['seconds'])
+            page.wait_for_timeout(700)
+            self.quiet("rapid_resume_stopped", stop['qpc_after'])
+            return {"admitted": True, "cold_stayed_paused": cold_stayed_paused,
+                    "pause_resume_qpc_ms": (resumed['qpc_before']-paused['qpc_after'])/10_000}
 
         initial = self.command("play", "$('playBtn').click()")
         early_complete = self.reached(775, engine)
@@ -430,10 +491,12 @@ def run_route(args, route):
         with recorder(target, folder, args.driver_buffer_ms):
             try:
                 page.wait_for_timeout(250)
-                transport.calibrate(host.pid, stop_control=getattr(args, "stop_control", False))
+                transport.calibrate(host.pid, stop_control=getattr(args, "stop_control", False),
+                                    worklet_stop_control=getattr(args, "worklet_stop_control", False))
                 if not args.calibration_only:
                     route_result.update(transport.exercise(route, early_joins_only=args.early_joins_only,
-                                                          preconnect_probe=args.preconnect_probe))
+                                                          preconnect_probe=args.preconnect_probe,
+                                                          intent_only=getattr(args, "intent_only", False)))
             except Exception as error:
                 route_result["exercise_error"] = str(error)
             finally:
@@ -461,6 +524,8 @@ def run_route(args, route):
     result["capture_valid"] &= result["target_present_at_end"] and result["render_session_verified"]
     if args.calibration_only:
         expected = {f"raw_web_audio_stop_{i}" for i in range(3)} if args.stop_control else set()
+        if getattr(args, "worklet_stop_control", False):
+            expected.update(f"raw_worklet_stop_{i}" for i in range(3))
         result["passed"] = (result["capture_valid"] and set(result["quiet"]) == expected
                             and all(row["passed"] for row in result["quiet"].values())
                             and not route_result.get("exercise_error") and not route_result.get("page_errors"))
@@ -468,6 +533,12 @@ def run_route(args, route):
         result["scope"] = "early joins only"
         result["passed"] &= (result["capture_valid"] and route_result.get("early_complete") is True
                              and not route_result.get("page_errors") and not transport.events["wait_failures"])
+    elif getattr(args, "intent_only", False):
+        result["scope"] = "cold start cancellation and rapid pause/resume"
+        result["passed"] &= (result["capture_valid"] and route_result.get("admitted") is True
+                             and route_result.get("cold_stayed_paused") is True
+                             and not route_result.get("exercise_error") and not route_result.get("page_errors")
+                             and not transport.events["wait_failures"])
     else:
         result["passed"] &= (result["capture_valid"] and route_result.get("admitted") is True
                              and route_result.get("pending_at_rapid_reseek") is True
@@ -514,6 +585,9 @@ if __name__ == "__main__":
     parser.add_argument("--calibration-only", action="store_true")
     parser.add_argument("--stop-control", action="store_true",
                         help="Measure the digital tail after three direct AudioBufferSourceNode.stop() commands")
+    parser.add_argument("--worklet-stop-control", action="store_true",
+                        help="Measure the digital tail after three direct native PCM worklet gate commands")
+    parser.add_argument("--intent-only", action="store_true", help="Test cold Play cancellation and rapid Pause/Play")
     parser.add_argument("--stereo-calibration", action="store_true",
                         help="Play independent deterministic signals in both channels")
     parser.add_argument("--driver-buffer-ms", type=int, choices=(0, 1000, 2000), default=0,
@@ -526,6 +600,8 @@ if __name__ == "__main__":
         parser.error("--early-joins-only requires --routes proxy and timeline playback")
     if arguments.preconnect_probe and not arguments.early_joins_only:
         parser.error("--preconnect-probe requires --early-joins-only")
+    if arguments.intent_only and (arguments.calibration_only or arguments.early_joins_only):
+        parser.error("--intent-only requires its own timeline playback run")
     arguments.native_project = arguments.native_project or arguments.project
     arguments.native_reference = arguments.native_reference or arguments.reference
     raise SystemExit(main(arguments))

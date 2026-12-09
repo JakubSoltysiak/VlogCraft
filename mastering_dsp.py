@@ -2,6 +2,7 @@
 
 from bisect import bisect_right
 from collections import Counter, OrderedDict
+from hashlib import sha256
 import json
 import math
 import os
@@ -9,6 +10,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 from threading import Lock
 from time import monotonic
 
@@ -48,6 +50,65 @@ class AdmissionError(ValueError):
 
     def response(self):
         return {'code': 'mastering_admission', 'error': str(self), **self.details}
+
+
+class PremixCache:
+    """Keep exact, completed pre-limiter partitions in owned session scratch."""
+
+    def __init__(self,parent,*,max_bytes=96*1024**2):
+        self.parent=parent
+        self.max_bytes=max_bytes
+        self.folder=None
+        self.entries=OrderedDict()
+        self.bytes=0
+        self.hits=0
+        self.closed=False
+        self.lock=Lock()
+
+    def _discard(self,key):
+        path,size=self.entries[key]
+        path.unlink(missing_ok=True)
+        del self.entries[key]
+        self.bytes-=size
+
+    def copy(self,key,size,output,cancelled):
+        with self.lock:
+            if key not in self.entries:return False
+            path,expected=self.entries[key]
+            if expected!=size or not path.is_file() or path.stat().st_size!=expected:
+                self._discard(key)
+                return False
+            _copy_partition(path,output,cancelled)
+            self.entries.move_to_end(key)
+            self.hits+=1
+            return True
+
+    def retain(self,key,path,size,cancelled):
+        if size>self.max_bytes:return
+        with self.lock:
+            if self.closed or cancelled() or key in self.entries:return
+            try:
+                while self.bytes+size>self.max_bytes:self._discard(next(iter(self.entries)))
+                if self.folder is None:self.folder=TemporaryDirectory(prefix='vc-audio-',dir=self.parent)
+                target=Path(self.folder.name)/(key+'.f64')
+                os.replace(path,target)
+            except OSError:
+                # This cache is optional. Canonical PCM already owns the verified partition.
+                return
+            self.entries[key]=(target,size)
+            self.bytes+=size
+
+    def clear(self):
+        with self.lock:
+            for key in list(self.entries):
+                try:self._discard(key)
+                except OSError:pass
+
+    def close(self):
+        with self.lock:
+            self.closed=True
+            if self.folder is not None:self.folder.cleanup()
+            self.entries.clear();self.bytes=0
 
 
 def _db_gain(db):
@@ -333,12 +394,13 @@ def _duck_expression(points, offset=0):
 
 
 def command(state, first_sample, last_sample, target, *, floating=False, pipe=False, graph_path=None,
-            timeline_end=None, cancelled=lambda: False, runner=None):
+            timeline_end=None, cancelled=lambda: False, runner=None, premix_cache=None):
     """Render a half-open range after continuous processing, on the 48 kHz edit clock.
 
     With pipe=True, emit raw stereo PCM to stdout. Otherwise write a WAV. A
     caller-supplied graph_path belongs to the caller's scratch directory.
     Large edits prepare bounded premix partitions in the graph's directory.
+    A monitoring session may reuse fully verified double-precision partitions.
     Isolated analysis taps may extend timeline_end to include silent gaps.
     """
     _check_cancelled(cancelled, 'Audio mastering preparation')
@@ -375,10 +437,11 @@ def command(state, first_sample, last_sample, target, *, floating=False, pipe=Fa
                 track, clips = tracks[i]
                 end = min(endpoint, processing_end, max(clip[3] for clip in clips))
                 stems[i] = _premix([(track, clips)], origin, end, endpoint,
-                                   graph.with_name(f'{graph.stem}-track-{i}.ffgraph'), layouts, runner, cancelled)
+                                   graph.with_name(f'{graph.stem}-track-{i}.ffgraph'), layouts, runner, cancelled,
+                                   premix_cache)
             args, filters = _programme(tracks, origin, processing_end, endpoint, layouts, cancelled, stems=stems)
         else:
-            raw = _premix(tracks, origin, processing_end, endpoint, graph, layouts, runner, cancelled)
+            raw = _premix(tracks, origin, processing_end, endpoint, graph, layouts, runner, cancelled, premix_cache)
             args = _ffmpeg() + _raw_input(raw)
             filters = [f'[0:a]{SAMPLE_CLOCK}[programme]']
     _finish(filters, limiter, first_sample-origin, last_sample-origin)
@@ -514,17 +577,42 @@ def _partitions(tracks, first, last):
         wanted.update(entering)
 
 
-def _premix(tracks, first, last, endpoint, graph, layouts, runner, cancelled):
+def _copy_partition(path,output,cancelled):
+    with path.open('rb') as source:
+        while block := source.read(1024*1024):
+            _check_cancelled(cancelled, 'Audio mastering preparation')
+            output.write(block)
+
+
+def _premix(tracks, first, last, endpoint, graph, layouts, runner, cancelled, cache):
     raw = graph.with_name(graph.stem+'-premix.f64')
     part = graph.with_name(graph.stem+'-part.f64')
     needed = (last-first)*FLOAT_FRAME_BYTES
-    if shutil.disk_usage(graph.parent).free < needed*2 + 32*1024**2:
-        raise AdmissionError('The temporary audio drive has insufficient space for this mastering programme.')
+    required=needed*2+32*1024**2
+    if shutil.disk_usage(graph.parent).free<required:
+        if cache:cache.clear()
+        if shutil.disk_usage(graph.parent).free<required:
+            raise AdmissionError('The temporary audio drive has insufficient space for this mastering programme.')
+    identities={}
+    if cache:
+        from programme_dependencies import audio_source_identity
+        for path in dict.fromkeys(asset['path'] for _, clips in tracks for _, asset, _, _ in clips):
+            _check_cancelled(cancelled, 'Audio mastering preparation')
+            identities[path]=audio_source_identity(path,cancelled=cancelled)
     try:
         with raw.open('wb') as output:
             for begin, end, selected in _partitions(tracks, first, last):
                 _check_cancelled(cancelled, 'Audio mastering preparation')
                 args, filters = _programme(selected, begin, end, endpoint, layouts, cancelled)
+                size=(end-begin)*FLOAT_FRAME_BYTES
+                if cache:
+                    paths=sorted({asset['path'] for _, clips in selected for _, asset, _, _ in clips})
+                    key=sha256(json.dumps([VERSION,begin,end,args,filters,[identities[path] for path in paths]],
+                                          separators=(',',':'),allow_nan=False).encode()).hexdigest()
+                    if all(audio_source_identity(path,cancelled=cancelled)==identities[path] for path in paths):
+                        if cache.copy(key,size,output,cancelled):continue
+                    else:
+                        raise AdmissionError('An original changed during audio preparation. Retry monitoring.')
                 _write_graph(args, filters, graph, cancelled)
                 args += ['-map', '[programme]', '-c:a', 'pcm_f64le', '-f', 'f64le', str(part)]
                 _check_command_length(args)
@@ -534,13 +622,13 @@ def _premix(tracks, first, last, endpoint, graph, layouts, runner, cancelled):
                         raise RuntimeError(errors.decode('utf-8', 'replace')[-1600:])
                 else:
                     runner(args, str(graph.parent))
-                with part.open('rb') as source:
-                    if os.fstat(source.fileno()).st_size != (end-begin)*FLOAT_FRAME_BYTES:
-                        raise ValueError('A mastering partition did not reach its original sample endpoint')
-                    while block := source.read(1024*1024):
-                        _check_cancelled(cancelled, 'Audio mastering preparation')
-                        output.write(block)
-                part.unlink()
+                if part.stat().st_size!=size:
+                    raise ValueError('A mastering partition did not reach its original sample endpoint')
+                if cache and any(audio_source_identity(path,cancelled=cancelled)!=identities[path] for path in paths):
+                    raise AdmissionError('An original changed during audio preparation. Retry monitoring.')
+                _copy_partition(part,output,cancelled)
+                if cache:cache.retain(key,part,size,cancelled)
+                part.unlink(missing_ok=True)
     except BaseException:
         raw.unlink(missing_ok=True)
         raise

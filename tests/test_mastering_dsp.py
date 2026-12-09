@@ -1,4 +1,5 @@
 from copy import deepcopy
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -38,10 +39,10 @@ class MasteringDspTests(unittest.TestCase):
         self.state['tracks'][track]['clips'].append(clip)
         return clip
 
-    def run_audio(self, first, last, *, floating=True):
+    def run_audio(self, first, last, *, floating=True, premix=None):
         result = subprocess.run(
             dsp.command(self.state, first, last, None, floating=floating, pipe=True,
-                        graph_path=self.work/'programme.ffgraph'), capture_output=True)
+                        graph_path=self.work/'programme.ffgraph',premix_cache=premix), capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
         return result.stdout
 
@@ -164,6 +165,34 @@ class MasteringDspTests(unittest.TestCase):
             self.assertEqual(len(reference), end*8)
             self.assertEqual(self.run_audio(0, end, floating=True), reference)
             self.assertEqual(self.run_audio(first, end, floating=True), reference[first*8:])
+
+    def test_partition_cache_matches_canonical_samples_and_fences_same_size_rewrites(self):
+        source=self.source('tone','aevalsrc=.5*sin(2*PI*221*t)|.25*sin(2*PI*431*t):s=44100:d=1')
+        for i in range(5):
+            self.clip(source,at=3*i,start=.03,end=.13,fadeOut=.02)
+        self.state['output']['mastering']={'version':1,'limiter':{'ceilingDbtp':-3}}
+        end=dsp.bounds(self.state)
+        reference=self.run_audio(0,end)
+        cache=dsp.PremixCache(self.work,max_bytes=1024**2)
+        try:
+            with patch.object(dsp,'PARTITION_INPUTS',2):
+                self.assertEqual(self.run_audio(0,end,premix=cache),reference)
+                self.assertEqual(cache.hits,0)
+                self.assertEqual(self.run_audio(4013,end,premix=cache),reference[4013*8:])
+                self.assertEqual(cache.hits,3)
+                # The path, import data, byte count and modification date stay identical.
+                path=Path(source['path']);stat=path.stat();data=path.read_bytes()
+                start=data.index(b'data')+8
+                path.write_bytes(data[:start]+bytes(len(data)-start))
+                os.utime(path,ns=(stat.st_atime_ns,stat.st_mtime_ns))
+                rewritten=self.run_audio(0,end,premix=cache)
+                self.assertNotEqual(rewritten,reference)
+                self.assertEqual(cache.hits,3)
+                self.assertEqual(rewritten,self.run_audio(0,end))
+                self.assertLessEqual(cache.bytes,cache.max_bytes)
+        finally:
+            cache.close()
+        self.assertFalse(list(self.work.glob('vc-audio-*')))
 
     def test_frozen_ducking_multiplies_manual_gain_and_does_not_change_other_audio(self):
         music = self.source('constant', 'aevalsrc=.5|.25:s=48000:d=2.002')

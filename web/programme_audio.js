@@ -43,7 +43,8 @@ class ProgrammeAudioTransport {
   start(item,at){
     this.stop();
     const sample=Math.min(item.lastSample-1,Math.max(item.firstSample,Math.round(at*programmeSampleRate)));
-    const when=Math.ceil((this.context.currentTime+.022)*programmeSampleRate)/programmeSampleRate;
+    // Leave three 128-frame Web Audio render quanta to submit the start time.
+    const when=Math.ceil((this.context.currentTime+.008)*programmeSampleRate)/programmeSampleRate;
     this.schedule(item,sample,when);
   }
   append(item){
