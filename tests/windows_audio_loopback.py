@@ -294,6 +294,10 @@ class Transport:
 
     def exercise(self, route, *, early_joins_only=False, preconnect_probe=False):
         page = self.page
+        if route != 'native' and page.evaluate("""() =>
+            [...document.scripts].some(script=>script.getAttribute('src')==='programme_audio.js') &&
+            typeof ProgrammeAudioTransport!=='function'"""):
+            raise RuntimeError('Packaged programme audio script was not served')
         if preconnect_probe:
             # One disposable WebView only. The packaged script and all timing checks stay intact.
             page.evaluate("""() => {
