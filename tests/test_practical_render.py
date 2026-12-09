@@ -1,5 +1,9 @@
 """Source-picture and alpha contracts for practical managed rendering."""
 import tempfile
+from fractions import Fraction
+import subprocess
+import hdr_render
+import managed_frame_lanes
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -45,6 +49,44 @@ class PracticalRenderTests(unittest.TestCase):
                     original=composed(state,root,'baseline',0,12,working=working)
                 actual=composed(state,root,'candidate',0,12,working=working)
                 np.testing.assert_array_equal(actual,original)
+
+    def test_whole_frame_admission_keeps_ordinary_serial_fallback(self):
+        asset={'pixelFormat':'yuv420p10le'}
+        with patch.object(managed_frame_lanes,'_qualified',return_value=False):
+            self.assertFalse(managed_frame_lanes.admitted(asset,'pq2020',(3840,2160),(640,320),12))
+        with patch.object(managed_frame_lanes,'_qualified',side_effect=AssertionError):
+            for profile,out,count in [('hlg2020',(640,320),12),('pq2020',(3840,1920),12),('pq2020',(640,320),1)]:
+                self.assertFalse(managed_frame_lanes.admitted(asset,profile,(3840,2160),out,count))
+            with patch.dict(managed_frame_lanes.os.environ,VLOGCRAFT_SERIAL_INPUT_COLOR='1'):
+                self.assertFalse(managed_frame_lanes.admitted(asset,'pq2020',(3840,2160),(640,320),12))
+
+    def test_two_whole_frame_workers_preserve_odd_even_rational_seeks_and_eof(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);path=root/'motion.mkv'
+            subprocess.run(['ffmpeg','-nostdin','-v','error','-f','lavfi','-i',
+                            'testsrc2=s=60x96:r=30000/1001,format=yuv420p10le,setsar=1',
+                            '-frames:v','11','-color_range','tv','-colorspace','bt2020nc','-color_trc','smpte2084',
+                            '-color_primaries','bt2020','-c:v','ffv1',str(path)],check=True)
+            a=dict(id='a',kind='video',name='motion',path=str(path),size=path.stat().st_size,**server.probe(path))
+            b=source(root,'under',70);state=project([a,b])
+            fps=Fraction(30000,1001);state['output']['fps']=str(fps)
+            c=state['tracks'][0]['clips'][0]
+            c.update(managedGrade=grade(rgb=CURVES),opacity=1,position=1/float(fps),end=16/float(fps),
+                     inputColor={'profile':'pq2020','range':'limited','pixelAspect':'square'})
+            def witness(first,last,enabled):
+                with patch.object(managed_frame_lanes,'admitted',return_value=enabled):
+                    cmd=hdr_render.command(state,first/fps,last/fps,root/'test.mp4',root)
+                self.assertEqual('-filter_complex' in cmd,enabled)
+                data=subprocess.check_output(cmd[:cmd.index('-map')+2]+[
+                    '-an','-frames:v',str(last-first),'-fps_mode','passthrough','-enc_time_base','filter',
+                    '-threads','1','-c:v','rawvideo','-f','framehash','-hash','sha256','-'],cwd=root,timeout=20)
+                rows=[l for l in data.splitlines() if not l.startswith(b'#')]
+                self.assertEqual(len(rows),last-first)
+                return rows
+            for first,last in ((0,8),(2,9),(3,12),(0,17)):
+                actual=witness(first,last,True);ref=witness(first,last,False)
+                seq=lambda seq:[line.split(b',')[-1].strip()[:9].decode() for line in seq]
+                self.assertEqual(actual,ref,(first,last,seq(actual),seq(ref)))
 
     def test_tiled_general_grid_matches_original_precision_at_edges(self):
         with tempfile.TemporaryDirectory() as d:

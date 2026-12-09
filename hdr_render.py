@@ -7,6 +7,7 @@ import grading
 from hdr10plus_bitstream import packet_records
 import hdr_layers
 import managed_grade
+import managed_frame_lanes
 import timeline_transitions
 
 
@@ -95,7 +96,7 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
  filter_threads=min(8 if active_rgb else 4,os.cpu_count() or 1)
  cmd=['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-noauto_conversion_filters',
       '-filter_complex_threads',str(filter_threads),'-y']
- filters=[];back='base0'
+ filters=[];input_graphs=[];back='base0'
  input_count=-1
  if not opaque_camera:
   cmd+=['-f','lavfi','-i',f'color=black:s={w}x{h}:r={fps}:d={engine._num(end-start)}']
@@ -169,9 +170,15 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    if opaque_rect:
     straight=(hdr_layers.camera_linear(profile,r,contract['sdrWhiteNits'])
               if profile in color.CAMERA_PROFILES else convert)
-    chain=f'[{n}:v]{cadence}{straight},format=gbrpf32le,{oriented}'
+    operations=f'{straight},format=gbrpf32le,{oriented}'
     if source!=layer_canvas:
-     chain+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrpf32le'
+     operations+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrpf32le'
+    if (not input_graphs and quality!='frame' and r=='limited' and 0<=seek<float(a.get('duration') or 0) and
+        not timeline_transitions.present(state) and
+        managed_frame_lanes.admitted(a,profile,source,layer_canvas,count)):
+     chain=managed_frame_lanes.graph(input_graphs,n,cadence,operations,count,fps,f'colorLane{n}')
+    else:
+     chain=f'[{n}:v]{cadence}{operations}'
     chain,_=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=layer_canvas)
     filters.append(chain+f',trim=end_frame={count},setpts=PTS-STARTPTS,'+
                    f'tpad=start={local_first-first}:stop={last-local_last}:start_mode=clone:stop_mode=clone[lay{n}]')
@@ -264,6 +271,7 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
   tail+=',zscale=threads=1:agamma=0:pin=2020:tin=linear:min=gbr:rin=full:p=709:t=linear:m=gbr:r=full,format=gbrpf32le,tonemap=hable:desat=0:peak=100,zscale=threads=1:agamma=0:pin=709:tin=linear:min=gbr:rin=full:p=709:t=709:m=709:r=limited:npl=100:dither=error_diffusion,format=yuv420p'
  filters.append(f'[{back}]trim=end_frame={last-first}{tail}[finished]')
  script=Path(jobdir)/('hdr_graph_'+Path(target).stem+'.txt');script.write_text(';\n'.join(filters)+'\n',encoding='utf8')
+ for g in input_graphs:cmd+=['-filter_complex',g]
  cmd+=['-/filter_complex',str(script),'-map','[finished]','-an','-frames:v',str(1 if quality=='frame' else last-first),'-r',str(fps)]
  if quality=='frame':
   # PNG requires explicit conversion, never an implicit conversion inside HDR composition.

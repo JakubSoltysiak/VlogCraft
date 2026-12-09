@@ -154,5 +154,111 @@
       }
     ],
     "decision": "Rejected direct multithreaded zscale. The real PQ source differed at 4 and 8 threads despite exact chart results."
+  },
+  "input_thread_pixel_difference": [
+    {
+      "threads": 4,
+      "pictures": 2,
+      "differing_components": 15873697,
+      "changed_row_count": 2160,
+      "changed_rows": null,
+      "max_abs": 0.3299732208251953,
+      "max_fraction_of_working_limit": 6250.950061150798
+    },
+    {
+      "threads": 8,
+      "pictures": 2,
+      "differing_components": 15873697,
+      "changed_row_count": 2160,
+      "changed_rows": null,
+      "max_abs": 0.3299732208251953,
+      "max_fraction_of_working_limit": 6250.950061150798
+    }
+  ],
+  "whole_frame_trials": {
+    "first_attempt": [
+      {
+        "source": "chart",
+        "lanes": 1,
+        "seconds": 6.247314099920914,
+        "peak_private_mib": 241.85,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "lanes": 2,
+        "seconds": 3.544839399983175,
+        "peak_private_mib": 416.62,
+        "frames": 11,
+        "exact": false
+      }
+    ],
+    "guarded_drain": [
+      {
+        "source": "chart",
+        "lanes": 1,
+        "seconds": 6.5021757000358775,
+        "peak_private_mib": 241.86,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "lanes": 2,
+        "seconds": 4.031282200012356,
+        "peak_private_mib": 416.76,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "lanes": 2,
+        "seconds": 3.9573459998937324,
+        "peak_private_mib": 419.03,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "lanes": 1,
+        "seconds": 6.2044834000989795,
+        "peak_private_mib": 241.85,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "lanes": 1,
+        "seconds": 7.329069899977185,
+        "peak_private_mib": 484.04,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "lanes": 2,
+        "seconds": 4.991530800005421,
+        "peak_private_mib": 826.23,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "lanes": 2,
+        "seconds": 4.877235900028609,
+        "peak_private_mib": 826.52,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "lanes": 1,
+        "seconds": 6.893692199955694,
+        "peak_private_mib": 486.44,
+        "frames": 12,
+        "exact": true
+      }
+    ]
   }
 }

@@ -20,7 +20,7 @@ def main(chart,camera,destination):
             cad='fps=60:start_time=0:round=up,trim=end_frame=12'
             if n==1:filters=['-filter_complex',f'[0:v]{cad},{linear}[out]']
             else:
-                filters=['-filter_complex',f"[0:v]{cad},select=n={n}:e='mod(n,{n})+1'"+''.join(f'[in{i}]' for i in range(n))]
+                filters=['-filter_complex',f"[0:v]{cad},tpad=stop={n}:stop_mode=clone,select=n={n}:e='mod(n,{n})+1'"+''.join(f'[in{i}]' for i in range(n))]
                 for i in range(n):filters+=['-filter_complex',f'[in{i}]{linear}[done{i}]']
                 filters+=['-filter_complex',''.join(f'[done{i}]' for i in range(n))+f'interleave=nb_inputs={n}:duration=longest,settb=1/60,setpts=N[out]']
             args=['ffmpeg','-nostdin','-v','error','-noauto_conversion_filters','-noautorotate','-filter_complex_threads','8','-threads','1','-i',source,*filters,
