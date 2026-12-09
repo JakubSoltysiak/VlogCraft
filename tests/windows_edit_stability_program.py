@@ -316,6 +316,38 @@ def cancel(page, doc, dest):
     return job_id(doc,dest)
 
 
+def fail_worker(page, host, doc, dest):
+    response = page.evaluate("path=>request('export','POST',{path})", str(dest))
+    assert response['started']
+    deadline = time.monotonic()+30
+    worker = None
+    while time.monotonic()<deadline and worker is None:
+        status = job(page)
+        assert status['status']=='rendering', status
+        if status.get('stage')=='video':
+            for child in psutil.Process(host.pid).children(recursive=True):
+                try:
+                    if child.name().lower()!='ffmpeg.exe':
+                        continue
+                    command = child.cmdline()
+                    scratch = Path(command[-1]).parent
+                    if '-c:v' in command and scratch.parent==dest.parent and scratch.name.startswith('.vlogcraft_'):
+                        worker = child
+                        break
+                except psutil.NoSuchProcess:
+                    continue
+        if worker is None:
+            page.wait_for_timeout(20)
+    if worker is None:
+        raise TimeoutError('No owned video encoder reached the failure fixture')
+    worker.terminate()
+    worker.wait(timeout=5)
+    terminal = terminal_job(page)
+    assert terminal['status']=='error' and not terminal.get('cleanupWarning'), terminal
+    assert not dest.exists()
+    return job_id(doc,dest)
+
+
 def delivery(path, mode, root, pcm):
     video, audio = probe_streams(path)['streams']
     hdr = mode!='sdr'
@@ -407,6 +439,8 @@ def run(exe, results):
             report['renderer_recovery'] = 'durable paused draft with Undo and Redo'
             record()
             report['cancelled_job'] = cancel(page,doc,targets/'Cancelled replacement.mp4')
+            report['worker_failure_job'] = fail_worker(page,host,doc,targets/'Terminated encoder.mp4')
+            record()
             assert not errors, errors
         with session(exe,results/'reopen',project_path=doc,offline=True) as (page,_,__,errors):
             assert page.evaluate("""() => {
