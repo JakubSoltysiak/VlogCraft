@@ -62,16 +62,20 @@ def camera(root, name, codes, metadata, sound=False):
     path = root/(name+'.mkv')
     source_audio = ['-f', 'lavfi', '-i',
                     'aevalsrc=(.16+.05*sin(2*PI*3*t))*sin(2*PI*550*t)|.13*sin(2*PI*690*t):s=48000'] if sound else []
-    tagged = metadata if transfer != 'unknown' else None
+    tagged = transfer != 'unknown'
     attrs = ['-color_trc', transfer, '-color_primaries', primaries, '-colorspace', matrix] if tagged else []
+    filters = 'setsar=1,setparams=range=limited'
+    if tagged:
+        filters += f':color_primaries={primaries}:color_trc={transfer}:colorspace={matrix}'
     run_media(['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'yuv420p10le',
                '-s', f'{width}x{height}', '-framerate', str(RATE), '-i', raw, *source_audio,
-               '-vf', 'setsar=1', '-frames:v', str(SHOT+8), '-c:v', 'ffv1', '-threads', '2',
+               '-vf', filters, '-frames:v', str(SHOT+8), '-c:v', 'ffv1', '-level', '3', '-threads', '2',
                '-color_range', 'tv', *attrs, *(['-c:a','pcm_s16le','-t',str(seconds(SHOT+8))] if sound else []), path], root)
     raw.unlink()
     asset = dict(id=name, name=path.name, path=str(path), kind='video', **server.probe(path))
     if tagged:
-        assert (asset['colorTransfer'], asset['colorPrimaries'], asset['colorSpace']) == metadata
+        actual = (asset['colorTransfer'], asset['colorPrimaries'], asset['colorSpace'])
+        assert actual == metadata, (name,actual,metadata)
     return asset
 
 
@@ -116,8 +120,9 @@ def fixture(root):
     bed_clip = server.default_clip(bed)
     bed_clip.update(id='bed', end=seconds(PICTURES), volume=.6, fadeIn=.05, fadeOut=.12,
                     keys={'volume':[dict(time=0,value=.55,mode='linear'),
-                                    dict(time=1.2,value=.8,mode='linear')]})
-    music_track.update(clips=[bed_clip], mastering={'version':1,'compressor':COMPRESSOR})
+                                    dict(time=1.2,value=.8,mode='linear')]},
+                    mastering={'version':1,'compressor':COMPRESSOR})
+    music_track.update(clips=[bed_clip], volume=.8)
     caption = dict(server.default_title(seconds(3)), id='caption', textLayout='caption', text='Łódź 100%',
                    titleAlign='lower', end=seconds(8), fadeIn=0, fadeOut=0, captionBackground=True)
     state['tracks'].insert(0, dict(server.make_track('video',3), role='captions', clips=[caption]))
