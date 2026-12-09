@@ -14,6 +14,7 @@ function programmeContains(item,at){
   return item&&frame>=(item.firstFrame??frameIndex(item.start))&&frame<(item.lastFrame??frameIndex(item.end));
 }
 function programmeBlock(frame){return Math.floor(frame/Math.round(sequenceRate()*8));}
+function programmeDuration(){return frameIndex(duration())/sequenceRate();}
 function renderedOperation(){
   renderedView??=crypto.randomUUID();
   return {owner:[renderedView,++renderedOrder],controller:new AbortController(),id:null};
@@ -148,7 +149,7 @@ async function loadProgram(at){
       finally{if(renderedForeground===operation)renderedForeground=null;}
     }
     if(!current()){releaseProgram(item);return;}
-    const target=Math.min(renderedTarget,Math.max(0,duration()-1/sequenceRate()));
+    const target=Math.min(renderedTarget,Math.max(0,programmeDuration()-1/sequenceRate()));
     if(!programmeContains(item,target)){
       releaseProgram(item);renderedLoading=false;return loadProgram(target);
     }
@@ -157,9 +158,9 @@ async function loadProgram(at){
     const offset=Math.max(0,target-item.start);
     if(Math.abs(item.media.currentTime-offset)>1/48000)item.media.currentTime=offset;
     if(!item.pcm)item.media.onended=()=>{
-      if(!isPlaying)return;
-      playhead=Math.min(item.end,duration());positionPlayhead();
-      if(playhead>=duration()-1e-6)stopPlayback();else void loadProgram(playhead);
+      if(!isPlaying||renderedCurrent!==item)return;
+      playhead=Math.min(item.end,programmeDuration());positionPlayhead();
+      if((item.lastFrame??programmeFrame(item.end))>=frameIndex(duration()))stopPlayback();else void loadProgram(playhead);
     };
     connectProgram(item);
     showRenderedProgram(item);
@@ -179,7 +180,7 @@ async function loadProgram(at){
 function renderedPreview(force,scrubbing=false){
   if(!renderedEnabled())return false;
   $('previewLayers').hidden=true;
-  const at=Math.min(playhead,Math.max(0,duration()-1/sequenceRate()));
+  const at=Math.min(playhead,Math.max(0,programmeDuration()-1/sequenceRate()));
   if(force){
     renderedScrubbing=scrubbing&&hasMastering();
     renderedTarget=at;referenceChanged();
@@ -215,8 +216,9 @@ function renderedPreview(force,scrubbing=false){
     if(e.name!=='AbortError'&&item===renderedCurrent&&isPlaying)toast(e.message,true);
   });
   if(!playing)item.media.pause();
-  if(playing&&!renderedNext&&!renderedPrefetch&&item.end<duration()-1e-6&&renderedPrefetchRefusal?.frame!==programmeFrame(item.end)){
-    const epoch=renderedEpoch,project=state,frame=programmeFrame(item.end);
+  const frame=item.lastFrame??programmeFrame(item.end);
+  if(playing&&!renderedNext&&!renderedPrefetch&&frame<frameIndex(duration())&&renderedPrefetchRefusal?.frame!==frame){
+    const epoch=renderedEpoch,project=state;
     const operation=renderedOperation();
     operation.block=programmeBlock(frame);
     operation.ready=fetchProgram(item.end,epoch,operation).then(next=>{

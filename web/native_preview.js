@@ -375,7 +375,7 @@ async function nativeStartPlayback(intent){
  const ownsPlay=()=>nativeState.pendingPlay===intent&&nativeSelected();
  nativeState.masteringRefusal=null;
  const playCall=performance.now();
- if(playhead>=duration()-.001){playhead=0;if(nativeState.prepared)await nativeSeek(0);}
+ if(playhead>=nativeDuration()){playhead=0;if(nativeState.prepared)await nativeSeek(0);}
  if(!ownsPlay())return;
  await initializeMixer();
  if(!ownsPlay())return;

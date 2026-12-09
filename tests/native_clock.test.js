@@ -57,6 +57,23 @@ test('Native reactivation waits for an old start and its matching stop to finish
  assert.deepEqual(calls.at(-1),['native/start',3000000]);
  assert.equal(calls.length,4);
 });
+
+test('Native replay restarts at the exact rounded endpoint after a source trim',async()=>{
+ const ctx=transportContext(),seeks=[];
+ const rate=30000/1001;
+ Object.assign(ctx,{
+  $:()=>({value:'native'}),duration:()=>2.404,sequenceRate:()=>rate,
+  frameIndex:time=>Math.round(time*rate),playhead:72/rate,record:frame=>seeks.push(frame),
+  initializeMixer:()=>assert.fail('The completed transport should seek before starting playback'),
+ });
+ await vm.runInNewContext(`
+  nativeState.prepared=true;nativeState.pendingPlay={};
+  nativeSeek=async frame=>{record(frame);nativeState.pendingPlay=null;};
+  nativeStartPlayback(nativeState.pendingPlay);
+ `,ctx);
+ assert.deepEqual(seeks,[0]);
+ assert.equal(ctx.playhead,0);
+});
 test('audio clock excludes pause and underrun gaps without moving backward',()=>{
  const segments=[[1,2,0,48000],[3,4,48000,96000]];
  assert.equal(ctx.samplesAt(segments,.5),0);assert.equal(ctx.samplesAt(segments,1.5),24000);

@@ -420,6 +420,44 @@ def reference_race(page):
     return dict(submitted_frames=frames,latest_only=frames==[40])
 
 
+def adjacent_window(primary_page, second, projects):
+    primary,other=projects
+    switch(primary_page,other,other.stem)
+    # Keep the matched three cycles identical. Extend the already-owned
+    # 11-second AVC project here to exercise a real fractional-rate PCM join.
+    second.evaluate("""async()=>{
+      stopPlayback();snapshot();state.output.fps='30000/1001';
+      state.output.mastering={version:1,limiter:{ceilingDbtp:-1}};
+      playhead=0;redraw();save();
+      commitTimelineMarkers([{id:'join',label:'Adjacent range',positionTick:timelineMarkerFrameTick(240)}],'join');
+      await flushSave();
+    }""")
+    second.wait_for_function("renderedCurrent?.firstFrame===0 && renderedCurrent?.lastFrame===240 && !!renderedCurrent.pcm",timeout=PREVIEW_LIMIT)
+    second.click('#playBtn')
+    second.wait_for_function("isPlaying && renderedNext?.firstFrame===240 && !!renderedNext.pcm && renderedSound?.scheduled.length===2",timeout=PREVIEW_LIMIT)
+    join=second.evaluate("""()=>({
+      frame:[renderedCurrent.lastFrame,renderedNext.firstFrame],
+      sample:[renderedCurrent.lastSample,renderedNext.firstSample],
+      expectedLastFrame:renderedNext.lastFrame,expectedLastSample:renderedNext.lastSample,
+      firstKey:renderedCurrent.id,secondKey:renderedNext.id,
+      markerTick:state.markers[0].positionTick})""")
+    assert join['frame']==[240,240] and join['sample']==[384384,384384],join
+    assert join['firstKey']!=join['secondKey'],join
+    assert second.evaluate("nextTimelineMarker()"),join
+    second.wait_for_function("renderedCurrent?.firstFrame===240 && isPlaying",timeout=7000)
+    second.wait_for_function("!isPlaying && programmeFrame(playhead)===frameIndex(duration())",timeout=16000)
+    join['final']=second.evaluate("""()=>({frame:programmeFrame(playhead),sample:renderedCurrent.lastSample,
+        videos:$('previewStage').querySelectorAll('video.rendered-program').length,pcm:renderedCurrent.pcm.length})""")
+    assert join['final']['frame']==join['expectedLastFrame'] and join['final']['sample']==join['expectedLastSample'],join
+    assert join['final']['videos']==1 and join['final']['pcm']==join['expectedLastSample']-384384,join
+    second.click('#playBtn')
+    second.wait_for_function("isPlaying && renderedCurrent?.firstFrame===0 && frameIndex(playhead)<30",timeout=PREVIEW_LIMIT)
+    join['replay_first_frame']=second.evaluate('renderedCurrent.firstFrame')
+    second.evaluate('stopPlayback()')
+    switch(second,primary,primary.stem)
+    return join
+
+
 def digest_preview(project,key):
     folder=data_root(project)/'preview-cache'
     return {'picture':sha(folder/f'{key}.mp4'),'programme_pcm':sha(folder/f'{key}.wav')}
@@ -536,6 +574,8 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control):
                     row['preview_sha256'] = digest_preview(primary,row['key'])
                     assert not row['cache_hit'] and row['key']==key and row['preview_sha256']==first['preview_sha256'],row
                     report['evicted_and_regenerated'] = row
+                if candidate:
+                    report['adjacent_rational_window'] = adjacent_window(page,second,projects)
                 report['drag_burst'] = drag_burst(page)
                 observe('before_secondary_close')
             request_focus(window(primary))
@@ -574,6 +614,8 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control):
         drag=report['drag_burst']
         assert drag['synchronous_style_mutations']<=1 and drag['geometry_changed'] and drag['restored_preference'],drag
         assert all(row['reference']['released_src'] and not row['export']['returning']['old_transport']['isPlaying']
+                   for row in report['cycles']),report['cycles']
+        assert all(row['transport']['state']['compositedMedia']==1 and row['transport']['state']['pcmBuffers']==1
                    for row in report['cycles']),report['cycles']
     if control:
         limits = {name:row['median_delta'] for name,row in report['comparison'].items() if name.endswith('_second_frame_ms')}
