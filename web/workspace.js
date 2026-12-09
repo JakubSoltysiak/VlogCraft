@@ -76,7 +76,11 @@ function rememberInspectorView(){
   const fields=new Map();
   for(const [key,field] of inspectorFields(host)){
     const original=baseline.get(key),value=inspectorFieldValue(field);
-    if(value!==original)fields.set(key,{original,value});
+    if(value!==original){
+      const selection=Number.isInteger(field.selectionStart)?
+        [field.selectionStart,field.selectionEnd,field.selectionDirection]:null;
+      fields.set(key,{original,value,selection});
+    }
   }
   inspectorDrafts.set(context.tab,{key:context.key,clip:context.clip,animation:context.animation,
     keySelection:renderedInspector.keySelection,fields});
@@ -98,7 +102,7 @@ function orderInspectorGroups(host,groups,sections){
   }
 }
 
-function groupInspector(html,context,bind,refresh=false){
+function groupInspector(html,context,bind,refresh=false,viewRecorded=false){
   const host=$('inspectorContent');
   if(renderedInspector?.context.project!==context.project){
     renderedInspector=null;
@@ -112,7 +116,7 @@ function groupInspector(html,context,bind,refresh=false){
   const cursorMoved=before?.keySelection && before.keySelection.at!==playhead;
   const sameMarkup=!refresh&&!cursorMoved&&before?.html===html&&Object.keys(context).every(key=>before.context[key]===context[key]);
   if(sameMarkup&&!changingView)return;
-  rememberInspectorView();
+  if(!viewRecorded)rememberInspectorView();
   const clipDraft=inspectorDrafts.get('clip');
   if(clipDraft?.keySelection && (clipDraft.clip!==context.clip||clipDraft.key!==context.selection))
     inspectorDrafts.delete('clip');
@@ -176,6 +180,7 @@ function mountInspector(host,html,context,bind,name,saved){
     if((!key.startsWith('curve')||(sameCurve&&sameKey))&&entry?.original===original&&!field.disabled&&!field.readOnly){
       if(field.type==='checkbox')field.checked=entry.value;
       else field.value=entry.value;
+      if(entry.selection)field.setSelectionRange(...entry.selection);
     }
   }
   const aspect=$('sequenceAspect');
@@ -214,6 +219,7 @@ function setupWorkspace(saved, shortcutOverrides) {
   const scopeLabel=title('label','Scopes ');const scopeShortcut=document.createElement('select');
   scopeShortcut.setAttribute('aria-label','Color workspace scope');
   for(const o of $('scopeChoice').options)scopeShortcut.add(new Option(o.text,o.value));
+  scopeShortcut.value=$('scopeChoice').value;
   scopeLabel.append(scopeShortcut);presetTools.append(scopeLabel);
   const gradeShortcut=quick(presetTools,'colorWorkspaceGrade','Color grade…');
   gradeShortcut.onclick=gradeDialog;
@@ -233,7 +239,6 @@ function setupWorkspace(saved, shortcutOverrides) {
   let anchor=null,previousArea='timeline';
   document.addEventListener('focusin',e=>{const area=e.target.closest('[data-edit-area]');if(area)previousArea=area.dataset.editArea;});
   function applyLayout(){
-    scopeShortcut.value=$('scopeChoice').value;
     workspacePreset=prefs.preset;document.body.dataset.workspace=prefs.preset;preset.value=prefs.preset;
     for(const button of workspaceButtons){
       if(button.dataset.workspacePreset===prefs.preset)button.setAttribute('aria-current','true');
@@ -243,7 +248,8 @@ function setupWorkspace(saved, shortcutOverrides) {
     grid.style.setProperty('--library-width',prefs.libraryWidth?prefs.libraryWidth+'px':'');
     grid.style.setProperty('--inspector-width',prefs.inspectorWidth?prefs.inspectorWidth+'px':'');
     $('timelinePane').style.setProperty('--timeline-height',prefs.timelineHeight?prefs.timelineHeight+'px':prefs.preset==='Audio'?'46vh':'var(--default-timeline-height)');
-    nativeState.geometryDirty=true;sizeMonitor();
+    // The viewer's ResizeObserver sizes the monitor once the new layout is in place.
+    nativeState.geometryDirty=true;
   }
   const workspaceTabs=new Map([['Color','clip'],['Audio','project']]);
   function choose(name){
@@ -255,7 +261,7 @@ function setupWorkspace(saved, shortcutOverrides) {
     else if(state){
       insTab=workspaceTabs.get(name)||'clip';
       syncInspectorTabs();
-      renderInspector();
+      renderInspector(false,true);
     }
   }
   preset.onchange=()=>choose(preset.value);
@@ -367,7 +373,7 @@ function setupWorkspace(saved, shortcutOverrides) {
     popup.style.top=(below>=popup.offsetHeight||below>=above?top:Math.max(4,r.top-popup.offsetHeight-4))+'px';
   }
   const focusableCommands=()=>[...popup.querySelectorAll('button:not([disabled]):not([hidden]),select:not([disabled]):not([hidden])')];
-  function open(button,name){
+  function open(button,name,focusLast=false){
     if(anchor===button){close();return;}
     close(false);anchor=button;popup.hidden=false;popup.setAttribute('aria-label',name);
     button.setAttribute('aria-expanded','true');
@@ -395,7 +401,9 @@ function setupWorkspace(saved, shortcutOverrides) {
         popup.append(node);
       }
     }
-    place();focusableCommands()[0]?.focus();
+    place();
+    const items=focusableCommands();
+    items[focusLast?items.length-1:0]?.focus();
   }
   popup.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -409,12 +417,23 @@ function setupWorkspace(saved, shortcutOverrides) {
     b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','commandMenu');
     b.onclick=()=>open(b,name);
     b.onkeydown=e=>{
-      if(e.key==='ArrowDown'){e.preventDefault();if(!anchor)open(b,name);}
-      if(main.includes(b)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();main[(main.indexOf(b)+(e.key==='ArrowLeft'?-1:1)+main.length)%main.length].focus();}
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        e.preventDefault();
+        if(anchor!==b)open(b,name,e.key==='ArrowUp');
+        return;
+      }
+      if(!main.includes(b)||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault();
+      const next=e.key==='Home'?0:e.key==='End'?main.length-1:
+        (main.indexOf(b)+(e.key==='ArrowLeft'?-1:1)+main.length)%main.length;
+      main[next].focus();
     };
   }
   for(const name of ['File','Edit','Timeline','Clip','View','Tools','Help']){
-    const b=quick(bar,'menu'+name,name);b.setAttribute('role','menuitem');main.push(b);trigger(b,name);
+    const b=quick(bar,'menu'+name,name);b.setAttribute('role','menuitem');
+    b.tabIndex=main.length?-1:0;
+    b.onfocus=()=>{for(const menu of main)menu.tabIndex=menu===b?0:-1;};
+    main.push(b);trigger(b,name);
   }
   trigger(add,'Tracks');trigger(monitor,'Monitor');
   popup.addEventListener('change',e=>{if(e.target.matches('select'))close();});

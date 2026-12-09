@@ -270,7 +270,7 @@ function renderProjectInspector(){
 }
 const field=(label,key,value,min,max,step=.1)=>`<div class="property"><label for="clip-${key}">${label}</label><input id="clip-${key}" data-prop="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${round(value)}"></div>`;
 const range=(label,key,value,min,max,step=.05,percent=true)=>`<div class="property"><label for="clip-${key}">${label}</label><div class="range-line"><input id="clip-${key}" data-prop="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output for="clip-${key}">${percent?Math.round(value*100)+'%':round(value)}</output></div></div>`;
-function renderInspector(refresh=false){
+function renderInspector(refresh=false,viewRecorded=false){
  gradeDialogContextChanged();
  masteringSyncProject();
  const current=sel(), ids=editingIds();
@@ -339,7 +339,7 @@ function renderInspector(refresh=false){
  if(a?.kind==='video')html+='<div class="property-actions"><button id="makeProxyBtn" class="button secondary">Create 720p proxy</button></div><p class="dialog-note">Proxy playback uses a local copy. Export uses the original media.</p>';
  html+='<div class="property-actions"><button id="rippleDeleteBtn" class="button secondary">Ripple delete</button><button id="deleteClipInspector" class="button secondary">'+svg('trash')+' Remove clip</button><button id="duplicateClipInspector" class="button secondary">'+svg('copy')+' Duplicate</button></div>';
  }}
- groupInspector(html,context,bindInspector,refresh);
+ groupInspector(html,context,bindInspector,refresh,viewRecorded);
 }
 function bindInspector(){
  bindTextEditForm();

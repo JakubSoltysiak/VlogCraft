@@ -107,6 +107,16 @@ def check_drafts(page, results):
     assert page.locator('#graphicText').input_value()=='Unapplied caption draft'
     assert page.locator('#graphicText').evaluate('e=>[e.selectionStart,e.selectionEnd]')==[2,7]
     assert page.evaluate(signature)==output
+    # Pointer switching moves focus to the workspace control before remounting.
+    page.locator('#graphicText').focus()
+    page.locator('#graphicText').evaluate("n=>n.setSelectionRange(3,8,'backward')")
+    for name in ('Audio','Edit'):
+        page.locator('[data-workspace-preset="'+name+'"]').click()
+    assert page.locator('#graphicText').input_value()=='Unapplied caption draft'
+    assert page.locator('#graphicText').evaluate(
+        'e=>[e.selectionStart,e.selectionEnd,e.selectionDirection]')==[3,8,'backward']
+    assert page.locator('[data-workspace-preset="Edit"]').evaluate('e=>e===document.activeElement')
+    assert page.evaluate(signature)==output
     page.locator('#inspectorContent').screenshot(path=str(results/'caption-draft.png'))
 
 

@@ -18,6 +18,9 @@ def run(exe, results, srgb_fallback=False, cohort=False, project_control=False):
     with session(exe,results/'session',offline=True) as (page,proc,_,errors):
         cdp=page.context.new_cdp_session(page)
         cdp.send('Performance.enable')
+        def performance_metrics():
+            return {m['name']:m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
+
         def snapshot():
             tree={}
             for p in [psutil.Process(proc.pid),*psutil.Process(proc.pid).children(recursive=True)]:
@@ -27,7 +30,7 @@ def run(exe, results, srgb_fallback=False, cohort=False, project_control=False):
                     item[0]+=1;item[1]+=m.rss;item[2]+=m.private
                 except (psutil.NoSuchProcess,psutil.AccessDenied):
                     continue
-            metrics={m['name']:m['value'] for m in cdp.send('Performance.getMetrics')['metrics']}
+            metrics=performance_metrics()
             return dict(processes=tree,js_heap_used=metrics['JSHeapUsedSize'],
                         js_heap_total=metrics['JSHeapTotalSize'],dom=cdp.send('Memory.getDOMCounters'))
         cold = snapshot() if cohort else None
@@ -75,6 +78,7 @@ def run(exe, results, srgb_fallback=False, cohort=False, project_control=False):
             page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
         for cycle in range(12):
             for name in ('Color','Audio','Edit'):
+                before=performance_metrics()
                 timing=page.evaluate("""async name=>{
                   await new Promise(requestAnimationFrame);
                   const t=performance.now(),p=$('workspacePreset');
@@ -83,7 +87,10 @@ def run(exe, results, srgb_fallback=False, cohort=False, project_control=False):
                   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
                   return {sync_ms:sync,present_ms:performance.now()-t,nodes:document.querySelectorAll('*').length};
                 }""",name)
-                observations['samples'].append(dict(cycle=cycle,preset=name,**timing))
+                after=performance_metrics()
+                layout={key:after[key]-before[key] for key in
+                        ('LayoutCount','LayoutDuration','RecalcStyleCount','RecalcStyleDuration')}
+                observations['samples'].append(dict(cycle=cycle,preset=name,**timing,layout=layout))
                 if cohort and cycle==0:
                     observations['first_'+name.lower()]=snapshot()
             if cycle in (1,5,11):
