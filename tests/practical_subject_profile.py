@@ -23,7 +23,7 @@ def main(repo,doc,folder):
         if v.startswith('geq='):phases.append(('luminance' if '26.27' in v else 'component-or-matte-'+str(i),i))
     results=[]
     for name,i in phases:
-        chain=('[2:v]null' if name=='decode' else ','.join(items[:i+1]))+'[out]'
+        chain=('[2:v]null' if name=='decode' else re.sub(r'\[\w+\]$','',','.join(items[:i+1])))+'[out]'
         f=folder/f'{name}.txt';f.write_text(chain)
         args=cmd[:cmd.index('-map')]+['-map','[out]','-an','-frames:v','6','-c:v','wrapped_avframe','-f','null','-']
         args[gi]=str(f);start=time.perf_counter();r=subprocess.run(args,cwd=folder,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)

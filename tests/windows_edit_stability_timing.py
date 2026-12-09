@@ -13,12 +13,12 @@ import psutil
 from windows_managed_rgb_delivery import image, power_line, ref, session, timed, write_chart
 
 
-def ready(host, page):
+def ready(host, page, timeout=150):
     page.evaluate('document.fonts.ready.then(()=>true)')
     owner = psutil.Process(host.pid)
     started = time.monotonic()
     quiet = None
-    while time.monotonic() - started < 150:
+    while time.monotonic() - started < timeout:
         running = False
         for child in owner.children(recursive=True):
             try:
@@ -30,7 +30,7 @@ def ready(host, page):
         if quiet and now - quiet >= 1:
             return now - started
         time.sleep(.1)
-    raise TimeoutError('No one-second media-worker idle interval within 150 seconds')
+    raise TimeoutError(f'No one-second media-worker idle interval within {timeout} seconds')
 
 
 def preview(page, timeout=150):
@@ -65,7 +65,7 @@ def observe(host, stop, rows):
         stop.wait(.1)
 
 
-def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150):
+def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150, retain_reference=False, observe_late_startup=False):
     dest.mkdir(parents=True, exist_ok=False)
     doc = dest/'Short UHD.vlogcraft'
     if make_project:make_project(doc,mode)
@@ -77,7 +77,18 @@ def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150):
     with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR':str(dest/'prefs')}):
         with session(exe,dest/'session',offline=True,project_path=doc) as (page,host,_,errors):
             row['window_seconds']=time.perf_counter()-opened
-            row['startup_media_seconds']=ready(host,page)
+            startup=time.perf_counter()
+            try:
+                row['startup_media_seconds']=ready(host,page)
+                row['startup_gate_passed']=True
+            except TimeoutError:
+                row['startup_gate_passed']=False
+                (dest/'startup-timeout.json').write_text(json.dumps({'limit_seconds':150,'elapsed':time.perf_counter()-startup}))
+                if not observe_late_startup:raise
+                # Preserve the failed ordinary readiness gate. Independently collect
+                # later operations after visible startup has genuinely gone quiet.
+                ready(host,page,450)
+                row['startup_media_seconds']=time.perf_counter()-startup
             start=time.perf_counter()
             picture=image(ref(page,2))
             row.update(reference_seconds=time.perf_counter()-start,reference_sha256=hashlib.sha256(picture.tobytes()).hexdigest())
@@ -95,6 +106,9 @@ def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150):
                 worker.join()
             row['processes']=[dict(kind=x['kind'],sampled_wall_s=x['last']-x['first'],cpu_s=x['cpu_s']) for x in sampled.values()]
             assert not errors,errors
+    if retain_reference:
+        from PIL import Image
+        Image.fromarray(picture).save(dest/'reference.png')
     result=subprocess.check_output(['ffmpeg','-v','error','-i',dest/'short.mp4','-map','0:v:0','-pix_fmt','yuv420p10le','-fps_mode','passthrough','-f','hash','-hash','sha256','-'])
     row.update(decoded_sha256=result.decode().strip().split('=')[-1],end_power=power_line())
     assert row['end_power']=='AC' and not list(dest.glob('.vlogcraft_*'))

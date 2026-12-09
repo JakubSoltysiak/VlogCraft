@@ -77,7 +77,7 @@ if __name__=='__main__':
         try:
             trial(a.exe.resolve(),a.charts.resolve(),folder,m,
                   make_project=lambda doc,mode:make(doc,mode,a.charts.resolve(),a.camera.resolve()),
-                  preview_timeout=480 if m=='long' else 150)
+                  preview_timeout=480 if m=='long' else 150,retain_reference=True,observe_late_startup=m=='long')
             verify(folder,m)
         except Exception:
             failed.append(m)

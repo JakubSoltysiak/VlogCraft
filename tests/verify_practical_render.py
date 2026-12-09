@@ -13,6 +13,12 @@ def compare(root):
             folder=root/group/f'{index}-{mode}'
             row={'arm':group,'mode':mode,'error_receipt':(folder/'attempt-error.log').exists()}
             attempts.append(row)
+            if group=='p1' and mode=='long' and row['error_receipt']:
+                row['original_attempt']={'startup_gate_passed':False,'error':'150-second readiness deadline; no downstream timings'}
+                folder=root/'p1-long-followup/1-long'
+                row['supplemental']=True
+                row['supplemental_error']=(folder/'attempt-error.log').exists()
+            row['acquisition_failed']=row.get('supplemental_error',row['error_receipt'])
             if (folder/'timing.json').exists():
                 result=json.loads((folder/'timing.json').read_bytes())
                 row.update(window=result['window_seconds'],startup=result['startup_media_seconds'],reference=result['reference_seconds'],
@@ -25,11 +31,13 @@ def compare(root):
                 if len(done)==1:
                     t=done[0];row['application_export']=(datetime.fromisoformat(t['updated_utc'])-datetime.fromisoformat(t['started_utc'])).total_seconds()
             if (folder/'witness.json').exists():row['witness']=json.loads((folder/'witness.json').read_bytes())
-            if row['error_receipt'] or not row.get('conditions_ok') or 'witness' not in row:
+            row['startup_gate_passed']=(not (folder/'startup-timeout.json').exists() and not row['error_receipt'])
+            if not row['startup_gate_passed']:unresolved.append(f'{group}/{mode}: bounded startup failed')
+            if row['acquisition_failed'] or not row.get('conditions_ok') or 'witness' not in row:
                 unresolved.append(f'{group}/{mode}: missing evidence or failed')
     for mode in modes:
         rows=[r for r in attempts if r['mode']==mode]
-        ok=all('witness' in r and r.get('conditions_ok') and not r['error_receipt'] for r in rows)
+        ok=all('witness' in r and r.get('conditions_ok') and not r['acquisition_failed'] for r in rows)
         same=ok and all(r['witness']==rows[0]['witness'] for r in rows)
         gates[mode]={'all_witnesses_identical':same}
         if not same:unresolved.append(f'{mode}: output agreement open')
