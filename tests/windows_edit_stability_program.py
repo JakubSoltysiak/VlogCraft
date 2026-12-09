@@ -140,6 +140,37 @@ def anchored_document(page):
     return page.evaluate('JSON.stringify([state.tracks,state.output,editingIds(),undoStack,redoStack])')
 
 
+def technical_profile(page, clip_id):
+    page.locator('[data-tab=clip]').click()
+    page.evaluate("id=>select(id)",clip_id)
+    field = page.locator('#inputColorProfile')
+    field.evaluate("""e=>{
+      for(let node=e.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+    }""")
+    return field
+
+
+def profile_authoring(page):
+    lookup = """async expected=>{
+      await flushSave();
+      const saved=await request('state');
+      const clip=saved.tracks.flatMap(track=>track.clips).find(clip=>clip.id==='hlg');
+      return clip.inputColor.profile===expected && clip.inputColor.range==='limited';
+    }"""
+    field = technical_profile(page,'hlg')
+    assert field.input_value()==HLG_REFERENCE
+    field.select_option(SAMSUNG_LOG)
+    assert page.evaluate(lookup,SAMSUNG_LOG)
+    page.locator('#undoBtn').click()
+    assert page.evaluate(lookup,HLG_REFERENCE)
+    page.locator('#redoBtn').click()
+    assert page.evaluate(lookup,SAMSUNG_LOG)
+    field = technical_profile(page,'hlg')
+    field.select_option(HLG_REFERENCE)
+    assert page.evaluate(lookup,HLG_REFERENCE)
+    assert technical_profile(page,'log').input_value()==SAMSUNG_LOG
+
+
 def drafts(page):
     page.evaluate("()=>{seek(atFrame(5));select('caption');}")
     field = page.locator('#graphicText')
@@ -243,9 +274,8 @@ def frozen(doc, ident, expected, target):
 
 
 def live_edit(page):
-    page.evaluate("()=>{select('hlg');seek(atFrame(40));}")
-    field = page.locator('#inputColorProfile')
-    field.evaluate("e=>{for(let node=e.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;}")
+    page.evaluate('seek(atFrame(40))')
+    field = technical_profile(page,'hlg')
     assert field.input_value()==HLG_REFERENCE
     field.select_option('pq2020')
     page.click('#gradeOpen')
@@ -410,6 +440,8 @@ def run(exe, results):
         with session(exe,results/'editing',project_path=doc,offline=True) as (page,host,_,errors):
             page.set_default_timeout(25000)
             page.wait_for_function("$('programPreviewStatus').dataset.state==='ready'",timeout=60000)
+            profile_authoring(page)
+            report['technical_color_controls'] = 'HLG and Samsung Log both committed; Undo and Redo preserved the explicit profiles'
             drafts(page)
             report['workspace_drafts'] = ['caption text and selection', 'canvas dimensions', 'managed master curve']
             references = {frame: image(ref(page, frame)) for frame in INSPECT}
