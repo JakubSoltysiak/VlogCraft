@@ -110,8 +110,10 @@ class MasteringDspTests(unittest.TestCase):
         self.assertGreater(end, 8*48000)
         self.assertLess(cut_sample, 8*48000)
         for floating, bytes_per_sample in ((True, 8), (False, 4)):
-            reference = self.run_audio(0, end, floating=floating)
+            with patch.object(dsp,'_shared_duck_available',return_value=False):
+                reference = self.run_audio(0, end, floating=floating)
             self.assertEqual(len(reference), end*bytes_per_sample)
+            self.assertEqual(self.run_audio(0, end, floating=floating),reference)
             windows = (0, 22001, cut_sample, 8*48000, end)
             self.assertEqual(reference, b''.join(self.run_audio(first, last, floating=floating)
                              for first, last in zip(windows, windows[1:])))
@@ -300,6 +302,14 @@ sys.stdin.read(1)
         np.testing.assert_array_equal(actual, expected)
         first, last = 51321, 87915
         self.assertEqual(self.run_audio(first, last), actual[first:last].tobytes())
+
+    def test_shared_gain_falls_back_when_the_runtime_changes_the_sample_budget(self):
+        with patch.object(dsp,'_shared_duck_support',{}), \
+             patch.object(dsp.shutil,'which',return_value='ffmpeg'), \
+             patch.object(dsp,'_capture',return_value=(0,b'short',b'')) as probe:
+            self.assertFalse(dsp._shared_duck_available(lambda: False))
+            self.assertFalse(dsp._shared_duck_available(lambda: False))
+            probe.assert_called_once()
 
     def test_isolated_measurement_preserves_a_trailing_gap(self):
         mono = self.source('foreground', 'sine=r=48000:d=0.2')

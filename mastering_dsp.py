@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+from struct import pack
 import subprocess
 from tempfile import gettempdir
 from threading import Lock
@@ -40,6 +41,8 @@ SAMPLE_CLOCK = 'asettb=1/48000,asetpts=N'
 WINDOWS_FLAGS = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 _source_cache = OrderedDict()
 _source_cache_lock = Lock()
+_shared_duck_support = {}
+_shared_duck_support_lock = Lock()
 
 
 class AdmissionError(ValueError):
@@ -359,7 +362,7 @@ def _placed_runs(filters, clips, track_index):
     return runs
 
 
-def _duck_expression(points, offset=0):
+def _duck_expression(points, offset, *, stereo):
     # Keep a balanced lookup for random access. For long envelopes the current
     # segment's bounds and coefficients survive in FFmpeg's expression registers.
     # Register state only caches a lookup. It never advances an accumulated gain.
@@ -372,7 +375,7 @@ def _duck_expression(points, offset=0):
         size = max(1, last-first)
         if memoize:
             # 0/1 = exclusive end/start, 2/3/4 = start dB, delta and length,
-            # 5 = constant gain. Both channels use their own AVExpr.
+            # 5 = constant gain.
             value = (f'st(0,{last});st(1,{first});st(2,{a});st(3,{delta});'
                      f'st(4,{size});st(5,pow(10,{a}/20))')
         else:
@@ -392,12 +395,42 @@ def _duck_expression(points, offset=0):
         return f'if(lt({sample},{items[middle-1][0]}),{tree(items[:middle])},{tree(items[middle:])})'
 
     lookup = tree(segments)
+    multiply = 'val(ch)*' if stereo else ''
     if memoize:
-        gain = (f'if(between({sample},ld(1),ld(0)-1),0,{lookup});'
-                f'val(ch)*if(eq(ld(3),0),ld(5),pow(10,(ld(2)+({sample}-ld(1))*ld(3)/ld(4))/20))')
-    else:
-        gain = f'val(ch)*pow(10,({lookup})/20)'
-    return f"aeval=exprs='{gain}':channel_layout=same"
+        return (f'if(between({sample},ld(1),ld(0)-1),0,{lookup});'
+                f'{multiply}if(eq(ld(3),0),ld(5),pow(10,(ld(2)+({sample}-ld(1))*ld(3)/ld(4))/20))')
+    return f'{multiply}pow(10,({lookup})/20)'
+
+
+def _shared_duck_filters(chain,gain,count,label):
+    # Evaluate the authored gain at every absolute programme sample just once.
+    # A pure channel map duplicates that double coefficient before multiplying.
+    dry,envelope=f'{label}Dry',f'{label}Gain'
+    return [f'{chain}[{dry}]',
+            f"aevalsrc=exprs='{gain}':s={SAMPLE_RATE}:c=mono,atrim=end_sample={count},"
+            f'pan=stereo|c0=c0|c1=c0,{FLOAT_STEREO},{SAMPLE_CLOCK}[{envelope}]',
+            f'[{dry}][{envelope}]amultiply[{label}]']
+
+
+def _shared_duck_available(cancelled):
+    binary=shutil.which('ffmpeg')
+    if not binary:return False
+    with _shared_duck_support_lock:
+        if binary in _shared_duck_support:return _shared_duck_support[binary]
+    count=16
+    # These binary fractions carry information below float32 precision.
+    left,right,gain='(n+1)/128+1/1099511627776','-(n+1)/256-1/2199023255552','0.25+n/64+1/34359738368'
+    source=f"aevalsrc=exprs='{left}|{right}':s={SAMPLE_RATE}:c=stereo,atrim=end_sample={count},{FLOAT_STEREO},{SAMPLE_CLOCK}"
+    graph=';'.join(_shared_duck_filters(source,gain,count,'master'))
+    args=[binary,*_ffmpeg()[1:],'-filter_complex',graph,'-map','[master]','-c:a','pcm_f64le','-f','f64le','pipe:1']
+    try:
+        code,data,_=_capture(args,cancelled,'Audio gain capability check',timeout=5)
+    except (OSError,subprocess.TimeoutExpired):return False
+    expected=pack('<32d',*(value*(.25+n/64+2**-35) for n in range(count)
+                           for value in ((n+1)/128+2**-40,-(n+1)/256-2**-41)))
+    supported=code==0 and data==expected
+    with _shared_duck_support_lock:_shared_duck_support[binary]=supported
+    return supported
 
 
 
@@ -518,8 +551,14 @@ def _programme(tracks, origin, processing_end, endpoint, layouts, cancelled, *, 
         if duck:
             points = duck['points']
             relevant = bisect_right(points, track_end, key=lambda point: point[0])
-            chain += ',' + _duck_expression(points[:relevant+1], origin)
-        filters.append(f'{chain}[{track_label}]')
+            shared=_shared_duck_available(cancelled)
+            gain=_duck_expression(points[:relevant+1],origin,stereo=not shared)
+            if shared:
+                filters.extend(_shared_duck_filters(chain,gain,track_end-origin,track_label))
+            else:
+                filters.append(f"{chain},aeval=exprs='{gain}':channel_layout=same[{track_label}]")
+        else:
+            filters.append(f'{chain}[{track_label}]')
         programme.append(track_label)
     if len(programme) > 1:
         filters.append(_mix(programme, 'programme'))
