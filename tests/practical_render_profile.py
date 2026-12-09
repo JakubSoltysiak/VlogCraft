@@ -1,5 +1,5 @@
 """Cumulative FFmpeg process probes, separate from ordinary installed timings."""
-import argparse,json,os,subprocess,sys,time
+import argparse,json,subprocess,sys,time
 from pathlib import Path
 
 
@@ -11,7 +11,6 @@ def main(repo,dest):
     from test_managed_grade_render import MIX_LIFT
     from windows_practical_render import crossed
     from color_management import HLG_REFERENCE,SAMSUNG_LOG
-    import gc
     dest.mkdir(parents=True,exist_ok=False)
     ident,entry=crossed();size=640,360
     results=[]

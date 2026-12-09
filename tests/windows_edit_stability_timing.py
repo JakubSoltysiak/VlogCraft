@@ -73,6 +73,11 @@ def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150, re
     row = dict(mode=mode, start_power=power_line(), idle_sample_cpu_percent=psutil.cpu_percent(interval=1),
                available_start_mib=round(psutil.virtual_memory().available/2**20))
     assert row['start_power']=='AC', row
+    def checkpoint(stage):
+        if not make_project:return
+        (dest/'timing.partial.json').write_text(json.dumps({'completed':stage,**row},indent=2))
+        print(mode,stage,flush=True)
+
     opened=time.perf_counter()
     with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR':str(dest/'prefs')}):
         with session(exe,dest/'session',offline=True,project_path=doc) as (page,host,_,errors):
@@ -89,12 +94,16 @@ def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150, re
                 # later operations after visible startup has genuinely gone quiet.
                 ready(host,page,450)
                 row['startup_media_seconds']=time.perf_counter()-startup
+            checkpoint('startup')
             start=time.perf_counter()
             picture=image(ref(page,2))
             row.update(reference_seconds=time.perf_counter()-start,reference_sha256=hashlib.sha256(picture.tobytes()).hexdigest())
+            checkpoint('reference')
             row['fresh']=preview(page,preview_timeout)
+            checkpoint('fresh preview')
             row['cached']=preview(page,preview_timeout)
             assert not row['fresh']['hit'] and row['cached']['hit'] and row['fresh']['key']==row['cached']['key'],row
+            checkpoint('cached preview')
             stop=threading.Event()
             sampled={}
             worker=threading.Thread(target=observe,args=(host,stop,sampled))
