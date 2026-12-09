@@ -10,9 +10,10 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-from tempfile import TemporaryDirectory
+from tempfile import gettempdir
 from threading import Lock
 from time import monotonic
+from uuid import uuid4
 
 import animation
 import audio_edit
@@ -58,7 +59,6 @@ class PremixCache:
     def __init__(self,parent,*,max_bytes=96*1024**2):
         self.parent=parent
         self.max_bytes=max_bytes
-        self.folder=None
         self.entries=OrderedDict()
         self.bytes=0
         self.hits=0
@@ -88,26 +88,21 @@ class PremixCache:
         if size>self.max_bytes:return
         with self.lock:
             if self.closed or cancelled() or key in self.entries:return
-            target=source=None
+            source=None
             try:
                 while self.bytes+size>self.max_bytes or len(self.entries)>=12:
                     self._discard(next(iter(self.entries)))
-                if self.folder is None:self.folder=TemporaryDirectory(prefix='vc-audio-',dir=self.parent)
-                target=Path(self.folder.name)/(key+'.f64')
-                os.replace(path,target)
-                # The OS reclaims these anonymous / delete-on-close files even
-                # when the editor process exits without running its shutdown hooks.
+                # Set delete-on-close before moving bytes into the cache. The
+                # owned file needs no retained directory or startup sweeper.
                 if os.name=='nt':
-                    source=os.fdopen(os.open(target,os.O_RDONLY|os.O_BINARY|os.O_TEMPORARY),'rb')
+                    source=os.fdopen(os.open(path,os.O_RDONLY|os.O_BINARY|os.O_TEMPORARY),'rb')
+                    os.rename(path,Path(self.parent or gettempdir())/f'vc-audio-{uuid4().hex}.f64')
                 else:
-                    source=target.open('rb')
-                    target.unlink()
+                    source=path.open('rb')
+                    path.unlink()
             except OSError:
                 # This cache is optional. Canonical PCM already owns the verified partition.
                 if source is not None:source.close()
-                if target is not None:
-                    try:target.unlink(missing_ok=True)
-                    except OSError:pass
                 return
             self.entries[key]=(source,size)
             self.bytes+=size
@@ -122,7 +117,6 @@ class PremixCache:
         with self.lock:
             self.closed=True
             while self.entries:self._discard(next(iter(self.entries)))
-            if self.folder is not None:self.folder.cleanup()
 
 
 def _db_gain(db):

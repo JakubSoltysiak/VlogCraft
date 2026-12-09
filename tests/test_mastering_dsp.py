@@ -2,6 +2,7 @@ from copy import deepcopy
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 from threading import Event
 import unittest
@@ -193,6 +194,36 @@ class MasteringDspTests(unittest.TestCase):
         finally:
             cache.close()
         self.assertFalse(list(self.work.glob('vc-audio-*')))
+
+    def test_partition_cache_files_disappear_on_abrupt_process_exit(self):
+        protected=self.work/'vc-audio-external.f64'
+        protected.write_bytes(b'Independent file in the same directory')
+        program='''
+from pathlib import Path
+import sys
+from mastering_dsp import PremixCache
+root = Path(sys.argv[1])
+part = root/'partition.f64'
+part.write_bytes(bytes(4096))
+cache = PremixCache(root)
+cache.retain('partition', part, 4096, lambda: False)
+assert cache.bytes == 4096
+assert not part.exists()
+print('ready', flush=True)
+sys.stdin.read(1)
+'''
+        with subprocess.Popen([sys.executable,'-c',program,str(self.work)],stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE,stderr=subprocess.PIPE) as worker:
+            try:
+                self.assertEqual(worker.stdout.readline().strip(),b'ready')
+                cached=[item for item in self.work.iterdir() if item!=protected]
+                self.assertEqual([item.stat().st_size for item in cached],[4096] if os.name=='nt' else [])
+                self.assertFalse(any(item.is_dir() for item in cached))
+            finally:
+                worker.kill()
+                worker.communicate(timeout=10)
+        self.assertEqual(list(self.work.iterdir()),[protected])
+        self.assertEqual(protected.read_bytes(),b'Independent file in the same directory')
 
     def test_frozen_ducking_multiplies_manual_gain_and_does_not_change_other_audio(self):
         music = self.source('constant', 'aevalsrc=.5|.25:s=48000:d=2.002')
