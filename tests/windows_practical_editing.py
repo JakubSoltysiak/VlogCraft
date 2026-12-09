@@ -10,6 +10,7 @@ from statistics import median
 import subprocess
 import sys
 import tempfile
+from threading import Event, Thread
 from time import perf_counter
 from unittest.mock import patch
 
@@ -118,6 +119,13 @@ def tree(host, tracked_ranges):
                 private_bytes=sum(r['private_bytes'] for r in roles.values()),
                 media_workers=sum(roles.get(name,{}).get('processes',0)
                                   for name in ('ffmpeg.exe','ffprobe.exe','vlogcraftnative.exe')))
+
+
+def sample_processes(stop, hosts, rows, ranges, started):
+    while not stop.wait(.75):
+        observations = {name:tree(host,ranges) for name,host in hosts.items()}
+        rows.append(dict(elapsed_seconds=perf_counter()-started,trees=observations,
+                         preview_staging=[owned_sizes(directory) for directory in sorted(ranges) if directory.exists()]))
 
 
 def pressure(results):
@@ -287,6 +295,31 @@ def switch(source, destination, title):
                 old_transport=source.evaluate(TRANSPORT))
 
 
+def route_handoff(page, second, projects):
+    primary, other = projects
+    outward = switch(page,other,other.stem)
+    with second.expect_response(lambda r:r.url.endswith('/api/preview'),timeout=PREVIEW_LIMIT) as pending:
+        select_control(second,'playbackEngine','rendered')
+    result = pending.value.json()
+    assert pending.value.ok,result
+    select_control(second,'playbackEngine','interactive')
+    second.wait_for_function("!renderedLoading&&!$('previewLayers').hidden",timeout=5000)
+    key = result['id']
+    deadline = perf_counter()+12
+    while True:
+        status = second.evaluate("id=>request('preview/status?id='+id)",key)
+        if status['status'] not in {'queued','rendering'}:
+            break
+        if perf_counter()>deadline:
+            raise TimeoutError('Superseded route preview did not settle')
+        second.wait_for_timeout(40)
+    transport = second.evaluate(TRANSPORT)
+    assert transport['route']=='interactive' and not transport['compositedMedia'] and not transport['renderedTimelineAudio'],transport
+    inward = switch(second,primary,primary.stem)
+    return dict(preview_submit=result['status'], preview_terminal=status['status'],
+                ownership=transport,outward=outward,returning=inward)
+
+
 def export_cancel(page, second, projects, target, observe):
     primary, other = projects
     target.write_bytes(SENTINEL)
@@ -382,6 +415,7 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate):
         partial.write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
     write()
     ranges = set()
+    process_rows,ranges_observed = [],set()
     preferences = results/'preferences'
     with patch.dict(os.environ,{'VLOGCRAFT_PREFERENCES_DIR':str(preferences),'VLOGCRAFT_QA_KEEP_VISIBLE':'0'}), sync_playwright() as driver:
         with session(exe,results/'primary',project_path=primary,offline=True,automation=driver) as (page,host,_,errors):
@@ -404,31 +438,42 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate):
                     check_pressure(bounds)
                 observe('before_cycles')
                 active = perf_counter()
-                for index in range(cycles):
-                    cycle = perf_counter()
-                    row = dict(index=index+1,workspace={})
-                    report['cycles'].append(row)
-                    for name in ('Audio','Edit','Color'):
-                        row['workspace'][name] = workspace_timing(page,cdp,name)
-                    row['fresh'] = edited_preview(page,126+index)
-                    assert not row['fresh']['cache_hit'],row
-                    choice = 'original' if page.locator('#previewSource').input_value()=='auto' else 'auto'
-                    row['cached'] = preview(page,lambda:select_control(page,'previewSource',choice))
-                    assert row['cached']['cache_hit'] and row['fresh']['key']==row['cached']['key'],row
-                    row['preview_sha256'] = digest_preview(primary,row['fresh']['key'])
-                    row['reference'] = reference(page)
-                    row['transport'] = play_pause_seek_stop(page)
-                    row['export'] = export_cancel(page,second,projects,results/f'cancel-{index+1:02}.mp4',observe)
-                    settled = report['snapshots'][-1]
-                    observe('cycle_settled')
-                    assert not errors and not other_errors,(errors,other_errors)
-                    assert settled['primary']['storage']['registered_export_dirs'] > 0,settled
-                    assert report['snapshots'][-1]['primary']['storage']['registered_export_dirs']==0
-                    row['actions_elapsed_seconds'] = perf_counter()-cycle
-                    page.wait_for_timeout(max(0,(cycle_seconds+cycle-perf_counter())*1000))
-                    row['paced_elapsed_seconds'] = perf_counter()-cycle
-                    write()
-                    print(f"Cycle {index+1}/{cycles}: {row['actions_elapsed_seconds']:.2f} s of actions",flush=True)
+                stop = Event()
+                sampler = Thread(target=sample_processes,
+                                 args=(stop,{'primary':host,'secondary':other_host},process_rows,ranges_observed,started))
+                sampler.start()
+                try:
+                    for index in range(cycles):
+                        cycle = perf_counter()
+                        row = dict(index=index+1,workspace={})
+                        report['cycles'].append(row)
+                        for name in ('Audio','Edit','Color'):
+                            row['workspace'][name] = workspace_timing(page,cdp,name)
+                        row['fresh'] = edited_preview(page,126+index)
+                        assert not row['fresh']['cache_hit'],row
+                        choice = 'original' if page.locator('#previewSource').input_value()=='auto' else 'auto'
+                        row['cached'] = preview(page,lambda:select_control(page,'previewSource',choice))
+                        assert row['cached']['cache_hit'] and row['fresh']['key']==row['cached']['key'],row
+                        row['preview_sha256'] = digest_preview(primary,row['fresh']['key'])
+                        row['reference'] = reference(page)
+                        row['transport'] = play_pause_seek_stop(page)
+                        row['route_handoff'] = route_handoff(page,second,projects)
+                        row['export'] = export_cancel(page,second,projects,results/f'cancel-{index+1:02}.mp4',observe)
+                        export_active = report['snapshots'][-1]
+                        observe('cycle_settled')
+                        assert not errors and not other_errors,(errors,other_errors)
+                        assert export_active['primary']['storage']['registered_export_dirs'] > 0,export_active
+                        assert report['snapshots'][-1]['primary']['storage']['registered_export_dirs']==0
+                        row['actions_elapsed_seconds'] = perf_counter()-cycle
+                        page.wait_for_timeout(max(0,(cycle_seconds+cycle-perf_counter())*1000))
+                        row['paced_elapsed_seconds'] = perf_counter()-cycle
+                        write()
+                        print(f"Cycle {index+1}/{cycles}: {row['actions_elapsed_seconds']:.2f} s of actions",flush=True)
+                finally:
+                    stop.set()
+                    sampler.join()
+                    ranges.update(ranges_observed)
+                    (results/'process-samples.json').write_text(json.dumps(process_rows,indent=2)+'\n',encoding='utf8')
                 report['active_elapsed_seconds'] = perf_counter()-active
                 report['reference_held_save'] = reference_race(page)
                 if cycles >= 14:
