@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const switcher = fs.readFileSync(path.join(__dirname,'../web/project_switcher.js'),'utf8');
 
-function fixture(opened,focused=false){
+function fixture(opened,{focused=false,draftChoice=null}={}){
   const elements = new Map(), actions = [], listeners = new Map();
   const node = () => ({children:[],setAttribute(){},focus(){actions.push('focus');},
     replaceChildren(){this.children=[];},append(el){this.children.push(el);}});
@@ -20,15 +20,29 @@ function fixture(opened,focused=false){
     nativeState:{prepared:true,busy:null},
     document:{addEventListener(){},createElement:node,hasFocus:()=>focused},
     window:{addEventListener:(name,fn)=>listeners.set(name,fn)},
-    clearTimeout(){},stopPlayback:()=>actions.push('stop'),invalidateRendered:()=>actions.push('release preview'),
+    clearTimeout(){},setTimeout:()=>actions.push('resume autosave'),
+    stopPlayback:()=>actions.push('stop'),invalidateRendered:()=>actions.push('release preview'),
     releaseReference:()=>actions.push('release reference'),nativeStop:()=>actions.push('release native'),
     setProgramStatus:phase=>actions.push(phase),syncPreview:()=>actions.push('restore preview'),
     invalidateTimelineClipboard(){},invalidateGradeSession(){},
-    request:async (_, method, {action}) => ({
-      'projects':{entries:[],current:{name:'First',path:'fictional.vlogcraft'}},
-      'prepare-project':{ticket:'second'},'open-prepared':{opened},
-    })[action],
+    request:async (_, method, {action}) => {
+      if(draftChoice&&action==='open-prepared')actions.push('open');
+      return {
+        'projects':{entries:[],current:{name:'First',path:'fictional.vlogcraft'}},
+        'prepare-project':{ticket:'second'},'open-prepared':{opened},
+      }[action];
+    },
   });
+  if(draftChoice){
+    app.modified=1;
+    const dialog=element('switchUnsaved');
+    dialog.showModal=()=>actions.push('decide');
+    dialog.addEventListener=(_,finish)=>{
+      dialog.returnValue=draftChoice;
+      queueMicrotask(finish);
+    };
+    app.flushSave=async()=>{actions.push('save');app.persisted=app.modified;};
+  }
   element('projectSearch').value = '';
   vm.runInContext(switcher+'\nsetupProjectSwitcher()',app);
   return {actions, focus:listeners.get('focus'), switchProject:()=>element('projectSwitcher').onclick({
@@ -51,7 +65,19 @@ test('a cancelled project activation restores focus and keeps the original playb
 });
 
 test('a project reactivated before switch acknowledgement restores its preview without another focus event',async()=>{
-  const {actions,focus,switchProject} = fixture(true,true);
+  const {actions,focus,switchProject} = fixture(true,{focused:true});
   await switchProject();focus();
   assert.deepEqual(actions,['stop','release preview','release native','paused','release reference','restore preview']);
+});
+
+test('cancelling the unsaved-changes decision keeps the current transport and resumes autosave',async()=>{
+  const {actions,switchProject}=fixture(true,{draftChoice:'cancel'});
+  await switchProject();
+  assert.deepEqual(actions,['decide','resume autosave','focus']);
+});
+
+test('the unsaved-changes decision saves before the next project owns transport',async()=>{
+  const {actions,switchProject}=fixture(true,{draftChoice:'save'});
+  await switchProject();
+  assert.deepEqual(actions,['decide','save','open','stop','release preview','release native','paused','release reference']);
 });
