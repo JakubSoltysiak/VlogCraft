@@ -29,7 +29,7 @@ from windows_checkpoint_editor import run_media
 from windows_edit_stability_program import drafts, fixture, frozen, job, job_id, terminal_job
 from windows_managed_rgb_delivery import power_line
 from windows_preview_resources import PerformanceInformation, process_role
-from windows_project_switcher import window
+from windows_project_switcher import wait_for, window
 from windows_session import session
 
 
@@ -394,10 +394,33 @@ def reference_race(page):
 
 
 def digest_preview(project,key):
-    return sha(data_root(project)/'preview-cache'/f'{key}.mp4')
+    folder=data_root(project)/'preview-cache'
+    return {'picture':sha(folder/f'{key}.mp4'),'programme_pcm':sha(folder/f'{key}.wav')}
 
 
-def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate):
+def compare(control, candidate):
+    assert control['complete'] and len(control['cycles'])==3 and len(candidate['cycles'])>=3
+    assert control['source_sha256']==candidate['source_sha256']
+    assert control['cycle_seconds']==candidate['cycle_seconds'] and control['power_scheme']==candidate['power_scheme']
+    metrics={f'{name.lower()}_second_frame_ms':lambda row, name=name:row['workspace'][name]['second_frame_ms']
+             for name in ('Audio','Edit','Color')}
+    metrics.update(fresh_seconds=lambda row:row['fresh']['seconds'], cached_seconds=lambda row:row['cached']['seconds'],
+                   reference_seconds=lambda row:row['reference']['seconds'],
+                   project_switch_seconds=lambda row:row['export']['returning']['seconds'],
+                   export_cancel_seconds=lambda row:row['export']['cancellation_seconds'])
+    def summary(values):
+        return dict(median=median(values),min=min(values),max=max(values),samples=values)
+    result={}
+    for metric,read in metrics.items():
+        before=summary([read(row) for row in control['cycles']])
+        after=summary([read(row) for row in candidate['cycles'][:3]])
+        delta=after['median']-before['median']
+        result[metric]=dict(control=before,candidate=after,median_delta=delta,
+                            median_percent=100*delta/before['median'])
+    return result
+
+
+def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control):
     results = results.resolve()
     results.mkdir(parents=True,exist_ok=False)
     initial = pressure(results)
@@ -429,6 +452,7 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate):
                 other_cdp=second.context.new_cdp_session(second)
                 page.set_default_timeout(12000)
                 second.set_default_timeout(12000)
+                wait_for(lambda:window(primary) and window(other))
                 request_focus(window(primary))
                 def observe(phase):
                     bounds = pressure(results)
@@ -455,6 +479,7 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate):
                         row['cached'] = preview(page,lambda:select_control(page,'previewSource',choice))
                         assert row['cached']['cache_hit'] and row['fresh']['key']==row['cached']['key'],row
                         row['preview_sha256'] = digest_preview(primary,row['fresh']['key'])
+                        assert row['preview_sha256']['programme_pcm']==report['cycles'][0]['preview_sha256']['programme_pcm']
                         row['reference'] = reference(page)
                         row['transport'] = play_pause_seek_stop(page)
                         row['route_handoff'] = route_handoff(page,second,projects)
@@ -503,6 +528,8 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate):
     report['observed_preview_staging_remaining'] = sum(directory.exists() for directory in ranges)
     report['workspace_median_second_frame_ms'] = {name:median(row['workspace'][name]['second_frame_ms']
         for row in report['cycles'][:3]) for name in ('Audio','Edit','Color')}
+    if control:
+        report['comparison'] = compare(json.loads(control.read_bytes()),report)
     write()
     assert report['end_power']=='AC'
     for name,digest in before_sources.items():
@@ -510,16 +537,22 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate):
     assert all(not row['remaining_owned_processes'] and not row['job_members_at_cleanup']
                for row in report['ownership'].values()),report['ownership']
     assert not report['observed_preview_staging_remaining']
+    assert all(row[operation][direction]['foreground'] for row in report['cycles']
+               for operation in ('route_handoff','export') for direction in ('outward','returning'))
     for row in report['snapshots']:
         primary_storage=row['primary']['storage']
         if row['phase'] not in {'export_active'}:
             assert primary_storage['preview_movies']<=12 and primary_storage['preview']['bytes']<=512*1024**2
     if candidate:
         assert report['reference_held_save']['latest_only'],report['reference_held_save']
+        assert any(row['route_handoff']['preview_terminal']=='cancelled' for row in report['cycles'])
         drag=report['drag_burst']
         assert drag['synchronous_style_mutations']<=1 and drag['geometry_changed'] and drag['restored_preference'],drag
         assert all(row['reference']['released_src'] and not row['export']['returning']['old_transport']['isPlaying']
                    for row in report['cycles']),report['cycles']
+    if control:
+        limits = {name:row['median_delta'] for name,row in report['comparison'].items() if name.endswith('_second_frame_ms')}
+        assert all(delta<=3 for delta in limits.values()),limits
     report['complete'] = True
     write()
     partial.replace(results/'editing.json')
@@ -533,8 +566,9 @@ if __name__=='__main__':
     parser.add_argument('--cycle-seconds',type=int,default=45)
     parser.add_argument('--idle-seconds',type=int,default=60)
     parser.add_argument('--candidate',action='store_true')
+    parser.add_argument('--control',type=Path,help='Compare with the three-cycle control editing.json')
     args = parser.parse_args()
     if min(args.cycles,args.cycle_seconds,args.idle_seconds)<1 or args.cycles>14:
         parser.error('Choose between one and fourteen cycles and positive pacing and idle durations')
     hide_console_children()
-    run(args.exe,args.results,args.cycles,args.cycle_seconds,args.idle_seconds,args.candidate)
+    run(args.exe,args.results,args.cycles,args.cycle_seconds,args.idle_seconds,args.candidate,args.control)
