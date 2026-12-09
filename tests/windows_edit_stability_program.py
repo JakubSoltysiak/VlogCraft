@@ -84,7 +84,7 @@ def deep_folder(root, leaf, minimum=216):
     parent = root
     while len(str(parent/leaf)) < minimum:
         needed = max(1,minimum-len(str(parent/leaf))-1)
-        parent /= 'Program qualification – original media'[:needed]
+        parent /= 'Program qualification – original media'[:needed].rstrip()
     parent.mkdir(parents=True, exist_ok=True)
     return parent
 
@@ -238,7 +238,7 @@ def start(page, doc, target, delivery='render', color=None):
 def job_id(doc,target):
     catalog = io_path(doc.parent/(doc.name+'.data')/'export-jobs')
     ident, = [status.parent.name for status in catalog.glob('*/status.json')
-              if Path(read_json(status)['destination'])==target]
+              if io_path(read_json(status)['destination'])==io_path(target)]
     return ident
 
 
@@ -258,7 +258,7 @@ def terminal_job(page, timeout=180):
 
 def completed(page, target, ident):
     status = terminal_job(page)
-    assert status['status']=='done' and Path(status['path'])==target and target.is_file(), (ident,status)
+    assert status['status']=='done' and io_path(status['path'])==io_path(target) and target.is_file(), (ident,status)
     assert not status.get('cleanupWarning'), status
     return status
 
@@ -267,7 +267,7 @@ def frozen(doc, ident, expected, target):
     receipt = io_path(doc.parent/(doc.name+'.data')/'export-jobs'/ident)
     frozen_path = receipt/'project.json'
     snapshot, status = read_json(frozen_path), read_json(receipt/'status.json')
-    assert digest(frozen_path)==status['snapshot_sha256'] and Path(status['destination'])==target
+    assert digest(frozen_path)==status['snapshot_sha256'] and io_path(status['destination'])==io_path(target)
     assert snapshot['assets']==expected['assets'] and snapshot['luts']==expected['luts']
     assert snapshot['output']['mastering']==expected['output']['mastering']
     assert snapshot['tracks']==expected['tracks']
@@ -359,13 +359,13 @@ def fail_worker(page, host, doc, dest):
         status = job(page)
         assert status['status']=='rendering', status
         if status.get('stage')=='video':
-            active = {read_entry(entry) for entry in catalog.glob('*.json')}
+            active = {io_path(folder) for entry in catalog.glob('*.json') if (folder := read_entry(entry))}
             for child in psutil.Process(host.pid).children(recursive=True):
                 try:
                     if child.name().lower()!='ffmpeg.exe':
                         continue
                     command = child.cmdline()
-                    output_dir = Path(command[-1]).parent
+                    output_dir = io_path(Path(command[-1]).parent)
                     if '-c:v' in command and output_dir in active:
                         worker = child
                         scratch = output_dir
@@ -404,8 +404,17 @@ def delivery(path, mode, root, pcm):
                                (node.get('type') or node.get('side_data_type'))==kind]
     if hdr:
         display, = side(frames[0], 'Mastering display metadata')
-        tags = {entry.get('key'):Fraction(entry.get('value')) for entry in display.findall('side_datum')}
-        assert tags['max_luminance']==1000 and tags['min_luminance']==Fraction('.005')
+        expected_display = dict(max_luminance=1000,min_luminance=Fraction('.005'),
+                                red_x=Fraction('.708'),red_y=Fraction('.292'),
+                                green_x=Fraction('.170'),green_y=Fraction('.797'),
+                                blue_x=Fraction('.131'),blue_y=Fraction('.046'),
+                                white_point_x=Fraction('.3127'),white_point_y=Fraction('.329'))
+        tags = {entry.get('key'):Fraction(entry.get('value')) for entry in display.findall('side_datum')
+                if entry.get('key') in expected_display}
+        assert tags==expected_display
+        light, = side(frames[0], 'Content light level metadata')
+        tags = {entry.get('key'):entry.get('value') for entry in light.findall('side_datum')}
+        assert (tags['max_content'],tags['max_average'])==('1000','400')
     raw = subprocess.check_output(['ffmpeg','-v','error','-i',path,'-map','0:v:0','-pix_fmt',expected[1],
                                    '-fps_mode','passthrough','-f','rawvideo','-'])
     luma_size = SIZE[0]*SIZE[1]
