@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import time
 
 from windows_audio_mastering import command, session
 
@@ -42,7 +43,36 @@ def browser_clock_proof(page):
     }""")
 
 
-def study(exe,fixture,root):
+def dense_delivery(page,root):
+    from hdr10plus_bitstream import probe_streams
+    from mastering_dsp import verify_peak
+    from original_timeline_audio import verify_aac
+    from timing import rate, sample_at
+    from verify_practical_audio_delivery import execute
+
+    path=root/'dense-edit.mp4'
+    frames, fps = page.evaluate('[frameIndex(duration()), state.output.fps]')
+    assert frames==3720
+    response=page.evaluate("path => request('export','POST',{path})", str(path))
+    assert response['started'],response
+    deadline=time.monotonic()+180
+    while time.monotonic()<deadline:
+        status=page.evaluate("request('jobs').then(j=>j.export)")
+        if status['status']!='rendering':
+            break
+        page.wait_for_timeout(120)
+    assert status['status']=='done' and path.is_file() and not status.get('cleanupWarning'),status
+    streams=probe_streams(path)['streams']
+    picture=next(stream for stream in streams if stream['codec_type']=='video')
+    audio=next(stream for stream in streams if stream['codec_type']=='audio')
+    assert int(picture['nb_frames'])==frames
+    count=sample_at(frames,rate(fps))
+    pcm=verify_aac(path,audio,count,root/'dense-decoded.wav',execute,lambda:False)
+    meter=verify_peak(path,-1)
+    return {'frames':frames,'samples_per_channel':count,'decoded_pcm_sha256':pcm['decoded_pcm_sha256'],**meter}
+
+
+def study(exe,fixture,root,*,verify_delivery=False):
     root.mkdir(exist_ok=False,parents=True)
     os.environ['VLOGCRAFT_PREFERENCES_DIR']=str(root/'prefs')
     study=root/'Boundary.vlogcraft'
@@ -89,16 +119,21 @@ def study(exe,fixture,root):
         page.select_option('#playbackEngine','native')
         page.wait_for_function('nativeState.prepared && !nativeState.seeking && nativeState.ack?.queued>0')
         assert page.input_value('#playbackEngine')=='native'
+        delivery=None
+        if verify_delivery:
+            page.evaluate('nativeStop()')
+            delivery=dense_delivery(page,root)
         assert not errors,errors
     assert sha256(src.read_bytes()).digest()==digest
     print(json.dumps(dict(edit_64_to_65=True,reopen=True,undo_redo=True,mute_unmute=True,
                           native_pcm=True,composited_pcm=True,export_admitted=True,original_intact=True,
-                          browser_clock=clock)))
+                          browser_clock=clock,delivery=delivery)))
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('exe','fixture','root'):
         parser.add_argument(name,type=Path)
+    parser.add_argument('--verify-delivery',action='store_true',help='Render and check the full 65-contributor edit')
     args=parser.parse_args()
-    study(args.exe.resolve(),args.fixture.resolve(),args.root.resolve())
+    study(args.exe.resolve(),args.fixture.resolve(),args.root.resolve(),verify_delivery=args.verify_delivery)
