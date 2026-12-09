@@ -147,9 +147,9 @@ HOOKS = {
             "            if CANCEL[which].is_set():raise RuntimeError('Cancelled')\n",
         ),
         (
-            "    export_destination(str(dest), assets)\n    if overwrite:\n",
+            "    export_destination(str(dest), assets)\n",
             "    export_destination(str(dest), assets)\n"
-            "    grade_trace.mark('atomic_publish_begin')\n    if overwrite:\n",
+            "    grade_trace.mark('atomic_publish_begin')\n",
         ),
         (
             "        os.link(part,dest)  # Atomic no-clobber publication on POSIX.\n",
@@ -266,6 +266,17 @@ def render_patch(checkout):
         newline = '\r\n' if b'\r\n' in source else '\n'
         text = source.decode('utf8').replace('\r\n', '\n')
         for anchor, replacement in hooks:
+            # One marker surrounds registration on both sides of the PR #35
+            # change. Preserve the actual call for each checkout under test.
+            if filename == 'server.py':
+                calls = (('temp=owned.enter_context(export_scratch.create(WORK,dest))',
+                          'temp,publication=export_scratch.render_directories(owned,WORK,dest)'),
+                         ('dest.parent.mkdir(parents=True,exist_ok=True)',
+                          'project_store.io_path(dest).parent.mkdir(parents=True,exist_ok=True)'))
+                for old,new in calls:
+                    if old in anchor and new in text:
+                        anchor = anchor.replace(old,new)
+                        replacement = replacement.replace(old,new)
             count = text.count(anchor)
             if count != 1:
                 raise ValueError(f'{filename} has {count} matches for {anchor.splitlines()[0]!r}, expected one')

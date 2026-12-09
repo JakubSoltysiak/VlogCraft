@@ -23,7 +23,7 @@ def close_owned_resources(event, steps):
 class Journal:
     """One coalescing writer; acknowledgements follow atomic publication, never precede it."""
     def __init__(self,path,ack=lambda epoch,sequence:None):
-        self.path=Path(path);self.ack=ack;self.guard=threading.RLock();self.pending=None;self.thread=None
+        self.path=project_store.io_path(path);self.ack=ack;self.guard=threading.RLock();self.pending=None;self.thread=None
         self.latest=None;self.error=None;self.warning=None
         if self.path.is_file():
             try:self.latest=json.loads(self.path.read_text('utf8'))
@@ -81,7 +81,8 @@ class Recovery:
             else:self.event('startup_checkpoint_stale')
 
     def digest(self):
-        return hashlib.sha256(self.server.PROJECT.read_bytes()).hexdigest() if self.server.PROJECT.exists() else None
+        path=project_store.io_path(self.server.PROJECT)
+        return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
 
     def restore_ui(self,ui):
         result=deepcopy(ui);history=result.get('history')
@@ -168,8 +169,9 @@ class Recovery:
 
 class WindowsRecovery:
     """UI-thread hooks plus bounded recovery workers. No heartbeat/polling thread."""
-    def __init__(self,window,server,cache,url):
+    def __init__(self,window,server,cache,url,*,webview_storage=None):
         self.window=window;self.server=server;self.cache=Path(cache);self.url=url;self.started=time.perf_counter()
+        self.webview_storage=Path(webview_storage) if webview_storage is not None else self.cache/'webview'
         self.log_guard=threading.Lock();self.control=None;self.pending_control=None
         self.handlers=[];self.token=0;self.allowed_navigation=0
         self.timer=None;self.worker=None;self.attempts=[];self.overlay=None;self.last_failure_browser=False
@@ -182,7 +184,7 @@ class WindowsRecovery:
         row={'utc':datetime.now(timezone.utc).isoformat(),'monotonic_seconds':round(time.perf_counter()-self.started,6),'event':name,**data}
         with self.log_guard:
             try:
-                with (self.cache/'lifecycle.jsonl').open('a',encoding='utf8') as f:f.write(json.dumps(row)+'\n')
+                with project_store.io_path(self.cache/'lifecycle.jsonl').open('a',encoding='utf8') as f:f.write(json.dumps(row)+'\n')
             except OSError:
                 logging.exception('Writing local recovery diagnostics')
 
@@ -343,7 +345,7 @@ class WindowsRecovery:
                             old_control=self.window.native.webview
                             self.detach()
                             self.window.native.Controls.Remove(old_control);old_control.Dispose();self.event('controller_disposed')
-                            form=self.window.native;form.browser=EdgeChrome(form,self.window,str(self.cache/'webview'));form.webview=form.browser.webview
+                            form=self.window.native;form.browser=EdgeChrome(form,self.window,str(self.webview_storage));form.webview=form.browser.webview
                             if form.webview.CoreWebView2 is None:self.wait_for_controller(form.webview)
                             else:self.attach()
                         else:self.control.CoreWebView2.Reload()

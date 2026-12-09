@@ -189,6 +189,23 @@ test('Draft controls recover their values, caret and scroll across Inspector vie
   assert.equal(host.childNodes[0].childNodes[1].value,'Saved text');
 });
 
+test('A caption draft keeps its text range when the workspace button owns focus',()=>{
+  const {host,label,control,paint,document}=inspectorFixture();
+  const clip=()=>[label('TEXT'),control('graphicText','Saved caption',true)];
+  paint('Edit','clip','caption',clip,'cue');
+  const field=host.childNodes[0].childNodes[1];
+  field.value='Pending caption';
+  field.setSelectionRange(1,7,'backward');
+  const button=control('audioWorkspace','');
+  button.focus();
+  paint('Audio','project','project',()=>[label('SEQUENCE'),control('sequenceWidth',3840,true)]);
+  paint('Edit','clip','caption',clip,'cue');
+  const restored=host.childNodes[0].childNodes[1];
+  assert.equal(restored.value,'Pending caption');
+  assert.deepEqual([restored.selectionStart,restored.selectionEnd,restored.selectionDirection],[1,7,'backward']);
+  assert.equal(document.activeElement,button);
+});
+
 test('A rejected control mutation explicitly refreshes identical model markup',()=>{
   const {host,label,control,paint,mounts}=inspectorFixture();
   const content=()=>[label('COLOR GRADE'),control('inputColorProfile','')];
@@ -262,7 +279,7 @@ function animationInspectorFixture(){
     bindMasteringControls:noop,bindTextEditForm:noop,bindInputColor:noop,paintMasteringAdmission:noop,
     managedGradeActive:()=>false,gradeValues:noop,gradeIsActive:()=>false,inputColorControls:empty,
     effectControls:empty,gradeDialogContextChanged:noop,invalidateRendered:noop,
-    sequenceDimensions:[],setTimeout:noop,clearTimeout:noop,
+    sequenceDimensions:[],setTimeout:noop,clearTimeout:noop,renderedEnabled:()=>false,
     fetch:async (url,{method,body})=>{
       assert.equal(url,'/api/state');
       if(method==='POST')savedProject=body;

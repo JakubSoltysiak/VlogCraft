@@ -1,9 +1,25 @@
 """Start editor-owned worker processes using Windows job containment when available."""
 import os
+from pathlib import Path
 import subprocess
 
 if os.name == 'nt':
     from windows_export_process import WorkerProcess
+
+
+def render_staging_parent(folder):
+    """Keep enough Windows path space for the worker and its generated artifacts."""
+    location=Path(os.path.abspath(folder))
+    if os.name!='nt':
+        return location
+    name=str(location)
+    if name.upper().startswith('\\\\?\\UNC\\'):
+        name='\\\\'+name[8:]
+    elif name.startswith('\\\\?\\'):
+        name=name[4:]
+    # Allow for the temporary directory and the longest managed LUT atlas name.
+    units=len(name.encode('utf-16-le',errors='surrogatepass'))//2
+    return Path(name) if units+112<260 else None
 
 
 def popen(command, **kwargs):

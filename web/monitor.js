@@ -1,3 +1,10 @@
+function setProgramStatus(phase,text=''){
+  const status=$('programPreviewStatus');
+  if(status.dataset.state!==phase)status.dataset.state=phase;
+  if(status.textContent!==text)status.textContent=text;
+  if(status.hidden===!!text)status.hidden=!text;
+}
+
 let referenceRevision=0,referenceTimer=null,referenceBusy=false,referenceQueued=false;
 function referenceChanged(){
   const rev=++referenceRevision;

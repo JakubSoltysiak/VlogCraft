@@ -40,7 +40,7 @@ TRACE = """() => ({
     contextHz: typeof mixer === 'undefined' ? null : mixer?.sampleRate,
     pending: renderedEnabled() ? renderedLoading : !!(nativeState.seeking || nativeState.seekAudio),
     program: renderedCurrent && {id: renderedCurrent.id, master: renderedCurrent.mastered,
-        start: renderedCurrent.firstFrame, end: renderedCurrent.lastFrame},
+        start: renderedCurrent.firstFrame, end: renderedCurrent.lastFrame, pcm: renderedCurrent.pcm?.length || 0},
     generation: nativeSelected() ? nativeState.generation : null,
     sent: nativeSelected() ? nativeState.sent : null,
     waiting: nativeSelected() ? nativeState.ack?.waiting : null
@@ -294,6 +294,10 @@ class Transport:
 
     def exercise(self, route, *, early_joins_only=False, preconnect_probe=False):
         page = self.page
+        if route != 'native' and page.evaluate("""() =>
+            [...document.scripts].some(script=>script.getAttribute('src')==='programme_audio.js') &&
+            typeof ProgrammeAudioTransport!=='function'"""):
+            raise RuntimeError('Packaged programme audio script was not served')
         if preconnect_probe:
             # One disposable WebView only. The packaged script and all timing checks stay intact.
             page.evaluate("""() => {

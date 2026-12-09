@@ -1,12 +1,13 @@
 """Compile continuous stereo programme audio on the original sequence sample clock."""
 
 from bisect import bisect_right
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 import json
 import math
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 from threading import Lock
 from time import monotonic
@@ -22,6 +23,8 @@ import worker_process
 VERSION = 1
 SAMPLE_RATE = 48000
 MAX_INPUTS = 64
+PARTITION_INPUTS = 24
+FLOAT_FRAME_BYTES = 16
 # The shared WAV readers consume ordinary RIFF, including floating analysis WAVs.
 MAX_SAMPLES = (2**32 - 4096) // (2 * 4)
 DELIVERY_MARGIN_DB = 1.5
@@ -174,21 +177,24 @@ def _admitted_tracks(state, endpoint, last_sample=None):
                              'Use a shorter timeline or bypass the active mastering effects.')
     through = endpoint
     scope = 'timeline'
-    scope_text = 'the full timeline'
     if last_sample is not None and last_sample < endpoint:
         context = LIMITER_CONTEXT_SAMPLES if mastering_settings.get(state['output'], 'limiter') else 0
         through = min(endpoint, last_sample + context)
         scope = 'range'
-        scope_text = 'the requested range and its preceding audio'
     tracks = _contributors(state, through)
-    count = sum(len(clips) for _, clips in tracks)
-    if count > MAX_INPUTS:
-        excess = count - MAX_INPUTS
-        missing = '1 contribution' if excess == 1 else f'{excess} contributions'
-        raise AdmissionError(f'Mastering needs {count} audible clips for {scope_text}. The limit is {MAX_INPUTS}. '
-                             f'Mute tracks or remove clips to reduce the total by {missing}, '
-                             'or bypass all active mastering effects in the Inspector.',
-                             scope=scope, throughSample=through, contributors=count, limit=MAX_INPUTS)
+    events = Counter()
+    for _, clips in tracks:
+        for _, _, first, last in clips:
+            events[first] += 1
+            events[last] -= 1
+    count = 0
+    for sample, change in sorted(events.items()):
+        count += change
+        if count > MAX_INPUTS:
+            raise AdmissionError(f'Mastering needs {count} simultaneous audible clips at '
+                                 f'{sample / SAMPLE_RATE:.3f} s. The overlap limit is {MAX_INPUTS}. '
+                                 'Reduce the overlap or mute a track.', scope=scope,
+                                 throughSample=through, contributors=count, limit=MAX_INPUTS)
     return tracks
 
 
@@ -284,12 +290,13 @@ def _placed_runs(filters, clips, track_index):
     return runs
 
 
-def _duck_expression(points):
+def _duck_expression(points, offset=0):
     # Keep a balanced lookup for random access. For long envelopes the current
     # segment's bounds and coefficients survive in FFmpeg's expression registers.
     # Register state only caches a lookup. It never advances an accumulated gain.
     memoize = len(points) >= 32
     segments = []
+    sample = f'(n+{offset})' if offset else 'n'
 
     def segment(first, last, a, b):
         delta = f'{b-a:.12g}'
@@ -300,7 +307,7 @@ def _duck_expression(points):
             value = (f'st(0,{last});st(1,{first});st(2,{a});st(3,{delta});'
                      f'st(4,{size});st(5,pow(10,{a}/20))')
         else:
-            value = str(a) if a == b else f'({a}+(n-{first})*({delta})/{size})'
+            value = str(a) if a == b else f'({a}+({sample}-{first})*({delta})/{size})'
         segments.append((last, value))
 
     if points[0][0]:
@@ -313,12 +320,12 @@ def _duck_expression(points):
         if len(items) == 1:
             return items[0][1]
         middle = len(items)//2
-        return f'if(lt(n,{items[middle-1][0]}),{tree(items[:middle])},{tree(items[middle:])})'
+        return f'if(lt({sample},{items[middle-1][0]}),{tree(items[:middle])},{tree(items[middle:])})'
 
     lookup = tree(segments)
     if memoize:
-        gain = ('if(between(n,ld(1),ld(0)-1),0,' + lookup + ');'
-                'val(ch)*if(eq(ld(3),0),ld(5),pow(10,(ld(2)+(n-ld(1))*ld(3)/ld(4))/20))')
+        gain = (f'if(between({sample},ld(1),ld(0)-1),0,{lookup});'
+                f'val(ch)*if(eq(ld(3),0),ld(5),pow(10,(ld(2)+({sample}-ld(1))*ld(3)/ld(4))/20))')
     else:
         gain = f'val(ch)*pow(10,({lookup})/20)'
     return f"aeval=exprs='{gain}':channel_layout=same"
@@ -326,11 +333,12 @@ def _duck_expression(points):
 
 
 def command(state, first_sample, last_sample, target, *, floating=False, pipe=False, graph_path=None,
-            timeline_end=None, cancelled=lambda: False):
+            timeline_end=None, cancelled=lambda: False, runner=None):
     """Render a half-open range after continuous processing, on the 48 kHz edit clock.
 
     With pipe=True, emit raw stereo PCM to stdout. Otherwise write a WAV. A
     caller-supplied graph_path belongs to the caller's scratch directory.
+    Large edits prepare bounded premix partitions in the graph's directory.
     Isolated analysis taps may extend timeline_end to include silent gaps.
     """
     _check_cancelled(cancelled, 'Audio mastering preparation')
@@ -347,19 +355,68 @@ def command(state, first_sample, last_sample, target, *, floating=False, pipe=Fa
     limiter = mastering_settings.get(state['output'], 'limiter')
     processing_end = last_sample + (LIMITER_CONTEXT_SAMPLES if limiter else 0)
     tracks = _admitted_tracks(state, endpoint, last_sample)
-    args = ['ffmpeg', '-hide_banner', '-nostdin', '-v', 'error', '-xerror',
+    # A limiter owns the original programme prefix. Without it, each retained
+    # clip still starts at its authored source trim, but unrelated earlier clips
+    # and empty programme time can be skipped entirely.
+    origin = 0 if limiter else first_sample
+    tracks = [(track, [item for item in clips if item[3] > origin]) for track, clips in tracks]
+    tracks = [(track, clips) for track, clips in tracks if clips]
+    layouts = {}
+    if sum(len(clips) for _, clips in tracks) <= PARTITION_INPUTS:
+        args, filters = _programme(tracks, origin, processing_end, endpoint, layouts, cancelled)
+    else:
+        if graph_path is None:
+            raise ValueError('A temporary graph path is required for a partitioned mastering programme')
+        graph = Path(graph_path)
+        dense = {i for i, (_, clips) in enumerate(tracks) if len(clips) > PARTITION_INPUTS}
+        if dense and sum(1 if i in dense else len(clips) for i, (_, clips) in enumerate(tracks)) <= PARTITION_INPUTS:
+            stems = {}
+            for i in sorted(dense):
+                track, clips = tracks[i]
+                end = min(endpoint, processing_end, max(clip[3] for clip in clips))
+                stems[i] = _premix([(track, clips)], origin, end, endpoint,
+                                   graph.with_name(f'{graph.stem}-track-{i}.ffgraph'), layouts, runner, cancelled)
+            args, filters = _programme(tracks, origin, processing_end, endpoint, layouts, cancelled, stems=stems)
+        else:
+            raw = _premix(tracks, origin, processing_end, endpoint, graph, layouts, runner, cancelled)
+            args = _ffmpeg() + _raw_input(raw)
+            filters = [f'[0:a]{SAMPLE_CLOCK}[programme]']
+    _finish(filters, limiter, first_sample-origin, last_sample-origin)
+    _write_graph(args, filters, graph_path, cancelled)
+    args += ['-map', '[master]', '-c:a', 'pcm_f32le' if floating else 'pcm_s16le',
+             '-f', ('f32le' if floating else 's16le') if pipe else 'wav', 'pipe:1' if pipe else str(target)]
+    _check_command_length(args)
+    return args
+
+
+def _ffmpeg():
+    return ['ffmpeg', '-hide_banner', '-nostdin', '-v', 'error', '-xerror',
             '-filter_complex_threads', '1', '-y']
-    filters = [_silence(processing_end, 'clock')]
+
+
+def _raw_input(path):
+    return ['-f', 'f64le', '-ar', str(SAMPLE_RATE), '-ch_layout', 'stereo', '-i', str(path)]
+
+
+def _programme(tracks, origin, processing_end, endpoint, layouts, cancelled, *, stems=None):
+    args = _ffmpeg()
+    filters = [_silence(processing_end-origin, 'clock')]
     programme = ['clock']
     index = 0
-    layouts = {}
     for track_index, (track, clips) in enumerate(tracks):
+        track_label = f'track{track_index}'
+        if stems and track_index in stems:
+            args += _raw_input(stems[track_index])
+            filters.append(f'[{index}:a]{SAMPLE_CLOCK}[{track_label}]')
+            index += 1
+            programme.append(track_label)
+            continue
         normalization = mastering_settings.get(track, 'normalization')
         duck = mastering_settings.get(track, 'duck')
         track_end = min(endpoint, processing_end, max(clip[3] for clip in clips))
         track_clock = f'trackClock{track_index}'
         placed_clips = []
-        filters.append(_silence(track_end, track_clock))
+        filters.append(_silence(track_end-origin, track_clock))
         for clip, asset, first, last in clips:
             _check_cancelled(cancelled, 'Audio mastering preparation')
             path = asset['path']
@@ -373,10 +430,15 @@ def command(state, first_sample, last_sample, target, *, floating=False, pipe=Fa
             args += ['-threads', '1', '-vn', '-sn', '-dn', *audio_edit.wave_format(asset['path']), '-i', str(asset['path'])]
             clip_gain = None if normalization else mastering_settings.get(clip, 'normalization')
             label = _clip(filters, index, clip, first, last, channels, clip_gain)
-            placed_clips.append((label, first, last))
+            if first < origin:
+                # Trim after all clip DSP. In particular atempo, compression
+                # and frame-evaluated automation still run from the source in.
+                local = f'local{index}'
+                filters.append(f'[{label}]atrim=start_sample={origin-first},{SAMPLE_CLOCK}[{local}]')
+                label = local
+            placed_clips.append((label, max(0, first-origin), last-origin))
             index += 1
         track_mix = f'trackMix{track_index}'
-        track_label = f'track{track_index}'
         filters.append(_mix([track_clock, *_placed_runs(filters, placed_clips, track_index)], track_mix))
         track_gain = track.get('volume', 1)
         if normalization:
@@ -385,13 +447,17 @@ def command(state, first_sample, last_sample, target, *, floating=False, pipe=Fa
         if duck:
             points = duck['points']
             relevant = bisect_right(points, track_end, key=lambda point: point[0])
-            chain += ',' + _duck_expression(points[:relevant+1])
+            chain += ',' + _duck_expression(points[:relevant+1], origin)
         filters.append(f'{chain}[{track_label}]')
         programme.append(track_label)
     if len(programme) > 1:
         filters.append(_mix(programme, 'programme'))
     else:
         filters.append('[clock]anull[programme]')
+    return args, filters
+
+
+def _finish(filters, limiter, first_sample, last_sample):
     chain = '[programme]'
     if limiter:
         limit = _db_gain(limiter['ceilingDbtp'] - DELIVERY_MARGIN_DB)
@@ -400,6 +466,9 @@ def command(state, first_sample, last_sample, target, *, floating=False, pipe=Fa
                   f'aresample={SAMPLE_RATE}:filter_size=64,')
     filters.append(f'{chain}atrim=start_sample={first_sample}:end_sample={last_sample},'
                    f'{SAMPLE_CLOCK}[master]')
+
+
+def _write_graph(args, filters, graph_path, cancelled):
     _check_cancelled(cancelled, 'Audio mastering preparation')
     script = ';\n'.join(filters)
     if graph_path is None:
@@ -411,12 +480,73 @@ def command(state, first_sample, last_sample, target, *, floating=False, pipe=Fa
             raise AdmissionError('Mastering could not write its temporary audio graph. '
                                  'Check available workspace space and write access.') from error
         args += ['-/filter_complex', str(graph_path)]
-    args += ['-map', '[master]', '-c:a', 'pcm_f32le' if floating else 'pcm_s16le',
-             '-f', ('f32le' if floating else 's16le') if pipe else 'wav', 'pipe:1' if pipe else str(target)]
+
+
+def _check_command_length(args):
     if os.name == 'nt' and len(subprocess.list2cmdline(args).encode('utf-16-le')) // 2 >= 32767:
-        raise AdmissionError('Mastering exceeds the Windows command length. Use fewer contributing clips, '
+        raise AdmissionError('Mastering exceeds the Windows command length. Reduce simultaneous audio clips, '
                              'relink originals to a shorter folder path, or bypass the active mastering effects.')
-    return args
+
+
+def _partitions(tracks, first, last):
+    """Sweep clip edges into half-open windows and preserve authored summation order."""
+    starts, ends = {}, {}
+    for row, (_, clips) in enumerate(tracks):
+        for column, (_, _, a, b) in enumerate(clips):
+            if a >= last or b <= first:
+                continue
+            starts.setdefault(max(a, first), set()).add((row, column))
+            ends.setdefault(b, set()).add((row, column))
+    active, wanted = set(), set()
+    begin = first
+    for sample in sorted(starts.keys() | ends.keys() | {last}):
+        if sample > last:
+            break
+        active.difference_update(ends.get(sample, ()))
+        entering = starts.get(sample, set())
+        if sample == last or (entering and len(wanted | entering) > max(PARTITION_INPUTS, len(active | entering))):
+            ordered = {}
+            for row, column in sorted(wanted):
+                ordered.setdefault(row, []).append(tracks[row][1][column])
+            yield begin, sample, [(tracks[row][0], clips) for row, clips in ordered.items()]
+            begin, wanted = sample, active.copy()
+        active.update(entering)
+        wanted.update(entering)
+
+
+def _premix(tracks, first, last, endpoint, graph, layouts, runner, cancelled):
+    raw = graph.with_name(graph.stem+'-premix.f64')
+    part = graph.with_name(graph.stem+'-part.f64')
+    needed = (last-first)*FLOAT_FRAME_BYTES
+    if shutil.disk_usage(graph.parent).free < needed*2 + 32*1024**2:
+        raise AdmissionError('The temporary audio drive has insufficient space for this mastering programme.')
+    try:
+        with raw.open('wb') as output:
+            for begin, end, selected in _partitions(tracks, first, last):
+                _check_cancelled(cancelled, 'Audio mastering preparation')
+                args, filters = _programme(selected, begin, end, endpoint, layouts, cancelled)
+                _write_graph(args, filters, graph, cancelled)
+                args += ['-map', '[programme]', '-c:a', 'pcm_f64le', '-f', 'f64le', str(part)]
+                _check_command_length(args)
+                if runner is None:
+                    code, _, errors = _capture(args, cancelled, 'Audio mastering partition')
+                    if code:
+                        raise RuntimeError(errors.decode('utf-8', 'replace')[-1600:])
+                else:
+                    runner(args, str(graph.parent))
+                with part.open('rb') as source:
+                    if os.fstat(source.fileno()).st_size != (end-begin)*FLOAT_FRAME_BYTES:
+                        raise ValueError('A mastering partition did not reach its original sample endpoint')
+                    while block := source.read(1024*1024):
+                        _check_cancelled(cancelled, 'Audio mastering preparation')
+                        output.write(block)
+                part.unlink()
+    except BaseException:
+        raw.unlink(missing_ok=True)
+        raise
+    finally:
+        part.unlink(missing_ok=True)
+    return raw
 
 
 def measure_command(path, *, first_sample=None, last_sample=None, gain_db=None):

@@ -406,6 +406,29 @@ def luma_linear(p,t,m,r):
     return f'zscale=threads=1:agamma=0:pin={p}:tin={t}:min={m}:rin={r}:p=2020:t=linear:m=gbr:r=full:npl=100'
 
 
+def camera_linear(profile, signal_range, white, *, alpha=False):
+    """Expand source range and BT.2020 NCL matrix *before* the camera transfer."""
+    import color_management as color
+    fmt = 'gbrapf32le' if alpha else 'gbrpf32le'
+    encoded = luma_linear('2020','linear','2020_ncl',signal_range)+',format='+fmt
+    def rgb(fn):
+        fields = [f"{p}='{fn(p)}'" for p in 'rgb']
+        if alpha:
+            fields.append("a='alpha(X,Y)'")
+        return 'geq='+':'.join(fields)+':i=nearest'
+    if profile == color.HLG_REFERENCE:
+        # BT.2100-3 reference display: D65, 1000 cd/m², ideal black, gamma 1.2.
+        inverse = rgb(lambda p: f'st(0,clip({p}(X,Y),0,1));if(lte(ld(0),.5),ld(0)^2/3,(exp((ld(0)-.559910729529562)/.17883277)+.28466892)/12)')
+        display = rgb(lambda p: f'{p}(X,Y)*10*pow(.2627*r(X,Y)+.678*g(X,Y)+.0593*b(X,Y),.2)')
+        return ','.join((encoded,inverse,display))
+    if profile != color.SAMSUNG_LOG:
+        raise ValueError('Unknown camera transfer')
+    # Samsung Log White Paper (2025), Normalized Log to Scene Linear.
+    # Preserve the signed toe and scene highlights. The nominal signal ends at 1.
+    inverse = rgb(lambda p: f'st(0,min(1,{p}(X,Y)));{white/100!r}*if(lt(ld(0),0),-.05,if(lt(ld(0),.206561909),.016904-pow(10,(ld(0)+.24597)/-.20942),pow(10,(ld(0)-.720504856)/.258984868)-.0003645))')
+    return encoded+','+inverse
+
+
 def canvas_fit(filters, chain, label, *, source, canvas, fit, fps, opaque_camera=False):
     sw,sh=source
     w,h=canvas

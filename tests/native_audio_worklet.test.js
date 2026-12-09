@@ -20,6 +20,17 @@ test('PCM ring is bounded and pause preserves its queue',()=>{
  node.process([],[[new Float32Array(128),new Float32Array(128)]]);assert.equal(node.samples,0);assert.equal(node.queued,96000);
 });
 
+test('the render-thread pause gate silences output and preserves the next sample before the port reply',()=>{
+ const {node,send}=create();
+ send({type:'push',generation:0,data:new Int16Array([16384,-16384,8192,-8192]).buffer});
+ send({type:'play',generation:0,playing:true});
+ const quantum=()=>[[new Float32Array(2),new Float32Array(2)]];
+ const muted=quantum();node.process([],muted,{monitor:new Float32Array([0])});
+ assert.deepEqual(Array.from(muted[0][0]),[0,0]);assert.equal(node.samples,0);assert.equal(node.queued,2);
+ const resumed=quantum();node.process([],resumed,{monitor:new Float32Array([1])});
+ assert.deepEqual(Array.from(resumed[0][0]),[.5,.25]);assert.equal(node.samples,2);
+});
+
 
 test('disposed PCM processors release their ring, port and active processing lifetime',()=>{
  const {node,send}=create();send({type:'push',generation:0,data:new Int16Array(192000).buffer});

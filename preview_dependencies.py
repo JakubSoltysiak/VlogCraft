@@ -85,6 +85,9 @@ def project(state,first,last,width,proxy_paths=None):
     implementation=managed_grade_routes.implementation(tracks)
     if implementation:
         payload.append(implementation)
+    if not output.get('color') and any(c.get('rotation',0) or c.get('keys',{}).get('rotation')
+                                          for _,c in video):
+        payload.append('legacy-sdr-rotation-transparent-coverage-v1')
     if font_pins:
         snapshot['_textCanvas']=[output['width'],output['height']]
         snapshot['_textFonts']=font_pins
@@ -101,7 +104,7 @@ def project(state,first,last,width,proxy_paths=None):
             originals=[audio_source_identity(asset['path']) for asset in programme['assets']]
         except OSError as error:
             raise AdmissionError('Could not inspect an original audio source. Check access or relink it in the Media Library.') from error
-        payload.extend(['mastered-flac-v1',dsp_version,programme,originals])
+        payload.extend(['mastered-flac-and-pcm-v2',dsp_version,programme,originals])
     if output.get('color') and any(clip['kind']=='image' for track in tracks for clip in track['clips']):
         payload.append('managed-still-icc-v1')
     key=hashlib.sha256(json.dumps(payload,sort_keys=True,allow_nan=False).encode()).hexdigest()

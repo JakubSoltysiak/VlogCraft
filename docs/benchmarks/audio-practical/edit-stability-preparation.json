@@ -1,0 +1,266 @@
+{
+  "scope": "Exploratory source runs on the same generated 124.124 s edit, one trial per configuration in acquisition order. Final worker metrics exclude partition workers.",
+  "trials": [
+    {
+      "configuration": "all-track partition prototype",
+      "projects": {
+        "Admitted": {
+          "contributors": 64,
+          "peak_overlap": 4,
+          "admission": "admitted"
+        },
+        "Native": {
+          "contributors": 64,
+          "peak_overlap": 3,
+          "admission": "admitted"
+        },
+        "Over-limit": {
+          "contributors": 65,
+          "peak_overlap": 4,
+          "admission": "admitted"
+        }
+      },
+      "references": {
+        "reference.wav": "91645d04ce27b2fe802e779558c62833cdb19fdd84a8fac392502181e09dd5b7",
+        "native-reference.wav": "b2d8143b502080626b5d3a5482f5dfbcd93506b9fa1493c380904662ccf045af"
+      },
+      "samples": 5957952,
+      "windows": [
+        {
+          "label": "cold-first",
+          "first": 0,
+          "last": 384384,
+          "pcm_sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5",
+          "prepare_ms": 236.1,
+          "spawn_to_pcm_ms": 165.7,
+          "total_ms": 740.3,
+          "working_set_mib": 31.86,
+          "handles": 267,
+          "children": 0,
+          "scratch_bytes": 7796
+        },
+        {
+          "label": "cold-middle",
+          "first": 2882880,
+          "last": 3267264,
+          "pcm_sha256": "8c8f45defe19c365200f96f54e31f0a68eb718dfd32ac8d6e4acd525a76a3b0f",
+          "prepare_ms": 2077.0,
+          "spawn_to_pcm_ms": 596.0,
+          "total_ms": 2774.5,
+          "working_set_mib": 24.66,
+          "handles": 204,
+          "children": 0,
+          "scratch_bytes": 265
+        },
+        {
+          "label": "cold-late",
+          "first": 5189184,
+          "last": 5573568,
+          "pcm_sha256": "e5d4ff376c53e3296be6249e8c43db621f27ff8978f15af6379cbb8a34588bbe",
+          "prepare_ms": 3058.7,
+          "spawn_to_pcm_ms": 1259.1,
+          "total_ms": 4434.3,
+          "working_set_mib": 24.66,
+          "handles": 205,
+          "children": 0,
+          "scratch_bytes": 265
+        },
+        {
+          "label": "adjacent-late",
+          "first": 5573568,
+          "last": 5957952,
+          "pcm_sha256": "f203b37111a7213d8b3402df497d8c2b1c353a50534b60422f00061c25e35942",
+          "prepare_ms": 3179.1,
+          "spawn_to_pcm_ms": 1126.2,
+          "total_ms": 4406.5,
+          "working_set_mib": 24.64,
+          "handles": 204,
+          "children": 0,
+          "scratch_bytes": 265
+        }
+      ],
+      "composited": {
+        "first": 5381376,
+        "last": 5765760,
+        "first_build_ms": 4930.3,
+        "exact_revisit_ms": 12.1,
+        "bytes": 1218699,
+        "pcm_sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+      }
+    },
+    {
+      "configuration": "PR #34 control at 72eaaa465bf3b",
+      "projects": {
+        "Admitted": {
+          "contributors": 64,
+          "peak_overlap": 4,
+          "admission": "admitted"
+        },
+        "Native": {
+          "contributors": 64,
+          "peak_overlap": 3,
+          "admission": "admitted"
+        },
+        "Over-limit": {
+          "contributors": 65,
+          "peak_overlap": 4,
+          "admission": "Mastering needs 65 audible clips for the full timeline. The limit is 64. Mute tracks or remove clips to reduce the total by 1 contribution, or bypass all active mastering effects in the Inspector."
+        }
+      },
+      "references": {
+        "reference.wav": "91645d04ce27b2fe802e779558c62833cdb19fdd84a8fac392502181e09dd5b7",
+        "native-reference.wav": "b2d8143b502080626b5d3a5482f5dfbcd93506b9fa1493c380904662ccf045af"
+      },
+      "samples": 5957952,
+      "windows": [
+        {
+          "label": "cold-first",
+          "first": 0,
+          "last": 384384,
+          "pcm_sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5",
+          "prepare_ms": 270.5,
+          "spawn_to_pcm_ms": 193.1,
+          "total_ms": 776.4,
+          "working_set_mib": 31.65,
+          "handles": 267,
+          "children": 0,
+          "scratch_bytes": 7796
+        },
+        {
+          "label": "cold-middle",
+          "first": 2882880,
+          "last": 3267264,
+          "pcm_sha256": "8c8f45defe19c365200f96f54e31f0a68eb718dfd32ac8d6e4acd525a76a3b0f",
+          "prepare_ms": 249.0,
+          "spawn_to_pcm_ms": 2087.4,
+          "total_ms": 2622.5,
+          "working_set_mib": 61.92,
+          "handles": 553,
+          "children": 0,
+          "scratch_bytes": 45081
+        },
+        {
+          "label": "cold-late",
+          "first": 5189184,
+          "last": 5573568,
+          "pcm_sha256": "e5d4ff376c53e3296be6249e8c43db621f27ff8978f15af6379cbb8a34588bbe",
+          "prepare_ms": 234.0,
+          "spawn_to_pcm_ms": 4158.4,
+          "total_ms": 4730.8,
+          "working_set_mib": 89.15,
+          "handles": 780,
+          "children": 0,
+          "scratch_bytes": 74854
+        },
+        {
+          "label": "adjacent-late",
+          "first": 5573568,
+          "last": 5957952,
+          "pcm_sha256": "f203b37111a7213d8b3402df497d8c2b1c353a50534b60422f00061c25e35942",
+          "prepare_ms": 16.3,
+          "spawn_to_pcm_ms": 4650.2,
+          "total_ms": 4974.4,
+          "working_set_mib": 92.06,
+          "handles": 813,
+          "children": 0,
+          "scratch_bytes": 79095
+        }
+      ],
+      "composited": {
+        "first": 5381376,
+        "last": 5765760,
+        "first_build_ms": 5420.4,
+        "exact_revisit_ms": 13.9,
+        "bytes": 1218699,
+        "pcm_sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+      }
+    },
+    {
+      "configuration": "staged-track candidate",
+      "projects": {
+        "Admitted": {
+          "contributors": 64,
+          "peak_overlap": 4,
+          "admission": "admitted"
+        },
+        "Native": {
+          "contributors": 64,
+          "peak_overlap": 3,
+          "admission": "admitted"
+        },
+        "Over-limit": {
+          "contributors": 65,
+          "peak_overlap": 4,
+          "admission": "admitted"
+        }
+      },
+      "references": {
+        "reference.wav": "91645d04ce27b2fe802e779558c62833cdb19fdd84a8fac392502181e09dd5b7",
+        "native-reference.wav": "b2d8143b502080626b5d3a5482f5dfbcd93506b9fa1493c380904662ccf045af"
+      },
+      "samples": 5957952,
+      "windows": [
+        {
+          "label": "cold-first",
+          "first": 0,
+          "last": 384384,
+          "pcm_sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5",
+          "prepare_ms": 236.2,
+          "spawn_to_pcm_ms": 169.1,
+          "total_ms": 691.0,
+          "working_set_mib": 31.78,
+          "handles": 264,
+          "children": 0,
+          "scratch_bytes": 7796
+        },
+        {
+          "label": "cold-middle",
+          "first": 2882880,
+          "last": 3267264,
+          "pcm_sha256": "8c8f45defe19c365200f96f54e31f0a68eb718dfd32ac8d6e4acd525a76a3b0f",
+          "prepare_ms": 1004.5,
+          "spawn_to_pcm_ms": 1298.0,
+          "total_ms": 2536.0,
+          "working_set_mib": 29.08,
+          "handles": 230,
+          "children": 0,
+          "scratch_bytes": 28478
+        },
+        {
+          "label": "cold-late",
+          "first": 5189184,
+          "last": 5573568,
+          "pcm_sha256": "e5d4ff376c53e3296be6249e8c43db621f27ff8978f15af6379cbb8a34588bbe",
+          "prepare_ms": 1431.3,
+          "spawn_to_pcm_ms": 2237.8,
+          "total_ms": 3919.9,
+          "working_set_mib": 30.43,
+          "handles": 232,
+          "children": 0,
+          "scratch_bytes": 46780
+        },
+        {
+          "label": "adjacent-late",
+          "first": 5573568,
+          "last": 5957952,
+          "pcm_sha256": "f203b37111a7213d8b3402df497d8c2b1c353a50534b60422f00061c25e35942",
+          "prepare_ms": 1528.8,
+          "spawn_to_pcm_ms": 2320.6,
+          "total_ms": 4091.2,
+          "working_set_mib": 30.88,
+          "handles": 230,
+          "children": 0,
+          "scratch_bytes": 49632
+        }
+      ],
+      "composited": {
+        "first": 5381376,
+        "last": 5765760,
+        "first_build_ms": 4164.0,
+        "exact_revisit_ms": 12.3,
+        "bytes": 1218699,
+        "pcm_sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+      }
+    }
+  ]
+}

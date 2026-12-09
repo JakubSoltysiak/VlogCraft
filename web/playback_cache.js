@@ -1,5 +1,12 @@
 const waitingPlayers=new Map(),videoPool=[];
 let warmAt=0;
+function releaseInteractiveMedia(media){
+  if(!media)return;
+  media.pause?.();
+  releaseStrip(media);
+  media.removeAttribute('src');
+  media.load?.();
+}
 function sourceVideo(c){
   const src=seekUrl(c.assetId);
   const at=videoPool.findIndex(p=>p.aId===c.assetId&&p.src===src);
@@ -12,12 +19,12 @@ function recycleVideo(p){
   media.pause?.();media.remove();
   if(media.tagName!=='VIDEO'){releaseStrip(media);return;}
   const strip=strips.get(media);if(strip)strip.level.gain.value=0;
-  if(videoPool.length>=4){const old=videoPool.shift().media;releaseStrip(old);old.removeAttribute('src');old.load();}
+  if(videoPool.length>=4)releaseInteractiveMedia(videoPool.shift().media);
   videoPool.push({media,aId:p.aId,src:seekUrl(p.aId)});
 }
 function clearPlaybackCache(){
-  for(const p of waitingPlayers.values()){releaseStrip(p.media);p.media.removeAttribute('src');p.media.load();}
-  for(const p of videoPool){releaseStrip(p.media);p.media.removeAttribute('src');p.media.load();}
+  for(const p of waitingPlayers.values())releaseInteractiveMedia(p.media);
+  for(const p of videoPool)releaseInteractiveMedia(p.media);
   waitingPlayers.clear();videoPool.length=0;warmAt=0;
 }
 function warmPlayers(){

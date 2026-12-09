@@ -218,3 +218,38 @@ class PreviewCacheFaultTests(unittest.TestCase):
             result = self.terminal(cache, retry)
         self.assertEqual(result['status'], 'ready', result)
         self.assertEqual(cache.path(key).read_bytes(), self.PAYLOAD)
+
+    def test_mastered_cache_pair_detects_corruption_and_cleans_failed_publication(self):
+        root = self.root / 'mastered'
+        self.state['output']['mastering'] = {'version': 1, 'limiter': {'ceilingDbtp': -1}}
+        cache = self.start_cache(root)
+        replace = os.replace
+
+        def render(state, start, end, destination, work, *args, programme_pcm=None, **options):
+            self.render(state, start, end, destination, work, *args)
+            programme_pcm.write_bytes(b'PCM audio')
+
+        def denied_movie(source, destination):
+            if Path(destination).suffix == '.mp4':
+                raise PermissionError('injected movie rename denial')
+            replace(source, destination)
+
+        with mock.patch('render_engine.render_range', side_effect=render):
+            with mock.patch('os.replace', side_effect=denied_movie):
+                failed = self.terminal(cache, cache.prepare(self.state, 0, 640))
+                self.assertEqual(failed['status'], 'error')
+                self.assertEqual(list(root.iterdir()), [])
+            ready = self.terminal(cache, cache.prepare(self.state, 0, 640))
+            self.assertEqual(ready['status'], 'ready', ready)
+            self.assertEqual((ready['firstSample'], ready['lastSample']), (0, 24000))
+            pcm = cache.path(ready['id'], pcm=True)
+            cache.close()
+            pcm.write_bytes(b'PCM error')
+            cache = self.start_cache(root)
+            replacement = cache.prepare(self.state, 0, 640)
+            self.assertFalse(replacement['cacheHit'])
+            self.assertEqual(self.terminal(cache, replacement)['status'], 'ready')
+            self.assertEqual(cache.path(replacement['id'], pcm=True).read_bytes(), b'PCM audio')
+            cache.close()
+            cache = self.start_cache(root)
+            self.assertTrue(cache.prepare(self.state, 0, 640)['cacheHit'])

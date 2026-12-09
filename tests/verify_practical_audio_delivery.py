@@ -20,14 +20,20 @@ def execute(command,cwd):
     subprocess.run(command,cwd=cwd,check=True,stdin=subprocess.DEVNULL,stderr=subprocess.PIPE)
 
 
-def verify(fixture,reference,root):
+def verify(fixture,reference,root,*,dense_tail=False):
     root.mkdir(parents=True,exist_ok=False)
-    state=load(fixture/'Admitted.vlogcraft')
+    state=load(fixture/('Over-limit.vlogcraft' if dense_tail else 'Admitted.vlogcraft'))
     rate=timing.rate(state['output']['fps'])
-    first,last=3240,3480
+    first,last=(3640,3720) if dense_tail else (3240,3480)
     a,b=timing.sample_at(first,rate),timing.sample_at(last,rate)
     pcm=root/'late.wav'
     receipt=render_pcm(state,first,last,pcm,root,execute,lambda:False)
+    if dense_tail:
+        from unittest.mock import patch
+        reference=root/'unpartitioned.wav'
+        with patch.object(mastering_dsp,'PARTITION_INPUTS',80):
+            execute(mastering_dsp.command(state,0,mastering_dsp.bounds(state),reference,
+                                          graph_path=root/'unpartitioned.ffgraph'),root)
     with wave.open(str(reference),'rb') as original,wave.open(str(pcm),'rb') as rendered:
         original.setpos(a)
         assert original.readframes(b-a)==rendered.readframes(b-a)
@@ -47,6 +53,14 @@ def verify(fixture,reference,root):
                         root/'decoded.wav',execute,lambda:False)
     meters=[mastering_dsp.verify_peak(p,-1) for p in (pcm,out)]
     assert receipt['samples_per_channel']==delivery['audio_endpoint_samples']==b-a
+    original_hashes=json.loads((fixture/'hashes.json').read_bytes())
+    assert all(sha256((fixture/n).read_bytes()).hexdigest()==v for n,v in original_hashes.items())
+    result=dict(frames=last-first,samples_per_channel=b-a,canonical_sha256=receipt['pcm_sha256'],
+                decoded_sha256=delivery.get('decoded_pcm_sha256'),canonical=meters[0],decoded=meters[1],
+                original_hashes=len(original_hashes))
+    if dense_tail:
+        print(json.dumps({**result,'audible_clips':65,'range':[first,last]}))
+        return
     # Short listening pair shares the exact edit, source material and manual gain.
     unprocessed=deepcopy(state)
     unprocessed['output'].pop('mastering')
@@ -60,14 +74,10 @@ def verify(fixture,reference,root):
     with wave.open(str(reference),'rb') as src,wave.open(str(root/'After.wav'),'wb') as dst:
         dst.setparams(src.getparams())
         dst.writeframes(src.readframes(stop))
-    original_hashes=json.loads((fixture/'hashes.json').read_bytes())
-    assert all(sha256((fixture/n).read_bytes()).hexdigest()==v for n,v in original_hashes.items())
-    print(json.dumps(dict(frames=last-first,samples_per_channel=b-a,canonical_sha256=receipt['pcm_sha256'],
-              decoded_sha256=delivery.get('decoded_pcm_sha256'),canonical=meters[0],decoded=meters[1],
-              original_hashes=len(original_hashes),audition_seconds=stop/48000)))
+    print(json.dumps({**result,'audition_seconds':stop/48000}))
 
 
-def location_listening(fixture, camera, root):
+def location_listening(fixture, camera, root, *, offset=2):
     """Make a local audition pair using an owner-supplied location recording, offline."""
     from practical_audio_fixture import analyze
     import server
@@ -82,7 +92,7 @@ def location_listening(fixture, camera, root):
             return file_digest(original, 'sha256').digest()
     before = digest()
     location = root/'location.wav'
-    execute(['ffmpeg','-nostdin','-v','error','-ss','2','-i',camera,'-t','13',
+    execute(['ffmpeg','-nostdin','-v','error','-ss',str(offset),'-i',camera,'-t','13',
              '-map',f"0:{audio['index']}",'-vn','-sn','-dn','-map_metadata','-1','-c:a','pcm_s16le',location],root)
     state=load(fixture/'Admitted.vlogcraft')
     _,picture,music,voice,air=state['tracks']
@@ -142,6 +152,9 @@ def check_installed_monitor(capture,reference):
                 pcm=subprocess.check_output(['ffmpeg','-v','error','-i',path,'-map','0:a:0','-f','s16le','-'])
                 continuous.setpos(a)
                 assert len(pcm)==(b-a)*4 and pcm==continuous.readframes(b-a),(route,window['start'],window['end'])
+                if window.get('pcm'):
+                    with wave.open(str(path.with_suffix('.wav')),'rb') as scheduled:
+                        assert scheduled.getnframes()==window['pcm']==b-a and scheduled.readframes(b-a)==pcm
                 results.append(dict(first=window['start'],last=window['end'],samples=b-a,sha256=sha256(pcm).hexdigest()))
             assert any(r.get('samples') for r in results)
             print(json.dumps(dict(route=route,installed_monitor_ranges=results)))
@@ -153,8 +166,9 @@ if __name__=='__main__':
         p.add_argument(name,type=Path)
     p.add_argument('--location-audio',type=Path)
     p.add_argument('--captured-session',type=Path)
+    p.add_argument('--dense-tail',action='store_true',help='Verify the tail crossing the 65-contributor edit')
     args=p.parse_args()
-    verify(args.fixture.resolve(),args.reference.resolve(),args.output.resolve())
+    verify(args.fixture.resolve(),args.reference.resolve(),args.output.resolve(),dense_tail=args.dense_tail)
     if args.location_audio:
         location_listening(args.fixture.resolve(),args.location_audio.resolve(),args.output.resolve()/'private-listening')
     if args.captured_session:

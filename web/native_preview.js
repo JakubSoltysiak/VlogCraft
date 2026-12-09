@@ -70,8 +70,13 @@ function nativeClock(){
 }
 function nativePause(){
  if(nativeState.startupWait)nativeState.startupWait.cancelled=true;
- nativeState.node?.port.postMessage({type:'play',generation:nativeState.generation,playing:false});
+ nativeSetAudioPlaying(false);
  if(nativeState.prepared)void request('native/clock','POST',{generation:nativeState.generation,microseconds:Math.round(nativeClock()*1e6),playing:false}).catch(()=>{});
+}
+function nativeSetAudioPlaying(playing){
+ const node=nativeState.node;if(!node)return;
+ node.parameters?.get('monitor')?.setValueAtTime(playing?1:0,mixer.currentTime);
+ node.port.postMessage({type:'play',generation:nativeState.generation,playing});
 }
 function nativeReleaseAudio(){
  nativeState.audioAbort?.abort();nativeState.audioAbort=null;
@@ -86,7 +91,7 @@ async function nativeStop(){
 }
 function nativeFail(message,code){
  nativePause();nativeState.audioAbort?.abort();isPlaying=false;showPlaybackAction(false);
- $('programPreviewStatus').hidden=false;$('programPreviewStatus').textContent=message;
+ setProgramStatus(code==='mastering_admission'||code==='color_contract'?'unsupported':'failed',message);
  if(code==='mastering_admission'){
   nativeState.masteringRefusal={frame:nativePreviewFrame(),signature:nativeSignature()};
   void nativeStop();toast(message,true);return;
@@ -164,7 +169,7 @@ async function nativeResumeSeekAudio(frame,serial){
   if(serial!==nativeState.serial||!isPlaying)return;
   const startup=await nativeWaitForStartup();
   if(startup.outcome!=='cancelled'&&serial===nativeState.serial&&isPlaying)
-   nativeState.node?.port.postMessage({type:'play',generation:nativeState.generation,playing:true});
+   nativeSetAudioPlaying(true);
  }finally{
   if(nativeState.seekAudio===serial)nativeState.seekAudio=null;
  }
@@ -226,6 +231,7 @@ async function nativePrepare(){
  const serial=++nativeState.serial,replacingSeek=nativeState.seeking||nativeState.scrubbing;
  nativeState.prepared=false;nativeState.pendingSeek=null;nativeState.prepareSeek=null;nativeState.seeking=false;
  nativeState.activeSeek=null;nativeState.scrubbing=false;nativeState.scrubRequest=null;
+ setProgramStatus('preparing','Preparing Native GPU preview…');
  nativeState.busy=(async()=>{
   await Promise.resolve();
   let signature,frame,result;
@@ -241,7 +247,7 @@ async function nativePrepare(){
   // The new worker already received the paused clock at start. Let its exact
   // picture complete instead of polling against the superseded seek serial.
   if(replacingSeek||seek){nativeState.seeking=true;nativeState.seekFrame=frame;nativeState.activeSeek=serial;}
-  $('programPreviewStatus').textContent='Original media · '+result.width+' × '+result.height+' preview'+(result.width<state.output.width?' (reduced)':'')+' · '+(result.hdr?'HDR PQ; HDR10+ metadata not applied':'SDR')+' · Native GPU experimental';
+  const readyLabel='Original media · '+result.width+' × '+result.height+' preview'+(result.width<state.output.width?' (reduced)':'')+' · '+(result.hdr?'HDR PQ; HDR10+ metadata not applied':'SDR')+' · Native GPU experimental';
   if(seek&&seek.frame!==frame)nativePreviewSeek(seek.frame,seek.scrubbing);
   else if(seek?.scrubbing)nativeState.scrubbing=true;
   else await nativeAudio(frame,serial);
@@ -264,10 +270,15 @@ async function nativePrepare(){
     if(nativeState.completionTrace)nativeTraceStatus(metrics,result.endFrame-1);
     if(nativeState.seeking&&nativeSeekCompleted(metrics,generation,nativeState.seekFrame))nativeState.seeking=false;
     if(nativeState.metrics.event==='error')nativeFail(nativeState.metrics.reason,nativeState.metrics.code);
+    else if(metrics.completed_frames>0&&!metrics.waiting&&!nativeState.seeking&&!nativeState.startupWait)
+      setProgramStatus('ready',readyLabel);
    }catch(error){if(serial===nativeState.serial&&nativeState.prepared&&nativeSelected())nativeFail(error.message,error.code);}
    finally{nativeState.polling=false;}
   },15);
- })().catch(error=>{if(serial===nativeState.serial&&nativeSelected())nativeFail(error.message,error.code);}).finally(()=>nativeState.busy=null);
+ })().catch(error=>{if(serial===nativeState.serial&&nativeSelected())nativeFail(error.message,error.code);}).finally(()=>{
+  nativeState.busy=null;
+  if(serial!==nativeState.serial&&nativeState.prepareSeek&&nativeSelected()&&duration())syncPreview(true);
+ });
  return nativeState.busy;
 }
 function nativePreview(force,scrubbing=false){
@@ -278,8 +289,7 @@ function nativePreview(force,scrubbing=false){
   if(!force||refusal.frame===nativePreviewFrame()&&refusal.signature===nativeSignature())return true;
   nativeState.masteringRefusal=null;
  }
- if(!$('previewLayers').hidden)$('previewLayers').hidden=true;if(!$('emptyPreview').hidden)$('emptyPreview').hidden=true;
- if($('programPreviewStatus').hidden)$('programPreviewStatus').hidden=false;if($('programResolution').hidden)$('programResolution').hidden=false;
+ if(!$('previewLayers').hidden)$('previewLayers').hidden=true;
  if(!nativeState.prepared){
   if(!nativeState.busy)void nativePrepare();
   else if(force)nativeState.prepareSeek={frame:nativePreviewFrame(),scrubbing};
@@ -302,8 +312,8 @@ async function nativeWaitForStartup(){
  if(first?.state!=='pending')return {outcome:first?.state||'unreported',wait_ms:0,preparation:first};
  const serial=nativeState.serial,generation=nativeState.generation,started=performance.now();
  const wait={cancelled:false};nativeState.startupWait=wait;
- const status=$('programPreviewStatus'),label='Preparing native playback…',text=status.textContent;
- status.textContent=label;
+ const status=$('programPreviewStatus'),label='Preparing native playback…',text=status.textContent,phase=status.dataset.state;
+ setProgramStatus('preparing',label);
  try{
   while(!wait.cancelled&&nativeSelected()&&nativeState.prepared&&nativeState.serial===serial&&nativeState.generation===generation){
    const next=nativeStartupState(),elapsed=performance.now()-started;
@@ -316,7 +326,8 @@ async function nativeWaitForStartup(){
  }finally{
   if(nativeState.startupWait===wait){
    nativeState.startupWait=null;
-   if(status.textContent===label)status.textContent=text;
+   if(nativeSelected()&&nativeState.serial===serial&&nativeState.generation===generation&&status.textContent===label)
+    setProgramStatus(phase,text);
   }
  }
 }
@@ -340,7 +351,7 @@ async function nativePlayPause(){
  if(startup.outcome==='cancelled'||!nativeSelected()||!nativeState.prepared||!node||node!==nativeState.node||serial!==nativeState.serial||isPlaying)return;
  isPlaying=true;
  if(nativeState.completionTrace)Object.assign(nativeState.completionTrace,{generation:nativeState.generation,play_call_ms:playCall,play_requested_ms:performance.now(),startup});
- node.port.postMessage({type:'play',generation:nativeState.generation,playing:true});
+ nativeSetAudioPlaying(true);
  showPlaybackAction(true);requestAnimationFrame(animate);
 }
 async function setupNative(){

@@ -1,5 +1,11 @@
 # VlogCraft Studio development qualification
 
+## December 9 integrated editing and stabilization
+
+[Draft #35](https://github.com/JakubSoltysiak/VlogCraft/pull/35) combines explicit HLG and Samsung Log, managed grading performance, practical audio, Program Monitor and export recovery. The [integrated verification record](docs/EDIT_STABILITY.md) distinguishes installed measurements from source tests and retains rejected candidates. Historical results below remain associated with their original builds. The final ordinary Development MSI from `8b8f73a6` passed installed mixed-project recovery and the rotation comparison. Its SHA-256 is `c4d9418dd9ffed19702cffa27669a02b2e922d1b03cf9b03852517b086cbdcc6`.
+
+The final local gates passed 521 standard tests, 521 offline tests, 117 JavaScript tests, the native build and six cross-phase groups. The independent split encoder diagnostic also reproduced both ordinary installed UHD deliveries after restoring the headerless raster’s signal properties. All 73 recorded installed sessions ended with zero surviving owned processes. The previous Development installation and all eight protected hashes were verified. [Full per-arm receipts](docs/benchmarks/edit-stability-qualification.json) · [Workspace and Monitor receipts](docs/benchmarks/edit-stability-workspace.json).
+
 ## December 8 managed Master/RGB curves and creative LUTs
 
 Draft #34 adds managed component curves and an embedded, explicitly interpreted 3D LUT to the PR #33 editor at `70f7ee73388dbd206b861c4578a60e879de0e5cf`. The authoring, camera, fractional SDR, first transition and initial AC timing checks used installed application `243c63f063ec21b2e79de5301533b18ad1a47989`, MSI SHA-256 `dd4b98f5718fb8ddbf4c66bd471a521eaf2ef956858286e7c32d4ba6bb65e8ce`. The 24-picture UHD delivery and live cancellation used `2370288a085ef5db305bae3773310981d0f58f28`, MSI SHA-256 `7756c16c51f855f06545c2b787a2d5cf8b7e3a951e1ef16e8c9ec69e57505b65`. The final installed application is `1ec01bbcd2e116995415f59e376c859eec062772`, MSI SHA-256 `d5210bfb58b82d5c6ff4a4611a3b8c7ddef6d4a7ae0ecaca0924c11ff223ed64`. The two corrective builds change LUT staging and scratch lifetime. The color evaluator, encoded output settings and authoring controls are identical across the three builds.

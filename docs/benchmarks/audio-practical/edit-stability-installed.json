@@ -1,0 +1,752 @@
+{
+  "application_source": "fe65af7d739ab15ac04cdc515e1c4e30b8ddd777",
+  "msi_sha256": "b961f0f10502ed71ea3ce491979ea2961ab2d640d267672fa6204bc6f3a39bc5",
+  "exe_sha256": "a398bb597e413d4a0833c60b0b74745e5bc45ee6e1df35cc11464c8c9e41ae31",
+  "edit": {
+    "edit_64_to_65": true,
+    "reopen": true,
+    "undo_redo": true,
+    "mute_unmute": true,
+    "native_pcm": true,
+    "composited_pcm": true,
+    "export_admitted": true,
+    "original_intact": true,
+    "browser_clock": {
+      "rate": 48000,
+      "samplesPerChannel": 3106,
+      "differences": 0
+    },
+    "delivery": {
+      "frames": 3720,
+      "samples_per_channel": 5957952,
+      "decoded_pcm_sha256": "970460f02e536efe145d15be7639028b6392edaa21ac5b0fbba9bd168ae52b33",
+      "lufs": -19.3,
+      "lra": 1.3,
+      "samplePeakDbfs": -7.5,
+      "truePeakDbtp": -7.1
+    }
+  },
+  "routes": {
+    "proxy": {
+      "capture_valid": true,
+      "passed": false,
+      "acquisition": {
+        "admitted": true,
+        "pending_at_rapid_reseek": true,
+        "pending_at_stop": true,
+        "page_errors": [],
+        "wait_failures": []
+      },
+      "quiet_10ms": {
+        "paused": {
+          "capture_integrity": {
+            "valid": true,
+            "clock_covers_interval": true,
+            "packet_count": 71,
+            "silent_packets": 0,
+            "timestamp_error_flags": 0,
+            "discontinuity_flags": 0,
+            "maximum_packet_clock_error_ms": 0.0,
+            "maximum_packet_delivery_delay_ms": 16.387,
+            "device_position_available": false,
+            "maximum_device_position_step_error_frames": null
+          },
+          "audible_ms_after_grace": 20,
+          "passed": false
+        },
+        "stopped": {
+          "capture_integrity": {
+            "valid": true,
+            "clock_covers_interval": true,
+            "packet_count": 444,
+            "silent_packets": 0,
+            "timestamp_error_flags": 0,
+            "discontinuity_flags": 0,
+            "maximum_packet_clock_error_ms": 0.0,
+            "maximum_packet_delivery_delay_ms": 17.11,
+            "device_position_available": false,
+            "maximum_device_position_step_error_frames": null
+          },
+          "audible_ms_after_grace": 0,
+          "passed": true
+        }
+      },
+      "quiet_1ms": {
+        "paused": {
+          "capture_valid": true,
+          "audible_ms_in_preceding_25": 25,
+          "last_audible_ms_after_return": 113,
+          "longest_audible_run_ms_after_100": 14,
+          "observed_ms": 813
+        },
+        "stopped": {
+          "capture_valid": true,
+          "audible_ms_in_preceding_25": 25,
+          "last_audible_ms_after_return": 24,
+          "longest_audible_run_ms_after_100": 0,
+          "observed_ms": 4539
+        }
+      },
+      "window_intervals": {
+        "steady_early": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 1004.616,
+          "restart_latency_ms_upper_bound": 1040.334,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "resume": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 124.008,
+          "restart_latency_ms_upper_bound": 130.004,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "backward_seek": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 222.83,
+          "restart_latency_ms_upper_bound": 229.995,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 10
+        },
+        "late_through_end": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 3854.547,
+          "restart_latency_ms_upper_bound": 3860.003,
+          "unverified_end_tail_ms": 6.979,
+          "stale_audio_max_ms_after_grace": 10
+        },
+        "end_to_start_replay": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 188.379,
+          "restart_latency_ms_upper_bound": 194.893,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "authored_silence": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 2544.973,
+          "restart_latency_ms_upper_bound": 2549.992,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 10
+        },
+        "rapid_reseek": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 202.475,
+          "restart_latency_ms_upper_bound": 210.005,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        }
+      },
+      "last_detected_old_position_after_late_seek_ms": 97,
+      "edges_1ms": {
+        "steady_early": [
+          {
+            "frame": 240,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          },
+          {
+            "frame": 480,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          },
+          {
+            "frame": 720,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          }
+        ],
+        "late_through_end": [
+          {
+            "frame": 3120,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          },
+          {
+            "frame": 3360,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          },
+          {
+            "frame": 3600,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          }
+        ]
+      },
+      "pcm_windows": [
+        {
+          "evicted": true
+        },
+        {
+          "first_frame": 0,
+          "last_frame": 240,
+          "samples": 384384,
+          "pcm_sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5"
+        },
+        {
+          "first_frame": 240,
+          "last_frame": 480,
+          "samples": 384384,
+          "pcm_sha256": "cce012d39375c27cf456252d292ddcb5573a6abc2ad775fbc9eefc4e737ee0f9"
+        },
+        {
+          "first_frame": 480,
+          "last_frame": 720,
+          "samples": 384384,
+          "pcm_sha256": "1f1f4859b3c00073e18ec69b109afe6a17fdc15c6e3c195ea48b5f420b5a39e4"
+        },
+        {
+          "first_frame": 720,
+          "last_frame": 960,
+          "samples": 384384,
+          "pcm_sha256": "3ab911e9f73d12008454728f8c622d39e00f9d3f420ad3e12c555b85c68a4842"
+        },
+        {
+          "first_frame": 1680,
+          "last_frame": 1920,
+          "samples": 384384,
+          "pcm_sha256": "89d646485f6fb8dbc368b8a0b5fd8fdad01dafc4e98e70cfb54809512f0e85e2"
+        },
+        {
+          "first_frame": 2160,
+          "last_frame": 2400,
+          "samples": 384384,
+          "pcm_sha256": "1ab47c418ca0d41c0f23bc975d13c7d5aebf7c6e6f84ea03c7c4381db5c89f03"
+        },
+        {
+          "first_frame": 2880,
+          "last_frame": 3120,
+          "samples": 384384,
+          "pcm_sha256": "63ca897fad0108ba05850ff6747cf4dd3a1a2395e2a0d11c464350649bd8f51e"
+        },
+        {
+          "first_frame": 3120,
+          "last_frame": 3360,
+          "samples": 384384,
+          "pcm_sha256": "e0407d541a1d833a128e8c73b0f17833a1e3420b121cc1599b4a351135489fd3"
+        },
+        {
+          "first_frame": 3360,
+          "last_frame": 3600,
+          "samples": 384384,
+          "pcm_sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+        },
+        {
+          "first_frame": 3600,
+          "last_frame": 3720,
+          "samples": 192192,
+          "pcm_sha256": "7a23fbfed12a3c02e56ae32b7ba5ec4ce9449fcb87ec815e93b0c37b2232bdd4"
+        }
+      ],
+      "command_brackets_ms": {
+        "pause": 4.516,
+        "late_forward_seek": 5.456,
+        "stop_during_preparation": 5.023
+      },
+      "packet_schedule": "poll",
+      "requested_driver_buffer_ms": 2000
+    },
+    "original": {
+      "capture_valid": true,
+      "passed": true,
+      "acquisition": {
+        "admitted": true,
+        "pending_at_rapid_reseek": true,
+        "pending_at_stop": true,
+        "page_errors": [],
+        "wait_failures": []
+      },
+      "quiet_10ms": {
+        "paused": {
+          "capture_integrity": {
+            "valid": true,
+            "clock_covers_interval": true,
+            "packet_count": 71,
+            "silent_packets": 0,
+            "timestamp_error_flags": 0,
+            "discontinuity_flags": 0,
+            "maximum_packet_clock_error_ms": 0.0,
+            "maximum_packet_delivery_delay_ms": 14.32,
+            "device_position_available": false,
+            "maximum_device_position_step_error_frames": null
+          },
+          "audible_ms_after_grace": 10,
+          "passed": true
+        },
+        "stopped": {
+          "capture_integrity": {
+            "valid": true,
+            "clock_covers_interval": true,
+            "packet_count": 426,
+            "silent_packets": 0,
+            "timestamp_error_flags": 0,
+            "discontinuity_flags": 0,
+            "maximum_packet_clock_error_ms": 0.0,
+            "maximum_packet_delivery_delay_ms": 14.878,
+            "device_position_available": false,
+            "maximum_device_position_step_error_frames": null
+          },
+          "audible_ms_after_grace": 0,
+          "passed": true
+        }
+      },
+      "quiet_1ms": {
+        "paused": {
+          "capture_valid": true,
+          "audible_ms_in_preceding_25": 25,
+          "last_audible_ms_after_return": 104,
+          "longest_audible_run_ms_after_100": 5,
+          "observed_ms": 809
+        },
+        "stopped": {
+          "capture_valid": true,
+          "audible_ms_in_preceding_25": 25,
+          "last_audible_ms_after_return": 40,
+          "longest_audible_run_ms_after_100": 0,
+          "observed_ms": 4364
+        }
+      },
+      "window_intervals": {
+        "steady_early": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 166.92,
+          "restart_latency_ms_upper_bound": 205.925,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "resume": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 115.533,
+          "restart_latency_ms_upper_bound": 120.006,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "backward_seek": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 204.284,
+          "restart_latency_ms_upper_bound": 209.992,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 10
+        },
+        "late_through_end": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 3554.109,
+          "restart_latency_ms_upper_bound": 3560.004,
+          "unverified_end_tail_ms": 2.104,
+          "stale_audio_max_ms_after_grace": 10
+        },
+        "end_to_start_replay": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 190.894,
+          "restart_latency_ms_upper_bound": 196.732,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "authored_silence": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 2713.632,
+          "restart_latency_ms_upper_bound": 2720.0,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "rapid_reseek": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 192.325,
+          "restart_latency_ms_upper_bound": 199.995,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        }
+      },
+      "last_detected_old_position_after_late_seek_ms": 93,
+      "edges_1ms": {
+        "steady_early": [
+          {
+            "frame": 240,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          },
+          {
+            "frame": 480,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          },
+          {
+            "frame": 720,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          }
+        ],
+        "late_through_end": [
+          {
+            "frame": 3120,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          },
+          {
+            "frame": 3360,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          },
+          {
+            "frame": 3600,
+            "sequence_lag_step_ms": 0.0,
+            "longest_silent_run_ms": 0,
+            "longest_unresolved_run_ms": 0
+          }
+        ]
+      },
+      "pcm_windows": [
+        {
+          "first_frame": 0,
+          "last_frame": 240,
+          "samples": 384384,
+          "pcm_sha256": "d247e7bcc4b69ffcf90bd3801c70292d90dd3dcd257c9c5e5401cc739ccfa3e5"
+        },
+        {
+          "first_frame": 240,
+          "last_frame": 480,
+          "samples": 384384,
+          "pcm_sha256": "cce012d39375c27cf456252d292ddcb5573a6abc2ad775fbc9eefc4e737ee0f9"
+        },
+        {
+          "first_frame": 480,
+          "last_frame": 720,
+          "samples": 384384,
+          "pcm_sha256": "1f1f4859b3c00073e18ec69b109afe6a17fdc15c6e3c195ea48b5f420b5a39e4"
+        },
+        {
+          "first_frame": 720,
+          "last_frame": 960,
+          "samples": 384384,
+          "pcm_sha256": "3ab911e9f73d12008454728f8c622d39e00f9d3f420ad3e12c555b85c68a4842"
+        },
+        {
+          "first_frame": 1680,
+          "last_frame": 1920,
+          "samples": 384384,
+          "pcm_sha256": "89d646485f6fb8dbc368b8a0b5fd8fdad01dafc4e98e70cfb54809512f0e85e2"
+        },
+        {
+          "first_frame": 2160,
+          "last_frame": 2400,
+          "samples": 384384,
+          "pcm_sha256": "1ab47c418ca0d41c0f23bc975d13c7d5aebf7c6e6f84ea03c7c4381db5c89f03"
+        },
+        {
+          "first_frame": 2880,
+          "last_frame": 3120,
+          "samples": 384384,
+          "pcm_sha256": "63ca897fad0108ba05850ff6747cf4dd3a1a2395e2a0d11c464350649bd8f51e"
+        },
+        {
+          "first_frame": 3120,
+          "last_frame": 3360,
+          "samples": 384384,
+          "pcm_sha256": "e0407d541a1d833a128e8c73b0f17833a1e3420b121cc1599b4a351135489fd3"
+        },
+        {
+          "first_frame": 3360,
+          "last_frame": 3600,
+          "samples": 384384,
+          "pcm_sha256": "98575e9eb3a30b8cf732e21ce4ae0b4cbd1540efa38abbb3705d2eeb215593d9"
+        },
+        {
+          "first_frame": 3600,
+          "last_frame": 3720,
+          "samples": 192192,
+          "pcm_sha256": "7a23fbfed12a3c02e56ae32b7ba5ec4ce9449fcb87ec815e93b0c37b2232bdd4"
+        }
+      ],
+      "command_brackets_ms": {
+        "pause": 4.324,
+        "late_forward_seek": 5.895,
+        "stop_during_preparation": 6.102
+      },
+      "packet_schedule": "poll",
+      "requested_driver_buffer_ms": 2000
+    },
+    "native": {
+      "capture_valid": true,
+      "passed": true,
+      "acquisition": {
+        "admitted": true,
+        "pending_at_rapid_reseek": true,
+        "pending_at_stop": true,
+        "page_errors": [],
+        "wait_failures": []
+      },
+      "quiet_10ms": {
+        "paused": {
+          "capture_integrity": {
+            "valid": true,
+            "clock_covers_interval": true,
+            "packet_count": 71,
+            "silent_packets": 0,
+            "timestamp_error_flags": 0,
+            "discontinuity_flags": 0,
+            "maximum_packet_clock_error_ms": 0.0,
+            "maximum_packet_delivery_delay_ms": 14.89,
+            "device_position_available": false,
+            "maximum_device_position_step_error_frames": null
+          },
+          "audible_ms_after_grace": 10,
+          "passed": true
+        },
+        "stopped": {
+          "capture_integrity": {
+            "valid": true,
+            "clock_covers_interval": true,
+            "packet_count": 141,
+            "silent_packets": 0,
+            "timestamp_error_flags": 0,
+            "discontinuity_flags": 0,
+            "maximum_packet_clock_error_ms": 0.0,
+            "maximum_packet_delivery_delay_ms": 15.736,
+            "device_position_available": false,
+            "maximum_device_position_step_error_frames": null
+          },
+          "audible_ms_after_grace": 0,
+          "passed": true
+        }
+      },
+      "quiet_1ms": {
+        "paused": {
+          "capture_valid": true,
+          "audible_ms_in_preceding_25": 25,
+          "last_audible_ms_after_return": 103,
+          "longest_audible_run_ms_after_100": 4,
+          "observed_ms": 810
+        },
+        "stopped": {
+          "capture_valid": true,
+          "audible_ms_in_preceding_25": 25,
+          "last_audible_ms_after_return": 40,
+          "longest_audible_run_ms_after_100": 0,
+          "observed_ms": 1511
+        }
+      },
+      "window_intervals": {
+        "steady_early": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 175.671,
+          "restart_latency_ms_upper_bound": 181.088,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "resume": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 76.915,
+          "restart_latency_ms_upper_bound": 80.006,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "backward_seek": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 493.901,
+          "restart_latency_ms_upper_bound": 500.008,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "late_through_end": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 3393.696,
+          "restart_latency_ms_upper_bound": 3399.999,
+          "unverified_end_tail_ms": 0.792,
+          "stale_audio_max_ms_after_grace": 10
+        },
+        "end_to_start_replay": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 360.982,
+          "restart_latency_ms_upper_bound": 366.184,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "authored_silence": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 2064.327,
+          "restart_latency_ms_upper_bound": 2070.008,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        },
+        "rapid_reseek": {
+          "passed": true,
+          "drift_ms": 0.0,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "restart_latency_ms_lower_bound": 542.594,
+          "restart_latency_ms_upper_bound": 549.997,
+          "unverified_end_tail_ms": null,
+          "stale_audio_max_ms_after_grace": 0
+        }
+      },
+      "last_detected_old_position_after_late_seek_ms": 95,
+      "command_brackets_ms": {
+        "pause": 5.738,
+        "late_forward_seek": 6.303,
+        "stop_during_preparation": 6.541
+      },
+      "packet_schedule": "poll",
+      "requested_driver_buffer_ms": 2000
+    }
+  },
+  "direct_stop_1ms": {
+    "raw_web_audio_stop_0": {
+      "capture_valid": true,
+      "audible_ms_in_preceding_25": 25,
+      "last_audible_ms_after_return": 109,
+      "longest_audible_run_ms_after_100": 10,
+      "observed_ms": 604
+    },
+    "raw_web_audio_stop_1": {
+      "capture_valid": true,
+      "audible_ms_in_preceding_25": 25,
+      "last_audible_ms_after_return": 110,
+      "longest_audible_run_ms_after_100": 11,
+      "observed_ms": 604
+    },
+    "raw_web_audio_stop_2": {
+      "capture_valid": true,
+      "audible_ms_in_preceding_25": 25,
+      "last_audible_ms_after_return": 109,
+      "longest_audible_run_ms_after_100": 10,
+      "observed_ms": 617
+    }
+  },
+  "dense_source": {
+    "frames": 80,
+    "samples_per_channel": 128128,
+    "canonical_sha256": "5b81123d05325b8bc34433cb12ba0335873217cb0ce45b4dee3d27c298369c3b",
+    "decoded_sha256": "5a30823cecbc10c4a7ced49a7ab098953a191ead0256b9ca5804e966dd83637b",
+    "canonical": {
+      "lufs": -18.7,
+      "lra": 0.0,
+      "samplePeakDbfs": -8.5,
+      "truePeakDbtp": -8.4
+    },
+    "decoded": {
+      "lufs": -19.2,
+      "lra": 0.0,
+      "samplePeakDbfs": -8.5,
+      "truePeakDbtp": -8.3
+    },
+    "original_hashes": 7,
+    "audible_clips": 65,
+    "range": [
+      3640,
+      3720
+    ]
+  },
+  "direct_stop_command_brackets_ms": {
+    "raw_web_audio_stop_0": 5.605,
+    "raw_web_audio_stop_1": 3.333,
+    "raw_web_audio_stop_2": 4.424
+  },
+  "retained_first_package_failure": {
+    "application_source": "9c214c20",
+    "installed_executable_sha256": "0cf8a25b9e94c48479ae4e3ed1991cde19799a1fc84ab94b3a6efb4d3022d37e",
+    "composited_programme": {
+      "wav_and_mp4_published": true,
+      "observed_monitor_error": "programmeAudioBuffer is not defined",
+      "programme_scheduler_global": "undefined",
+      "installed_script_file_present": true,
+      "cause": "Local server static route allowlist omitted the new script",
+      "corrected_source": "45dfd63"
+    },
+    "capture": "Initial proxy attempt interrupted after calibration on the confirmed application defect. No valid transport comparison.",
+    "known_test_owned_survivors": 0
+  }
+}

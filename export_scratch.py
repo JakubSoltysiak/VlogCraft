@@ -1,5 +1,7 @@
 """Catalog and lease only scratch folders created by this editor."""
 from contextlib import contextmanager
+import hashlib
+import tempfile
 import json
 import os
 from pathlib import Path
@@ -16,7 +18,8 @@ TOKEN=re.compile('[0-9a-f]{32}')
 ARTIFACT=re.compile(
     r'(segment_\d{5,}(?:_video|_audio)?\.(?:mp4|mov|wav)|'
     r'hdr_graph_segment_\d{5,}\.txt|(?:hdr_)?graph_segment_\d{5,}_video\.txt|graph_segment_\d{5,}_audio\.txt|'
-    r'canvas-text-[0-9a-f]{64}\.png|programme\.(?:ffgraph|wav)|'
+    r'graph_segment_\d{5,}\.txt|canvas-text-[0-9a-f]{64}\.png|programme\.(?:ffgraph|wav)|'
+    r'programme-track-\d+\.ffgraph|programme(?:-track-\d+)?-(?:part|premix)\.f64|'
     r'title_\d+\.txt|hdr-title-[0-9a-f]{64}\.png|alpha_\d+\.cmd|'
     r'(?:managed_[0-9a-f]{64}\.cube|lut_[0-9a-f]{64}_[1-9][0-9]*_gbra?pf32le\.raw)'
     r'(?:\.writing-[a-z0-9_]{8}\.tmp)?|vc-lut-write-[a-z0-9_]{8}\.tmp|'
@@ -147,7 +150,8 @@ def _write_entry(entry, record):
 def create(work, destination):
     root=catalog(work)
     token=uuid.uuid4().hex
-    parent=Path(destination).parent.resolve(strict=True)
+    folder=Path(destination).parent
+    parent=(io_path(folder) if _deep_worker_folder(folder) else folder).resolve(strict=True)
     scratch=parent/('.vlogcraft_'+token)
     entry=root/(token+'.json')
     lock=root/(token+'.lock')
@@ -184,6 +188,67 @@ def create(work, destination):
         if not entry.exists():lock.unlink(missing_ok=True)
 
 
+def _deep_worker_folder(parent):
+    # The longest FFmpeg scratch relative names include a 65-cube atlas.
+    # Python can open extended paths, but worker cwd and FFmpeg file protocols
+    # are not uniformly long-path aware.
+    if os.name != 'nt':
+        return False
+    units = len(str(Path(parent).absolute()).encode('utf-16-le',errors='surrogatepass'))//2
+    return units + 1 + len('.vlogcraft_') + 32 + 1 + len('lut_'+'0'*64+'_16384_gbrapf32le.raw') >= 260
+
+
+def render_directories(stack, work, destination):
+    destination_side = stack.enter_context(create(work, destination))
+    if not _deep_worker_folder(destination.parent):
+        return destination_side, destination_side
+    # Python-only publication remains next to the destination. A second lease
+    # covers ALL worker intermediates, including interruption and Storage cleanup.
+    worker = stack.enter_context(create(work, Path(tempfile.gettempdir())/'render.mp4'))
+    return worker, destination_side
+
+
+def _same_volume(part, folder):
+    return part.stat().st_dev == folder.stat().st_dev
+
+
+def stage_for_publication(part, folder, cancelled):
+    part = Path(part)
+    if part.parent == folder:
+        return part
+    if cancelled():
+        raise RuntimeError('Export cancelled')
+    # A same-volume rename already has the required atomicity. Keep the
+    # original verified worker output for the normal publication proof.
+    if _same_volume(part, folder):
+        return part
+    target = folder/'delivery.partial.mp4'
+    written = hashlib.sha256()
+    info=part.lstat()
+    if not plain(part) or not stat.S_ISREG(info.st_mode) or info.st_nlink!=1:
+        raise ValueError('Unsafe export staging file')
+    with part.open('rb') as source, target.open('xb') as copy:
+        for block in iter(lambda:source.read(1024*1024),b''):
+            if cancelled():
+                raise RuntimeError('Export cancelled')
+            copy.write(block)
+            written.update(block)
+        copy.flush()
+        os.fsync(copy.fileno())
+    # Detect a bad cross-volume transfer before the destination is visible.
+    received = hashlib.sha256()
+    with target.open('rb') as copy:
+        for block in iter(lambda:copy.read(1024*1024),b''):
+            if cancelled():
+                raise RuntimeError('Export cancelled')
+            received.update(block)
+    after=part.lstat()
+    if (not os.path.samestat(info,after) or info.st_size!=after.st_size or info.st_mtime_ns!=after.st_mtime_ns or
+        written.digest()!=received.digest()):
+        raise ValueError('The destination-side staged export differs from the verified worker output')
+    return target
+
+
 def owned_files(folder):
     return all(p.is_file() and plain(p) and p.stat().st_nlink==1 and
                (p.name=='.vlogcraft-owner' or ARTIFACT.fullmatch(p.name))
@@ -197,7 +262,7 @@ def media_worker_uses(folder):
         try:
             cwd=Path(process.cwd()).resolve()
             command=process.cmdline()
-            if cwd.is_relative_to(folder) or any(str(folder).casefold() in part.casefold() for part in command):
+            if io_path(cwd).is_relative_to(io_path(folder)) or any(str(folder).casefold() in part.casefold() for part in command):
                 return True
         except (psutil.NoSuchProcess,psutil.ZombieProcess):
             continue
@@ -234,7 +299,7 @@ def clear(work, required):
                 if observed is None:
                     continue
                 folder,directory,owner=observed
-                if any(path.is_relative_to(folder) for path in protected) or media_worker_uses(folder):
+                if any(io_path(path).is_relative_to(io_path(folder)) for path in protected) or media_worker_uses(folder):
                     continue
                 if entry.suffix=='.tmp':
                     # The worker cannot render before publication. Even an

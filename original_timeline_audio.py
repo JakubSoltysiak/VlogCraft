@@ -52,7 +52,7 @@ def render_pcm(state, first, last, target, work, runner, cancelled):
     if active(state):
         import mastering_dsp
         runner(mastering_dsp.command(state,audio_first,audio_last,target,graph_path=work/'programme.ffgraph',
-                                     cancelled=cancelled),work)
+                                     runner=runner,cancelled=cancelled),work)
         count=audio_last-audio_first
         with wave.open(str(target),'rb') as source:
             checked_wave(source,count)

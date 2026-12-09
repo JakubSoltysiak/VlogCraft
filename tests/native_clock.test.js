@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync('web/native_preview.js','utf8');
+const source=fs.readFileSync('web/monitor.js','utf8')+fs.readFileSync('web/native_preview.js','utf8');
 function transportContext(){
  const sandbox={setTimeout,performance,sequenceRate:()=>60};
  vm.runInNewContext(source+'\nglobalThis.samplesAt=nativeSamplesAt;globalThis.blocks=nativePCMBlocks;',sandbox);
@@ -41,7 +41,7 @@ test('completion probe timestamps only the active PCM generation and leaves the 
 test('playback waits for the current startup interval, falls back on timeout and cancels stale work',async()=>{
  const ctx=transportContext(),ticks=[],played=[];
  let now=100;
- const status={textContent:'Native GPU experimental'};
+ const status={dataset:{state:'ready'},textContent:'Native GPU experimental'};
  Object.assign(ctx,{
   $:name=>({playbackEngine:{value:'native'},playBtn:{},programPreviewStatus:status}[name]),
   performance:{now:()=>now},setTimeout:cb=>ticks.push(cb),frameIndex:t=>Math.round(t*60),
@@ -72,7 +72,7 @@ test('playback waits for the current startup interval, falls back on timeout and
 
  ctx.isPlaying=false;ctx.prepare('pending');
  const cancelled=ctx.play();await turn();ctx.newTarget();ticks.shift()();await cancelled;
- assert.equal(played.length,2);assert.equal(status.textContent,'Native GPU experimental');
+ assert.equal(played.length,2);assert.equal(status.textContent,'Preparing native playback…');
 
  ctx.prepare('pending',2);await ctx.play();
  assert.equal(played.length,3);assert.equal(ctx.trace().startup.outcome,'unreported');
@@ -157,7 +157,7 @@ test('preparing an edit supersedes an unfinished seek and plays the exact new pa
  const completion=(generation,frame)=>({completed_generation:generation,completed_sequence_frame:frame,completed_frames:1,waiting:false});
  let picture=completion(6,120);
  const controls={playbackEngine:{value:'native'},programResolution:{value:'960'},previewLayers:{},emptyPreview:{},
-  programPreviewStatus:{},referenceButton:{classList:{contains:()=>false}},scopeChoice:{value:''},playBtn:{}};
+  programPreviewStatus:{dataset:{}},referenceButton:{classList:{contains:()=>false}},scopeChoice:{value:''},playBtn:{}};
  Object.assign(ctx,{
   $:name=>controls[name],state:{tracks:[],output:{width:960},assets:[]},document:{querySelector:()=>null},
   isPlaying:false,playhead:2,mixer:null,frameIndex:time=>Math.round(time*60),duration:()=>10,
@@ -227,11 +227,12 @@ test('preparing an edit supersedes an unfinished seek and plays the exact new pa
 test('a user seek during native start owns the next picture and PCM',async()=>{
  const ctx=transportContext(),seeks=[],audio=[],played=[],failures=[],timeouts=[];
  const controls={playbackEngine:{value:'native'},programResolution:{value:'960'},previewLayers:{},emptyPreview:{},
-  programPreviewStatus:{},referenceButton:{classList:{contains:()=>false}},scopeChoice:{value:''},playBtn:{}};
+  programPreviewStatus:{dataset:{}},referenceButton:{classList:{contains:()=>false}},scopeChoice:{value:''},playBtn:{}};
  let finishStart,tick,picture;
  Object.assign(ctx,{
   $:name=>controls[name],state:{tracks:[],output:{width:960},assets:[]},document:{querySelector:()=>null},
   isPlaying:false,playhead:2,mixer:null,frameIndex:time=>Math.round(time*60),duration:()=>10,
+  renderedEnabled:()=>false,
   frameTime:time=>Math.round(time*60)/60,clamp:(time,lo,hi)=>Math.max(lo,Math.min(time,hi)),
   positionPlayhead(){},recoveryCheckpoint(){},flushSave:async()=>{},initializeMixer:async()=>{},
   svg:()=>'',animate(){},requestAnimationFrame(){},

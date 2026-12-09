@@ -6,10 +6,11 @@ const vm=require('node:vm');
 const refusal={code:'mastering_admission',error:'Mastering needs 65 audible clips. The limit is 64.'};
 const app=fs.readFileSync('web/app.js','utf8');
 const responseError=app.split('\n').find(line=>line.startsWith('function responseError('));
+const monitor=fs.readFileSync('web/monitor.js','utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
 test('Native shows the audio refusal and stays selected until the user seeks or retries',async()=>{
- const status={},engine={value:'native'},toasts=[];
+ const status={dataset:{}},engine={value:'native'},toasts=[];
  const context={
   AbortController,
   AudioWorkletNode: class {
@@ -27,7 +28,7 @@ test('Native shows the audio refusal and stays selected until the user seeks or 
   svg:substitution=>substitution,toast:message=>toasts.push(message),
   refreshPlayers:()=>assert.fail('automatic fallback'),setInterval,clearInterval,
  };
- vm.runInNewContext(responseError+'\n'+fs.readFileSync('web/native_preview.js','utf8')+`
+ vm.runInNewContext(responseError+'\n'+monitor+fs.readFileSync('web/native_preview.js','utf8')+`
   globalThis.prepareAudio=()=>nativeAudio(nativePreviewFrame(),nativeState.serial);
   globalThis.refresh=()=>nativePreview(true);
   nativePrepare=()=>{globalThis.preparations=(globalThis.preparations||0)+1;};
@@ -46,19 +47,20 @@ test('Native shows the audio refusal and stays selected until the user seeks or 
 });
 
 test('Composited retains a refused prefetched range until it reaches that boundary',async()=>{
- const status={},toasts=[];
+ const status={dataset:{}},toasts=[];
  let requests=0,stops=0;
  const context={
   $:id=>({programPreviewStatus:status,playbackEngine:{value:'rendered'},previewLayers:{},
           programResolution:{value:'960'}}[id]),
   duration:()=>20,sequenceRate:()=>30,frameIndex:at=>Math.round(at*30),
   isPlaying:true,playhead:4,persisted:1,modified:1,useProxies:true,
+  state:{output:{}},
   request:async()=>{requests++;return {status:'error',...refusal};},
   stopPlayback:()=>stops++,toast:message=>toasts.push(message),
  };
- vm.runInNewContext(responseError+'\n'+fs.readFileSync('web/rendered_preview.js','utf8')+`
+ vm.runInNewContext(responseError+'\n'+monitor+fs.readFileSync('web/rendered_preview.js','utf8')+`
   connectProgram=()=>{};
-  renderedCurrent={start:0,end:8,media:{currentTime:4,paused:false}};
+  renderedCurrent={start:0,end:8,media:{currentTime:4,paused:false,pause(){}}};
   globalThis.refresh=()=>renderedPreview(false);
   globalThis.reachBoundary=()=>loadProgram(8);
  `,context);

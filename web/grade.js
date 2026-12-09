@@ -217,9 +217,9 @@ function managedGradeReason({clip, asset = {}}) {
   const profile = override?.profile;
   const rec709 = asset.colorPrimaries === 'bt709' && asset.colorTransfer === 'bt709' && asset.colorSpace === 'bt709';
   const pq = asset.colorPrimaries === 'bt2020' && asset.colorTransfer === 'smpte2084' && asset.colorSpace === 'bt2020nc';
-  const supported = !profile || profile === 'source' ? rec709 || pq : ['rec709', 'pq2020'].includes(profile);
+  const supported = !profile || profile === 'source' ? rec709 || pq : ['rec709', 'pq2020', 'hlg-bt2100-1000-v1', 'samsung-log-2025-v1'].includes(profile);
   if (!supported) {
-    return 'Choose a supported Rec.709 or PQ interpretation in Technical input color.';
+    return 'Choose the correct Rec.709, PQ, HLG or Samsung Log interpretation in Technical input color.';
   }
   if ((!override?.range || override.range === 'auto') && !['tv', 'pc', 'limited', 'full'].includes(asset.colorRange)) {
     return 'Choose a source range in Technical input color.';

@@ -7,6 +7,12 @@ WORKING='linear-rec2020-100nits'
 STILL_SRGB_OVERRIDE='srgb'
 PROFILES={'rec709':('bt709','bt709','bt709'),'pq2020':('bt2020','smpte2084','bt2020nc'),
           'hlg2020':('bt2020','arib-std-b67','bt2020nc'),'samsung-log':None}
+# New opt-in interpretations have explicit viewing/exposure assumptions. Never
+# match them automatically or change the meaning of older stored profiles.
+HLG_REFERENCE='hlg-bt2100-1000-v1'
+SAMSUNG_LOG='samsung-log-2025-v1'
+CAMERA_PROFILES={HLG_REFERENCE:('bt2020','arib-std-b67','bt2020nc'),
+                 SAMSUNG_LOG:('bt2020','samsung-log','bt2020nc')}
 def number(value,low,high):
  if isinstance(value,bool):raise ValueError('Invalid color number')
  try:v=float(value)
@@ -16,7 +22,7 @@ def number(value,low,high):
 
 def validate_input(value):
  if not isinstance(value,dict) or set(value)-{'profile','range','pixelAspect'}:raise ValueError('Invalid technical input transform')
- if value.get('profile') not in {*PROFILES,'source',STILL_SRGB_OVERRIDE} or value.get('range','auto') not in ('auto','limited','full') or value.get('pixelAspect','source') not in ('source','square'):raise ValueError('Unknown technical input transform')
+ if value.get('profile') not in {*PROFILES,*CAMERA_PROFILES,'source',STILL_SRGB_OVERRIDE} or value.get('range','auto') not in ('auto','limited','full') or value.get('pixelAspect','source') not in ('source','square'):raise ValueError('Unknown technical input transform')
  if value['profile']==STILL_SRGB_OVERRIDE and value.get('range','auto')=='limited':raise ValueError('An sRGB still override requires full range')
  out={'profile':value['profile'],'range':value.get('range','auto')}
  if 'pixelAspect' in value:out['pixelAspect']=value['pixelAspect']
@@ -56,8 +62,9 @@ def interpretation(asset,clip):
  if override and override.get('profile')!='source':
   override=validate_input(override);profile=override['profile']
   if profile==STILL_SRGB_OVERRIDE:raise ValueError('The sRGB interpretation override applies to still pictures')
-  if PROFILES[profile] is None:raise ValueError('Samsung Log input transform is not implemented; original/profile association is preserved')
-  p,t,m=PROFILES[profile];r=override['range']
+  definition=CAMERA_PROFILES.get(profile) or PROFILES.get(profile)
+  if definition is None:raise ValueError('Samsung Log input transform is not implemented; original/profile association is preserved')
+  p,t,m=definition;r=override['range']
  else:
   p,t,m=(asset.get(k,'unknown') for k in ('colorPrimaries','colorTransfer','colorSpace'));r=validate_input(override)['range'] if override else 'auto';profile=None
   if (p,t,m) not in [x for x in PROFILES.values() if x]:raise ValueError('Missing/inconsistent source color tags; choose an explicit technical input interpretation')

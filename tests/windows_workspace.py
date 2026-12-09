@@ -42,6 +42,18 @@ def verify_workspace(page, results):
     }""")
     baseline = page.evaluate(signature)
     audit = {}
+    menu_file = page.locator('#menuFile')
+    menu_file.focus()
+    page.keyboard.press('End')
+    assert page.evaluate("document.activeElement.id === 'menuHelp'")
+    assert page.locator('#menuBar [tabindex="0"]').count()==1
+    page.keyboard.press('ArrowUp')
+    assert page.evaluate("""() => document.activeElement===document.querySelector(
+        '#commandMenu button:last-child') && document.activeElement.matches(':focus-visible')""")
+    page.keyboard.press('Escape')
+    assert page.evaluate("document.activeElement.id === 'menuHelp'")
+    page.keyboard.press('Tab')
+    assert not page.evaluate("document.activeElement.closest('#menuBar') !== null")
     for label in ('File','Edit','Timeline','Clip','View','Tools','Help'):
         menu = page.locator('#menu'+label)
         menu.focus()
@@ -98,6 +110,14 @@ def verify_workspace(page, results):
     page.click('#menuEdit')
     disabled=page.locator('#duplicateBtn')
     assert disabled.get_attribute('aria-disabled')=='true' and 'Select a timeline clip' in disabled.inner_text()
+    accessibility = page.context.new_cdp_session(page)
+    tree = accessibility.send('Accessibility.getFullAXTree')['nodes']
+    accessibility.detach()
+    ax_duplicate = next(n for n in tree if n.get('role', {}).get('value') == 'menuitem'
+                        and n.get('name', {}).get('value') == 'Duplicate clips')
+    assert ax_duplicate['description']['value']=='Select a timeline clip'
+    assert any(p['name']=='disabled' and p['value']['value'] is True
+               for p in ax_duplicate['properties'])
     page.keyboard.press('Escape')
     clip = page.locator('.track-clip').first
     clip.click()

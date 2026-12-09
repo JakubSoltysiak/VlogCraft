@@ -270,7 +270,7 @@ function renderProjectInspector(){
 }
 const field=(label,key,value,min,max,step=.1)=>`<div class="property"><label for="clip-${key}">${label}</label><input id="clip-${key}" data-prop="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${round(value)}"></div>`;
 const range=(label,key,value,min,max,step=.05,percent=true)=>`<div class="property"><label for="clip-${key}">${label}</label><div class="range-line"><input id="clip-${key}" data-prop="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><output for="clip-${key}">${percent?Math.round(value*100)+'%':round(value)}</output></div></div>`;
-function renderInspector(refresh=false){
+function renderInspector(refresh=false,viewRecorded=false){
  gradeDialogContextChanged();
  masteringSyncProject();
  const current=sel(), ids=editingIds();
@@ -339,7 +339,7 @@ function renderInspector(refresh=false){
  if(a?.kind==='video')html+='<div class="property-actions"><button id="makeProxyBtn" class="button secondary">Create 720p proxy</button></div><p class="dialog-note">Proxy playback uses a local copy. Export uses the original media.</p>';
  html+='<div class="property-actions"><button id="rippleDeleteBtn" class="button secondary">Ripple delete</button><button id="deleteClipInspector" class="button secondary">'+svg('trash')+' Remove clip</button><button id="duplicateClipInspector" class="button secondary">'+svg('copy')+' Duplicate</button></div>';
  }}
- groupInspector(html,context,bindInspector,refresh);
+ groupInspector(html,context,bindInspector,refresh,viewRecorded);
 }
 function bindInspector(){
  bindTextEditForm();
@@ -572,6 +572,7 @@ function positionPlayhead(){
  if(head.textContent!==value)head.textContent=value;if(total.textContent!==end)total.textContent=end;
 }
 function seek(t,{scrubbing=false,marker=false}={}){
+ if(renderedEnabled()&&renderedSound)pauseRendered();
  playhead=marker?t:clamp(frameTime(t),0,Math.max(0,duration()));
  if(isPlaying){playAt=playhead;playStart=transportNow();}
  positionPlayhead();syncPreview(true,scrubbing);
@@ -758,6 +759,18 @@ function makePlayer(c,t,z){const a=assetById(c.assetId);if(!a)return null;const 
  if(a.kind==='image')media.src='/media/'+a.id;if(media.tagName==='VIDEO'){media.preload='metadata';media.playsInline=true;media.autoplay=false;media.muted=false;media.disablePictureInPicture=true;}media.style.objectFit=c.fit==='cover'?'cover':'contain';wrap.appendChild(media);$('previewLayers').appendChild(wrap);return {media,wrap,clipId:c.id,aId:a.id};}
 function syncPreview(force=false,scrubbing=false){if(!state)return;
  if(force)gradeDialogContextChanged();
+ const empty=!state.tracks.some(t=>t.clips.length);
+ if($('emptyPreview').hidden===empty)$('emptyPreview').hidden=!empty;
+ if(empty||!duration()){
+   if(renderedCurrent||renderedNext||renderedLoading||renderedPrefetch)invalidateRendered();
+   if(nativeState.prepared||nativeState.busy)void nativeStop();
+   releaseInteractivePlayers();
+   $('previewLayers').hidden=true;$('programResolution').hidden=true;
+   if(empty)setProgramStatus('empty');
+   else setProgramStatus('unsupported','No playable clips. Show a timeline track to preview it.');
+   if(force)referenceChanged();
+   return;
+ }
  const refusal=managedMonitorRefusal();
  if(refusal){
    if(!managedMonitorBlocked){
@@ -765,54 +778,47 @@ function syncPreview(force=false,scrubbing=false){if(!state)return;
      if(nativeState.prepared||nativeState.busy)void nativeStop();
    }
    managedMonitorBlocked=true;
-   $('previewLayers').hidden=true;$('emptyPreview').hidden=true;
-   $('programResolution').hidden=true;$('programPreviewStatus').hidden=false;
-   $('programPreviewStatus').textContent=refusal;
+   releaseInteractivePlayers();
+   $('previewLayers').hidden=true;$('programResolution').hidden=true;
+   setProgramStatus('unsupported',refusal);
    if(force)referenceChanged();
    return;
  }
- if(managedMonitorBlocked){
-   managedMonitorBlocked=false;
-   $('programPreviewStatus').hidden=!renderedEnabled()&&!nativeSelected();
-   $('programResolution').hidden=!renderedEnabled()&&!nativeSelected();
-   $('previewLayers').hidden=renderedEnabled()||nativeSelected();
- }
- if(managedGradeMonitor&&$('playbackEngine').value==='interactive'){
-   chooseAutomaticComposited();
-   $('programResolution').hidden=false;$('programPreviewStatus').hidden=false;
-   $('programPreviewStatus').textContent='Preparing Composited preview · SDR tone-mapped monitor';
- }
+ managedMonitorBlocked=false;
+ if(managedGradeMonitor&&$('playbackEngine').value==='interactive')chooseAutomaticComposited();
  if(textMonitorNeedsHdrChoice()){
    if(renderedEnabled()){
      $('playbackEngine').value='interactive';
      invalidateRendered();
    }
-   $('previewLayers').hidden=true;$('emptyPreview').hidden=true;
+   $('previewLayers').hidden=true;
    $('programResolution').hidden=true;
    stopPlayback();
-   $('programPreviewStatus').hidden=false;
-   $('programPreviewStatus').textContent='Titles and captions need Composited preview. Select it for a tone-mapped SDR monitor.';
+   releaseInteractivePlayers();
+   setProgramStatus('unsupported','Titles and captions need Composited preview. Select it for a tone-mapped SDR monitor.');
    return;
  }
  if($('playbackEngine').value==='interactive'&&accurateTextMonitor){
    chooseAutomaticComposited();
-   $('programResolution').hidden=false;
-   $('programPreviewStatus').hidden=false;
-   $('programPreviewStatus').textContent='Preparing Composited preview for titles and captions';
-   stopPlayback();refreshPlayers();return;
+   stopPlayback();
  }
  if($('playbackEngine').value==='interactive'&&masteredMonitor){
    if(masteredHdrSource){
      stopPlayback();
-     $('programPreviewStatus').hidden=false;
-     $('programPreviewStatus').textContent='Mastered audio with HDR footage: select Native GPU or choose Composited for an SDR monitor.';
+     releaseInteractivePlayers();
+     $('previewLayers').hidden=true;$('programResolution').hidden=true;
+     setProgramStatus('unsupported','Mastered audio with HDR footage: select Native GPU or choose Composited for an SDR monitor.');
      return;
    }
-   stopPlayback();chooseAutomaticComposited();$('programResolution').hidden=false;
-   $('programPreviewStatus').hidden=false;$('programPreviewStatus').textContent='Preparing mastered programme audio';
-   refreshPlayers();return;
+   stopPlayback();chooseAutomaticComposited();
  }
- if((transitionsOnTimeline()||state.output.color)&&$('playbackEngine').value==='interactive')chooseAutomaticComposited();if(nativePreview(force,scrubbing))return;if(renderedPreview(force))return;if(force)referenceChanged();const active=getActiveClips();$('emptyPreview').hidden=state.tracks.some(t=>t.clips.length);
+ if((transitionsOnTimeline()||state.output.color)&&$('playbackEngine').value==='interactive')chooseAutomaticComposited();
+ $('programResolution').hidden=!(renderedEnabled()||nativeSelected());
+ if(nativeSelected()||renderedEnabled())releaseInteractivePlayers();
+ if(nativePreview(force,scrubbing)||renderedPreview(force,scrubbing))return;
+ $('previewLayers').hidden=false;setProgramStatus('interactive');
+ if(force)referenceChanged();
+ const active=getActiveClips();
  const activeIds=new Set(active.map(x=>x.c.id));
  for(const [id,p] of activePlayers)if(!activeIds.has(id)||p.type!=='video'){
   recycleVideo(p);p.wrap?.remove();activePlayers.delete(id);
@@ -853,7 +859,7 @@ function syncAudio(force=false){const active=[];
   if(isPlaying&&m.paused)m.play().catch(()=>{});else if(!isPlaying&&!m.paused)m.pause();
  }
 }
-function stopPlayback(){isPlaying=false;recoveryCheckpoint(false);updateMeter.peak=0;updateMeter.lastPaint=undefined;nativePause();pauseRendered();$('masterMeter').value=-60;referenceChanged();showPlaybackAction(false);for(const p of activePlayers.values())p.media?.pause?.();for(const p of audioPlayers.values())p.pause();}
+function stopPlayback(){isPlaying=false;nativePause();pauseRendered();recoveryCheckpoint(false);updateMeter.peak=0;updateMeter.lastPaint=undefined;$('masterMeter').value=-60;referenceChanged();showPlaybackAction(false);for(const p of activePlayers.values())p.media?.pause?.();for(const p of audioPlayers.values())p.pause();}
 async function playPause(){if(managedMonitorRefusal())return syncPreview(true);if(nativeSelected())return nativePlayPause();if(textMonitorNeedsHdrChoice())return syncPreview(true);if(isPlaying){stopPlayback();return;}if(duration()<=0)return toast('Add footage first',true);if(playhead>=duration()-.001)playhead=0;try{await initializeMixer();transportClock=mixer.state==='running'?mixer:null;}catch{transportClock=null;}
  isPlaying=true;playAt=playhead;playStart=transportNow();showPlaybackAction(true);syncPreview(true);requestAnimationFrame(animate);}
 function animate(){if(!isPlaying)return;updateMeter();playhead=nativeSelected()?nativeClock():renderedEnabled()?renderedClock():playAt+(transportNow()-playStart)/1000;

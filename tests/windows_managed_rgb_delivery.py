@@ -31,7 +31,7 @@ from windows_managed_color_camera import measure
 MASTER = [24, 125, 370]
 COMPONENT = [16, 95, 420]
 STRENGTH = .5
-TRANSFORM = 'managed-rgb-lut-v2'
+from managed_grade import RGB_IMPLEMENTATION as TRANSFORM
 
 
 def grade_and_library():
@@ -142,9 +142,9 @@ def measure_short(exe, charts, dest, modes):
             hdr_render.command(state,0,1/60,scratch/'stage.mp4',scratch)
             graph_seconds=time.perf_counter()-begin
             graph=(scratch/'hdr_graph_stage.txt').read_text(encoding='utf8')
-            precision='atlas' if 'movie=lut_' in graph else 'lut3d' if 'lut3d=' in graph else 'none'
+            precision='atlas' if 'movie=lut_' in graph else 'lut3d' if 'lut3d=' in graph else 'axis-linear' if 'st(1,clip(ld(0),0,10)' in graph else 'none'
             if mode=='sharp':
-                assert precision=='atlas'
+                assert precision=='axis-linear'
         row=dict(trial=trial+1,mode=mode,frames=6,paused_seconds=paused,preview_seconds=preview_seconds,
                  power_start=power_before,power_end=power_line(),fixture_prepare_seconds=project_prep,
                  source_graph_prepare_seconds=graph_seconds,lut_evaluator=precision,

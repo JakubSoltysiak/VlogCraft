@@ -669,11 +669,12 @@ def export_destination(value, assets):
     if PureWindowsPath(path.name).is_reserved() or any(ord(c)<32 or c in '<>:"|?*' for c in path.name):
         raise ValueError('Enter a valid Windows output filename')
     path = path.resolve()
-    if not path.parent.is_dir() or (path.exists() and not path.is_file()):
+    local = project_store.io_path(path)
+    if not local.parent.is_dir() or (local.exists() and not local.is_file()):
         raise ValueError('Choose an existing output folder and an MP4 filename')
     for asset in assets:
         source = Path(asset['path']).resolve()
-        if path == source or (path.exists() and source.exists() and path.samefile(source)):
+        if path == source or (local.exists() and project_store.io_path(source).exists() and local.samefile(project_store.io_path(source))):
             raise ValueError('Refusing to overwrite your original footage')
     return path
 
@@ -898,6 +899,10 @@ def update_export_progress(fields):
 
 def publish_export(part, dest, assets, overwrite):
     export_destination(str(dest), assets)
+    # Preserve the ordinary short-path publication boundary and expose clean
+    # paths in receipts. Extended spelling is only needed for long OS calls.
+    if os.name == 'nt' and any(len(str(p).encode('utf-16-le',errors='surrogatepass'))//2 >= 248 for p in (part,dest)):
+        part,dest=project_store.io_path(part),project_store.io_path(dest)
     if overwrite:
         os.replace(part,dest)
     elif os.name == 'nt':
@@ -1012,7 +1017,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
     job_id = JOBS['export'].get('_receipt', {}).get('job_id')
     owned=ExitStack()
     try:
-        temp=owned.enter_context(export_scratch.create(WORK,dest))
+        temp,publication=export_scratch.render_directories(owned,WORK,dest)
         encoder=snapshot['output'].get('encoder','libx264')
         fallback=''
         if not review and encoder.split('_')[-1] in encoders.BACKENDS and encoder not in encoders.available():
@@ -1055,6 +1060,7 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
             if mixed and comparison is not None:
                 from mixed_project_delivery import protect_comparison_master
                 protect_comparison_master(target,comparison)
+            part=export_scratch.stage_for_publication(part,publication,CANCEL['export'].is_set)
             publish_job_export(job_id,part,target,snapshot['assets'],overwrite)
         def deliver():
             return engine.render(snapshot,dest,temp,review=review,cancelled=CANCEL['export'].is_set,
@@ -1140,11 +1146,13 @@ def run_hdr10plus_copy(snapshot,path,overwrite):
 
     try:
         stage('Checking original HDR10+ pictures and metadata',1)
-        with export_scratch.create(WORK,dest) as scratch:
+        with ExitStack() as stack:
+            scratch, publication = export_scratch.render_directories(stack,WORK,dest)
             part = scratch/'preserved.mp4'
             frames = hdr10plus_export.render(snapshot,part,lambda c,d:exec_process(c,d,'export'),stage,cancelled)
             if cancelled():
                 raise RuntimeError('Export cancelled')
+            part=export_scratch.stage_for_publication(part,publication,cancelled)
             publish_job_export(job_id,part,dest,snapshot['assets'],overwrite)
         job_status('export',status='done',percent=100,path=str(dest),frames=frames,
                    message='Verified HDR10+ copy completed',_finished=time.monotonic())
@@ -1344,7 +1352,7 @@ def reference_frame(snap, frame):
     out=snap['output'];scale=min(1,960/max(out['width'],out['height']))
     snap['_textCanvas'] = (out['width'], out['height'])
     out.update(width=max(2,round(out['width']*scale/2)*2),height=max(2,round(out['height']*scale/2)*2))
-    with tempfile.TemporaryDirectory(prefix='monitor-',dir=WORK) as directory:
+    with tempfile.TemporaryDirectory(prefix='monitor-',dir=worker_process.render_staging_parent(WORK)) as directory:
         jobdir=Path(directory);dest=jobdir/'program.png'
         cmd=engine.segment_command(snap,float(frame/fps),float((frame+1)/fps),dest,jobdir,'frame')
         engine._run(cmd,str(jobdir))
@@ -1509,8 +1517,10 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/preview/status':
                 return self.json_response(PROGRAM_PREVIEW.status(parse_qs(parsed.query).get('id',[''])[0]))
             if path.startswith('/preview/'):
-                key=path.rsplit('/',1)[-1].removesuffix('.mp4')
-                return self.file_response(PROGRAM_PREVIEW.path(key),'video/mp4')
+                key=path.rsplit('/',1)[-1]
+                if key.endswith('.wav'):
+                    return self.file_response(PROGRAM_PREVIEW.path(key.removesuffix('.wav'),pcm=True),'audio/wav')
+                return self.file_response(PROGRAM_PREVIEW.path(key.removesuffix('.mp4')),'video/mp4')
             if path=='/api/source/status':
                 return self.json_response(FRAME_INDEX.status(parse_qs(parsed.query).get('assetId',[''])[0]))
             if path=='/api/encoders':return self.json_response(encoders.available())
@@ -1603,7 +1613,7 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/' or path=='/index.html':return self.file_response(WEB/'index.html','text/html; charset=utf-8')
             if path in ('/branding/vlogcraft-approved.ico',*(f'/branding/vlogcraft-{n}.png' for n in (16,24,32,48,64,128,256))):
                 return self.file_response(WEB/path.lstrip('/'))
-            if path in ('/app.js','/captions.js','/color.js','/workspace.js','/shortcuts.js','/markers.js','/markers.css','/clip_clipboard.js','/workspace.css','/inspector.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
+            if path in ('/app.js','/captions.js','/color.js','/workspace.js','/shortcuts.js','/markers.js','/markers.css','/clip_clipboard.js','/workspace.css','/inspector.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/programme_audio.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
                 return self.file_response(WEB/path.lstrip('/'))
             return self.json_response({'error':'Not found'},404)
         except (BrokenPipeError,ConnectionAbortedError,ConnectionResetError):return
@@ -1912,7 +1922,7 @@ class Handler(BaseHTTPRequestHandler):
                     choice=choose_save_path(choice)
                     if not choice:return self.json_response({'cancelled':True})
                 dest=export_destination(choice,assets)
-                return self.json_response({'path':str(dest),'exists':dest.exists()})
+                return self.json_response({'path':str(dest),'exists':project_store.io_path(dest).exists()})
             if path=='/api/export/open-folder':
                 with JOB_LOCK:
                     job=JOBS['export']
@@ -1994,7 +2004,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not save_to:return self.json_response({'cancelled':True})
                     dest=export_destination(save_to,snap['assets'])
                 overwrite=not review and (data.get('overwrite') is True or not data.get('path'))
-                if dest.exists() and not overwrite:
+                if project_store.io_path(dest).exists() and not overwrite:
                     raise ValueError('Output already exists. Confirm replacement to export.')
                 if {'checkpointExport','frameRange','checkpointGrid','checkpointCamera','checkpointX265Pool',
                     'checkpointRasterOverlap'} & data.keys():
@@ -2039,9 +2049,9 @@ class Handler(BaseHTTPRequestHandler):
                     if not comparison.is_absolute() or comparison.suffix.lower()!='.mp4' or not comparison.is_file():
                         raise ValueError('Choose a verified local MP4 comparison master')
                     comparison=comparison.resolve()
-                    if comparison==dest.resolve() or (dest.exists() and comparison.samefile(dest)):
+                    if comparison==dest.resolve() or (project_store.io_path(dest).exists() and project_store.io_path(comparison).samefile(project_store.io_path(dest))):
                         raise ValueError('Choose a destination different from the comparison master')
-                dest.parent.mkdir(parents=True,exist_ok=True)
+                project_store.io_path(dest).parent.mkdir(parents=True,exist_ok=True)
                 with JOB_LOCK:
                     require_export_slot()
                     CANCEL['export'].clear()

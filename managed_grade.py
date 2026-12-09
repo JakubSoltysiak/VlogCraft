@@ -17,7 +17,7 @@ FIELD = 'managedGrade'
 VERSION = 1
 IMPLEMENTATION = 'managed-luminance-v1'
 RGB_VERSION = 2
-RGB_IMPLEMENTATION = 'managed-rgb-lut-v2'
+RGB_IMPLEMENTATION = 'managed-rgb-lut-v2-axis1'
 RGB_LUT_INTERPRETATION = 'linear-rec2020-1000-v1'
 KNOTS = (0, 18, 100, 400, 1000)
 CHANNELS = ('master', 'red', 'green', 'blue')
@@ -163,6 +163,17 @@ def active(clip):
             or bool(lut and lut['enabled'] and lut['strength']))
 
 
+def has_rgb_work(clip, library):
+    """True only for a non-identity component operation beyond the v1 curve."""
+    settings = clip.get(FIELD) or {}
+    if settings.get('version') != RGB_VERSION or not settings.get('enabled'):
+        return False
+    if any(tuple(values) != IDENTITY for values in settings.get('rgbCurves', {}).values()):
+        return True
+    lut = settings.get('lut')
+    return bool(lut and lut['enabled'] and lut['strength'] and _lut_details(lut['id'], library)[1])
+
+
 def float_filter(outputs, *, exposure=1, alpha=False):
     """Emit a straight RGB geq pass from a validated active curve."""
     # Express each segment as y = slope*x + intercept. Only the interior
@@ -251,6 +262,43 @@ def _residual_cube(lut, samples, jobdir):
     return path.name
 
 
+def _axis_filter(lut, samples, changed, alpha):
+    """Compile exactly separable tables with few slope changes, without resampling.
+
+    Check *every* original FP32 node for cross-axis contributions. In one
+    dimension trilinear interpolation reduces to ordinary linear segments.
+    Limit expression complexity, keeping the general precision path otherwise.
+    """
+    size = len(samples)
+    fields = []
+    for i, plane in enumerate('rgb'):
+        value = f'{plane}(X,Y)'
+        if plane in changed:
+            grid = samples[..., i]
+            line = (grid[0,0,:], grid[0,:,0], grid[:,0,0])[i]
+            shape = ([1,1,size], [1,size,1], [size,1,1])[i]
+            if not np.all(grid == line.reshape(shape)):
+                return None
+            delta = np.diff(line.astype(np.float64))
+            starts = [0, *(np.flatnonzero(delta[1:] != delta[:-1]) + 1)]
+            if len(starts) > 8:
+                return None
+            expr = ''
+            for k in reversed(starts):
+                slope = float(delta[k])
+                segment = repr(float(line[k]))
+                if slope:
+                    segment += f'+(ld(1)-{k})*({slope!r})'
+                expr = f'if(lt(ld(1),{end}),{segment},{expr})' if expr else segment
+                end = k
+            value = (f'st(0,{value});st(1,clip(ld(0),0,10)*{(size-1)/10!r});'
+                     f'ld(0)+{lut["strength"]!r}*(10*({expr})-clip(ld(0),0,10))')
+        fields.append(f"{plane}='{value}'")
+    if alpha:
+        fields.append("a='alpha(X,Y)'")
+    return 'geq=' + ':'.join(fields) + ':i=nearest'
+
+
 def _append_precise_lut(filters, chain, label, lut, samples, changed, jobdir, canvas, alpha):
     """Interpolate sharp LUT cells in binary64 using a scratch FP32 atlas."""
     width, height = canvas
@@ -337,6 +385,7 @@ def append_filters(filters, chain, label, clip, library, jobdir, *, canvas, expo
             planes = sum(1 << 'gbr'.index(plane) for plane in changed)
             chain = f'[{source}][{residual}]mix=inputs=2:scale=1:planes={planes}:duration=first'
         else:
-            chain = _append_precise_lut(filters, chain, label, lut, samples, changed, jobdir, canvas, alpha)
+            axis = _axis_filter(lut, samples, changed, alpha)
+            chain = chain + ',' + axis if axis else _append_precise_lut(filters, chain, label, lut, samples, changed, jobdir, canvas, alpha)
         applied = True
     return chain, applied

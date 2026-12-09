@@ -26,6 +26,7 @@ function editor(){
     for(const [,id] of dialog.innerHTML.matchAll(/id="([^"]+)"/g))elements[id]=node();
    }}},
   crypto:{randomUUID:()=>String(++id)},structuredClone,performance,
+  renderedEnabled:()=>false,
   noop:()=>{},recordSeek:(...values)=>events.seeks.push(values),recordToast:message=>events.messages.push(message),
   recordSave:()=>events.saves++,previewInvalidated:()=>events.invalidated++
  });

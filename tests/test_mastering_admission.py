@@ -1,4 +1,4 @@
-"""Keep edits saveable when the continuous mastering graph reaches its input bound."""
+"""Keep edits saveable when simultaneous mastering inputs reach the resource bound."""
 from copy import deepcopy
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
@@ -39,7 +39,7 @@ class MasteringAdmission(unittest.TestCase):
         beds['clips'] = [server.default_clip(audio), server.default_clip(audio)]
         edits['clips'] = [dict(server.default_clip(audio, tick*3), end=3) for tick in range(62)]
         state['tracks'].append(extra)
-        self.extra = dict(server.default_clip(audio, 186), end=3)
+        self.extra = [dict(server.default_clip(audio, 185), end=4) for _ in range(62)]
         self.profile = state
         self.cache = preview_cache.PreviewCache(root/'preview')
         self.addCleanup(self.cache.close)
@@ -72,9 +72,8 @@ class MasteringAdmission(unittest.TestCase):
         self.assertEqual(error['scope'], scope)
         self.assertEqual(error['contributors'], count)
         self.assertEqual(error['limit'], 64)
-        self.assertIn(f'{count} audible clips', error['error'])
-        self.assertIn('Mute tracks', error['error'])
-        self.assertIn('bypass all active mastering effects', error['error'])
+        self.assertIn(f'{count} simultaneous audible clips', error['error'])
+        self.assertIn('overlap', error['error'])
         self.assertNotIn(str(self.private_path.parent), error['error'])
 
     def test_enable_edit_save_history_reload_and_bypass(self):
@@ -89,13 +88,13 @@ class MasteringAdmission(unittest.TestCase):
         self.assertNotIn('masteringAdmission', admitted)
 
         edit = deepcopy(admitted)
-        edit['tracks'][-1]['clips'].append(self.extra)
+        edit['tracks'][-1]['clips'].extend(self.extra)
         with patch.object(mastering_dsp, 'source_channels', side_effect=AssertionError('unexpected source probe')):
             refused = self.save(edit)
             self.assert_count(refused['masteringAdmission'])
             self.assertEqual(refused['output']['mastering'], LIMITER)
             self.assertNotIn('masteringAdmission', self.save(admitted))  # Undo restores the previous edit.
-            self.assert_count(self.save(refused)['masteringAdmission'])  # Redo restores the 65th clip.
+            self.assert_count(self.save(refused)['masteringAdmission'])  # Redo restores the dense overlap.
 
             edit = deepcopy(refused)
             edit['tracks'][-1]['muted'] = True
@@ -122,7 +121,7 @@ class MasteringAdmission(unittest.TestCase):
 
     def test_preview_and_export_refuse_before_picture_work_and_keep_early_prefix(self):
         self.profile['output']['mastering'] = LIMITER
-        self.profile['tracks'][-1]['clips'].append(self.extra)
+        self.profile['tracks'][-1]['clips'].extend(self.extra)
         state = self.save(self.profile)
         self.controller.snapshot = state
         late = timing.frame_at(187, RATE)
@@ -179,7 +178,7 @@ class MasteringAdmission(unittest.TestCase):
 
     def test_checkpoint_admits_only_the_prefix_needed_by_the_requested_delivery(self):
         self.profile['output']['mastering'] = LIMITER
-        self.profile['tracks'][-1]['clips'].append(self.extra)
+        self.profile['tracks'][-1]['clips'].extend(self.extra)
         self.save(self.profile)
         full = {'delivery': 'hdr10plus-master', 'checkpointExport': True}
         total, late = (timing.frame_at(at, RATE) for at in (190, 187))
@@ -196,3 +195,40 @@ class MasteringAdmission(unittest.TestCase):
             self.assertEqual(self.req('POST', 'export', {**full, 'frameRange': [30, 240]}),
                              (200, {'cancelled': True}))
             picker.assert_called_once()
+
+    def test_save_admits_more_than_64_cumulative_contributors(self):
+        self.profile['output']['mastering'] = LIMITER
+        self.profile['tracks'][-1]['clips'].append(self.extra[0])
+        self.assertNotIn('masteringAdmission', self.save(self.profile))
+
+    def test_composited_audio_scheduler_is_served_to_the_editor(self):
+        connection = HTTPConnection('127.0.0.1', self.http.server_port, timeout=5)
+        try:
+            connection.request('GET', '/')
+            page = connection.getresponse().read()
+            self.assertLess(page.index(b'src="programme_audio.js"'),page.index(b'src="rendered_preview.js"'))
+            # Check the shipped page through the same HTTP allowlist as WebView.
+            # A script existing on disk isn't enough to make it available offline.
+            from html.parser import HTMLParser
+            from urllib.parse import urljoin, urlsplit
+            urls = []
+            class Scripts(HTMLParser):
+                def handle_starttag(self, tag, attrs):
+                    src = dict(attrs).get('src')
+                    if tag == 'script' and src:
+                        urls.append(src)
+            Scripts().feed(page.decode('utf8'))
+            self.assertIn('programme_audio.js', urls)
+            for src in urls:
+                with self.subTest(script=src):
+                    target = urlsplit(urljoin('http://127.0.0.1/', src))
+                    self.assertEqual(target.netloc, '127.0.0.1')
+                    connection.request('GET', target.path)
+                    response = connection.getresponse()
+                    content = response.read()
+                    self.assertEqual(response.status, 200)
+                    self.assertGreater(len(content), 0)
+                    if src == 'programme_audio.js':
+                        self.assertIn(b'class ProgrammeAudioTransport', content)
+        finally:
+            connection.close()
