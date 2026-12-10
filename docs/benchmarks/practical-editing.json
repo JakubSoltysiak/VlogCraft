@@ -16243,5 +16243,21 @@
         }
       }
     }
+  },
+  "campaign_terminal_cleanup": {
+    "initial_matching_class_handles": 45,
+    "individually_verified_single_pane_failed_launches": 44,
+    "failed_launch_error_hex": "0x800700e8",
+    "scoped_close_messages_completed": 44,
+    "unexpected_changes_or_prompts": false,
+    "protected_handle_identity_reverified_after_every_close": true,
+    "processes_terminated": 0,
+    "independent_final_inventory": {
+      "total_matching_class_handles": 1,
+      "exact_isolated_ffmpeg_title": 0,
+      "other_handles": 1,
+      "preceding_terminal_host_unchanged": true
+    },
+    "retained_observer_issue": "The close script’s summary formatter omitted final inventory fields. Each in-loop handle-to-owner comparison passed; an independent read-only inventory immediately recorded the final count and original owner continuity."
   }
 }
