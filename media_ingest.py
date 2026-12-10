@@ -4,6 +4,7 @@ from collections import deque
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import threading
@@ -34,7 +35,15 @@ def ordinary_path(path):
 
 
 def comparable_path(path):
-    return os.path.normcase(os.path.normpath(ordinary_path(path)))
+    location = ordinary_path(path)
+    if os.name == 'nt' and re.search(r'~[0-9]+(?=[.\\/]|$)', location):
+        # Older projects can store a DOS alias in any parent segment, including
+        # the user's temporary folder. Resolve it while the source is available.
+        try:
+            location = ordinary_path(io_path(location).resolve(strict=True))
+        except OSError:
+            pass
+    return os.path.normcase(os.path.normpath(location))
 
 
 def resolve_source(path):

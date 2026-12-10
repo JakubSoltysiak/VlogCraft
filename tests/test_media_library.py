@@ -220,6 +220,37 @@ class MediaLibraryTests(unittest.TestCase):
                 self.assertEqual(replacement['id'],copy['id'])
                 self.assertEqual(Path(replacement['path']).parent,local.resolve())
 
+    @unittest.skipUnless(os.name=='nt','Win32 DOS file aliases')
+    def test_existing_short_windows_path_reuses_asset_on_long_path_import(self):
+        import ctypes
+        from ctypes import wintypes
+
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work)
+            directory=root/'A long camera transfer folder'
+            directory.mkdir()
+            source=tagged_video(directory/'A long recording name.mp4')
+            short_name=ctypes.WinDLL('kernel32',use_last_error=True).GetShortPathNameW
+            short_name.argtypes=[wintypes.LPCWSTR,wintypes.LPWSTR,wintypes.DWORD]
+            short_name.restype=wintypes.DWORD
+            length=short_name(str(source),None,0)
+            if not length:
+                raise ctypes.WinError(ctypes.get_last_error())
+            buffer=ctypes.create_unicode_buffer(length)
+            if not short_name(str(source),buffer,length):
+                raise ctypes.WinError(ctypes.get_last_error())
+            alias=Path(buffer.value)
+            if os.path.normcase(str(alias))==os.path.normcase(str(source.resolve())):
+                self.skipTest('This volume provides no separate 8.3 alias for the fixture')
+            self.assertTrue(alias.samefile(source))
+            with patch.multiple(server,STATE=server.default_state(),PROJECT=root/'project.json',
+                                CACHE_WORKERS=Mock()):
+                canonical=server.add_asset(source.resolve(),auto_add=False)
+                server.STATE['assets'][0]['path']=str(io_path(alias))
+                imported=server.add_asset(source.resolve(),auto_add=False)
+                self.assertEqual(imported['id'],canonical['id'])
+                self.assertEqual(len(server.STATE['assets']),1)
+
     def test_foreground_defers_worker_and_cancel_releases_subprocess(self):
         busy=threading.Event()
         busy.set()

@@ -10,20 +10,8 @@ import sys
 from time import perf_counter
 from unittest.mock import patch
 
-import psutil
-
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'benchmarks'),str(ROOT/'tests')]
-
-import server
-import timing
-from window_visibility import request_focus, surface_visibility
-from windows_edit_stability_timing import ready
-from windows_managed_rgb_delivery import power_line
-from windows_practical_editing import power_scheme_id, pressure, workspace_timing
-from windows_project_switcher import window
-from windows_session import session
-from windows_workspace import slates
 
 
 WORKSPACES=('Audio','Edit','Color')
@@ -49,6 +37,10 @@ def fixture_identity(root):
 
 
 def seed(root):
+    import server
+    import timing
+    from windows_workspace import slates
+
     root.mkdir(parents=True,exist_ok=False)
     document=server.default_state()
     document['name']='Workspace timing'
@@ -124,6 +116,14 @@ def exposed(surface):
 
 
 def run(executable, fixture, results, cycles):
+    import psutil
+    from window_visibility import request_focus, surface_visibility
+    from windows_edit_stability_timing import ready
+    from windows_managed_rgb_delivery import power_line
+    from windows_practical_editing import power_scheme_id, pressure, workspace_timing
+    from windows_project_switcher import window
+    from windows_session import session
+
     if not GATE_CYCLES<=cycles<=MAX_CYCLES:
         raise ValueError(f'Choose between {GATE_CYCLES} and {MAX_CYCLES} cycles')
     identity=fixture_identity(fixture)
