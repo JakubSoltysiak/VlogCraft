@@ -50,7 +50,7 @@
         "original_unchanged": true
       },
       {
-        "arm": "Bounded held-picture correction prototype with the Build 4 software renderer",
+        "arm": "Corrected candidate software renderer",
         "video_packets": 324,
         "average_rate": "30000/1001",
         "contiguous_packet_pts_and_durations": true,
@@ -59,6 +59,19 @@
       }
     ],
     "audio_duration_in_every_software_render_samples": 518918,
-    "independent_witness": "A lossless source with eight distinct frames has one byte-identical held frame in the corrected nine-tick range. The ordinary cut retained its expected picture bytes and the empty and transparent ranges retained the canvas. The initial raw witness omitted explicit square SAR and used the overlay fallback. The matched witness explicitly selected the opaque path."
+    "independent_witness": "A lossless source with eight distinct frames has one byte-identical held frame in the corrected nine-tick range. The ordinary cut retained its expected picture bytes and the empty and transparent ranges retained the canvas. The initial raw witness omitted explicit square SAR and used the overlay fallback. The matched witness explicitly selected the opaque path.",
+    "tail_only_witness": {
+      "source_time_base": "1/30000",
+      "baseline_raw_picture_count": 0,
+      "source_seek": "Measured exclusive picture end minus one source tick, with the original demux preroll.",
+      "rates": [0.5, 1, 2],
+      "pictures_in_each_tail": {"frame": 1, "preview": 5, "final": 5},
+      "every_picture_byte_equal_to_last_decoded_source": true,
+      "split_and_unsplit_picture_bytes_equal_at_every_rate": true,
+      "single_picture_one_tick_stream_recovered_its_picture": true,
+      "normal_cut_true_gap_and_transparent_layer_unchanged": true,
+      "audio_command_and_graph_identical": true,
+      "retained_initial_trial": "Tail-only preroll recovered the last decoded picture, but at 2x an unsplit clip held the earlier decimated picture. The corrected graph feeds the same final decoded picture through cadence on both sides of the comparison."
+    }
   }
 }

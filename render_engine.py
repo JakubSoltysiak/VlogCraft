@@ -240,11 +240,38 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
         return max(start,float(timing.frame_at(c['position'],fps)/fps)) if continuous else start
     def last_time(c):
         return min(end,float(clip_end_frame(c,fps,exact)/fps)) if continuous else end
+    def source_at(c,when):
+        return float(c['start'])+max(0,when-float(c['position']))*float(c.get('speed',1))
+
+    hold_opaque=False
+    held_seek=None
+    if opaque and (quality=='frame' or stream=='video' and quality in ('preview','final')):
+        base_clip=video[0][1]
+        base_asset=assets[base_clip['assetId']]
+        video_end=base_asset.get('videoEnd')
+        first=first_time(base_clip)
+        source_first=source_at(base_clip,first)
+        source_last=source_at(base_clip,first+(nframes-1)/float(fps))
+        if isinstance(video_end,(int,float)) and 0<video_end<=source_last+1e-9:
+            hold_opaque=source_first<video_end-1e-9
+            if not hold_opaque and base_asset.get('timeBase'):
+                try:
+                    tick=float(timing.base_for(base_asset))
+                except (ArithmeticError,TypeError,ValueError):
+                    tick=0
+                if 0<tick<=video_end:
+                    # Preserve the last decodable picture on a tail-only pull.
+                    inside=video_end-tick
+                    if media_seek_microseconds(inside)/1_000_000<video_end:
+                        held_seek=inside
+                        hold_opaque=True
+
     def get_input(c,media_type):
         nonlocal source_index
         a=assets[c['assetId']]
-        pos_offset=max(0,first_time(c)-float(c['position']))
-        seek=float(c['start'])+pos_offset*float(c.get('speed',1))
+        seek=source_at(c,first_time(c))
+        if held_seek is not None and media_type=='video' and c is video[0][1]:
+            seek=held_seek
         key=(c['assetId'],0,1,media_type) if _single_still(a) else (c['assetId'],seek,c.get('speed',1),media_type)
         if key not in inputs:
             _media_input(cmd,a['path'],a['kind'],seek,float(c.get('speed',1)),duration,fps,media_type)
@@ -312,15 +339,10 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
                      'tonemap=hable:desat=0,zscale=t=bt709:m=bt709:p=bt709:r=tv,format=yuv420p,') if hdr else ''
         still = _single_still(a)
         timing_filters = '' if still else f'setpts=PTS/{_num(c.get("speed",1))},fps={fps}:start_time=0:round=up,'
-        if opaque_layer and quality=='final' and stream=='video':
-            video_end=a.get('videoEnd')
-            speed=float(c.get('speed',1))
-            source_first=float(c['start'])+max(0,clip_start-float(c['position']))*speed
-            source_last=source_first+(nframes-1)/float(fps)*speed
-            # The direct base has no canvas to drain past video EOF. Keep its
-            # last decoded picture through the authored range when it crosses EOF.
-            if isinstance(video_end,(int,float)) and source_first<video_end<=source_last+1e-9:
-                timing_filters+=f'tpad=stop={nframes}:stop_mode=clone,'
+        if opaque_layer and hold_opaque:
+            # Feed the actual last source picture through the cadence filter
+            # even if a faster clip skipped it on the preceding sequence tick.
+            timing_filters='tpad=stop=2:stop_mode=clone,'+timing_filters+f'tpad=stop={nframes}:stop_mode=clone,'
         expr=(f'[{inp}:v]'+timing_filters+hdr_filters+
               f'scale={targetw}:{targeth}:force_original_aspect_ratio={scalemode}')
         if c.get('fit')=='cover':
