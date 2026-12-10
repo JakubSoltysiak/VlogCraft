@@ -1,0 +1,61 @@
+{
+  "scope": "Separate cumulative processes on a warm filesystem; not additive.",
+  "ac": "AC",
+  "measurements": [
+    {
+      "operation": "FFmpeg process and version query",
+      "requested_pictures": 0,
+      "seconds": 0.0378
+    },
+    {
+      "operation": "project selection and graph construction",
+      "requested_pictures": 1,
+      "seconds": 0.0069
+    },
+    {
+      "operation": "camera seek and source decode",
+      "requested_pictures": 1,
+      "seconds": 0.6037
+    },
+    {
+      "operation": "through input conversion",
+      "requested_pictures": 1,
+      "seconds": 2.1463
+    },
+    {
+      "operation": "through grade and composition",
+      "requested_pictures": 1,
+      "seconds": 2.1963
+    },
+    {
+      "operation": "through monitor output conversion",
+      "requested_pictures": 1,
+      "seconds": 2.1076
+    },
+    {
+      "operation": "encoded paused image",
+      "requested_pictures": 1,
+      "seconds": 2.0811
+    },
+    {
+      "operation": "project selection and graph construction",
+      "requested_pictures": 8,
+      "seconds": 0.1658
+    },
+    {
+      "operation": "through grade and composition",
+      "requested_pictures": 8,
+      "seconds": 4.314
+    },
+    {
+      "operation": "through monitor output conversion",
+      "requested_pictures": 8,
+      "seconds": 4.5813
+    },
+    {
+      "operation": "encoded window video",
+      "requested_pictures": 8,
+      "seconds": 5.173
+    }
+  ]
+}
