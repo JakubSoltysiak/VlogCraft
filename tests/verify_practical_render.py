@@ -5,11 +5,12 @@ import json
 from pathlib import Path
 
 
-def compare(root):
+def compare(root, candidate_arms=('c1','c2')):
     modes=('combined','sharp','cross','long')
     attempts=[]; gates={}; unresolved=[]
-    for group in ('p1','c1','c2','p2'):
-        for index,mode in enumerate(modes if group in ('p1','c1') else modes[::-1],1):
+    first,second=candidate_arms
+    for group in ('p1',first,second,'p2'):
+        for index,mode in enumerate(modes if group in ('p1',first) else modes[::-1],1):
             folder=root/group/f'{index}-{mode}'
             row={'arm':group,'mode':mode,'error_receipt':(folder/'attempt-error.log').exists()}
             attempts.append(row)
@@ -39,7 +40,9 @@ def compare(root):
         rows=[r for r in attempts if r['mode']==mode]
         ok=all('witness' in r and r.get('conditions_ok') and not r['acquisition_failed'] for r in rows)
         same=ok and all(r['witness']==rows[0]['witness'] for r in rows)
-        gates[mode]={'all_witnesses_identical':same}
+        fields=('pictures','audio_endpoint_samples','preview','pcm','video','reference')
+        gates[mode]={'all_witnesses_identical':same,
+                     'agreement':{k:ok and all(r['witness'].get(k)==rows[0]['witness'].get(k) and k in r['witness'] for r in rows) for k in fields}}
         if not same:unresolved.append(f'{mode}: output agreement open')
         if all('export' in r for r in rows):
             p1,c1,c2,p2=rows
@@ -51,5 +54,6 @@ def compare(root):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('root',type=Path);p.add_argument('out',type=Path)
-    a=p.parse_args();d=compare(a.root);a.out.write_text(json.dumps(d,indent=2))
+    p.add_argument('--candidate-arms',nargs=2,metavar=('FORWARD','REVERSE'),default=('c1','c2'))
+    a=p.parse_args();d=compare(a.root,a.candidate_arms);a.out.write_text(json.dumps(d,indent=2))
     if d['unresolved']:raise SystemExit('; '.join(d['unresolved']))

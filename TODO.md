@@ -12,7 +12,7 @@
 
 [Draft #36](https://github.com/JakubSoltysiak/VlogCraft/pull/36) is stacked above #35. PR #26 remains the daily installation. [Render control and decision rules](docs/PRACTICAL_RENDERING.md) · [Installed editing and process ownership](docs/PRACTICAL_EDITING_RESOURCES.md).
 
-- **Implemented, focused tests passed.** Precise tiled 3D LUT lookup, rectangular composition and a three-plane path for qualifying opaque shots. Verify paired fresh preview, Reference and export against the original software renderer.
+- **Implemented, focused tests passed.** Precise tiled 3D LUT lookup and rectangular composition. Installed tests rejected the first three-plane camera shortcut after fresh steep previews and the long camera delivery changed. Verify the four-plane correction against the PR #35 renderer before accepting timings.
 - **Implemented, installed qualification in progress.** Cancel superseded transport operations, reuse verified audio partitions, release old preview work on project switch, and avoid fetching the final Composited range twice. Keep cold-seek and physical-output transport gates separate from adjacent-range speed.
 - **Open software gates.** Longer-camera readiness, dense edited audio at real output, sustained editing latency and resource ownership, integrated frozen deliveries, and independent HDR10+ statistics. Preserve earlier failures when a later attempt passes.
 - **Requires other evidence.** Actual camera HLG and Samsung Log originals with confirmed interpretation, calibrated HDR presentation, another physical local output volume and owner visual/listening review. Broader device coverage, 4K120/8K60 and the full deferred Phase 3 campaigns are unchanged.
