@@ -1,0 +1,38 @@
+{
+  "policy": {
+    "url": "https://updates.example.invalid/development/update.json",
+    "keyId": "test-publisher",
+    "rsaModulus": "b98e0a1d7b0a652f55f381cbbeeff5d77c4a2a47152edcc751193200bae2abcea88dd5e5eb3909f47d362a3fc12474b98f40ebba9a6319db506cc419053d60803d50ec682c2aa7143ba9d215d72344dd56b720b468926c80dc99d8f20f90c953d18a8fcd70e5928770bfd903cfdca8581f17049d54c794b9081ba241139c0cf251662d7b9f2af4fcbd61bd83d1549e83b3fa93dbdfd773e74b682bf8190b53d1049ad2cfc95e5cb5df01906f21b248ef2504b7dc7e0cb9a5736f86cf5e64578477ec55ffdc33975cc8c67990c1df448ec435a627bba7be3a6dc0e6b93514d876c7a71f498319a3b6c2d670f54d31e49ec9b2777eed5cf52ceef022e4a02b8831"
+  },
+  "release": {
+    "schema": 1,
+    "name": "VlogCraft Studio Development",
+    "channel": "development",
+    "architecture": "x64",
+    "version": "3.6.0",
+    "msiVersion": "3.6.2",
+    "build": 2,
+    "commit": "cccccccccccccccccccccccccccccccccccccccc",
+    "productCode": "{B2FEBD53-D3FE-4FE9-B015-DB497D2DD7AA}",
+    "upgradeCode": "{FE8621DD-B297-4852-8AA1-4DB04A690106}",
+    "minimumWindowsBuild": 19041,
+    "issued": 1800000000,
+    "expires": 1801000000,
+    "notes": "Verified fixture release",
+    "artifacts": {
+      "msi": {
+        "name": "VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "url": "build-2/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "size": 45,
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "setup": {
+        "name": "VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+        "url": "build-2/VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+        "size": 45,
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  },
+  "signature": "Cn32BmmwtVYpoeowplZvLpRnTbLCY0H2Cc4DkBkWLpbRNKhXaJza+D8o3tot3gdTadFrJn8bJhbOm+j3zwBMk/SlclqDl711Rqsmj/hYQAfZbNIWlNWl2X7IzCGakcNvkKderQN+fqI/GRwKCNdeZMkL/ULMPNr8725/6DWPFCJqE4qpbYUk8p4aRd0KK9n3HBsvW1kaY0IJQj96QVxCqJujScrdlAOCWdNrTlMk8DF6uqYUL2Pu0GHOTVk9LaovcGHzWsYuaIe8dVcBkiFLxIa9m+RwrzrD1zu0XrzTL9yG5haK2wPNvg6iBfYJ5haRtSOvbUmu6aZaHKluVm85ig=="
+}

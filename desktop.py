@@ -42,11 +42,15 @@ def webview_profile_path(project, cache):
 
 
 def run(project, *, explicit=True, observe_web_responses=False):
+    from windows_maintenance import Maintenance
+    maintenance = Maintenance(BUNDLE, sys.executable, 'development' if DEV_BUILD else 'daily',
+                              installed=getattr(sys, 'frozen', False))
     with source_edge_overlay() as response_adapter_fallback:
-        return run_window(project, explicit, observe_web_responses, response_adapter_fallback)
+        with maintenance.hold_editor():
+            return run_window(project, explicit, observe_web_responses, response_adapter_fallback, maintenance)
 
 
-def run_window(project, explicit, observe_web_responses, response_adapter_fallback):
+def run_window(project, explicit, observe_web_responses, response_adapter_fallback, maintenance):
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('VlogCraft.Studio.Development' if DEV_BUILD else 'VlogCraft.Studio')
     project = project.resolve()
     cache = project.parent / (project.name + '.data')
@@ -83,6 +87,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     url = f'http://127.0.0.1:{http.server_port}/'
     from desktop_recovery import RecoveryBridge,WindowsRecovery
     recovery_bridge=RecoveryBridge()
+    recovery_bridge._maintenance=maintenance
     window = webview.create_window(APP_NAME + ' • ' + project.stem, url, width=1480,
                                    height=900, min_size=(960, 640), background_color='#000000',js_api=recovery_bridge)
     configure_window(window, observe_web_responses=observe_web_responses)
@@ -215,7 +220,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     closing=threading.Lock()
     allow_close=threading.Event()
 
-    def finish_close():
+    def finish_close(maintenance_action=None, discard_draft=False):
         try:
             # Do not finalize Python/.NET while pywebview is still creating its
             # DOM bridge and delivering startup callbacks. This wait is owned
@@ -223,7 +228,14 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
             if recovery.model.phase=='loading' and not recovery.initial_ready.wait(20):
                 logging.error('Editor initialization did not settle before close')
                 recovery.dispatch(recovery.timeout)
+                if maintenance_action:
+                    maintenance.failed_close('Studio is still opening this project. Wait for it to finish and retry.')
                 return
+            if maintenance_action:
+                if recovery.model.phase != 'ready':
+                    raise ValueError('Wait for project recovery to finish before starting maintenance.')
+                if not discard_draft and window.evaluate_js('maintenanceHasDraft()'):
+                    raise ValueError('Apply or discard the unfinished Inspector or grade draft before continuing.')
             if recovery.model.phase not in ('ready','loading'):
                 recovery.model.preserve(recovery.model.epoch-1);pending=False
             else:pending = window.evaluate_js('typeof state !== "undefined" && !!state && modified > persisted')
@@ -235,21 +247,48 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
                     done.set()
                 window.evaluate_js('flushSave().then(()=>true,()=>false)', saved)
                 if not done.wait(8) or result != [True]:
+                    if maintenance_action:
+                        raise ValueError('The project could not be saved. Studio remains open so you can retry.')
                     if not window.create_confirmation_dialog('Save failed', 'Close and discard unsaved changes?'):
                         return
             with server.JOB_LOCK:
                 busy = any(job['status'] == 'rendering' for job in server.JOBS.values())
+            if maintenance_action:
+                with server.UPLOAD_LOCK:
+                    copying = bool(server.UPLOADS)
+                transferring = window.evaluate_js('!document.getElementById("transferOverlay").hidden')
+                if busy or copying or transferring:
+                    raise ValueError('Finish or cancel active exports, imports or analysis, then retry maintenance.')
+                done = threading.Event()
+                durable = []
+                def checkpoint_complete(value):
+                    durable.append(value)
+                    done.set()
+                window.evaluate_js('maintenanceCheckpoint().then(()=>true,()=>false)', checkpoint_complete)
+                if not done.wait(12) or durable != [True]:
+                    raise ValueError('The recovery checkpoint could not be written. Studio remains open.')
+                maintenance.start_handoff(maintenance_action, project)
             if busy and not window.create_confirmation_dialog('Background work', 'Stop active jobs and close this project?'):
                 return
             allow_close.set();recovery.release_view()
             window.destroy()
-        except Exception:
+        except Exception as error:
             logging.exception('Closing project')
-            if window.create_confirmation_dialog('Close project', 'The editor could not confirm its save. Close anyway?'):
+            if maintenance_action:
+                maintenance.failed_close(str(error))
+            elif window.create_confirmation_dialog('Close project', 'The editor could not confirm its save. Close anyway?'):
                 allow_close.set();recovery.release_view()
                 window.destroy()
         finally:
             closing.release()
+
+    def request_maintenance_close(action, discard_draft):
+        if not closing.acquire(blocking=False):
+            return False
+        threading.Thread(target=finish_close, args=(action, discard_draft), daemon=True).start()
+        return True
+
+    maintenance.request_close = request_maintenance_close
 
     def on_closing():
         recovery.event('window_close',accepted=allow_close.is_set())
@@ -278,6 +317,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
             lock_file.close()
         close_owned_resources(recovery.event, [
             ('recovery', recovery.close), ('background_jobs', server.stop_background_jobs),
+            ('maintenance', maintenance.close),
             ('native', server.NATIVE_PLAYBACK.close), ('diagnostics', server.PERFORMANCE_DIAGNOSTICS.close),
             ('audio_cache', audio_cache.cancel), ('frame_index', server.FRAME_INDEX.close),
             ('hdr10plus_index', server.HDR10PLUS_INDEX.close), ('program_preview', server.PROGRAM_PREVIEW.close),

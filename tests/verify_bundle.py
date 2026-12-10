@@ -15,7 +15,7 @@ MODULES=['app_version','server','captions','export_scratch','render_engine','col
          'editor_preferences','project_history','desktop_projects',
          'animation','sequences','video_effects','grading','managed_grade','managed_grade_routes','audio_cache','audio_edit','waveform',
          'motion','review_packet','timeline_proposal','ai_bridge','encoders','native_plan','native_playback','performance_profile',
-         'desktop_recovery','webview_response_adapter']
+         'desktop_recovery','webview_response_adapter','windows_maintenance','update_manifest']
 def normalize(code):
  return code.replace(co_filename='<source>',co_consts=tuple(normalize(c) if isinstance(c,types.CodeType) else c for c in code.co_consts))
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -26,6 +26,10 @@ def main(a):
  from icon_assets import verify_assets,verify_executable
  checks['approved_brand_assets']=verify_assets()
  checks['approved_exe_icon']=verify_executable(a.bundle/'VlogCraftStudio.exe')
+ setup=a.bundle/'_internal'/'VlogCraftMaintenance.exe'
+ windows_identity=a.bundle/'_internal'/'installation.json'
+ identity=json.loads(windows_identity.read_bytes())
+ checks['maintenance_executable']=digest(setup)==identity['maintenanceHash'] and verify_executable(setup)
  for name in MODULES:
   expected=compile((ROOT/(name+'.py')).read_bytes(),str(ROOT/(name+'.py')),'exec')
   checks[name]=normalize(pyz.extract(name))==normalize(expected)
@@ -40,6 +44,8 @@ def main(a):
  if a.installed:
   checks['installed_icon']=verify_executable(a.installed/'VlogCraftStudio.exe')
   checks['installed_executable']=digest(a.bundle/'VlogCraftStudio.exe')==digest(a.installed/'VlogCraftStudio.exe')
+  checks['installed_maintenance']=digest(setup)==digest(a.installed/'_internal'/setup.name)
+  checks['installed_identity']=digest(windows_identity)==digest(a.installed/'_internal'/windows_identity.name)
   checks['installed_web']=all(digest(p)==digest(a.installed/'_internal/web'/p.relative_to(ROOT/'web')) for p in (ROOT/'web').rglob('*') if p.is_file())
  a.result.parent.mkdir(parents=True,exist_ok=True);a.result.write_text(json.dumps(checks,indent=2));print(json.dumps(checks))
  assert all(checks.values()),checks

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import importlib.metadata
+import json
 import os
 import shutil
 import subprocess
@@ -15,14 +16,16 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app_version import VERSION, DAILY_NAME, DEVELOPMENT_NAME, DEVELOPMENT_MARKER
+from app_version import (CHANNELS, VERSION, DAILY_NAME, DEVELOPMENT_MARKER,
+                         INSTALLATION_MANIFEST, MAINTENANCE_EXE, installer_version)
+from update_manifest import decode_json, release_filenames, validate_identity, validate_policy
 from webview_response_adapter import stage_build_package
 
 BUILD = ROOT / 'build'
 RELEASE = ROOT / 'release'
 WIX_NS = 'http://schemas.microsoft.com/wix/2006/wi'
-UPGRADE_CODE = '09FA364C-4D7B-4B43-A1CF-7D82A0B62F02'
-DEV_UPGRADE_CODE = 'FE8621DD-B297-4852-8AA1-4DB04A690106'
+UPGRADE_CODE = CHANNELS['daily'][1].strip('{}')
+DEV_UPGRADE_CODE = CHANNELS['development'][1].strip('{}')
 ET.register_namespace('', WIX_NS)
 
 
@@ -34,18 +37,18 @@ def identifier(prefix, path):
     return prefix + hashlib.sha256(str(path).casefold().encode()).hexdigest()[:28]
 
 
-def executable_version(product_name=DAILY_NAME):
+def executable_version(product_name=DAILY_NAME, version=VERSION):
     file = BUILD/'studio-version.txt'
-    parts = tuple(map(int,VERSION.split('.'))) + (0,)
+    parts = tuple(map(int,version.split('.'))) + (0,)
     file.write_text(f"""VSVersionInfo(
   ffi=FixedFileInfo(filevers={parts}, prodvers={parts}, mask=0x3f,
     flags=0, OS=0x40004, fileType=1, subtype=0, date=(0,0)),
   kids=[
     StringFileInfo([StringTable('040904B0', [
       StringStruct('FileDescription', '{product_name}'),
-      StringStruct('FileVersion', '{VERSION}'),
+      StringStruct('FileVersion', '{version}'),
       StringStruct('ProductName', '{product_name}'),
-      StringStruct('ProductVersion', '{VERSION}')
+      StringStruct('ProductVersion', '{version}')
     ])]),
     VarFileInfo([VarStruct('Translation', [1033,1200])])
   ]
@@ -53,9 +56,52 @@ def executable_version(product_name=DAILY_NAME):
     return file
 
 
-def build(wix,experimental_native=False,experimental_project_export=False,development_channel=False):
+def digest(path):
+    with path.open('rb') as file:
+        return hashlib.file_digest(file, 'sha256').hexdigest()
+
+
+def build_setup(output, identity, icon):
+    source = ROOT / 'packaging/setup'
+    manifest = BUILD / 'setup.identity.json'
+    manifest.write_text(json.dumps(identity, ensure_ascii=False), encoding='utf8')
+    version_source = BUILD / 'setup.version.cs'
+    version_source.write_text(
+        'using System.Reflection;\n'
+        f'[assembly: AssemblyTitle("{identity["name"]} Setup")]\n'
+        f'[assembly: AssemblyProduct("{identity["name"]}")]\n'
+        f'[assembly: AssemblyVersion("{identity["msiVersion"]}.0")]\n'
+        f'[assembly: AssemblyFileVersion("{identity["msiVersion"]}.0")]\n',
+        encoding='utf-8',
+    )
+    compiler = Path(os.environ['SystemRoot']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    resources = {
+        'setup.identity': manifest, 'setup.logo': ROOT / 'web/branding/vlogcraft-256.png',
+        'setup.notice': ROOT / 'packaging/notice.rtf', 'setup.third-party': ROOT / 'THIRD_PARTY.md',
+    }
+    subprocess.run([
+        str(compiler), '/nologo', '/target:winexe', '/optimize+', '/platform:x64', '/codepage:65001',
+        '/out:'+str(output), '/win32icon:'+str(icon), '/win32manifest:'+str(source/'setup.manifest'),
+        '/reference:System.Web.Extensions.dll',
+        *(f'/resource:{path},{name}' for name, path in resources.items()),
+        str(version_source), *(str(entry) for entry in sorted(source.glob('*.cs'))),
+    ], check=True)
+
+
+def build(wix,experimental_native=False,experimental_project_export=False,development_channel=False,
+          build_number=1,update_policy=None):
     os.chdir(ROOT)
-    product_name = DEVELOPMENT_NAME if development_channel else DAILY_NAME
+    channel = 'development' if development_channel else 'daily'
+    product_name, upgrade = CHANNELS[channel]
+    identity = validate_identity({
+        'schema': 1, 'channel': channel, 'name': product_name, 'upgradeCode': upgrade,
+        'architecture': 'x64', 'version': VERSION, 'build': build_number, 'msiVersion': installer_version(build_number),
+        'productCode': '{' + str(uuid.uuid4()).upper() + '}',
+        'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+    }, channel)
+    if update_policy is not None:
+        identity['updatePolicy'] = validate_policy(decode_json(update_policy.resolve().read_bytes()), channel)
+    source_clean = not subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip()
     RELEASE.mkdir(exist_ok=True)
     BUILD.mkdir(exist_ok=True)
     sys.path.insert(0, str(ROOT / 'tools'))
@@ -83,7 +129,8 @@ def build(wix,experimental_native=False,experimental_project_export=False,develo
         environment = dict(os.environ, PYTHONPATH=os.pathsep.join(import_paths))
         subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--noupx',
                         '--log-level', 'WARN', '--onedir', '--windowed', '--name', 'VlogCraftStudio',
-                        '--paths', directory, '--icon', str(icon), '--version-file', str(executable_version(product_name)),
+                        '--paths', directory, '--icon', str(icon),
+                        '--version-file', str(executable_version(product_name, identity['msiVersion'])),
                         '--add-data', 'web;web', '--add-data',str(notices)+';notices',
                         '--add-data', str(engine / 'ffmpeg.exe') + ';engine',
                         '--add-data', str(engine / 'ffprobe.exe') + ';engine',
@@ -92,12 +139,15 @@ def build(wix,experimental_native=False,experimental_project_export=False,develo
                         '--exclude-module', 'sitecustomize', '--exclude-module', 'benchmarks',
                         '--exclude-module', 'tkinter', 'desktop.py'], check=True, env=environment)
     bundle = ROOT / 'dist' / 'VlogCraftStudio'
-    upgrade = DEV_UPGRADE_CODE if development_channel else UPGRADE_CODE
     app_id = 'VlogCraft.Studio.Development' if development_channel else 'VlogCraft.Studio'
+    internal = bundle / '_internal'
+    identity['editorHash'] = digest(bundle / 'VlogCraftStudio.exe')
+    build_setup(internal / MAINTENANCE_EXE, identity, icon)
+    identity['maintenanceHash'] = digest(internal / MAINTENANCE_EXE)
+    (internal / INSTALLATION_MANIFEST).write_text(json.dumps(identity, indent=2), encoding='utf-8')
     if development_channel:
         (bundle / '_internal' / DEVELOPMENT_MARKER).write_text(product_name, encoding='utf8')
     if experimental_native or experimental_project_export:
-        import json
         runtime=ROOT/'build/tools/architecture'
         sdk=runtime/'ffmpeg-shared/ffmpeg-9.0.2-full_build-shared'
         binaries=[]
@@ -114,11 +164,20 @@ def build(wix,experimental_native=False,experimental_project_export=False,develo
         manifest={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in target.iterdir() if p.is_file()}
         (target/'runtime.json').write_text(json.dumps({'files':manifest,'experimental':True,'default':False},indent=2))
     root = ET.Element('{' + WIX_NS + '}Wix')
-    product = element(root, 'Product', Id='*', Name=product_name, Language='1033',
-                      Version=VERSION, Manufacturer='VlogCraft Private', UpgradeCode=upgrade)
+    product = element(root, 'Product', Id=identity['productCode'], Name=product_name, Language='1033',
+                      Version=identity['msiVersion'], Manufacturer='VlogCraft Private', UpgradeCode=upgrade)
     element(product, 'Package', InstallerVersion='500', Compressed='yes', InstallScope='perUser', Platform='x64')
-    element(product, 'MajorUpgrade', DowngradeErrorMessage='A newer VlogCraft Studio is installed.',
-            **({'AllowSameVersionUpgrades':'yes'} if development_channel else {}))
+    element(product, 'MajorUpgrade', Schedule='afterInstallInitialize',
+            DowngradeErrorMessage='A newer build of this VlogCraft channel is installed.')
+    equality = element(product, 'Upgrade', Id=upgrade)
+    element(equality, 'UpgradeVersion', Property='VLOGCRAFT_SAME_BUILD', OnlyDetect='yes',
+            Minimum=identity['msiVersion'], IncludeMinimum='yes',
+            Maximum=identity['msiVersion'], IncludeMaximum='yes')
+    element(product, 'Condition', Message='Another package already uses this VlogCraft build number.').text = (
+        'Installed OR NOT VLOGCRAFT_SAME_BUILD'
+    )
+    element(product, 'Property', Id='VLOGCRAFTBUILD', Value=identity['commit'])
+    element(product, 'SetProperty', Id='ARPINSTALLLOCATION', Value='[INSTALLDIR]', After='CostFinalize', Sequence='execute')
     element(product, 'MediaTemplate', EmbedCab='yes', CompressionLevel='medium')
     element(product, 'Icon', Id='VlogCraftApproved.ico', SourceFile=str(icon))
     element(product, 'Property', Id='ARPPRODUCTICON', Value='VlogCraftApproved.ico')
@@ -177,9 +236,25 @@ def build(wix,experimental_native=False,experimental_project_export=False,develo
     ET.ElementTree(root).write(source, encoding='utf-8', xml_declaration=True)
     obj = BUILD / 'studio.wixobj'
     subprocess.run([str(wix / 'candle.exe'), '-nologo', '-out', str(obj), str(source)], check=True)
-    filename = f'{product_name.replace(" ", "-")}-{VERSION}-x64.msi'
+    filenames = release_filenames(identity)
+    package = RELEASE / filenames['msi']
     subprocess.run([str(wix / 'light.exe'), '-nologo', '-sval', '-spdb', '-ext', 'WixUIExtension',
-                    '-out', str(RELEASE / filename), str(obj)], check=True)
+                    '-out', str(package), str(obj)], check=True)
+    setup = RELEASE / filenames['setup']
+    build_setup(setup, {
+        **identity, 'package': package.name, 'packageHash': digest(package), 'packageSize': package.stat().st_size,
+    }, icon)
+    receipt = {
+        **{key: value for key, value in identity.items() if key != 'updatePolicy'},
+        'sourceClean': source_clean,
+        'artifacts': {
+            key: {'name': path.name, 'url': path.name, 'size': path.stat().st_size, 'sha256': digest(path)}
+            for key, path in (('setup', setup), ('msi', package))
+        },
+    }
+    (RELEASE / package.name.replace('-x64.msi', '-artifacts.json')).write_text(
+        json.dumps(receipt, indent=2) + '\n', encoding='utf-8',
+    )
 
 
 if __name__ == '__main__':
@@ -188,4 +263,8 @@ if __name__ == '__main__':
     parser.add_argument('--experimental-native',action='store_true',help='Bundle the already compiled local native runtime; keep the default renderer')
     parser.add_argument('--experimental-project-export',action='store_true',help='Bundle the opt-in project renderer for development qualification')
     parser.add_argument('--development-channel',action='store_true',help='Use separate per-user product, components, shortcuts and preferences')
-    options=parser.parse_args();build(options.wix,options.experimental_native,options.experimental_project_export,options.development_channel)
+    parser.add_argument('--build-number', type=int, default=1, help='Explicitly assigned channel build number (MSI version field 3)')
+    parser.add_argument('--update-policy', type=Path, help='Channel feed address and pinned public publisher key')
+    options=parser.parse_args()
+    build(options.wix, options.experimental_native, options.experimental_project_export, options.development_channel,
+          options.build_number, options.update_policy)

@@ -1,0 +1,42 @@
+#maintenanceDialog {
+  color: var(--text);
+  background: var(--base);
+  border: 1px solid var(--overlay-edge);
+  border-radius: var(--dialog-radius);
+  width: min(568px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 22px;
+  overflow: auto;
+}
+#maintenanceDialog::backdrop { background: rgb(0 0 0 / 69%); }
+#maintenanceDialog header,
+#maintenanceDialog .maintenance-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#maintenanceDialog > header { margin-bottom: 18px; }
+#maintenanceDialog > header p,
+#maintenanceDialog .maintenance-identity { color: var(--secondary); }
+#maintenanceDialog h2 { font-size: 19px; line-height: 1.3; }
+#maintenanceDialog h3 { font-size: 14px; }
+#maintenanceDialog .maintenance-identity { margin-top: 5px; font-variant-numeric: tabular-nums; }
+#maintenanceDialog section {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+#maintenanceDialog section + section,
+#maintenanceDialog section + p,
+#maintenanceDialog .maintenance-actions { margin-top: 14px; }
+#maintenanceDialog .maintenance-release p,
+#maintenanceDialog .maintenance-confirmation p { margin-top: 7px; }
+#maintenanceNotes { white-space: pre-wrap; overflow-wrap: anywhere; }
+#maintenanceProgress { display: block; width: 100%; margin-top: 9px; accent-color: var(--accent); }
+#maintenanceProgress[hidden] { display: none; }
+#maintenanceDialog .maintenance-actions { justify-content: flex-end; }
+#maintenanceDialog .maintenance-actions[hidden] { display: none; }
+#maintenanceUninstall { margin-right: auto; color: var(--danger); }

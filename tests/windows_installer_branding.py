@@ -1,14 +1,17 @@
-"""Verify the actual WiX wizard bitmap streams embedded in a built per-user MSI."""
+"""Verify Setup branding, its exact MSI payload and the native MSI fallback artwork."""
 import argparse
 import ctypes
 from ctypes import wintypes
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import subprocess
 
 from PIL import Image
-from windows_release import check_msi
+from icon_assets import verify_executable
+from windows_release import check_msi, msi_properties, sha256
 
 
 def inspect(package, build):
@@ -47,9 +50,37 @@ def inspect(package, build):
     return rows
 
 
+def inspect_setup(setup, package):
+    script = r"""
+$ErrorActionPreference = 'Stop'
+$assembly = [Reflection.Assembly]::ReflectionOnlyLoadFrom($env:VLOGCRAFT_SETUP_CHECK)
+$stream = $assembly.GetManifestResourceStream('setup.identity')
+$reader = New-Object IO.StreamReader($stream)
+try { $reader.ReadToEnd() } finally { $reader.Dispose() }
+"""
+    data = subprocess.check_output(['powershell', '-NoProfile', '-Command', script],
+                                   env=dict(os.environ, VLOGCRAFT_SETUP_CHECK=str(setup.resolve())), timeout=30)
+    identity = json.loads(data)
+    product = msi_properties(package)
+    assert identity['productCode'] == product['ProductCode']
+    assert identity['upgradeCode'] == product['UpgradeCode']
+    assert identity['name'] == product['ProductName']
+    assert identity['msiVersion'] == product['ProductVersion']
+    assert identity['package'] == package.name
+    assert identity['packageSize'] == package.stat().st_size
+    assert identity['packageHash'] == sha256(package)
+    assert verify_executable(setup)
+    return {'sha256': sha256(setup), 'msi_sha256': identity['packageHash'],
+            'product_code': identity['productCode'], 'build': identity['build']}
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('msi',type=Path)
     parser.add_argument('build',type=Path)
+    parser.add_argument('--setup', type=Path)
     args=parser.parse_args()
-    print(json.dumps(inspect(args.msi,args.build),indent=2))
+    result = {'msi_fallback': inspect(args.msi, args.build)}
+    if args.setup:
+        result['setup'] = inspect_setup(args.setup, args.msi)
+    print(json.dumps(result, indent=2))

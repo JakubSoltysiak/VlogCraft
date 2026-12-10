@@ -410,7 +410,18 @@ class WindowsRecovery:
 
 
 class RecoveryBridge:
-    def __init__(self):self._host=None
+    def __init__(self):
+        self._host=None
+        self._maintenance=None
+
+    def maintenance(self,action,discard_draft=False):
+        if self._maintenance is None:
+            raise RuntimeError('Editor maintenance is unavailable.')
+        try:
+            return self._maintenance.command(action,discard_draft is True)
+        except (OSError,ValueError) as error:
+            return {'error':str(error)}
+
     def checkpoint(self,payload):
         if self._host is None:raise RuntimeError('Editor recovery is not initialized')
         data=json.loads(payload)

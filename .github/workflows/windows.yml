@@ -367,17 +367,25 @@ jobs:
         run: |
           $version = python -c "from app_version import VERSION; print(VERSION)"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $installerVersion = python -c "from app_version import installer_version; print(installer_version(1))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $msi = "release/VlogCraft-Studio-${version}-x64.msi"
+          $setup = "release/VlogCraft-Studio-${version}-Setup-x64.exe"
           $prior = Join-Path $env:RUNNER_TEMP "vlogcraft-prior/release/VlogCraft-Studio-${env:PREVIOUS_RELEASE_VERSION}-x64.msi"
-          python tests/windows_release.py $msi build/qa/lifecycle --previous-msi $prior --previous-version $env:PREVIOUS_RELEASE_VERSION --candidate-version $version
+          python tests/windows_release.py $msi build/qa/lifecycle --previous-msi $prior --previous-version $env:PREVIOUS_RELEASE_VERSION --candidate-version $installerVersion
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/windows_installer_branding.py $msi build --setup $setup
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/verify_bundle.py dist/VlogCraftStudio build/qa/bundle.json --installed "$env:LOCALAPPDATA/Programs/VlogCraft Studio"
       - name: Record installer verification
         shell: pwsh
         run: |
           $lifecycle = Get-Content -Raw build/qa/lifecycle/lifecycle.json | ConvertFrom-Json
+          $artifacts = Get-Content -Raw (Get-ChildItem release/VlogCraft-Studio-*-artifacts.json).FullName | ConvertFrom-Json
           $report = [ordered]@{
             checkout = (git rev-parse HEAD)
+            setup_sha256 = $artifacts.artifacts.setup.sha256
+            maintenance_exe_sha256 = $artifacts.maintenanceHash
             msi_sha256 = $lifecycle.msi_sha256
             installed_product_code = $lifecycle.installed_product_code
             installed_product_version = $lifecycle.installed_product_version
