@@ -55,6 +55,22 @@ def output_info(path):
                                               '-show_packets','-show_data_hash','SHA256','-of','json',str(path)]))
 
 
+def short_windows_path(path):
+    import ctypes
+    from ctypes import wintypes
+
+    short_name=ctypes.WinDLL('kernel32',use_last_error=True).GetShortPathNameW
+    short_name.argtypes=[wintypes.LPCWSTR,wintypes.LPWSTR,wintypes.DWORD]
+    short_name.restype=wintypes.DWORD
+    length=short_name(str(path),None,0)
+    if not length:
+        raise ctypes.WinError(ctypes.get_last_error())
+    buffer=ctypes.create_unicode_buffer(length)
+    if not short_name(str(path),buffer,length):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return Path(buffer.value)
+
+
 class MediaLibraryTests(unittest.TestCase):
     def test_profile_versions_sources_and_explicit_assignment(self):
         builtin = camera_profiles.bundled()
@@ -222,24 +238,12 @@ class MediaLibraryTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name=='nt','Win32 DOS file aliases')
     def test_existing_short_windows_path_reuses_asset_on_long_path_import(self):
-        import ctypes
-        from ctypes import wintypes
-
         with tempfile.TemporaryDirectory() as work:
             root=Path(work)
             directory=root/'A long camera transfer folder'
             directory.mkdir()
             source=tagged_video(directory/'A long recording name.mp4')
-            short_name=ctypes.WinDLL('kernel32',use_last_error=True).GetShortPathNameW
-            short_name.argtypes=[wintypes.LPCWSTR,wintypes.LPWSTR,wintypes.DWORD]
-            short_name.restype=wintypes.DWORD
-            length=short_name(str(source),None,0)
-            if not length:
-                raise ctypes.WinError(ctypes.get_last_error())
-            buffer=ctypes.create_unicode_buffer(length)
-            if not short_name(str(source),buffer,length):
-                raise ctypes.WinError(ctypes.get_last_error())
-            alias=Path(buffer.value)
+            alias=short_windows_path(source)
             if os.path.normcase(str(alias))==os.path.normcase(str(source.resolve())):
                 self.skipTest('This volume provides no separate 8.3 alias for the fixture')
             self.assertTrue(alias.samefile(source))
