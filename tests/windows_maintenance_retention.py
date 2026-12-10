@@ -4,6 +4,7 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import shutil
 from unittest.mock import patch
 
 from windows_maintenance_lifecycle import EXE
@@ -58,6 +59,8 @@ def snapshot(root, project_names):
                 media = project.parent/media
             retain(media, 'imported copy' if asset.get('ingest') in ('copy', 'phone-copy') else 'linked original')
         preferences = preference_folder(project)
+        cases[selected]['presets'] = sorted(json.loads(file.read_bytes())['name']
+            for file in (preferences/'editor-preferences'/'creative-presets').glob('*.json'))
         for file in preferences.rglob('*'):
             if not file.is_file() or file.suffix == '.lock':
                 continue
@@ -77,35 +80,70 @@ def reopen(root, captured):
     for index, (relative, expected) in enumerate(captured['projects'].items()):
         project = root/relative
         fresh = root/f'reopened-after-reinstall-{index+1}'
-        with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR': str(preference_folder(project))}):
-            with session(EXE, fresh, offline=True, project_path=project) as (page, _, _, errors):
+        fresh.mkdir(exist_ok=False)
+        clone = Path(shutil.copy2(project, fresh/project.name))
+        preferences = fresh/'preferences'
+        shutil.copytree(preference_folder(project), preferences, ignore=shutil.ignore_patterns('*.lock', 'webview-profiles'))
+        checkpoint = project.with_name(project.name+'.data')/'recovery-checkpoint.json'
+        if checkpoint.is_file():
+            copied_data = clone.with_name(clone.name+'.data')
+            copied_data.mkdir()
+            shutil.copy2(checkpoint, copied_data/checkpoint.name)
+        with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR': str(preferences)}):
+            with session(EXE, fresh/'app-session', offline=True, project_path=clone) as (page, _, _, errors):
                 page._vlogcraft_intentional_detach = True
-                observed = page.evaluate("""()=>{
+                observed = page.evaluate("""async ()=>{
                     const clips=state.tracks.flatMap(track=>track.clips);
                     const library=state.output.mediaLibrary||{};
+                    const presets=await request('grade/presets','POST',{...gradeOwner(),operation:'list'});
                     return {name:state.name, assets:state.assets.length, clips:clips.length,
                       graded:clips.filter(clip=>!!clip.managedGrade).length,
                       collections:(library.bins?.length||0)+(library.smart?.length||0),
-                      embedded_luts:Object.keys(state.luts||{}).length};
+                      embedded_luts:Object.keys(state.luts||{}).length,presets:presets.names.sort()};
                 }""")
                 assert observed == expected, (observed, expected)
                 assert not errors, errors
                 observations.append({**observed, 'opened_in_installed_editor': True})
-        ownership = json.loads((fresh/'process-ownership.json').read_bytes())
+        ownership = json.loads((fresh/'app-session'/'process-ownership.json').read_bytes())
         assert ownership['remaining_owned_processes'] == 0 and ownership['job_members_at_cleanup'] == 0
         assert sha256(project) == captured['files'][relative]['sha256'], 'Reopening changed the saved project'
     return observations
 
 
+def seed_preset(root, existing):
+    source = (root/existing).resolve(strict=True)
+    if not source.is_relative_to(root):
+        raise ValueError('Select a disposable grade fixture inside the QA directory.')
+    folder = root/'retention-preset-fixture'
+    folder.mkdir(exist_ok=False)
+    fixture = Path(shutil.copy2(source, folder/'Preset retention.vlogcraft'))
+    prefs = folder/'preferences'
+    with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR': str(prefs)}):
+        with session(EXE, folder/'author', offline=True, project_path=fixture) as (page, _, _, errors):
+            page._vlogcraft_intentional_detach = True
+            names = page.evaluate("""()=>{
+                const grade=state.tracks.flatMap(track=>track.clips).find(clip=>clip.managedGrade?.version===3)?.managedGrade;
+                if(!grade)throw Error('The saved grade fixture needs a version 3 grade.');
+                return request('grade/presets','POST',{
+                    ...gradeOwner(),operation:'save',name:'Retained grading preset',grade
+                }).then(result=>result.names);
+            }""")
+            assert names == ['Retained grading preset'] and not errors
+    print(fixture.relative_to(root).as_posix())
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=('snapshot', 'verify', 'reopen'))
+    parser.add_argument('stage', choices=('snapshot', 'verify', 'reopen', 'seed-preset'))
     parser.add_argument('root', type=Path)
     parser.add_argument('receipt', type=Path)
     parser.add_argument('--projects', nargs='+')
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
-    if args.stage == 'snapshot':
+    if args.stage == 'seed-preset':
+        assert args.projects and len(args.projects) == 1
+        seed_preset(root, args.projects[0])
+    elif args.stage == 'snapshot':
         assert args.projects
         report = snapshot(root, args.projects)
         args.receipt.write_text(json.dumps(report, indent=2), encoding='utf-8')
