@@ -142,7 +142,7 @@ def verify(executable, results):
             page.select_option('#metadataRange','limited')
             page.check('#metadataExisting')
             page.click('#metadataApply')
-            page.wait_for_function("asset=>state.output.mediaLibrary.assignments[asset]?.input?.range==='limited'",arg=source_id)
+            page.wait_for_function("asset=>state.output.mediaLibrary?.assignments[asset]?.input?.range==='limited'",arg=source_id)
             page.wait_for_function("state.tracks.flatMap(t=>t.clips).some(c=>c.inputColor?.profile==='rec709')")
             metadata_read=perf_counter()
             page.click('#metadataRefresh')
