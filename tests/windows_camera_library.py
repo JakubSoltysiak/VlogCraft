@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+from time import perf_counter
 from unittest.mock import patch
 
 from PIL import Image
@@ -80,13 +81,16 @@ def cancel_copy(page, host, results, seed, local):
     page.select_option('#mediaIngestMode','copy')
     page.click('#mediaIngestFiles')
     complete_dialog(native_dialog(host.pid),source)
+    began=perf_counter()
     page.click('#mediaJobCancel',timeout=8000)
     page.wait_for_function("!mediaTaskPending",timeout=12000)
+    elapsed=perf_counter()-began
     assert page.evaluate("request('jobs').then(j=>j.media.status)")=='cancelled'
     assert page.evaluate("state.assets.every(a=>a.name!=='Large staged transfer.mp4')")
     assert not (local/source.name).exists()
     assert not list(local.glob('.vlogcraft-*.part'))
     assert source.stat().st_size==1536*1024**2
+    return elapsed
 
 
 def verify(executable, results):
@@ -122,9 +126,11 @@ def verify(executable, results):
             source_id=page.evaluate("state.assets[0].id")
             clip_id=page.evaluate("state.tracks.flatMap(track=>track.clips)[0].id")
             select_card(page,source.name)
+            profiles_open=perf_counter()
             page.click('#cameraProfilesBtn')
             page.fill('#cameraProfileSearch','samsung s25 telephoto')
             page.get_by_text('Samsung Galaxy S25 Ultra',exact=True).wait_for()
+            receipts['camera_profile_search_result_seconds']=round(perf_counter()-profiles_open,3)
             page.click('#cameraFavorite')
             page.wait_for_function("$('cameraFavorite').getAttribute('aria-pressed')==='true'")
             page.locator('#cameraProfileDetails summary').filter(has_text='Samsung Log').click()
@@ -138,9 +144,11 @@ def verify(executable, results):
             page.click('#metadataApply')
             page.wait_for_function("asset=>state.output.mediaLibrary.assignments[asset]?.input?.range==='limited'",arg=source_id)
             page.wait_for_function("state.tracks.flatMap(t=>t.clips).some(c=>c.inputColor?.profile==='rec709')")
+            metadata_read=perf_counter()
             page.click('#metadataRefresh')
             page.wait_for_function("$('metadataStatus').textContent.includes('Inspected 1 asset')")
             page.get_by_text('Uniform packet cadence throughout',exact=True).wait_for()
+            receipts['metadata_read_visible_seconds']=round(perf_counter()-metadata_read,3)
             page.locator('#mediaMetadataModal .dialog').screenshot(path=str(results/'media-metadata.png'))
             close_dialog(page,'mediaMetadataModal')
             page.click('#undoBtn')
@@ -185,7 +193,7 @@ def verify(executable, results):
             copied=Path(page.evaluate("state.assets.find(a=>a.ingest==='copy').path"))
             assert copied.parent==local and digest(copied)==fingerprints[unknown]
             page.wait_for_function("Object.values(libraryEvidence).some(hit=>hit.status==='unknown')")
-            cancel_copy(page,host,results,unknown,local)
+            receipts['copy_picker_confirmation_to_cancelled_seconds']=round(cancel_copy(page,host,results,unknown,local),3)
             page.click('#dropBtn')
             page.select_option('#mediaIngestMode','phone')
             page.get_by_text('File transfer',exact=True).wait_for()
