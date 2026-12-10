@@ -65,3 +65,28 @@ A separate pre-upgrade snapshot of the installed camera and managed-grade fixtur
 | Setup SHA-256 | `9382f0a153b42abd22c30d8abeadfc31aa4d8cc079226f3eb81815b64a7244a3` |
 | Installed editor SHA-256 | `c975c15cf728669fa9f4e35d1d4756dd77d127a1f1915cfeb998293301caab35` |
 | Installed maintenance host SHA-256 | `4e91cbb91381f318fc9030da4017f4362ee6c01cf862a50052baca9cb3167b77` |
+
+Development build 5 came from clean application commit `a05f4e04cc1ae0afd28311abb9913bce12d4a7df`. The real installed build 4 discovered this authenticated build, downloaded both packages, completed the upgrade, reopened its retained project and reported **up to date** on a fresh check. Windows Installer returned `0` and the staged files were reclaimed. [Build 5 update review](images/windows-maintenance/build5-editor-update.png), [Build 5 progress](images/windows-maintenance/build5-setup-update.png), [Build 5 completion](images/windows-maintenance/build5-setup-complete.png).
+
+All 23 files from the grade, camera and combined studies matched their pre-upgrade bytes. The retained files included the combined study’s saved creative preset, three project documents, two backups, three recovery checkpoints, four linked originals, two import copies, four editor preference files and four camera profile or favourite files. [Installed update and retention receipts](benchmarks/windows-maintenance.json).
+
+| Build 5 identity | Value |
+|---|---|
+| Display and MSI version | `3.6.0`, build 5 / `3.6.5` |
+| Windows Installer ProductCode | `{F35532CD-B203-4AD3-A449-4FC3CDE4BDE7}` |
+| MSI SHA-256 | `5f9dc6ff4acfa7643c4dfb77c98c31f031afa5c58e8a3690ca695819aa427e2d` |
+| Setup SHA-256 | `b0f62a579cd6419eeb98f0fdcb5c7513b7603fbf57927792016c8b00738b4dfc` |
+| Installed editor SHA-256 | `d309d34a4ed9b9ceb506b21db4a8d2c930619cbbbf9e02a4aa813d7a0c78bf2d` |
+| Installed maintenance host SHA-256 | `db18a55b02515e636a87bc40cd06fb3e5d67138aa2676247f7cc832973dd433a` |
+
+## Installed removal, repair and reinstallation
+
+The Build 5 editor blocked removal while a disposable import was open and while a second Development project window was open. After those owners closed, the in-app command opened the staged Setup confirmation. Windows Installer exited `0` and the specified Development product, editor and shortcuts were absent. All 23 retained files matched their pre-removal bytes. Daily's product, executable and links matched at each maintenance boundary. [Editor confirmation](images/windows-maintenance/build5-editor-uninstall-confirmation.png), [Setup confirmation](images/windows-maintenance/build5-setup-uninstall-confirmation.png), [removal handoff](images/windows-maintenance/build5-setup-uninstall-progress.png), [verified removal](images/windows-maintenance/build5-setup-uninstall-complete.png).
+
+The actual Setup welcome cancelled with Escape and exit `1602` while the channel was clean. The paired package then installed with exit `0` and launched Studio. Deselecting the desktop shortcut retained the Start menu entry and left the desktop link absent. Byte-identical copies of the three retained studies reopened in the installed application. The original combined study also reopened through its ordinary editor workflow and matched its two decoded Reference pictures, six source identities, three camera assignments, grade and saved preset. [Clean installation completion](images/windows-maintenance/build5-reinstall-completion.png).
+
+Build 5 offline Repair restored an intentionally removed package-owned asset. Missing installer media produced an actionable error and preserved the existing product. Clicking Cancel during Windows Installer's file-copy action returned `1602` and verified the prior installation state. The earlier Setup detected Build 5 and offered no update or repair with its older package. Standard registered removal through `msiexec /x` returned `0` and removed only the exact Build 5 Development product. [Missing-payload recovery](images/windows-maintenance/build5-missing-payload.png), [cancelled repair](images/windows-maintenance/build5-cancelled-repair.png).
+
+## Display and accessibility evidence
+
+The actual distributable was exercised on the workstation's 168 DPI display (175%), with full and constrained window captures. Separate per-process probes sent 125% and 200% layout messages on that same monitor and tested the theme's system-color branch. All three probes verified keyboard Tab order, named checkbox and button roles through native accessibility objects, and Escape cancellation. External UI Automation exposed the action names with generic pane roles in this environment. The owner’s display and contrast settings stayed unchanged. Screen-reader behavior, a physical high-contrast session and movement between differently scaled displays remain open. Owner visual acceptance remains open.

@@ -127,6 +127,28 @@
           "size": 287461420
         }
       }
+    },
+    {
+      "build": 5,
+      "channel": "development",
+      "commit": "a05f4e04cc1ae0afd28311abb9913bce12d4a7df",
+      "msiVersion": "3.6.5",
+      "productCode": "{F35532CD-B203-4AD3-A449-4FC3CDE4BDE7}",
+      "sourceClean": true,
+      "maintenanceHash": "db18a55b02515e636a87bc40cd06fb3e5d67138aa2676247f7cc832973dd433a",
+      "editorHash": "d309d34a4ed9b9ceb506b21db4a8d2c930619cbbbf9e02a4aa813d7a0c78bf2d",
+      "artifacts": {
+        "setup": {
+          "name": "VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+          "sha256": "b0f62a579cd6419eeb98f0fdcb5c7513b7603fbf57927792016c8b00738b4dfc",
+          "size": 255488
+        },
+        "msi": {
+          "name": "VlogCraft-Studio-Development-3.6.0-x64.msi",
+          "sha256": "5f9dc6ff4acfa7643c4dfb77c98c31f031afa5c58e8a3690ca695819aa427e2d",
+          "size": 287473708
+        }
+      }
     }
   ],
   "installedUpdates": [
@@ -198,6 +220,32 @@
     {
       "fromBuild": 3,
       "toBuild": 4,
+      "progress": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "completed": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686,
+        "exit": 0
+      },
+      "stage_reclaimed": true,
+      "requests": [
+        "/updates.json",
+        "/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "/VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+        "/updates.json"
+      ],
+      "project_preserved_reopened": true,
+      "daily_unchanged": true,
+      "remainingOwnedProcesses": 0,
+      "membersAtCleanup": 0
+    },
+    {
+      "fromBuild": 4,
+      "toBuild": 5,
       "progress": {
         "dpi": 168,
         "width": 952,
@@ -295,5 +343,438 @@
       }
     },
     "presetOverride": "The earlier grading qualification removed its user preset. Any later preset is a separate removal/reinstallation fixture."
+  },
+  "advancedFixturesAcrossBuild4To5": {
+    "unchanged": {
+      "project": 3,
+      "project backup": 2,
+      "recovery checkpoint": 3,
+      "linked original": 4,
+      "editor preference": 4,
+      "imported copy": 2,
+      "camera profile or favorite": 4,
+      "grade preset": 1
+    }
+  },
+  "finalInAppUninstall": {
+    "blocked_by_active_import": true,
+    "blocked_by_other_window": true,
+    "confirmation": {
+      "dpi": 168,
+      "width": 952,
+      "height": 686
+    },
+    "progress": {
+      "dpi": 168,
+      "width": 952,
+      "height": 686
+    },
+    "completed": {
+      "dpi": 168,
+      "width": 952,
+      "height": 686,
+      "exit": 0
+    },
+    "staged_payloads_removed": true,
+    "registration_removed": true,
+    "project_retained": true,
+    "daily_unchanged": true
+  },
+  "advancedFixturesAfterUninstall": {
+    "unchanged": {
+      "project": 3,
+      "project backup": 2,
+      "recovery checkpoint": 3,
+      "linked original": 4,
+      "editor preference": 4,
+      "imported copy": 2,
+      "camera profile or favorite": 4,
+      "grade preset": 1
+    }
+  },
+  "reinstallAndLaunch": {
+    "clean_install": {
+      "ready": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "progress": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "result": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "exit": 0,
+      "launched": true
+    },
+    "desktop_shortcut_created": false,
+    "daily_unchanged": true
+  },
+  "advancedReopenedAfterReinstall": [
+    {
+      "name": "Grading studio",
+      "assets": 2,
+      "clips": 2,
+      "graded": 1,
+      "collections": 0,
+      "embedded_luts": 0,
+      "presets": [],
+      "opened_in_installed_editor": true
+    },
+    {
+      "name": "Media study",
+      "assets": 4,
+      "clips": 1,
+      "graded": 0,
+      "collections": 2,
+      "embedded_luts": 0,
+      "presets": [],
+      "opened_in_installed_editor": true
+    },
+    {
+      "name": "Combined study",
+      "assets": 6,
+      "clips": 3,
+      "graded": 1,
+      "collections": 2,
+      "embedded_luts": 0,
+      "presets": [
+        "Combined study colour"
+      ],
+      "opened_in_installed_editor": true
+    }
+  ],
+  "realCombinedStudy": {
+    "sameDecodedReferencePictures": 2,
+    "sameSourceIdentities": 6,
+    "userPresetRecalledBeforeAndAfter": true,
+    "cameraAssignments": 3,
+    "sameSavedGradeAndMediaStateAcrossUpdateAndReinstall": true
+  },
+  "finalOfflineRepair": {
+    "missing_package": {
+      "smaller_window": {
+        "dpi": 168,
+        "width": 706,
+        "height": 495
+      },
+      "ready": {
+        "dpi": 168,
+        "width": 706,
+        "height": 495
+      },
+      "result": {
+        "dpi": 168,
+        "width": 706,
+        "height": 495
+      },
+      "exit": 1603
+    },
+    "offline_repair": {
+      "ready": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "progress": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "result": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "exit": 0
+    },
+    "daily_unchanged": true
+  },
+  "finalRepairCancellation": {
+    "cancel_repair": {
+      "dpi": 168,
+      "width": 952,
+      "height": 686,
+      "exit": 1602
+    },
+    "daily_unchanged": true,
+    "windowsInstallerAction": "InstallFiles",
+    "installerReturn": 1602
+  },
+  "standardRemovalAndPR36Comparator": {
+    "downgradeBlocked": {
+      "dpi": 168,
+      "width": 952,
+      "height": 686,
+      "exit": 1602
+    },
+    "registeredRemover": {
+      "target": "{F35532CD-B203-4AD3-A449-4FC3CDE4BDE7}",
+      "exit": 0,
+      "productRemoved": true,
+      "shortcutsRemoved": true
+    },
+    "dailyUnchanged": true,
+    "pr36Reinstalled": {
+      "exit": 0,
+      "product": "{AE91E146-3C6B-4D11-9DD8-F1FBF969EB1B}",
+      "msiSha256": "e07488108c5f96c3ed40df8a6dc144b41aa2f6be52b450bcfae7478870a48a79",
+      "exeSha256": "591d9b62f3e6118aef9e3e25689db4ca57074eb1d33e9091231c00876f008ed0",
+      "shortcutsExact": true,
+      "dailyUnchanged": true
+    }
+  },
+  "isolatedAccessibilityProbes": {
+    "smaller_dpi_layout": {
+      "dpi": 168,
+      "width": 656,
+      "height": 443,
+      "simulated_dpi": 120,
+      "monitor_dpi": 168,
+      "probed_client": [
+        656,
+        443
+      ],
+      "forced_system_palette": false,
+      "native_keyboard_focus_order": [
+        "Create a desktop shortcut",
+        "License and notices\u2026",
+        "Third-party licenses\u2026",
+        "Cancel",
+        "Install",
+        "Create a desktop shortcut",
+        "License and notices\u2026"
+      ],
+      "native_accessible_roles": {
+        "Create a desktop shortcut": "CheckButton",
+        "License and notices\u2026": "PushButton",
+        "Third-party licenses\u2026": "PushButton",
+        "Install": "PushButton",
+        "Cancel": "PushButton"
+      },
+      "ui_automation_named_controls": [
+        {
+          "enabled": true,
+          "name": "Create a desktop shortcut",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "License and notices\u2026",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "Third-party licenses\u2026",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "Install",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "Cancel",
+          "role": "ControlType.Pane"
+        }
+      ],
+      "escape_exit": 1602
+    },
+    "larger_dpi_layout": {
+      "dpi": 168,
+      "width": 1064,
+      "height": 720,
+      "simulated_dpi": 192,
+      "monitor_dpi": 168,
+      "probed_client": [
+        1064,
+        720
+      ],
+      "forced_system_palette": false,
+      "native_keyboard_focus_order": [
+        "Create a desktop shortcut",
+        "License and notices\u2026",
+        "Third-party licenses\u2026",
+        "Cancel",
+        "Install",
+        "Create a desktop shortcut",
+        "License and notices\u2026"
+      ],
+      "native_accessible_roles": {
+        "Create a desktop shortcut": "CheckButton",
+        "License and notices\u2026": "PushButton",
+        "Third-party licenses\u2026": "PushButton",
+        "Install": "PushButton",
+        "Cancel": "PushButton"
+      },
+      "ui_automation_named_controls": [
+        {
+          "enabled": true,
+          "name": "Create a desktop shortcut",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "License and notices\u2026",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "Third-party licenses\u2026",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "Install",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "Cancel",
+          "role": "ControlType.Pane"
+        }
+      ],
+      "escape_exit": 1602
+    },
+    "system_color_fallback": {
+      "dpi": 168,
+      "width": 952,
+      "height": 686,
+      "simulated_dpi": null,
+      "monitor_dpi": 168,
+      "probed_client": [
+        952,
+        686
+      ],
+      "forced_system_palette": true,
+      "native_keyboard_focus_order": [
+        "Create a desktop shortcut",
+        "License and notices\u2026",
+        "Third-party licenses\u2026",
+        "Cancel",
+        "Install",
+        "Create a desktop shortcut",
+        "License and notices\u2026"
+      ],
+      "native_accessible_roles": {
+        "Create a desktop shortcut": "CheckButton",
+        "License and notices\u2026": "PushButton",
+        "Third-party licenses\u2026": "PushButton",
+        "Install": "PushButton",
+        "Cancel": "PushButton"
+      },
+      "ui_automation_named_controls": [
+        {
+          "enabled": true,
+          "name": "Create a desktop shortcut",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "License and notices\u2026",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "Third-party licenses\u2026",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "Install",
+          "role": "ControlType.Pane"
+        },
+        {
+          "enabled": true,
+          "name": "Cancel",
+          "role": "ControlType.Pane"
+        }
+      ],
+      "escape_exit": 1602
+    }
+  },
+  "installedBundleVerified": {
+    "qa_modules_excluded": true,
+    "approved_brand_assets": true,
+    "approved_exe_icon": true,
+    "maintenance_executable": true,
+    "app_version": true,
+    "server": true,
+    "captions": true,
+    "export_scratch": true,
+    "render_engine": true,
+    "color_management": true,
+    "hdr_render": true,
+    "hdr_layers": true,
+    "hdr10plus_index": true,
+    "hdr10plus_export": true,
+    "hdr10plus_bitstream": true,
+    "hdr10plus_authoring": true,
+    "hdr10plus_fast": true,
+    "hdr10plus_master": true,
+    "native_project_plan": true,
+    "native_project_render": true,
+    "native_project_verification": true,
+    "native_source_seek": true,
+    "export_jobs": true,
+    "checkpoint_export": true,
+    "windows_export_process": true,
+    "worker_process": true,
+    "proxy_clock": true,
+    "mixed_project_delivery": true,
+    "mixed_export": true,
+    "export_raster_options": true,
+    "main10_quality": true,
+    "original_timeline_audio": true,
+    "mastering_dsp": true,
+    "mastering_settings": true,
+    "mastering_analysis": true,
+    "programme_dependencies": true,
+    "preview_cache": true,
+    "preview_dependencies": true,
+    "source_frames": true,
+    "timing": true,
+    "timeline_transitions": true,
+    "project_store": true,
+    "editor_preferences": true,
+    "project_history": true,
+    "desktop_projects": true,
+    "animation": true,
+    "sequences": true,
+    "video_effects": true,
+    "grading": true,
+    "managed_grade": true,
+    "managed_grade_routes": true,
+    "audio_cache": true,
+    "audio_edit": true,
+    "waveform": true,
+    "motion": true,
+    "review_packet": true,
+    "timeline_proposal": true,
+    "ai_bridge": true,
+    "encoders": true,
+    "native_plan": true,
+    "native_playback": true,
+    "performance_profile": true,
+    "desktop_recovery": true,
+    "webview_response_adapter": true,
+    "windows_maintenance": true,
+    "update_manifest": true,
+    "webview.platforms.edgechromium": true,
+    "desktop": true,
+    "web": true,
+    "native_runtime": true,
+    "installed_native_runtime": true,
+    "installed_icon": true,
+    "installed_executable": true,
+    "installed_maintenance": true,
+    "installed_identity": true,
+    "installed_web": true
   }
 }

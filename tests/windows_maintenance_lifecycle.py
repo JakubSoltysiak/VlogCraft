@@ -264,7 +264,9 @@ def uninstall(bundle, folder):
     project = folder/'Retained project.vlogcraft'
     before = sha256(project)
     report = {}
-    with session(EXE, folder/'before-uninstall', offline=True, project_path=project) as (page, _, _, errors):
+    with sync_playwright() as automation, session(
+        EXE, folder/'before-uninstall', offline=True, project_path=project, automation=automation
+    ) as (page, _, _, errors):
         panel(page)
         page.get_by_role('button', name='Uninstall…', exact=True).click()
         page.get_by_role('button', name='Go back').click()
@@ -278,7 +280,7 @@ def uninstall(bundle, folder):
         report['blocked_by_active_import'] = True
         dismiss_panel(page)
         page.evaluate("id=>request('upload/cancel','POST',{id})", transfer['id'])
-        with session(EXE, folder/'other-window', offline=True):
+        with session(EXE, folder/'other-window', offline=True, automation=automation):
             panel(page)
             page.get_by_role('button', name='Uninstall…', exact=True).click()
             page.get_by_role('button', name='Continue to uninstall', exact=True).click()

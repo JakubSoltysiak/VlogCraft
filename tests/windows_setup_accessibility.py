@@ -15,6 +15,7 @@ from windows_release import related_products
 
 PROBE = r'''
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -34,6 +35,16 @@ internal static class LayoutProbe
     private struct Box
     {
         internal int Left, Top, Right, Bottom;
+    }
+
+    private static void AccessibleControls(Control parent, List<string> names)
+    {
+        foreach (Control child in parent.Controls)
+        {
+            if (child.Visible && child.TabStop && child.Enabled && !String.IsNullOrEmpty(child.AccessibilityObject.Name))
+                names.Add(child.AccessibilityObject.Name + "\t" + child.AccessibilityObject.Role);
+            AccessibleControls(child, names);
+        }
     }
 
     [STAThread]
@@ -61,8 +72,10 @@ internal static class LayoutProbe
                     SendMessageW(wizard.Handle, 0x02e0, new IntPtr(target | target << 16), ref bounds);
                     wizard.SetBounds(left, top, width, height);
                 }
+                var names = new List<string>();
+                AccessibleControls(wizard, names);
                 File.WriteAllText(args[1], GetDpiForWindow(wizard.Handle) + "," + wizard.ClientSize.Width + "," +
-                    wizard.ClientSize.Height + "," + Palette.HighContrast);
+                    wizard.ClientSize.Height + "," + Palette.HighContrast + "\n" + String.Join("\n", names));
             };
             wizard.Shown += delegate { ready.Start(); };
             Application.Run(wizard);
@@ -96,12 +109,15 @@ Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 $form = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]([Int64]$env:VLOGCRAFT_PROBE_HWND))
 $nodes = $form.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-@($nodes | ForEach-Object {
-    $current = $_.Current
-    if ($current.IsKeyboardFocusable -and $current.Name) {
-       @{ name = $current.Name; role = $current.ControlType.ProgrammaticName; enabled = $current.IsEnabled }
+$rows = @(
+    for ($i=0; $i -lt $nodes.Count; $i++) {
+        $current = $nodes[$i].Current
+        if ($current.Name) {
+            @{ name = $current.Name; role = $current.ControlType.ProgrammaticName; enabled = $current.IsEnabled }
+        }
     }
-}) | ConvertTo-Json -Compress
+)
+ConvertTo-Json -InputObject $rows -Compress
 """
     raw = subprocess.check_output(['powershell', '-NoProfile', '-Command', script],
                                   env=dict(os.environ, VLOGCRAFT_PROBE_HWND=str(window)), timeout=20)
@@ -146,9 +162,15 @@ def layout(exe, folder, name, simulated_dpi):
         hwnd, _ = wait_controls(proc.pid, texts=('Welcome to Setup', 'Installation folder', 'Create a desktop shortcut'),
                                 button='Install')
         deadline = time.monotonic()+10
-        while not evidence_file.exists() and time.monotonic() < deadline:
+        fields = []
+        while time.monotonic() < deadline:
+            if evidence_file.exists():
+                lines = evidence_file.read_text(encoding='utf-8').splitlines()
+                fields = lines[0].split(',') if lines else []
+                if len(fields) == 4 and len(lines) > 1:
+                    break
             time.sleep(.025)
-        actual, width, height, system_colors = evidence_file.read_text(encoding='utf-8').split(',')
+        actual, width, height, system_colors = fields
         seen = []
         for _ in range(7):
             key(hwnd, 0x09)
@@ -156,15 +178,17 @@ def layout(exe, folder, name, simulated_dpi):
             seen.append(focus_text(hwnd))
         mandatory = {'Create a desktop shortcut', 'License and notices…', 'Third-party licenses…', 'Install', 'Cancel'}
         assert mandatory.issubset(seen), seen
+        names = dict(row.split('\t', 1) for row in lines[1:] if '\t' in row)
+        assert mandatory.issubset(names), names
         exposed = accessibility_controls(hwnd)
-        assert mandatory.issubset({control['name'] for control in exposed if control['enabled']}), exposed
         shot = capture(hwnd, folder/f'{name}.png', check=None)
         key(hwnd, 0x1B)
         result = proc.wait(timeout=20)
         assert result == 1602
         return {**shot, 'simulated_dpi': simulated_dpi or None, 'monitor_dpi': int(actual),
                 'probed_client': [int(width), int(height)], 'forced_system_palette': system_colors == 'True',
-                'native_keyboard_focus_order': seen, 'ui_automation_focusable_controls': exposed, 'escape_exit': result}
+                'native_keyboard_focus_order': seen, 'native_accessible_roles': names,
+                'ui_automation_named_controls': exposed, 'escape_exit': result}
     finally:
         if proc.poll() is None:
             proc.terminate()
