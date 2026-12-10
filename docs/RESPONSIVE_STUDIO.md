@@ -82,6 +82,23 @@ The same combined six-asset study retained its version 3 grade, three camera ass
 
 A separate native OLE drop on build 5 used an ordinary 341-character Windows file path (345 characters with the extended-length prefix used by the verifier). The dropped source crossed 4.5 GB, linked without copying and decoded a reference-matching picture beyond the 4 GiB offset. There were no surviving editor processes. The initial Win32 fixture and drag-driver failures, including a timed-out drag, are recorded with the [deep-path receipt](benchmarks/responsive-windows-deep-ole.json).
 
+### Complete export and resource measurements
+
+One predeclared corrected-candidate arm ran in the listed order and the installed PR #36 arm ran in reverse. Each used the same saved fixture, AC Balanced, a new project/cache and ordinary software export. The first three cases delivered six UHD60 pictures. The 360-picture camera case used a UHD60 PQ source and delivered at 960 × 540. Every decoded picture, audio sample, timestamp, output profile and endpoint matched. The corrected transport build used for the candidate arm was build 3; later fixes affected the transport clock, paused adoption, Windows path identity and the separate legacy-SDR EOF branch. The measured managed software export path was unchanged.
+
+| Fixture | PR #36 export | Candidate export | PR #36 / candidate worker idle | PR #36 / candidate peak private MiB |
+| --- | ---: | ---: | ---: | ---: |
+| Smooth combined | 26.087 s | 26.563 s | 4.69 / 3.00 s | 4,849 / 4,852 |
+| Separable steep | 28.455 s | 28.346 s | 5.06 / 2.76 s | 4,516 / 4,572 |
+| Cross-channel steep | 45.148 s | 47.002 s | 6.01 / 3.58 s | 5,012 / 4,971 |
+| Real PQ camera | 125.899 s | 126.973 s | 129.38 / 3.12 s | 2,810 / 2,775 |
+
+The cross-channel candidate was 1.854 s slower in this pair. One pair with variable background load cannot attribute that difference to a code change. The 4.1% difference remains visible. Three of four candidate complete exports took longer. The 150-second idle gate passed on all eight arms. Reduced preparation while paused helps a person begin editing; the comparison does not demonstrate faster delivery or reduced long-session memory. [Matched AC observations and worker times](benchmarks/responsive-exports.json).
+
+### Reviewing the candidate
+
+The matching local package files are named `VlogCraft-Studio-Development-3.6.0-Setup-x64.exe` and `VlogCraft-Studio-Development-3.6.0-x64.msi`. Check their [Build 5 hashes](WINDOWS_MAINTENANCE.md) and keep them beside each other when opening Setup. Choose **Development** for owner review. The daily installation remains independent. Screenshots of the [installed grading window](images/responsive-studio/selective-grading.png), [camera metadata](images/windows-camera/media-metadata.png), [in-app update](images/windows-maintenance/build5-editor-update.png) and [Setup completion](images/windows-maintenance/build5-reinstall-completion.png) are available without installing anything. The development feed used a controlled local publisher. No public release or production update channel has been activated.
+
 ## Selective colour math
 
 Versions 1 and 2 retain their existing math. Version 3 operates on straight display-linear Rec.2020/D65 after technical interpretation, exposure and existing luminance, RGB and LUT operations. One unit represents 100 cd/m². Global and three tonal RGB adjustments are specified in stops. Let Y be Rec.2020 luminance and x be clamp(abs(Y),0,1). Shadows, midtones and highlights have weights (1−x)², 2x(1−x) and x². Each channel is multiplied by two raised to the sum of its global offset and its three weighted offsets. Signed inputs retain their sign and extended highlights remain extended. Zero stops give exact identity.

@@ -1,0 +1,13 @@
+{
+  "scope": "Completed desktop harness sessions only. Includes successful and unsuccessful feature tests. Before/after window snapshots cannot exclude a brief intermediate flash. An external Setup transaction is checked independently.",
+  "counts": {
+    "completed_process_receipts": 68,
+    "job_members_at_cleanup": 0,
+    "remaining_owned_processes": 0,
+    "unrelated_processes_targeted": 0,
+    "new_visible_terminal_windows_after": 0,
+    "owned_visible_terminal_windows_at_cleanup": 0,
+    "windows_job_object_sessions": 68
+  },
+  "forced_member_roles": {}
+}
