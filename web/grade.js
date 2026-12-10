@@ -48,9 +48,13 @@ function managedCurveActive(outputs) {
 }
 
 function managedGradeSettingsError(grade) {
-  if (![1, 2].includes(grade?.version)) return 'Unsupported managed color grade version.';
+  if (![1, 2, 3].includes(grade?.version)) return 'Unsupported managed color grade version.';
   const keys = grade.version === 1 ? ['version', 'enabled', 'luminanceCurveNits'] :
     ['version', 'enabled', 'luminanceCurveNits', 'rgbCurves', 'lut'];
+  if(grade.version===3){
+    keys.push('selective');
+    if(!grade.selective?.values||!grade.selective.keys||!grade.selective.flags)return 'Invalid selective grade settings.';
+  }
   if (typeof grade.enabled !== 'boolean' || Object.keys(grade).length !== keys.length ||
       keys.some(key => !Object.hasOwn(grade, key))) return 'Invalid managed color grade settings.';
   if (managedGradeValidation(grade.luminanceCurveNits)) return 'Invalid managed luminance curve.';
@@ -79,7 +83,8 @@ function managedGradeActive(clip) {
   // Keep unsupported data out of any route that could display an ungraded image.
   if (managedGradeSettingsError(grade)) return true;
   return grade.enabled && (managedCurveActive(grade.luminanceCurveNits) ||
-    (grade.version === 2 && (Object.values(grade.rgbCurves).some(managedCurveActive) ||
+    (grade.version===3 && selectiveIsActive(grade.selective)) ||
+    (grade.version >= 2 && (Object.values(grade.rgbCurves).some(managedCurveActive) ||
       !!grade.lut?.enabled && grade.lut.strength > 0)));
 }
 
@@ -212,7 +217,8 @@ function managedGradeReason({clip, asset = {}}) {
     const mode = state.output.color.output === 'hdr10' ? 'Managed HDR' : 'Managed SDR';
     return `${mode} requires clearing this clip’s legacy SDR grade before editing its managed grade.`;
   }
-  if (clip.kind !== 'video') return 'Managed grading supports ordinary video clips with Rec.709 or PQ input.';
+  if(clip.kind==='image')return /\.(png|jpe?g)$/i.test(asset.path||asset.name||'')?'':'Managed still grading supports PNG and JPEG.';
+  if (clip.kind !== 'video') return 'Choose a supported video or still-image clip.';
   const override = clip.inputColor;
   const profile = override?.profile;
   const rec709 = asset.colorPrimaries === 'bt709' && asset.colorTransfer === 'bt709' && asset.colorSpace === 'bt709';
@@ -319,7 +325,7 @@ async function pasteColorGrade() {
 }
 
 // Across dialog closures, keep one running render and only the most recent request.
-function createGradePreviewQueue(render) {
+function createGradePreviewQueue(render, cancel=()=>{}) {
   let running = false, queued, serial = 0;
   async function drain() {
     running = true;
@@ -339,26 +345,26 @@ function createGradePreviewQueue(render) {
   }
   return {
     replace(job) {
+      cancel();
       queued = {...job, serial: ++serial};
       if (!running) void drain();
     },
-    clear() { ++serial; queued = null; },
+    clear() { ++serial; queued = null; cancel(); },
   };
 }
 
+let gradeOperation=null, gradeView=null, gradeOrder=0;
 const gradePreviewQueue = createGradePreviewQueue(async ({context, payload}, current) => {
   await gradeAtRevision(context);
   if (!current()) return;
-  const result = await request('grade/frame', 'POST', payload);
-  if (!current()) return;
-  if (result.projectId !== payload.projectId || result.revision !== payload.revision || result.frame !== payload.frame) {
-    throw Error('The Reference frame no longer matches this project edit. Try again.');
-  }
-  const image = new Image();
-  image.src = result.image;
-  await image.decode();
-  return image.src;
-});
+  gradeView??=crypto.randomUUID();
+  const operation={owner:[gradeView,++gradeOrder],controller:new AbortController(),id:null};
+  gradeOperation=operation;
+  try{
+    const image=await pictureRequest(payload.frame,Number($('programResolution').value)||960,false,operation,current,payload);
+    return image?.src;
+  }finally{if(gradeOperation===operation)gradeOperation=null;}
+},()=>{if(gradeOperation)cancelRenderedOperation(gradeOperation);});
 
 function gradePreviewLocation({track, clip, asset}, frame) {
   if (track.hidden) return {reason: 'This clip is on a hidden track. Show the track to audition its grade.'};
@@ -616,6 +622,7 @@ function setupManagedGradeEditor(dlg, target, blocked, current, ids, retained, k
           </div>
           ${gradeImportMarkup('Choose a 2–65-point 3D grid with a 0–1 input domain and output samples from −1 to 2. Import embeds the original table in this project. Select it above to use it on the clip.')}
         </section>
+        <div id="selectiveGradeControls"></div>
       </div>
       ${gradeAuditionMarkup(true)}
     </div>${gradeFooterMarkup('Reset managed grade', !!keepDraft)}`;
@@ -632,12 +639,17 @@ function setupManagedGradeEditor(dlg, target, blocked, current, ids, retained, k
   let curves, assignment, strengthValid;
   curve.value = retained?.channel ?? 'luminance';
   const selectedOutputs = () => curves[curve.value] ?? managedGradeInputs;
+  const selectiveUI=setupSelectiveGrade($('selectiveGradeControls'),target,{
+    current,read:()=>readDraft().managedGrade,load:grade=>{setValues(grade);changed();},
+    change:()=>{changed();},saved:saved.managedGrade,
+  });
   function readDraft() {
     const {luminance, ...rgbCurves} = curves;
     const managedGrade = {version: 1, enabled: enable.checked, luminanceCurveNits: luminance};
-    if (saved.managedGrade.version === 2 || assignment || Object.keys(rgbCurves).length) {
+    if (saved.managedGrade.version >= 2 || selectiveUI.value || assignment || Object.keys(rgbCurves).length) {
       Object.assign(managedGrade, {version: 2, rgbCurves, lut: assignment});
     }
+    if(selectiveUI.value)Object.assign(managedGrade,{version:3,selective:selectiveUI.value});
     return {managedGrade: structuredClone(managedGrade)};
   }
   function validation() {
@@ -695,6 +707,7 @@ function setupManagedGradeEditor(dlg, target, blocked, current, ids, retained, k
     paint();
   }
   function setValues(grade) {
+    selectiveUI.set(grade.selective);
     enable.checked = grade.enabled;
     curves = {luminance: grade.luminanceCurveNits.slice(), ...structuredClone(grade.rgbCurves ?? {})};
     assignment = grade.lut ? {...grade.lut} : null;
@@ -987,7 +1000,7 @@ function setupGradeAudition(dlg, target, current, ids, {saved, readDraft, reset,
     setStatus(showSaved ? 'Rendering saved grade…' : 'Rendering draft…');
     const context = gradeContext();
     const payload = {projectId: context.projectId, epoch: context.epoch, revision: context.revision,
-      clipId: target.clip.id, frame, grade: showSaved ? saved : readDraft()};
+      clipId: target.clip.id, frame, grade: showSaved ? saved : readDraft(),selection:!showSaved&&!!$('managedSelectionView')?.checked};
     gradePreviewQueue.replace({context, payload,
       current: () => current() && payload.frame === frameIndex(playhead) && compareSaved === showSaved,
       done: source => { images[mode] = source; showPreview(mode, source); },
@@ -1001,6 +1014,7 @@ function setupGradeAudition(dlg, target, current, ids, {saved, readDraft, reset,
     const now = frameIndex(playhead);
     if (now === frame) return;
     frame = now;
+    dlg.refreshSelectiveClock?.();
     location = locate(frame);
     delete images.draft;
     delete images.saved;

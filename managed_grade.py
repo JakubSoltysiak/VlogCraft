@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 
 import grading
+import managed_selective as selective
 from project_store import io_path
 
 
@@ -29,23 +30,25 @@ def validate(value):
     if not isinstance(value, dict):
         raise ValueError('Invalid managed luminance curve settings')
     version = value.get('version')
-    if type(version) not in (int, float) or version not in (VERSION, RGB_VERSION):
+    if type(version) not in (int, float) or version not in (VERSION, RGB_VERSION,3):
         raise ValueError('Unsupported managed luminance curve version')
     fields = {'version', 'enabled', 'luminanceCurveNits'}
-    if version == RGB_VERSION:
+    if version>=RGB_VERSION:
         fields.update(('rgbCurves', 'lut'))
+    if version==3:fields.add('selective')
     if set(value) != fields or type(value['enabled']) is not bool:
         if version == RGB_VERSION:
             raise ValueError('Invalid managed grade settings; provide an enable state, luminance curve, RGB curves and LUT selection')
         raise ValueError('Invalid managed luminance curve settings; provide an enable state and three outputs')
     result = {'version': int(version), 'enabled': value['enabled'],
               'luminanceCurveNits': _curve_outputs(value['luminanceCurveNits'], 'luminance')}
-    if version == RGB_VERSION:
+    if version>=RGB_VERSION:
         curves = value['rgbCurves']
         if not isinstance(curves, dict) or set(curves) - set(CHANNELS):
             raise ValueError('Managed RGB curves require a Master, Red, Green or Blue channel')
         result['rgbCurves'] = {key: _curve_outputs(outputs, key) for key, outputs in curves.items()}
         result['lut'] = _lut_settings(value['lut'])
+    if version==3:result['selective']=selective.validate(value['selective'])
     return result
 
 
@@ -132,8 +135,8 @@ def validate_lut(ident, library):
 def for_clip(clip):
     if FIELD not in clip:
         return None
-    if clip.get('kind') != 'video':
-        raise ValueError('Managed creative grades apply only to video clips')
+    if clip.get('kind') not in ('video','image'):
+        raise ValueError('Managed creative grades apply only to video and still-image clips')
     return validate(clip[FIELD])
 
 
@@ -160,14 +163,15 @@ def active(clip):
     lut = settings.get('lut')
     return (tuple(settings['luminanceCurveNits']) != IDENTITY
             or any(tuple(outputs) != IDENTITY for outputs in settings.get('rgbCurves', {}).values())
-            or bool(lut and lut['enabled'] and lut['strength']))
+            or bool(lut and lut['enabled'] and lut['strength']) or selective.active(settings.get('selective')))
 
 
 def has_rgb_work(clip, library):
     """True only for a non-identity component operation beyond the v1 curve."""
     settings = clip.get(FIELD) or {}
-    if settings.get('version') != RGB_VERSION or not settings.get('enabled'):
+    if settings.get('version') not in (RGB_VERSION,3) or not settings.get('enabled'):
         return False
+    if selective.active(settings.get('selective')):return True
     if any(tuple(values) != IDENTITY for values in settings.get('rgbCurves', {}).values()):
         return True
     lut = settings.get('lut')
@@ -406,7 +410,7 @@ def _append_tiled_lut(filters, chain, label, lut, samples, changed, jobdir, canv
     return out
 
 
-def append_filters(filters, chain, label, clip, library, jobdir, *, canvas, exposure=1, alpha=False):
+def append_filters(filters, chain, label, clip, library, jobdir, *, canvas, exposure=1, alpha=False,clock='0',selection=False):
     """Append the straight-RGB stage and indicate whether it consumed the technical exposure."""
     settings = for_clip(clip)
     if not settings:
@@ -427,6 +431,7 @@ def append_filters(filters, chain, label, clip, library, jobdir, *, canvas, expo
     use_lut = bool(lut and lut['enabled'] and lut['strength'] and selected[1])
     if curves or (use_lut and exposure != 1):
         chain += ',' + _rgb_filter(curves, exposure, alpha)
+        exposure = 1
         applied = True
     if use_lut:
         samples, changed, full_strength_error = selected
@@ -443,4 +448,9 @@ def append_filters(filters, chain, label, clip, library, jobdir, *, canvas, expo
             axis = _axis_filter(lut, samples, changed, alpha)
             chain = chain + ',' + axis if axis else _append_tiled_lut(filters, chain, label, lut, samples, changed, jobdir, canvas, alpha)
         applied = True
+    spec=settings.get('selective')
+    if spec and (selective.active(spec) or selection):
+        if exposure!=1:chain+=','+_rgb_filter({},exposure,alpha)
+        chain+=','+selective.graph(spec,clock,alpha=alpha,show=selection)
+        applied=True
     return chain, applied

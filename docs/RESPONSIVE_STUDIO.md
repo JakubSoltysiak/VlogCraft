@@ -1,0 +1,13 @@
+# Responsive editing and finishing
+
+## Qualification contract
+
+The installed parent and candidate open separate cold copies of the same project using the same offline session harness, monitor size, AC power and Balanced plan. Record launch to decoded visible picture separately from command to seek completion, Play to media advance, playback buffer boundaries, audio continuity and post-Pause worker quiescence. Crossing the established 150-second ready gate remains a failure even if supplementary acquisition finishes later. Keep every observed arm. A PNG alone cannot qualify playback or audio. A one-second first playback window and up to four seconds of continuation are provisional until measured. Neither policy changes project cadence, resolution or the final renderer.
+
+## Managed selective grade version 3
+
+Versions 1 and 2 retain their existing math. Version 3 operates on straight display-linear Rec.2020/D65 after technical interpretation, exposure and existing luminance, RGB and LUT operations. One unit represents 100 cd/m². Global and three tonal RGB adjustments are specified in stops. Let Y be Rec.2020 luminance and x be clamp(abs(Y),0,1). Shadows, midtones and highlights have weights (1−x)², 2x(1−x) and x². Each channel is multiplied by two raised to the sum of its global offset and its three weighted offsets. Signed inputs retain their sign and extended highlights remain extended. Zero stops give exact identity.
+
+The optional local adjustment scales RGB equally in stops. Its strength is multiplied by a luminance window in working units and a red-minus-blue window in working units, each optionally feathered with a linear ramp. An optional ellipse uses normalized programme-raster pixel centres, two normalized radii and an inward linear feather. It stays fixed to the programme frame when a layer moves. The combined selection can be inverted. It is independent of straight coverage alpha. The selection display is an audition aid. Key positions are integer ticks of 1/120000 second in the clip source clock. Endpoints hold. Between them values interpolate linearly. Presentation evaluates the current trimmed source position plus playback speed times elapsed project frames. A nested clip uses its projected timeline position. Discrete selections never interpolate.
+
+Before candidate measurement, the component gate for these bounded float operations is 2e−6 + 3e−6 × abs(expected), with exact alpha, bypass and unchanged channels. The existing integrated limit remains 2.5e−5 + 3e−4 × abs(expected) and the separate pre-encode limit remains two codes. Validate against independent double-precision calculations. No extension changes the unsupported-route or HDR10+ verification requirements.

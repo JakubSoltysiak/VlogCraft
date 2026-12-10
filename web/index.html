@@ -110,6 +110,7 @@
     <div class="viewer-body">
       <div id="previewStage" class="preview-stage">
         <div id="previewLayers" class="preview-layers"></div>
+        <img id="pausedProgramImage" class="rendered-program" hidden alt="Paused composited programme picture">
         <img id="referenceImage" hidden alt="Reference program frame"><span id="referenceColorLabel" hidden>Reference · SDR tone-mapped monitor</span>
         <canvas id="scopeCanvas" width="210" height="102" hidden aria-label="Paused program frame scope"></canvas>
         <span role="status"><span id="programPreviewStatus" hidden></span></span>
@@ -221,11 +222,11 @@
     <div class="export-settings"><label>Output color<select id="colorOutput"><option value="legacy">SDR Rec.709 · existing workflow</option><option value="sdr">SDR Rec.709 · managed tone map</option><option value="hdr10">HDR10 · Rec.2020 PQ · 10-bit HEVC CPU</option></select></label><label>Video encoder<select id="encoderChoice"><option value="libx264">H.264 · CPU</option></select></label><label>Video bitrate (Mb/s)<input id="outputBitrate" type="number" min="0" max="2000" step=".1" value="0" title="Zero uses quality mode on CPU or a 35 Mb/s hardware target"></label></div>
     <p id="exportBitrateNote" class="dialog-note"></p>
     </div>
-    <div class="render-progress" id="renderProgress" hidden><div class="progress-label"><span id="renderMessage">Preparing…</span><strong id="renderPercent">0%</strong></div><div class="progress"><div id="renderBar"></div></div><p id="renderDetails" class="dialog-note"></p><span id="renderResult"></span><button id="openExportFolder" class="button secondary" hidden>Open output folder</button></div>
     <details class="fx-panel" id="capturePrivacyPanel"><summary>Capture metadata privacy</summary>
       <div class="export-settings"><label>GPS and identifying tags<select id="capturePrivacy"><option value="strip">Strip capture tags</option><option value="retain">Retain from the sole source</option><option value="copy">Copy from a selected source</option></select></label><label id="capturePrivacySourceRow" hidden>Source asset<select id="capturePrivacySource"></select></label></div>
       <p class="dialog-note" id="capturePrivacyNote"></p>
     </details>
+    <div class="render-progress" id="renderProgress" hidden><div class="progress-label"><span id="renderMessage">Preparing…</span><strong id="renderPercent">0%</strong></div><div class="progress"><div id="renderBar"></div></div><p id="renderDetails" class="dialog-note"></p><span id="renderResult"></span><button id="openExportFolder" class="button secondary" hidden>Open output folder</button></div>
 </div>
     <div class="dialog-actions"><button id="cancelRender" class="button secondary" hidden>Cancel render</button><button id="resumeRender" class="button secondary" hidden>Resume export</button><button class="button secondary" data-close="exportModal">Close</button><button id="startRender" class="button primary"><svg><use href="#i-export"/></svg> Start export</button></div></div></div>
 <div class="modal-overlay" id="aiModal" hidden><div class="dialog ai-dialog"><div class="dialog-top"><div><h2>AI Editing Director <span class="alpha-pill">Beta</span></h2></div><button class="icon-btn modal-close" data-close="aiModal" aria-label="Close dialog" title="Close"><svg><use href="#i-close"/></svg></button></div>
@@ -252,6 +253,15 @@
     <h3 id="maintenanceConfirmationTitle"></h3><p id="maintenanceConfirmationBody"></p>
     <p id="maintenanceDraft" hidden>An unfinished Inspector or grade draft is open. Go back to apply it or continue and discard it. Your saved edits and Undo history are kept.</p>
     <div class="maintenance-actions"><button type="button" class="button secondary" id="maintenanceBack">Go back</button><button type="button" class="button primary" id="maintenanceConfirm"></button></div>
+  </section>
+</dialog>
+<dialog id="shortcutsDialog" aria-labelledby="shortcutsTitle">
+  <header><h2 id="shortcutsTitle">Keyboard shortcuts</h2><form method="dialog"><button class="button secondary">Done</button></form></header>
+  <input id="shortcutFilter" type="search" aria-label="Search commands" placeholder="Search commands, keys or context">
+  <div id="shortcutCommands"></div>
+  <footer><span id="shortcutStatus" role="status"></span><button id="resetShortcuts" class="button secondary">Restore defaults</button></footer>
+</dialog>
+<dialog id="switchUnsaved" aria-labelledby="switchUnsavedTitle"><h2 id="switchUnsavedTitle">Save changes before switching projects?</h2><form method="dialog"><button class="button secondary" value="cancel" autofocus>Cancel</button><button class="button secondary" value="discard">Discard</button><button class="button primary" value="save">Save</button></form></dialog>
 <div class="modal-overlay" id="mediaOrganizeModal" hidden><div class="dialog media-dialog">
   <div class="dialog-top"><h2>Organize media</h2><button class="icon-btn modal-close" data-close="mediaOrganizeModal" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div>
   <div class="dialog-body media-dialog-body">
@@ -303,13 +313,4 @@
     <p class="dialog-note" id="mediaIngestStatus" role="status"></p>
   </div>
 </div></div>
-  </section>
-</dialog>
-<dialog id="shortcutsDialog" aria-labelledby="shortcutsTitle">
-  <header><h2 id="shortcutsTitle">Keyboard shortcuts</h2><form method="dialog"><button class="button secondary">Done</button></form></header>
-  <input id="shortcutFilter" type="search" aria-label="Search commands" placeholder="Search commands, keys or context">
-  <div id="shortcutCommands"></div>
-  <footer><span id="shortcutStatus" role="status"></span><button id="resetShortcuts" class="button secondary">Restore defaults</button></footer>
-</dialog>
-<dialog id="switchUnsaved" aria-labelledby="switchUnsavedTitle"><h2 id="switchUnsavedTitle">Save changes before switching projects?</h2><form method="dialog"><button class="button secondary" value="cancel" autofocus>Cancel</button><button class="button secondary" value="discard">Discard</button><button class="button primary" value="save">Save</button></form></dialog>
-<div id="toast" class="toast" role="status"></div><script src="source_frames.js"></script><script src="audio.js"></script><script src="grade.js"></script><script src="effects.js"></script><script src="monitor.js"></script><script src="edit_ops.js"></script><script src="edit_commands.js"></script><script src="nesting.js"></script><script src="timebase.js"></script><script src="timeline.js"></script><script src="motion.js"></script><script src="animation.js"></script><script src="transitions.js"></script><script src="color.js"></script><script src="markers.js"></script><script src="captions.js"></script><script src="clip_clipboard.js"></script><script src="shortcuts.js"></script><script src="workspace.js"></script><script src="project_switcher.js"></script><script src="studio.js"></script><script src="playback_cache.js"></script><script src="programme_audio.js"></script><script src="rendered_preview.js"></script><script src="native_preview.js"></script><script src="performance.js"></script><script src="recovery.js"></script><script src="app.js"></script></body></html>
+<div id="toast" class="toast" role="status"></div><script src="source_frames.js"></script><script src="audio.js"></script><script src="selective_grade.js"></script><script src="grade.js"></script><script src="effects.js"></script><script src="monitor.js"></script><script src="edit_ops.js"></script><script src="edit_commands.js"></script><script src="nesting.js"></script><script src="timebase.js"></script><script src="timeline.js"></script><script src="motion.js"></script><script src="animation.js"></script><script src="transitions.js"></script><script src="color.js"></script><script src="markers.js"></script><script src="captions.js"></script><script src="clip_clipboard.js"></script><script src="shortcuts.js"></script><script src="workspace.js"></script><script src="project_switcher.js"></script><script src="studio.js"></script><script src="playback_cache.js"></script><script src="programme_audio.js"></script><script src="rendered_preview.js"></script><script src="native_preview.js"></script><script src="performance.js"></script><script src="recovery.js"></script><script src="app.js"></script></body></html>

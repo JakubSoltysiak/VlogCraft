@@ -83,6 +83,17 @@ def image(value):
 
 
 def audition(page,button):
+    if page.evaluate("typeof pictureRequest==='function'"):
+        with page.expect_response(lambda r:r.url.endswith('/api/preview') and
+                                  bool((r.request.post_data_json or {}).get('audition')),timeout=30000) as receipt:
+            page.click(button)
+        assert receipt.value.ok,receipt.value.text()
+        url=receipt.value.json()['url']
+        page.wait_for_function("url=>{const p=document.getElementById('gradePreviewImage');return p.getAttribute('src')===url&&!p.hidden&&p.complete&&p.naturalWidth>0||p.src===new URL(url,location.href).href&&!p.hidden&&p.complete&&p.naturalWidth>0}",arg=url)
+        from urllib.parse import urljoin
+        data=page.request.get(urljoin(page.url,url))
+        assert data.ok
+        return np.array(Image.open(BytesIO(data.body())).convert('RGB'))
     with page.expect_response(lambda r:r.url.endswith('/api/grade/frame'),timeout=30000) as response:
         page.click(button)
     assert response.value.ok,response.value.text()

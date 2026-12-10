@@ -1571,6 +1571,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response(PROGRAM_PREVIEW.status(ident,wait=args.get('wait')==['1']))
             if path.startswith('/preview/'):
                 key=path.rsplit('/',1)[-1]
+                if key.endswith('.stats'):
+                    stats=PROGRAM_PREVIEW.path(key.removesuffix('.stats'))
+                    if stats.suffix!='.stats':raise ValueError('Expected local shot statistics')
+                    return self.file_response(stats,'application/json')
+                if key.endswith('.png'):
+                    image=PROGRAM_PREVIEW.path(key.removesuffix('.png'))
+                    if image.suffix!='.png':raise ValueError('Expected a preview picture')
+                    return self.file_response(image,'image/png')
                 if key.endswith('.wav'):
                     return self.file_response(PROGRAM_PREVIEW.path(key.removesuffix('.wav'),pcm=True),'audio/wav')
                 return self.file_response(PROGRAM_PREVIEW.path(key.removesuffix('.mp4')),'video/mp4')
@@ -1668,6 +1676,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.file_response(WEB/path.lstrip('/'))
             if path in ('/maintenance.js','/maintenance.css'):
                 return self.file_response(WEB/path.lstrip('/'))
+            if path=='/selective_grade.js':
+                return self.file_response(WEB/'selective_grade.js','text/javascript; charset=utf-8')
+            if path in ('/media_library.js','/media_library.css'):
+                return self.file_response(WEB/path.lstrip('/'))
             if path in ('/app.js','/captions.js','/color.js','/workspace.js','/shortcuts.js','/markers.js','/markers.css','/clip_clipboard.js','/workspace.css','/inspector.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/programme_audio.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
                 return self.file_response(WEB/path.lstrip('/'))
             return self.json_response({'error':'Not found'},404)
@@ -1676,8 +1688,6 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self):
         if not self.check_origin():return self.json_response({'error':'Forbidden origin'},403)
         path=urlparse(self.path).path
-            if path in ('/media_library.js','/media_library.css'):
-                return self.file_response(WEB/path.lstrip('/'))
         if path!='/api/upload/chunk':return self.json_response({'error':'Unknown route'},404)
         try:
             query=parse_qs(urlparse(self.path).query)
@@ -1796,10 +1806,24 @@ class Handler(BaseHTTPRequestHandler):
                     PROGRAM_PREVIEW.cancel()
                 return self.json_response({'cancelRequested':True})
             if path=='/api/preview':
-                with LOCK:snap=deepcopy(STATE)
+                with LOCK:
+                    if 'projectId' in data:check_grade_context(data,required=True,check_revision=True)
+                    snap=deepcopy(STATE)
+                    if data.get('mode')=='statistics':
+                        import shot_statistics
+                        check_grade_context(data,required=True,check_revision=True)
+                        snap=shot_statistics.isolate(snap,data.get('clipId'),data.get('frame'))
+                    if 'audition' in data:
+                        if data.get('mode')!='picture' or not isinstance(data['audition'],dict):raise ValueError('Invalid draft picture request')
+                        check_grade_context(data,required=True,check_revision=True)
+                        spec=data['audition']
+                        check_grade_targets(snap,{'clipId':spec.get('clipId'),'grade':spec.get('grade'),'frame':data.get('frame')},True)
+                        if spec.get('selection') is True:snap['_selectionClip']=spec['clipId']
                 proxies={a['id']:proxy_path(a) for a in snap['assets'] if proxy_path(a).is_file()} if data.get('proxies',True) else {}
                 return self.json_response(PROGRAM_PREVIEW.prepare(snap,data.get('frame'),data.get('width',1280),proxies,
                                                                foreground=data.get('foreground') is True,
+                                                               mode=data.get('mode','range'),
+                                                               frames=data.get('frames'),
                                                                owner=preview_cache.request_owner(data.get('owner'))))
             if path=='/api/lut/import':
                 with LOCK:check_grade_context(data)
@@ -1812,6 +1836,21 @@ class Handler(BaseHTTPRequestHandler):
                     check_grade_context(data)
                     new=deepcopy(STATE);new.setdefault('luts',{})[ident]=entry;save_state(new)
                 return self.json_response({'id':ident,'name':entry['name'],'size':entry['size']})
+            if path=='/api/grade/presets':
+                import grade_presets
+                folder=EDITOR_PREFERENCES or WORK/'editor-preferences'
+                with LOCK:
+                    check_grade_context(data,required=True)
+                    op=data.get('operation');name=data.get('name')
+                    if op=='save':grade_presets.save(folder,name,data.get('grade'),STATE.get('luts',{}))
+                    elif op=='remove':grade_presets.remove(folder,name)
+                    elif op=='load':
+                        entry=grade_presets.read(folder,name)
+                        if set(entry['luts'])-STATE.get('luts',{}).keys():
+                            new=deepcopy(STATE);new.setdefault('luts',{}).update(entry['luts']);save_state(new)
+                        return self.json_response({'grade':entry['grade'],'luts':{k:{'name':v['name'],'size':v['size']} for k,v in entry['luts'].items()}})
+                    elif op!='list':raise ValueError('Unknown creative preset operation')
+                    return self.json_response({'names':grade_presets.names(folder)})
             if path=='/api/grade/table':
                 look=grading.validate(data.get('look',{}));ident=data.get('lutId')
                 with LOCK:
@@ -2030,6 +2069,10 @@ class Handler(BaseHTTPRequestHandler):
                     delivery not in {'render','hdr10plus-copy',*AUTHORED_DELIVERIES,*HDR_DELIVERY_PROFILES} or
                     (review and delivery!='render')):
                     raise ValueError('Unknown export delivery mode')
+                restricted=any(key in data for key in ('checkpointExport','experimentalFirstExport',
+                               'comparisonMaster','experimentalMixedExport','experimentalMixedFirstExport'))
+                capture_tags=media_privacy.freeze(snap,review=review,restricted=restricted)
+                if capture_tags:snap['_captureTags']=capture_tags
                 from mastering_settings import active
                 managed_grade_routes.check_delivery(snap, data, review)
                 creative_transform = managed_grade_routes.implementation(snap['tracks'])
@@ -2069,10 +2112,6 @@ class Handler(BaseHTTPRequestHandler):
                     review_rate=snap['output']['fps'] if active(snap) else 24
                     snap['output'].update(width=1280,height=720,fps=review_rate,crf=27,preset='veryfast')
                     dest=REVIEWS/f'Kenya_Review_{uuid.uuid4().hex[:10]}.mp4'
-                restricted=any(key in data for key in ('checkpointExport','experimentalFirstExport',
-                               'comparisonMaster','experimentalMixedExport','experimentalMixedFirstExport'))
-                capture_tags=media_privacy.freeze(snap,review=review,restricted=restricted)
-                if capture_tags:snap['_captureTags']=capture_tags
                 else:
                     save_to=data.get('path') or choose_save_path()
                     if not save_to:return self.json_response({'cancelled':True})
@@ -2161,6 +2200,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response({'started':True,'url':'/download/'+dest.name if review else None})
             if path=='/api/job/cancel':
                 kind=data.get('job','export')
+                if kind=='media':
+                    MEDIA_JOBS.cancel_current()
+                    return self.json_response({'cancelled':True})
                 if kind not in ('export','proxy','motion'):raise ValueError('Invalid job')
                 with JOB_LOCK:
                     if kind=='export' and JOBS[kind].get('_published'):
@@ -2200,9 +2242,6 @@ class Handler(BaseHTTPRequestHandler):
                     project_store.atomic_write(AI_UNDO,undo_data.encode('utf8'))
                     save_state(checked)
                     AI_PREVIEW.update(token=None,digest=None,created=0)
-                if kind=='media':
-                    MEDIA_JOBS.cancel_current()
-                    return self.json_response({'cancelled':True})
                     return self.json_response({'state':client_state(),'changes':audit})
             if path=='/api/ai/undo':
                 with LOCK:
@@ -2230,6 +2269,7 @@ def main():
     for app in ('ffmpeg','ffprobe'):
         if not shutil.which(app):raise SystemExit(f'{app} not in PATH. Windows: winget install Gyan.FFmpeg')
     for p in (MEDIA,THUMBS,PROXIES,REVIEWS,EXPORTS):p.mkdir(parents=True,exist_ok=True)
+    media_ingest.recover(MEDIA_JOURNAL)
     reconcile_export_jobs()
     with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as http, ExitStack() as cleanup:
         http.daemon_threads=True
@@ -2248,4 +2288,3 @@ def main():
         except KeyboardInterrupt:
             pass
 if __name__=='__main__':main()
-    media_ingest.recover(MEDIA_JOURNAL)

@@ -459,6 +459,13 @@ h1,h2,h3,h4,p { margin: 0; }
 .grading-dialog { width: min(1020px,96vw); max-height: 94vh; overflow: auto; padding: 20px; scroll-padding-bottom: 72px; }
 .grading-dialog.grade-compatibility { width: min(460px,96vw); }
 .grade-editor { display: grid; grid-template-columns: minmax(305px,.83fr) minmax(0,1.17fr); gap: 18px; align-items: start; }
+.selective-controls { margin-block: 8px; }
+.selective-controls summary { cursor: pointer; font-weight: 600; padding-block: 4px; }
+.selective-controls[open] summary { margin-bottom: 8px; }
+.selective-field { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-block: 6px; }
+.selective-field input[type=number] { width: 6.5em; }
+.selective-field button { font-size: .82em; }
+.grade-wheel { display: block; margin: 4px auto; cursor: crosshair; }
 .grade-section { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; margin: 9px 0; background: var(--surface); }
 .grade-section summary { color: var(--text); cursor: pointer; font-weight: 600; }
 .grade-section h3,.grade-monitor h3 { font-size: 13px; font-weight: 650; }

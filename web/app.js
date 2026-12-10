@@ -773,7 +773,7 @@ function syncPreview(force=false,scrubbing=false){if(!state)return;
  const empty=!state.tracks.some(t=>t.clips.length);
  if($('emptyPreview').hidden===empty)$('emptyPreview').hidden=!empty;
  if(empty||!duration()){
-   if(renderedCurrent||renderedNext||renderedLoading||renderedPrefetch)invalidateRendered();
+   if(renderedCurrent||renderedNext||renderedLoading||renderedPrefetch||pausedDemand)invalidateRendered();
    if(nativeState.prepared||nativeState.busy)void nativeStop();
    releaseInteractivePlayers();
    $('previewLayers').hidden=true;$('programResolution').hidden=true;
@@ -871,7 +871,7 @@ function syncAudio(force=false){const active=[];
  }
 }
 let pendingPlayback=null,playbackFrame=null;
-function stopPlayback(){
+function stopPlayback({previewFailure=false}={}){
  pendingPlayback=null;
  cancelNativePlay();
  const audiblePosition=isPlaying&&renderedSound?renderedSound.position(playhead):null;
@@ -879,8 +879,15 @@ function stopPlayback(){
  if(playbackFrame!==null)cancelAnimationFrame(playbackFrame);
  playbackFrame=null;
  nativePause();pauseRendered();
+ if(renderedEnabled()&&(renderedLoading||renderedPrefetch)){
+   renderedRequest++;renderedLoading=false;
+   cancelRenderedOperation(renderedForeground);cancelRenderedOperation(renderedPrefetch);
+   renderedForeground=renderedPrefetch=null;
+ }
  if(audiblePosition!==null){playhead=audiblePosition;positionPlayhead();}
  recoveryCheckpoint(false);updateMeter.peak=0;updateMeter.lastPaint=undefined;$('masterMeter').value=-60;referenceChanged();showPlaybackAction(false);
+ if(!previewFailure&&renderedEnabled()&&duration()&&!managedMonitorRefusal()&&!textMonitorNeedsHdrChoice()&&
+    programmeFrame(playhead)<frameIndex(duration())&&!programmeContains(renderedCurrent,playhead))demandPausedPicture(programmeFrame(playhead));
  for(const p of activePlayers.values())p.media?.pause?.();for(const p of audioPlayers.values())p.pause();
 }
 async function playPause(){
@@ -963,6 +970,7 @@ function importLinked(){void selectMediaForIngest('files',paths=>
  runMediaTask(()=>request('media/start','POST',{paths,mode:'linked',autoProxy:useProxies})));}
 function transferUI(name,detail,progress){$('transferOverlay').hidden=false;$('transferTitle').textContent=name;$('transferDetail').textContent=detail;$('transferBar').style.width=progress+'%';}
 async function importDropped(files,trackId=null,pos=null){const supported=[...files];if(!supported.length)return toast('No supported video, image, or audio files found',true);
+ if(mediaTaskPending||transferId)return toast('A media import is already running',true);
  transferStop=false;let imported=0,total= supported.reduce((s,f)=>s+f.size,0),done=0;
  await flushSave();
  try{
@@ -970,7 +978,6 @@ async function importDropped(files,trackId=null,pos=null){const supported=[...fi
    const file=supported[i];const res=await request('upload/start','POST',{name:file.name,size:file.size});transferId=res.id;let offset=res.offset||0;const chunk=Math.min(8*1024*1024,res.chunkBytes);
    while(offset<file.size){if(transferStop)throw new Error('Import cancelled');
     const end=Math.min(file.size,offset+chunk);transferUI(`Importing ${i+1} / ${supported.length}`,file.name,(done+offset)/total*100);
- if(mediaTaskPending||transferId)return toast('A media import is already running',true);
     const part=file.slice(offset,end);let response;
     for(let attempt=0;attempt<3;attempt++){
      try{const r=await fetch(`/api/upload/chunk?id=${res.id}&offset=${offset}`,{method:'PUT',body:part});response=await r.json();if(!r.ok)throw new Error(response.error||`Transfer HTTP ${r.status}`);break;}
@@ -983,6 +990,7 @@ async function importDropped(files,trackId=null,pos=null){const supported=[...fi
    const created=await request('upload/finish','POST',{id:res.id});
    transferFinishing=false;transferId=null;done+=file.size;imported++;
    if(!state.assets.some(a=>a.id===created.asset.id))state.assets.push(created.asset);
+   if(transferStop)throw new Error('Import cancelled');
    const track=trackById(trackId);if(track&&canPlace(created.asset,track)){addAsset(created.asset,track,pos??0);}else if(trackId&&track){toast('Imported; drag asset to a compatible track',true);}
    else addAsset(created.asset);
    await flushSave();
@@ -990,7 +998,6 @@ async function importDropped(files,trackId=null,pos=null){const supported=[...fi
   toast(`Imported ${imported} file(s) locally. Large clips are supported.`);setTimeout(renderAssets,1300);
  }catch(e){if(transferId)await request('upload/cancel','POST',{id:transferId}).catch(()=>{});toast('Import stopped: '+e.message,true);}finally{transferId=null;transferFinishing=false;$('transferOverlay').hidden=true;redraw();void refreshLibraryEvidence();}
 }
-   if(transferStop)throw new Error('Import cancelled');
 function openModal(id){
  const modal=$(id);
  if(activeOverlay?.modal===modal)return;
@@ -1117,6 +1124,7 @@ async function startExport(){
   const comparisonMaster=needsComparison?$('comparisonMaster').value:'';
   if(needsComparison&&!comparisonMaster)throw Error('Choose a verified comparison master for GPU rendering');
   const fixed=['samsung-hdr10plus','youtube-hdr'].includes(delivery);
+  verifyCapturePrivacyControls();
   let renderSettings;
   if(!preserving){
   const custom=$('exportResolution').value==='custom';
@@ -1124,7 +1132,6 @@ async function startExport(){
   const h=fixed?2160:custom?Number($('outputHeight').value):w*9/16;
   const bitrate=fixed?0:$('outputBitrate').valueAsNumber;
   if(![w,h].every(v=>Number.isInteger(v)&&v>=16&&v<=16384&&v%2===0))throw Error('Choose even dimensions between 16 and 16384 pixels');
-  verifyCapturePrivacyControls();
   if(!Number.isFinite(bitrate)||bitrate<0||bitrate>2000)throw Error('Invalid output bitrate');
    const color=await validatedColorFromControls();
    renderSettings={width:w,height:h,fps:fixed?60:rateChoice($('exportFps').value),crf:Number($('exportCrf').value),

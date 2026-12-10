@@ -7,6 +7,7 @@ import grading
 from hdr10plus_bitstream import packet_records
 import hdr_layers
 import managed_grade
+import managed_selective
 import managed_frame_lanes
 import timeline_transitions
 
@@ -156,7 +157,8 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    # Work on the nontransparent pixels of generated text. Position, sizing,
    # antialiasing and font resolve on the original canvas before taking the ROI.
    patch=(hdr_layers.creative_region(c,path,(w,h),source,transform,has_mask,adjusted)
-          if active_rgb else None)
+          if active_rgb and not (c.get('managedGrade',{}).get('enabled') and
+             c.get('managedGrade',{}).get('selective',{}).get('flags',{}).get('ellipse')) else None)
    region_title=patch if still else None
    layer_canvas=(patch[2],patch[3]) if patch else (w,h)
    assemble=None
@@ -182,8 +184,9 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
      chain+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrapf32le'
    if not patch:chain=hdr_layers.canvas_fit(filters,chain,f'fit{n}',source=source,canvas=(w,h),fit=c.get('fit','contain'),fps=fps,reuse_padding=active_rgb)
    hold=f',loop=loop={max(0,count-1)}:size=1:start=0,setpts=N/({fps}*TB)' if still else ''
-   animated_still=still and hdr_layers.still_needs_frame_clock(c)
-   opacity_only=animated_still and not hdr_layers.still_needs_frame_clock(c,include_opacity=False)
+   animate_grade=bool(c.get('managedGrade',{}).get('enabled') and c.get('managedGrade',{}).get('selective',{}).get('keys'))
+   animated_still=still and (animate_grade or hdr_layers.still_needs_frame_clock(c))
+   opacity_only=animated_still and not animate_grade and not hdr_layers.still_needs_frame_clock(c,include_opacity=False)
    if animated_still and not opacity_only:chain+=hold
    if has_mask:chain+=','+hdr_layers.soft_mask(c,at)
    if transform:chain+=','+hdr_layers.transform(c,at)
@@ -197,7 +200,8 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
                 managed_grade.has_rgb_work(c,library))
    if not basic_matte:
     chain+=','+hdr_layers.matte_expression(c,at,None if opacity_only else alpha,gain)
-   chain,_=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=layer_canvas,alpha=True)
+   chain,_=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=layer_canvas,alpha=True,
+             clock=managed_selective.source_clock(c,local_first,fps),selection=c['id']==state.get('_selectionClip'))
    tail=f',trim=end_frame={count},setpts=PTS-STARTPTS'
    if local_first>first or local_last<last:
     tail+=f',tpad=start={local_first-first}:start_mode=clone:stop={last-local_last}:stop_mode=clone'
@@ -214,7 +218,8 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
   else:
    chain=(f'[{n}:v]{cadence}{convert},format=gbrpf32le,'
           f'{oriented},zscale=threads=1:agamma=0:w={w}:h={h}:filter=bilinear,format=gbrpf32le')
-   chain,graded=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=(w,h),exposure=gain)
+   chain,graded=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=(w,h),exposure=gain,
+             clock=managed_selective.source_clock(c,local_first,fps),selection=c['id']==state.get('_selectionClip'))
    if graded:gain=1
    filters.append(f'{chain},trim=end_frame={count},setpts=PTS+{engine._num(delay)}/TB[lay{n}]')
    # A neutral upright camera covers the whole canvas. Let blend copy the
@@ -255,7 +260,9 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
  # Picture-dependent/source-master metadata is deliberately removed before fresh signalling.
  tail=',sidedata=mode=delete'
  hdr=contract['output']=='hdr10' and quality=='final'
- if hdr:
+ if quality=='analysis':
+  tail=',format=gbrpf32le'
+ elif hdr:
   tail+=','+PQ_QUANTIZE
  else:
   tail+=',zscale=threads=1:agamma=0:pin=2020:tin=linear:min=gbr:rin=full:p=709:t=linear:m=gbr:r=full,format=gbrpf32le,tonemap=hable:desat=0:peak=100,zscale=threads=1:agamma=0:pin=709:tin=linear:min=gbr:rin=full:p=709:t=709:m=709:r=limited:npl=100:dither=error_diffusion,format=yuv420p'
@@ -263,6 +270,8 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
  script=Path(jobdir)/('hdr_graph_'+Path(target).stem+'.txt');script.write_text(';\n'.join(filters)+'\n',encoding='utf8')
  for g in input_graphs:cmd+=['-filter_complex',g]
  cmd+=['-/filter_complex',str(script),'-map','[finished]','-an','-frames:v',str(1 if quality=='frame' else last-first),'-r',str(fps)]
+ if quality=='analysis':
+  return cmd+['-threads','1','-c:v','rawvideo','-pix_fmt','gbrpf32le','-f','rawvideo',str(target)]
  if quality=='frame':
   # PNG requires explicit conversion, never an implicit conversion inside HDR composition.
   cmd.remove('-noauto_conversion_filters');return cmd+['-c:v','png','-threads','1',str(target)]

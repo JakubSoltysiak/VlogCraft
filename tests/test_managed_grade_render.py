@@ -173,7 +173,7 @@ class ManagedCurveValidationTests(unittest.TestCase):
                         {**settings(enabled=False), 'version': 2}, {**settings(), 'extra': []}):
             with self.subTest(value=invalid), self.assertRaisesRegex(ValueError, 'curve'):
                 managed_grade.active({**c, 'managedGrade': invalid})
-        for kind in ('image', 'title', 'audio', 'sequence'):
+        for kind in ('title', 'audio', 'sequence'):
             with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, 'only to video'):
                 managed_grade.active({'kind': kind, 'managedGrade': settings(enabled=False)})
         self.assertEqual(managed_grade.validate(settings([4.5, 25, 100]))['luminanceCurveNits'], [4.5, 25, 100])
