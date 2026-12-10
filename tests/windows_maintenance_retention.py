@@ -93,6 +93,7 @@ def reopen(root, captured):
                 observations.append({**observed, 'opened_in_installed_editor': True})
         ownership = json.loads((fresh/'process-ownership.json').read_bytes())
         assert ownership['remaining_owned_processes'] == 0 and ownership['job_members_at_cleanup'] == 0
+        assert sha256(project) == captured['files'][relative]['sha256'], 'Reopening changed the saved project'
     return observations
 
 

@@ -41,3 +41,14 @@ The original Development state on the qualification workstation was absent. The 
 Build 2 came from clean commit `8f4298e68987f7ee7e837657994bef709d861dbe`. The real installed build 1 discovered it through the signed loopback Development feed. Cancelling a download and rejecting a corrupt payload preserved the installed build. A second window could not start a competing update. Returning from the restart confirmation preserved an unfinished Inspector draft. Explicitly discarding that draft allowed the saved project to close, upgrade and reopen with identical project bytes. Setup exited `0` and the relaunched editor reported build 2 and **up to date** on a fresh check. Both test-owned Windows Job Objects closed with zero members awaiting cleanup and zero remaining processes. [Editor update review](images/windows-maintenance/editor-update-review.png), [Setup update](images/windows-maintenance/setup-update-progress.png), [verified completion](images/windows-maintenance/setup-update-complete.png).
 
 Build 1 offline Repair restored an intentionally removed package-owned branding asset and preserved the product and shortcut state. Opening Setup without its companion MSI showed a recoverable error and preserved the registered installation. The setup windows were physically captured at 168 DPI (175%). The missing-payload path was also checked at a constrained 706 × 495 client size at the same scale. [Missing-payload result](images/windows-maintenance/setup-missing-payload.png).
+
+The corrected Development build 3 came from clean commit `aa39cb61042397092be2e5d63262945568775ab4`. Its signed update from installed build 2 repeated the cancellation, damaged payload, concurrent window and pending draft checks successfully. Setup exited `0`, the installed product and executable matched the new package, the previous project reopened with identical saved bytes, and the staged files were reclaimed. [Build 3 update review](images/windows-maintenance/build3-editor-update.png), [Build 3 Setup](images/windows-maintenance/build3-setup-update.png), [Build 3 completion](images/windows-maintenance/build3-setup-complete.png).
+
+| Build 3 identity | Value |
+|---|---|
+| Display and MSI version | `3.6.0`, build 3 / `3.6.3` |
+| Windows Installer ProductCode | `{A00D6792-4EFA-4D46-A931-CD784B6F52B7}` |
+| MSI SHA-256 | `41f6ae14d59981e3714c9b66c29853f6cae7acda551c0d250994be04031b4fa8` |
+| Setup SHA-256 | `3e9fe1dde5488050eee90ebb0f657e2a3d379ce111e7894bd7bb51313e99bfda` |
+| Installed editor SHA-256 | `d168571642f1da9a9bc878824279cb3194799a23d33078ae89332e30980a890a` |
+| Installed maintenance host SHA-256 | `3103ca5c4285072c16152ae6cc11140478e47cb36eff80694329703c02f921bb` |
