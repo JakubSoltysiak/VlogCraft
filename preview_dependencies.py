@@ -119,5 +119,7 @@ def project(state,first,last,width,proxy_paths=None,*,picture=False):
     key=hashlib.sha256(json.dumps(payload,sort_keys=True,allow_nan=False).encode()).hexdigest()
     if mastered:
         snapshot['_programme']=programme
+        snapshot['_programmeKey']=hashlib.sha256(json.dumps([dsp_version,programme,originals],
+                                      sort_keys=True,allow_nan=False).encode()).hexdigest()
         snapshot['_masteredClock']=True
     return key,snapshot

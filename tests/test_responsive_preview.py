@@ -1,6 +1,7 @@
 import tempfile
 import threading
 import wave
+import hashlib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -57,6 +58,23 @@ class ResponsivePreviewTests(unittest.TestCase):
                 self.assertEqual(self.cache.status(first['id'])['status'],'cancelled')
             finally:release.set()
 
+    def test_picture_lru_eviction_regenerates_identical_png_without_mutating_sources(self):
+        self.cache.max_files=1
+        def finish(frame):
+            job=self.cache.prepare(self.state,frame,640,mode='picture')
+            for _ in range(150):
+                result=self.cache.status(job['id'],wait=True)
+                if result['status'] not in ('queued','rendering'):break
+            self.assertEqual(result['status'],'ready',result)
+            path=self.cache.path(job['id'])
+            return path,hashlib.sha256(path.read_bytes()).digest(),job['cacheHit']
+        path,expected,hit=finish(8)
+        self.assertFalse(hit)
+        other,_,_=finish(9)
+        self.assertNotEqual(path,other);self.assertFalse(path.exists())
+        regenerated,digest,hit=finish(8)
+        self.assertEqual((regenerated,digest,hit),(path,expected,False))
+
     def test_progressive_mastered_ranges_join_original_continuous_pcm_and_warm_seek(self):
         from test_mastering_delivery import fixture,execute
         from original_timeline_audio import render_pcm
@@ -81,5 +99,23 @@ class ResponsivePreviewTests(unittest.TestCase):
                 windows.append(status['id']);frame=status['lastFrame']
             self.assertGreaterEqual(len(windows),3)
             self.assertEqual(bytes(actual),expected)
+            self.assertGreater(self.cache.programme_preview.hits,0)
+            self.assertLess(self.cache.programme_preview.renders,len(windows))
             warm=self.cache.prepare(state,8,640,mode='start')
             self.assertTrue(warm['cacheHit']);self.assertEqual(warm['id'],windows[0])
+
+    def test_only_matching_audio_dependencies_can_reuse_read_ahead(self):
+        import preview_dependencies as dep
+        from test_mastering_delivery import fixture
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);s=fixture(p)
+            def identity(width=640):return dep.project(s,1,7,width)[1]['_programmeKey']
+            key=identity()
+            self.assertEqual(key,identity(960))
+            c=next(c for t in s['tracks'] for c in t['clips'] if c['kind']=='audio')
+            c['volume']+=.02
+            gain=identity();self.assertNotEqual(key,gain)
+            s['output']['mastering']['limiter']['ceilingDbtp']=-6
+            limit=identity();self.assertNotEqual(gain,limit)
+            with (p/'original.wav').open('ab') as f:f.write(b'test')
+            self.assertNotEqual(limit,identity())

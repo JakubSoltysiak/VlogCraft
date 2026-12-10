@@ -45,7 +45,10 @@ def trial(exe, fixture, dest):
                           renderedCurrent && !renderedCurrent.media.hidden && !renderedCurrent.media.seeking &&
                           programmeContains(renderedCurrent,f/sequenceRate()) &&
                           Math.abs(renderedCurrent.start+renderedCurrent.media.currentTime-f/sequenceRate())<.51/sequenceRate());}"""
-                    page.wait_for_function(check, arg=target, timeout=600000)
+                    test=check if action=='play' else '('+check+')(f)'
+                    page.wait_for_function("f=>("+test+")||['failed','unsupported'].includes(document.getElementById('programPreviewStatus').dataset.state)", arg=target, timeout=600000)
+                    status=page.locator('#programPreviewStatus')
+                    assert status.get_attribute('data-state') not in ('failed','unsupported'),status.text_content()
                     result['operations'].append(dict(action=action, visible_s=time.perf_counter()-start,
                         monitor=page.evaluate("""()=>{const p=document.querySelector('#pausedProgramImage');
                          return p&&!p.hidden?{frame:pausedDemand.frame,width:p.naturalWidth,height:p.naturalHeight}:

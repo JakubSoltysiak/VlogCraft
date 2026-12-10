@@ -88,6 +88,32 @@ class SelectiveGradeTests(unittest.TestCase):
             np.testing.assert_allclose(target*2**delta,target*gain,rtol=1e-6)
             with self.assertRaisesRegex(ValueError,'lit pixels'):measure(np.zeros(3))
 
+    def test_selective_key_clock_survives_transition_handles_and_nested_offsets(self):
+        from test_managed_grade_render import source_asset,decoded_input
+        from server import default_clip
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            lc,rc=(500,459,512),(641,512,578)
+            left,right=source_asset(root,'left',lc),source_asset(root,'right',rc)
+            state=project([left]);state['assets'].append(right)
+            outgoing=state['tracks'][0]['clips'][0]
+            outgoing.update(id='l',end=6/FPS,managedGrade=grade(keys={'global_r':[[0,0],[40000,1]]}))
+            incoming=default_clip(right,6/FPS)
+            incoming.update(id='r',start=4/FPS,end=10/FPS,managedGrade=grade({'global_b':-.5}),
+                            transitionIn={'kind':'dissolve','from':'l','frames':4})
+            state['tracks'][0]['clips'].append(incoming)
+            expected=[]
+            for f in range(4,8):
+                a=decoded_input(lc,hdr=True)*np.array([2**(f/8),1,1])
+                b=decoded_input(rc,hdr=True)*np.array([1,1,2**-.5])
+                w=(f-4)/3;expected.append((1-w)*a+w*b)
+            flat=working_frames(state,root,'dissolve',4,8)
+            np.testing.assert_allclose(flat[:,35,63],expected,atol=2.5e-5,rtol=3e-4)
+            state['tracks']=[{'id':'outer','type':'video','clips':[{'id':'nest','kind':'sequence','position':2/FPS,'children':state['tracks']}]}]
+            # Two independent render calls cut the nested dissolve in half.
+            a=working_frames(state,root,'nestedA',6,8);b=working_frames(state,root,'nestedB',8,10)
+            np.testing.assert_array_equal(np.concatenate([a,b]),flat)
+
     def test_validation_presets_and_fractional_clock(self):
         data=grade({'global_g':-.2},keys={'strength':[[100,0],[200,1]]})
         self.assertEqual(managed_grade.validate(data),data)

@@ -134,13 +134,14 @@ async function fetchProgram(at,epoch,operation,serial=null){
   if(superseded())throw Error('Preview superseded');
   const frame=Math.min(programmeFrame(at),Math.max(0,frameIndex(duration())-1));
   // Receive the admission receipt even if the request was superseded while posting.
-  const rate=sequenceRate(),upper=Math.round(rate*(foreground?1:4));
+  const mastered=typeof hasMastering==='function'&&hasMastering();
+  const rate=sequenceRate(),upper=Math.round(rate*(foreground&&!mastered?1:4));
   let frames=upper;
-  if(foreground&&pausedDemand?.renderMs>0){
+  if(!mastered&&foreground&&pausedDemand?.renderMs>0){
     // One compressed picture includes worker startup. It supplies a conservative
     // first estimate until a real movie has measured all of its render stages.
     frames=Math.min(upper,Math.max(8,Math.floor(1200/pausedDemand.renderMs)));
-  }else if(!foreground&&renderedCurrent?.timingsMs){
+  }else if(!mastered&&!foreground&&renderedCurrent?.timingsMs){
     const item=renderedCurrent,t=item.timingsMs;
     const ms=(t.video||0)+(t.audio||0)+(t['segment-mux']||0);
     if(ms>0){

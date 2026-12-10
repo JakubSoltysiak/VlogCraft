@@ -39,6 +39,7 @@ def make(root):
 
 def stats(page,cid,f):
     return np.array(page.evaluate("""async ([clipId,frame])=>{
+      await gradeAtRevision(gradeContext());
       let j=await request('preview','POST',{...previewContext(),clipId,frame,width:160,mode:'statistics',
         foreground:true,owner:[crypto.randomUUID(),1],proxies:false});
       while(['queued','rendering'].includes(j.status))j=await request('preview/status?id='+j.id+'&wait=1');

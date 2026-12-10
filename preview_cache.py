@@ -17,6 +17,7 @@ import preview_dependencies
 import project_store
 import render_engine
 import timing
+from programme_preview import ProgrammePreview
 
 
 def _cache_path(path):
@@ -36,6 +37,7 @@ class PreviewCache:
         self.folder=_cache_path(folder)
         self.render_folder=worker_process.render_staging_parent(folder)
         self.premix=mastering_dsp.PremixCache(worker_process.render_staging_parent(Path(folder).parent))
+        self.programme_preview=ProgrammePreview()
         self.guard=threading.RLock()
         self.condition=threading.Condition(self.guard)
         self.jobs=OrderedDict()
@@ -88,6 +90,8 @@ class PreviewCache:
         # the requested picture; successors start at the prior exclusive endpoint.
         picture=mode in ('picture','statistics')
         block={'range':round(rate*8),'picture':1,'statistics':1,'start':max(1,round(rate)), 'continue':max(1,round(rate*4))}[mode]
+        if mode=='start' and frames is not None and mastering_settings.active(state):
+            block=max(1,round(rate*4))
         if frames is not None:
             if mode not in ('start','continue') or type(frames) is not int or not 1<=frames<=block:
                 raise ValueError('Requested buffer is outside its playback preparation window')
@@ -172,6 +176,7 @@ class PreviewCache:
                 # Bound admission without evicting another window's live demand.
                 del self.jobs[key]
                 raise ValueError('Preview workers are busy. Retry when a current request finishes.')
+            if mode in ('start','continue') and job['mastered']:snapshot['_readAheadAudio']=True
             job['_snapshot']=snapshot
             self._prune()
             self.condition.notify_all()
@@ -235,6 +240,9 @@ class PreviewCache:
                                            lambda command,cwd:self._execute(job,command,cwd),
                                            lambda name:job.update(_stage=name),
                                            **({'programme':state['_programme'], 'programme_pcm':pcm,
+                                               'programme_audio':(lambda a,b,out,d,r:self.programme_preview.write(
+                                                   state['_programmeKey'],state['_programme'],a,b,out,d,r,
+                                                   job['cancel'].is_set,self.premix)) if state.get('_readAheadAudio') else None,
                                                'cancelled':job['cancel'].is_set,'premix_cache':self.premix}
                                               if '_programme' in state else {}))
                 size=dest.stat().st_size
@@ -383,4 +391,5 @@ class PreviewCache:
                 if job['status'] in ('queued','rendering'):self._cancel(job)
             self.condition.notify_all()
         self.worker.join()
+        self.programme_preview.blocks.clear()
         self.premix.close()
