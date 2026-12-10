@@ -88,6 +88,27 @@ def focus_text(window):
     return next((title for handle, _, title in controls(window) if state.focus == handle), '')
 
 
+def accessibility_controls(window):
+    script = r"""
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$form = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]([Int64]$env:VLOGCRAFT_PROBE_HWND))
+$nodes = $form.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+@($nodes | ForEach-Object {
+    $current = $_.Current
+    if ($current.IsKeyboardFocusable -and $current.Name) {
+       @{ name = $current.Name; role = $current.ControlType.ProgrammaticName; enabled = $current.IsEnabled }
+    }
+}) | ConvertTo-Json -Compress
+"""
+    raw = subprocess.check_output(['powershell', '-NoProfile', '-Command', script],
+                                  env=dict(os.environ, VLOGCRAFT_PROBE_HWND=str(window)), timeout=20)
+    parsed = json.loads(raw)
+    return parsed if isinstance(parsed, list) else [parsed]
+
+
 def probe_binary(repository, receipt, folder, high_contrast):
     identity = json.loads(receipt.read_bytes())
     (folder/'layout-identity.json').write_text(json.dumps(identity), encoding='utf-8')
@@ -135,13 +156,15 @@ def layout(exe, folder, name, simulated_dpi):
             seen.append(focus_text(hwnd))
         mandatory = {'Create a desktop shortcut', 'License and notices…', 'Third-party licenses…', 'Install', 'Cancel'}
         assert mandatory.issubset(seen), seen
+        exposed = accessibility_controls(hwnd)
+        assert mandatory.issubset({control['name'] for control in exposed if control['enabled']}), exposed
         shot = capture(hwnd, folder/f'{name}.png', check=None)
         key(hwnd, 0x1B)
         result = proc.wait(timeout=20)
         assert result == 1602
         return {**shot, 'simulated_dpi': simulated_dpi or None, 'monitor_dpi': int(actual),
                 'probed_client': [int(width), int(height)], 'forced_system_palette': system_colors == 'True',
-                'native_keyboard_focus_order': seen, 'escape_exit': result}
+                'native_keyboard_focus_order': seen, 'ui_automation_focusable_controls': exposed, 'escape_exit': result}
     finally:
         if proc.poll() is None:
             proc.terminate()
