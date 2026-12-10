@@ -33,3 +33,11 @@ python packaging/sign_update.py sign --receipt release/VlogCraft-Studio-Developm
 ```
 
 Editing, local export, offline Setup and removal work without a publisher. Checking and downloading are explicit network actions. CI verifies the locally built artifacts and MSI lifecycle and does not publish a feed or release. Public binary distribution remains subject to signing, dependency provenance and corresponding-source requirements.
+
+## Installed upgrade evidence
+
+The original Development state on the qualification workstation was absent. The protected Daily product remained registered while the real PR #36 Development MSI was installed and upgraded to an updater-capable build 1 via the custom Setup. Windows Installer returned `0`. The build 1 pilot was packaged from a dirty integration checkout. Its MSI digest identifies the actual pilot independently of the source HEAD displayed by the editor.
+
+Build 2 came from clean commit `8f4298e68987f7ee7e837657994bef709d861dbe`. The real installed build 1 discovered it through the signed loopback Development feed. Cancelling a download and rejecting a corrupt payload preserved the installed build. A second window could not start a competing update. Returning from the restart confirmation preserved an unfinished Inspector draft. Explicitly discarding that draft allowed the saved project to close, upgrade and reopen with identical project bytes. Setup exited `0` and the relaunched editor reported build 2 and **up to date** on a fresh check. Both test-owned Windows Job Objects closed with zero members awaiting cleanup and zero remaining processes. [Editor update review](images/windows-maintenance/editor-update-review.png), [Setup update](images/windows-maintenance/setup-update-progress.png), [verified completion](images/windows-maintenance/setup-update-complete.png).
+
+Build 1 offline Repair restored an intentionally removed package-owned branding asset and preserved the product and shortcut state. Opening Setup without its companion MSI showed a recoverable error and preserved the registered installation. The setup windows were physically captured at 168 DPI (175%). The missing-payload path was also checked at a constrained 706 × 495 client size at the same scale. [Missing-payload result](images/windows-maintenance/setup-missing-payload.png).

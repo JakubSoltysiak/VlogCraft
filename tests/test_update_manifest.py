@@ -14,6 +14,7 @@ FIXTURE = Path(__file__).parent / 'fixtures' / 'windows_update_signed.json'
 class AuthenticatedUpdateTests(unittest.TestCase):
     def setUp(self):
         fixture = json.loads(FIXTURE.read_bytes())
+        self.daily = fixture['daily']
         self.offer = fixture['release']
         self.signature = fixture['signature']
         self.policy = fixture['policy']
@@ -68,6 +69,18 @@ class AuthenticatedUpdateTests(unittest.TestCase):
         for address in ('file:///tmp/x', 'http://localhost:14/feed', 'https://login@example.test/feed'):
             with self.subTest(address=address), self.assertRaises(ValueError):
                 validate_policy({**self.policy, 'url': address}, 'development')
+
+    def test_isolated_daily_offer_requires_its_own_publisher_and_product(self):
+        release = self.daily['release']
+        stable = {**release, 'build': 1, 'msiVersion': '3.6.1', 'commit': 'a'*40,
+                  'productCode': '{BB121BBE-28D6-4F00-8C39-952FAB115750}'}
+        development_policy = self.policy
+        self.offer, self.signature, self.policy = release, self.daily['signature'], self.daily['policy']
+        accepted = self.verify(current=stable)
+        self.assertEqual(accepted['channel'], 'daily')
+        self.assertTrue(all('/daily/' in file['url'] for file in accepted['artifacts'].values()))
+        with self.assertRaisesRegex(ValueError, 'publisher'):
+            verify_release(self.envelope(), development_policy, stable, 26300, now=1800000001)
 
     def test_signed_metadata_still_needs_both_allowed_artifact_urls(self):
         with patch('update_manifest._verify_signature', return_value=True):
