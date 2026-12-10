@@ -17,6 +17,21 @@
     "recognized_capture_tags_in_delivery": 4
   },
   "installed_full_arm_passed": false,
+  "corrected_installed_run": {
+    "build": 5,
+    "source_commit": "a05f4e04cc1ae0afd28311abb9913bce12d4a7df",
+    "msi_sha256": "5f9dc6ff4acfa7643c4dfb77c98c31f031afa5c58e8a3690ca695819aa427e2d",
+    "installed_executable_sha256": "d309d34a4ed9b9ceb506b21db4a8d2c930619cbbbf9e02a4aa813d7a0c78bf2d",
+    "same_nine_tick_recipe_passed": true,
+    "native_legacy_path_identity_and_relink_passed": true,
+    "frozen_privacy_and_live_revision_passed": true,
+    "recognized_capture_tags_in_delivery": 4,
+    "video_packets": 324,
+    "average_rate": "30000/1001",
+    "contiguous_packet_pts_and_durations": true,
+    "original_unchanged": true,
+    "owned_processes_remaining": 0
+  },
   "picture_timing": {
     "source_video_packets": 8,
     "source_video_duration_seconds": 0.26693333333333336,
