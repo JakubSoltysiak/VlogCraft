@@ -1,5 +1,7 @@
 """Use the installed editor offline with synthetic camera and phone-staging fixtures."""
 import argparse
+import ctypes
+from ctypes import wintypes
 import hashlib
 import json
 import os
@@ -30,13 +32,29 @@ def digest(path):
 
 
 def close_dialog(page, ident):
-    page.locator(f'#{ident} [data-close="{ident}"]').click()
+    page.locator(f'#{ident} .modal-close[data-close="{ident}"]').click()
 
 
 def select_card(page, name):
     card=page.locator('.asset-card').filter(has_text=name)
     card.locator('[data-select]').click()
     return card
+
+
+def choose_recursive_folder(page, host, folder, results):
+    user=ctypes.windll.user32
+    with page.expect_response(lambda response:response.url.endswith('/api/media/pick'),timeout=12000) as receipt:
+        page.click('#mediaIngestFolder')
+        dialog=native_dialog(host.pid)
+        complete_dialog(dialog,folder)
+        # A shell folder dialog can consume the first confirmation by navigating
+        # to a typed absolute path. Its second confirmation selects that folder.
+        page.wait_for_timeout(350)
+        if user.IsWindow(wintypes.HWND(dialog)):
+            assert user.PostMessageW(wintypes.HWND(dialog),0x0111,1,0)
+    response=receipt.value.json()
+    (results/'folder-picker-local.json').write_text(json.dumps(response,indent=2)+'\n',encoding='utf-8')
+    assert response.get('selection') and Path(response['selection']).samefile(folder),response
 
 
 def export(page, host, results, policy, source_id):
@@ -215,8 +233,7 @@ def verify(executable, results):
 
             page.click('#dropBtn')
             page.select_option('#mediaIngestMode','linked')
-            page.click('#mediaIngestFolder')
-            complete_dialog(native_dialog(host.pid),folder)
+            choose_recursive_folder(page,host,folder,results)
             page.wait_for_function("Object.values(libraryEvidence).some(hit=>hit.status==='conflicting')")
             assert page.evaluate("state.assets.length")==4
             select_card(page,conflict.name)
