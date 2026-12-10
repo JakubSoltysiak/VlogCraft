@@ -69,11 +69,10 @@ def export(page, host, results, policy, source_id):
     page.click('#browseExport')
     complete_dialog(native_dialog(host.pid),path)
     page.wait_for_function("path=>$('exportPath').value===path",arg=str(path))
-    page.click('#startRender')
-    page.wait_for_function("""async path=>{
-      const {export:job}=await request('jobs');
-      return job.resumeDestination===path||job.path===path||job.capturePrivacy===$('capturePrivacy').value;
-    }""",arg=str(path))
+    with page.expect_response(lambda response:response.url.endswith('/api/export') and
+                              response.request.method=='POST') as admitted:
+        page.click('#startRender')
+    assert admitted.value.json().get('started') is True
     job=wait_export(page)
     assert job['status']=='done',job
     assert job['capturePrivacy']==policy
