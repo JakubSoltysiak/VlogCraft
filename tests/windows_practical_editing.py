@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 from statistics import median
 import subprocess
@@ -170,6 +171,14 @@ def pressure(results):
 def check_pressure(row):
     assert row['system_commit_available'] >= 3*GIB, row
     assert min(row['free_disk'],row['free_temp_disk']) >= 8*GIB, row
+
+
+def power_scheme_id(output):
+    raw=output.encode('utf8') if isinstance(output,str) else output
+    guid=re.search(rb'\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b',raw,re.IGNORECASE)
+    if not guid:
+        raise ValueError('Windows did not report an active power scheme GUID')
+    return guid[0].decode('ascii').lower()
 
 
 def sample(page, host, project, cdp, ranges):
@@ -477,7 +486,8 @@ def digest_preview(project,key):
 def compare(control, candidate):
     assert control['complete'] and len(control['cycles'])==3 and len(candidate['cycles'])>=3
     assert control['source_sha256']==candidate['source_sha256']
-    assert control['cycle_seconds']==candidate['cycle_seconds'] and control['power_scheme']==candidate['power_scheme']
+    assert control['cycle_seconds']==candidate['cycle_seconds']
+    assert power_scheme_id(control['power_scheme'])==power_scheme_id(candidate['power_scheme'])
     metrics={f'{name.lower()}_second_frame_ms':lambda row, name=name:row['workspace'][name]['second_frame_ms']
              for name in ('Audio','Edit','Color')}
     metrics.update(fresh_seconds=lambda row:row['fresh']['seconds'], cached_seconds=lambda row:row['cached']['seconds'],
@@ -511,7 +521,7 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control, f
     report = dict(exe_sha256=sha(exe), requested_cycles=cycles, cycle_seconds=cycle_seconds,
                   idle_seconds=idle_seconds, source_sha256=before_sources, cycles=[], snapshots=[], complete=False,
                   initial_pressure=initial,power='AC',background_cpu_percent=psutil.cpu_percent(interval=1),
-                  power_scheme=subprocess.check_output(['powercfg','/getactivescheme'],text=True).strip(),candidate=candidate)
+                  power_scheme=power_scheme_id(subprocess.check_output(['powercfg','/getactivescheme'])),candidate=candidate)
     started = perf_counter()
     partial = results/'editing.partial.json'
     def write():
