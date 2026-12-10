@@ -116,6 +116,10 @@ def project(state,first,last,width,proxy_paths=None,*,picture=False):
         payload.extend(['mastered-flac-and-pcm-v2',dsp_version,programme,originals])
     if output.get('color') and any(clip['kind']=='image' for track in tracks for clip in track['clips']):
         payload.append('managed-still-icc-v1')
+    elif not output.get('color'):
+        legacy_state={**snapshot,'_masteredClock':True} if mastered else snapshot
+        if legacy_recipe:=render_engine.legacy_preview_recipe(legacy_state,first,last):
+            payload.append(legacy_recipe)
     key=hashlib.sha256(json.dumps(payload,sort_keys=True,allow_nan=False).encode()).hexdigest()
     if mastered:
         snapshot['_programme']=programme

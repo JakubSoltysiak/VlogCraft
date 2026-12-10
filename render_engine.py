@@ -43,6 +43,8 @@ GRADES = {
     'mono': ',hue=s=0',
 }
 
+LEGACY_HELD_PICTURE_RECIPE='legacy-sdr-opaque-held-picture-v1'
+
 def clip_length(clip):
     return max(0.0, (float(clip['end'])-float(clip['start']))/float(clip.get('speed', 1)))
 
@@ -198,6 +200,51 @@ def _opaque_base(video,assets,start,end,fps,width,height):
     return timing.frame_at(clip['position'],fps)<=timing.frame_at(start,fps) and timing.frame_at(clip_finish(clip),fps)>=timing.frame_at(end,fps)
 
 
+def _opaque_video(video,assets,start,end,fps,width,height):
+    return (all(c.get('textLayout') in ('title','caption') for _,c in video[1:]) and
+            _opaque_base(video[:1],assets,start,end,fps,width,height))
+
+
+def _source_at(clip,when):
+    return float(clip['start'])+max(0,when-float(clip['position']))*float(clip.get('speed',1))
+
+
+def _opaque_hold(clip,asset,start,end,fps):
+    video_end=asset.get('videoEnd')
+    first=_source_at(clip,start)
+    last=_source_at(clip,float((timing.frame_at(end,fps)-1)/fps))
+    if not isinstance(video_end,(int,float)) or not 0<video_end<=last+1e-9:
+        return False,None
+    if first<video_end-1e-9:
+        return True,None
+    if asset.get('timeBase'):
+        try:
+            tick=float(timing.base_for(asset))
+        except (ArithmeticError,TypeError,ValueError):
+            tick=0
+        if 0<tick<=video_end:
+            # Preserve the last decodable picture on a tail-only pull.
+            inside=video_end-tick
+            if media_seek_microseconds(inside)/1_000_000<video_end:
+                return True,inside
+    return False,None
+
+
+def legacy_preview_recipe(state,first,last):
+    if state['output'].get('color'):
+        return None
+    output=state['output']
+    fps=timing.rate(output['fps'])
+    start,end=float(first/fps),float(last/fps)
+    video,_=active_clips(state,start,end)
+    assets={asset['id']:asset for asset in state['assets']}
+    if _opaque_video(video,assets,start,end,fps,output['width'],output['height']):
+        clip=video[0][1]
+        if _opaque_hold(clip,assets[clip['assetId']],start,end,fps)[0]:
+            return LEGACY_HELD_PICTURE_RECIPE
+    return None
+
+
 def segment_command(state, start, end, target, jobdir, quality='final', stream=None):
     if quality=='review' and stream!='audio':
         managed_grade_routes.refuse(state, 'Review Video')
@@ -224,8 +271,7 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
     video,audio=active_clips(state,start,end)
     if stream=='video':audio=[]
     if stream=='audio':video=[]
-    opaque=(all(c.get('textLayout') in ('title','caption') for _,c in video[1:]) and
-            _opaque_base(video[:1],assets,start,end,fps,w,h))
+    opaque=_opaque_video(video,assets,start,end,fps,w,h)
     background_size='16x16' if stream=='audio' or opaque else f'{w}x{h}'
     cmd=['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-filter_complex_threads','1','-y',
          '-f','lavfi','-i',f'color=c=0x10131a:s={background_size}:r={fps}:d={_num(duration)}',
@@ -240,36 +286,16 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
         return max(start,float(timing.frame_at(c['position'],fps)/fps)) if continuous else start
     def last_time(c):
         return min(end,float(clip_end_frame(c,fps,exact)/fps)) if continuous else end
-    def source_at(c,when):
-        return float(c['start'])+max(0,when-float(c['position']))*float(c.get('speed',1))
-
     hold_opaque=False
     held_seek=None
     if opaque and (quality=='frame' or stream=='video' and quality in ('preview','final')):
         base_clip=video[0][1]
-        base_asset=assets[base_clip['assetId']]
-        video_end=base_asset.get('videoEnd')
-        first=first_time(base_clip)
-        source_first=source_at(base_clip,first)
-        source_last=source_at(base_clip,first+(nframes-1)/float(fps))
-        if isinstance(video_end,(int,float)) and 0<video_end<=source_last+1e-9:
-            hold_opaque=source_first<video_end-1e-9
-            if not hold_opaque and base_asset.get('timeBase'):
-                try:
-                    tick=float(timing.base_for(base_asset))
-                except (ArithmeticError,TypeError,ValueError):
-                    tick=0
-                if 0<tick<=video_end:
-                    # Preserve the last decodable picture on a tail-only pull.
-                    inside=video_end-tick
-                    if media_seek_microseconds(inside)/1_000_000<video_end:
-                        held_seek=inside
-                        hold_opaque=True
+        hold_opaque,held_seek=_opaque_hold(base_clip,assets[base_clip['assetId']],first_time(base_clip),end,fps)
 
     def get_input(c,media_type):
         nonlocal source_index
         a=assets[c['assetId']]
-        seek=source_at(c,first_time(c))
+        seek=_source_at(c,first_time(c))
         if held_seek is not None and media_type=='video' and c is video[0][1]:
             seek=held_seek
         key=(c['assetId'],0,1,media_type) if _single_still(a) else (c['assetId'],seek,c.get('speed',1),media_type)

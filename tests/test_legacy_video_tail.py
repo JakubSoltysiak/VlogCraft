@@ -4,7 +4,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
+import preview_dependencies
 import render_engine
 import server
 from test_export_workflow import ffmpeg
@@ -52,6 +54,31 @@ def read_segment(state, first, last, folder, quality='final'):
 
 
 class LegacyVideoTailTests(unittest.TestCase):
+    def test_only_affected_legacy_preview_keys_change(self):
+        state=server.default_state()
+        state['output'].update(width=WIDTH,height=HEIGHT,fps=str(RATE))
+        asset={'id':'short-picture','name':'offline.mp4','path':str(Path('offline.mp4').resolve()),'kind':'video',
+               'width':WIDTH,'height':HEIGHT,'sampleAspectRatio':'1:1','pixelFormat':'yuv420p',
+               'duration':.3,'videoEnd':at(8),'timeBase':'1/30000'}
+        state['assets']=[asset]
+        clip=server.default_clip(asset)
+        cases=(('normal',0,8,False,{},None,False),
+               ('crossing',0,9,False,{},None,True),
+               ('tail movie',8,9,False,{},None,True),
+               ('tail picture',8,9,True,{},None,True),
+               ('true gap',0,2,False,{'position':at(2)},None,False),
+               ('transparent',8,9,True,{'opacity':0},None,False),
+               ('managed',8,9,True,{}, {'output':'sdr'},False))
+        for label,first,last,picture,style,color,changes in cases:
+            state['tracks'][0]['clips']=[{**clip,**style}]
+            if color:
+                state['output']['color']=color
+            with self.subTest(label=label):
+                with patch.object(render_engine,'legacy_preview_recipe',return_value=None):
+                    before,_=preview_dependencies.project(state,first,last,WIDTH,picture=picture)
+                after,_=preview_dependencies.project(state,first,last,WIDTH,picture=picture)
+                self.assertEqual(before!=after,changes)
+
     def test_complete_cut_held_opaque_tail_and_background_are_separate(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
