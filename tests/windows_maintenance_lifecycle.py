@@ -222,6 +222,7 @@ def update(prior, bundle, envelope, folder, port):
             page._vlogcraft_intentional_detach = True
             page.get_by_role('button', name='Discard draft and continue', exact=True).click()
             proc = owned_setup(candidate['artifacts']['setup']['name'])
+            stage = Path(proc.info['exe']).parent
             hwnd, _ = wait_controls(proc.pid, texts=('Updating Studio', 'Installed → proposed'))
             evidence['progress'] = capture(hwnd, folder/'setup-update-progress.png', check=None)
             evidence['completed'] = finish_setup(proc, folder, 'setup-update', 'Update complete')
@@ -237,6 +238,8 @@ def update(prior, bundle, envelope, folder, port):
             finally:
                 close_owned_editor(restarted)
             assert not errors, errors
+            evidence['stage_reclaimed'] = not stage.exists()
+            assert evidence['stage_reclaimed']
     evidence['requests'] = publisher['requests']
     evidence['project_preserved_reopened'] = True
     return evidence
@@ -276,6 +279,7 @@ def uninstall(bundle, folder):
         page._vlogcraft_intentional_detach = True
         page.get_by_role('button', name='Continue to uninstall', exact=True).click()
         proc = owned_setup('VlogCraftMaintenance.exe')
+        stage = Path(proc.info['exe']).parent
         hwnd, button = wait_controls(proc.pid, texts=('Uninstall '+DEV+'?', 'Your files are kept'), button='Uninstall')
         report['confirmation'] = capture(hwnd, folder/'setup-uninstall-confirmation.png', check=None)
         click(hwnd, button)
@@ -283,6 +287,9 @@ def uninstall(bundle, folder):
         report['progress'] = capture(hwnd, folder/'setup-uninstall-progress.png', check=None)
         report['completed'] = finish_setup(proc, folder, 'setup-uninstall', 'Uninstall complete')
         assert not errors, errors
+    report['stage_name'] = stage.name
+    report['staged_payloads_removed'] = not tuple(stage.glob('*.msi')) and not (stage/'handoff.ready').exists()
+    assert report['staged_payloads_removed']
     report['registration_removed'] = not related_products(CODE) and not EXE.exists() and shortcuts(DEV) == ['-', '-']
     report['project_retained'] = sha256(project) == before
     assert report['registration_removed'] and report['project_retained']
