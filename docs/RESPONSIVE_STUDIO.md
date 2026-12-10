@@ -50,6 +50,16 @@ On investigation the Composited monitor froze the playhead at the sample current
 
 Use the same six-picture smooth, separable and cross-channel UHD controls and the 360-picture real PQ sequence as PR #36. Record one corrected installed arm in that order and one PR #36 arm in reverse order. Each uses a new project copy and cache, AC Balanced, a one-second worker-quiet interval with the unchanged 150 s deadline, a complete ordinary export and independent decoded picture/audio hashes. Report each result separately. A single pair per fixture is descriptive. All previously timed-out observations remain in the PR #36 record. For workspace switching, the first three cycles per workspace remain subject to the existing +3 ms median second-frame gate, with nine cycles retained. Physical audio captures and builds use separate serial slots.
 
+The installed workspace comparison used the same six-still, 36-clip project on PR #36 and Builds 3 and 4. All three arms ran on AC Balanced with the same viewport and WebView version, kept the editor in the foreground for all 27 observations, and released all owned processes. The initial CPU sample was 33.1% for the parent, 14.7% for Build 3 and 10.3% for Build 4.
+
+| Workspace | PR #36 median | Build 3 median and change | Build 4 median and change |
+| --- | ---: | ---: | ---: |
+| Audio | 16.4 ms | 16.5 ms (+0.1) | 19.9 ms (+3.5, failed) |
+| Edit | 27.8 ms | 22.2 ms (−5.6) | 19.4 ms (−8.4) |
+| Color | 19.2 ms | 16.8 ms (−2.4) | 18.7 ms (−0.5) |
+
+These are dispatch-to-second-callback medians from the first three cycles. Build 3 passed all three gates. The principal Build 4 comparison failed on Audio. The first three Audio second-callback times were 79.6, 16.3 and 16.4 ms on PR #36 and 71.3, 16.2 and 19.9 ms on Build 4. Time between the first and second callbacks was 2.3, 1.2 and 2.4 ms on PR #36 and 46.7, 2.2 and 6.3 ms on Build 4. The corresponding dispatch handler medians were 7.3 and 7.1 ms. The descriptive nine-cycle Audio second-callback medians were 17.1 and 16.7 ms. [All workspace timing and focus samples](benchmarks/responsive-workspace-timing.json).
+
 ### Cost of the requested picture
 
 The actual 960 × 540 camera projection at timeline frame 2 was run through the packaged FFmpeg on AC. Graph construction took 0.0069 s. A process doing only a version query took 0.0378 s. The camera seek and decode prefix took 0.604 s, the prefix through linear input conversion 2.146 s, and the complete PNG invocation 2.081 s. For the eight-picture start, graph construction took 0.166 s, processing through the graded composite 4.314 s, through monitor output conversion 4.581 s and the encoded window video 5.173 s. These were separate cumulative invocations on a warm filesystem. Subtracting them does not yield reliable per-filter timings. The result supports reducing unnecessary repeated camera conversions. Neither graph construction nor worker startup alone explains the five-second wait. [All measured stages](benchmarks/responsive-picture-stages.json).
