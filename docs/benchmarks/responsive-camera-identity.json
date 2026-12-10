@@ -1,0 +1,64 @@
+{
+  "scope": "Installed Development camera identity and export snapshot qualification with an isolated synthetic project, followed by a matched software render diagnosis.",
+  "installed_build": 4,
+  "installed_executable_sha256": "c975c15cf728669fa9f4e35d1d4756dd77d127a1f1915cfeb998293301caab35",
+  "installed_camera_identity": {
+    "actual_windows_83_alias": true,
+    "extended_legacy_path_reopened": true,
+    "short_and_long_native_picker_paths_reused_original_asset_id": true,
+    "native_relink_kept_asset_clip_and_camera_assignment_identity": true,
+    "remaining_owned_processes": 0
+  },
+  "installed_export_privacy": {
+    "frozen_camera_assignment_version": 1,
+    "live_camera_assignment_version_saved_while_rendering": 2,
+    "frozen_policy": "retain",
+    "live_policy_saved_while_rendering": "strip",
+    "recognized_capture_tags_in_delivery": 4
+  },
+  "installed_full_arm_passed": false,
+  "picture_timing": {
+    "source_video_packets": 8,
+    "source_video_duration_seconds": 0.26693333333333336,
+    "source_audio_duration_seconds": 0.3,
+    "authored_placements": 36,
+    "requested_picture_ticks_per_placement": 9,
+    "requested_picture_ticks": 324,
+    "nominal_rate": "30000/1001",
+    "video_time_base": "1/120000",
+    "source_renderer_setup": "Same frozen project, source bytes and packaged FFmpeg 9.0.2 for each software render.",
+    "source_renderer_parent_commit": "615fd5223e2359e61c51eaeb8faff287bee533a3",
+    "observations": [
+      {
+        "arm": "Installed Development Build 4",
+        "video_packets": 288,
+        "average_rate": "8640000/323323",
+        "double_length_packet_durations": 35
+      },
+      {
+        "arm": "PR 36 parent software renderer",
+        "video_packets": 288,
+        "average_rate": "8640000/323323",
+        "double_length_packet_durations": 35,
+        "original_unchanged": true
+      },
+      {
+        "arm": "Build 4 software renderer",
+        "video_packets": 288,
+        "average_rate": "8640000/323323",
+        "double_length_packet_durations": 35,
+        "original_unchanged": true
+      },
+      {
+        "arm": "Bounded held-picture correction prototype with the Build 4 software renderer",
+        "video_packets": 324,
+        "average_rate": "30000/1001",
+        "contiguous_packet_pts_and_durations": true,
+        "ticks_per_picture": 4004,
+        "original_unchanged": true
+      }
+    ],
+    "audio_duration_in_every_software_render_samples": 518918,
+    "independent_witness": "A lossless source with eight distinct frames has one byte-identical held frame in the corrected nine-tick range. The ordinary cut retained its expected picture bytes and the empty and transparent ranges retained the canvas. The initial raw witness omitted explicit square SAR and used the overlay fallback. The matched witness explicitly selected the opaque path."
+  }
+}

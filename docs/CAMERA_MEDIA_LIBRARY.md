@@ -42,4 +42,8 @@ The profile search result appeared in 75 ms and the metadata read completed visi
 
 Phone staging exercised local copies of generated media using the explicit Explorer handoff workflow. A connected MTP device remains a separate physical check. [Installed setup, passed checks and retained attempts](benchmarks/responsive-camera-library.json).
 
+`tests/windows_camera_identity.py` opened a saved extended 8.3 path in installed Development build 4. The native picker reused the original identity through both Windows path spellings. Relink preserved the original asset, clip and profile assignment after the source moved. During the privacy export the live project saved a second profile revision and switched to Strip. The export kept the frozen Retain choice and wrote the four expected fields.
+
+That full arm failed its picture count. The synthetic file contains eight pictures and slightly longer audio on each of 36 nine-tick clips. Both the parent and build 4 delivered 288 picture packets with 35 double-length packet durations at clip joins. On the exact frozen project the bounded held-picture correction produced 324 contiguous pictures at 30000/1001. Independent raw-frame checks verified the held picture, normal cut, leading gap and transparent layer. The installed qualification keeps the nine-tick assertion and offers a separate aligned-picture control. [Installed identity, privacy and matched picture results](benchmarks/responsive-camera-identity.json).
+
 [Camera Profiles recording modes](images/windows-camera/camera-profiles.png) · [Metadata and explicit interpretation](images/windows-camera/media-metadata.png) · [Saved smart collection in the Media Library](images/windows-camera/media-library.png).

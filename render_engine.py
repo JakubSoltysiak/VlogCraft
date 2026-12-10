@@ -312,6 +312,15 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
                      'tonemap=hable:desat=0,zscale=t=bt709:m=bt709:p=bt709:r=tv,format=yuv420p,') if hdr else ''
         still = _single_still(a)
         timing_filters = '' if still else f'setpts=PTS/{_num(c.get("speed",1))},fps={fps}:start_time=0:round=up,'
+        if opaque_layer and quality=='final' and stream=='video':
+            video_end=a.get('videoEnd')
+            speed=float(c.get('speed',1))
+            source_first=float(c['start'])+max(0,clip_start-float(c['position']))*speed
+            source_last=source_first+(nframes-1)/float(fps)*speed
+            # The direct base has no canvas to drain past video EOF. Keep its
+            # last decoded picture through the authored range when it crosses EOF.
+            if isinstance(video_end,(int,float)) and source_first<video_end<=source_last+1e-9:
+                timing_filters+=f'tpad=stop={nframes}:stop_mode=clone,'
         expr=(f'[{inp}:v]'+timing_filters+hdr_filters+
               f'scale={targetw}:{targeth}:force_original_aspect_ratio={scalemode}')
         if c.get('fit')=='cover':
