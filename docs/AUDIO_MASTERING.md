@@ -273,3 +273,22 @@ Cold Native Play cancellation again stayed paused and emitted zero audible outpu
 The 65-contributor edit, save/reopen, Undo/Redo, mute/unmute and ordinary delivery passed again. The delivery repeated the same decoded PCM SHA-256, 3,720 pictures, 5,957,952 presented samples per channel, and −19.3 LUFS / −7.1 dBTP. Twenty retained Original and Proxy WAV/FLAC windows matched the continuous reference. One other observed Proxy window had already been evicted. The seven owned editor sessions closed with zero surviving or forced job members, no unowned process targeted and no retained premix scratch. Owner listening remains open.
 
 The corrected tested application source was `9dfb94d7416f36b406b46f8b7e7903bbb6b28007`. The Development MSI SHA-256 was `932e542501bb6441ecbc2ad8cb0300f12f9186f795dbe471bcc6d00879ee91d7`. The tested executable SHA-256 was `ac17976e54751f55a28085f7b3cf7b0727175805814e48824251f30963e55b08`. [Sanitized measurement and delivery receipts for both candidates](benchmarks/audio-practical/practical-render-transport.json)
+
+## Command-state analysis for retained captures
+
+`tests/windows_audio_loopback_commands.py` reads a route's existing `events.json`, `packets.csv`, `capture.wav`, and `comparison.json` alongside the canonical programme reference. It writes a separate receipt and records the strict comparison digest and result. The original 100 ms command grace, 10 ms output probes, capture integrity rules and pass/fail gates remain in the strict comparison.
+
+The supplemental analysis distinguishes four observations.
+
+- A seek edge uses 5 ms waveform probes on a 1 ms grid. A prior-position match requires separated prior and target search ranges and a 0.06 correlation advantage. Audible output with unresolved identity remains visible. Silence before the first matching programme is reported as a wait. The strict comparison continues to measure dropout and discontinuity in the subsequent programme.
+- A rapid Pause/Play pair requires a bounded quiet interval with matching waveform on both sides. Its duration must agree with the recorded Pause and Play bracket to within 10 ms. The post-pause programme uses a fresh fixed alignment established after the quiet interval. The whole-command failure stays in the strict receipt.
+- Timestamp flags and steps, packet sample-offset steps and capture discontinuities are reported separately. A clock fault can be attributed to preroll when it ends before the first verified programme and the available sample offsets are contiguous. The timing gate still fails when its original rules require that result.
+- Direct stop controls qualify for comparison when the capture scope, endpoint identity, format, effects state and gain agree. The receipt compares the editor stop tail to the observed control envelope, including command request-to-reply uncertainty and the 1 ms analysis bin. An overlap is consistent with the combined WebView and Windows audio path. The observation gives no separate measurement for either component.
+
+Native PCM request and response-header observations identify the same frame and request query when both are recorded. Composited observations identify a foreground playback-range request and exclude paused-picture requests. These are capture harness observations on the host clock. PCM adoption and audible output remain separate timestamps.
+
+```powershell
+python tests/windows_audio_loopback_commands.py "$qa/capture/proxy" "$qa/control/reference.wav" --control "$qa/direct-controls/original" --output "$qa/proxy-command-audit.json"
+```
+
+Reanalyzing the retained corrected Proxy capture identifies the original 170.496 ms packet timestamp step entirely in preroll, with contiguous sample offsets and 2,577 matched programme probes. At the backward seek the last confirmed prior-position bin begins at 105 ms after reply. The corresponding command-delay interval extends through 113.032 ms. The pause tail overlaps the retained matched direct-control envelope. The strict early clock, backward-seek tail and Pause failures are retained. The corrected Native warm resume has a separate 45 ms quiet interval consistent with the requested pause, followed by 1.53 seconds of verified programme with zero detected dropout or drift. Its strict whole-command failure is retained. The synthetic checks also introduce a separate post-resume dropout and a capture sample-offset gap. Both remain visible.
