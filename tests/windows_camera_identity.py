@@ -1,5 +1,6 @@
 """Reopen an actual legacy 8.3 media path and qualify the same asset in an installed editor."""
 import argparse
+from fractions import Fraction
 import json
 import os
 from pathlib import Path
@@ -57,17 +58,22 @@ def make_legacy_project(folder):
     return project,preferences,source,alias,legacy,profile
 
 
-def record_frozen_export(page, host, folder, profile):
-    # Repeat a small generated picture/audio source to leave time for a live
-    # registry and project update. No long, private or physical-camera input.
-    page.evaluate("""() => {
+def record_frozen_export(page, host, folder, profile, *, aligned_picture):
+    # The original arm authorizes nine timeline ticks from an eight-picture
+    # asset with a longer audio stream. The control explicitly ends at video EOF.
+    repeats,expected_clip_frames=(40,8) if aligned_picture else (36,9)
+    frames=page.evaluate("""([repeats,id,alignedPicture]) => {
         const track=state.tracks.find(row=>row.clips.some(clip=>clip.id==='legacy-alias-clip'));
         const old=track.clips.find(clip=>clip.id==='legacy-alias-clip');
-        const length=frameIndex(old.end-old.start);
-        track.clips=Array.from({length:36},(_,index)=>
-          ({...old,id:index?uid():old.id,position:atFrame(index*length)}));
+        const source=state.assets.find(asset=>asset.id===id);
+        const end=alignedPicture ? source.videoEnd : old.end;
+        const length=frameIndex(end-old.start);
+        track.clips=Array.from({length:repeats},(_,index)=>
+          ({...old,id:index?uid():old.id,end,position:atFrame(index*length)}));
         redraw();save();
-    }""")
+        return length;
+    }""",[repeats,ASSET_ID,aligned_picture])
+    assert frames==expected_clip_frames,frames
     page.click('#exportBtn')
     page.wait_for_function("!$('startRender').disabled")
     if page.locator('#capturePrivacyPanel').get_attribute('open') is None:
@@ -107,16 +113,30 @@ def record_frozen_export(page, host, folder, profile):
     tags={key.casefold():value for key,value in output['format'].get('tags',{}).items()}
     assert tags['com.apple.quicktime.serialnumber']==SERIAL
     assert tags['com.apple.quicktime.location.iso6709']==GPS
-    picture=next(stream for stream in output['streams'] if stream['codec_type']=='video')
-    assert (picture['width'],picture['height'],picture['avg_frame_rate'],int(picture['nb_frames']))==(256,144,'30000/1001',324)
     assert page.evaluate("state.output.capturePrivacy.policy")==changes['livePrivacy']
-    return {'export_kept_frozen_capture_policy':True,'registry_revision_saved_while_rendering':True,
-            'live_assignment_version':changes['afterAssignment'],'live_privacy_policy':changes['livePrivacy'],
-            'frozen_privacy_policy':terminal['capturePrivacy'],'frozen_capture_fields_written':terminal['captureTagsWritten'],
-            'output_frames':int(picture['nb_frames'])}
+    privacy={'export_kept_frozen_capture_policy':True,'registry_revision_saved_while_rendering':True,
+             'live_assignment_version':changes['afterAssignment'],'live_privacy_policy':changes['livePrivacy'],
+             'frozen_privacy_policy':terminal['capturePrivacy'],'frozen_capture_fields_written':terminal['captureTagsWritten']}
+    (folder/'frozen-export-privacy.json').write_text(json.dumps(privacy,indent=2)+'\n',encoding='utf-8')
+    picture=next(stream for stream in output['streams'] if stream['codec_type']=='video')
+    video=[packet for packet in output['packets'] if packet['codec_type']=='video']
+    expected_frames=repeats*expected_clip_frames
+    observed={'width':picture['width'],'height':picture['height'],'average_rate':picture['avg_frame_rate'],
+              'picture_frames':int(picture['nb_frames']),'video_packets':len(video)}
+    expected={'width':256,'height':144,'average_rate':'30000/1001',
+              'picture_frames':expected_frames,'video_packets':expected_frames}
+    tick=Fraction(1001,30000)/Fraction(picture['time_base'])
+    contiguous=tick.denominator==1 and all(packet['pts']==index*tick and packet['duration']==tick
+                                           for index,packet in enumerate(video))
+    picture_timing={'aligned_picture_control':aligned_picture,'observed':observed,'expected':expected,
+                    'contiguous_rational_picture_pts':contiguous}
+    (folder/'frozen-export-picture-timing.json').write_text(json.dumps(picture_timing,indent=2)+'\n',encoding='utf-8')
+    assert observed==expected and contiguous,picture_timing
+    return {**privacy,
+            'output_frames':observed['picture_frames'],'contiguous_rational_picture_pts':True}
 
 
-def verify(executable, folder, *, freeze):
+def verify(executable, folder, *, freeze, aligned_picture=False):
     folder.mkdir(parents=True,exist_ok=False)
     project,preferences,source,alias,legacy,profile=make_legacy_project(folder)
     original=digest(source)
@@ -150,7 +170,7 @@ def verify(executable, folder, *, freeze):
             assert [asset['id'] for asset in before['assets']]==[ASSET_ID]
             assert [(clip['id'],clip['assetId']) for clip in clips(before)]==[(CLIP_ID,ASSET_ID)]
             assert before['output']['mediaLibrary']['assignments'][ASSET_ID]['profile']['version']==1
-            frozen=record_frozen_export(page,host,folder,profile) if freeze else None
+            frozen=record_frozen_export(page,host,folder,profile,aligned_picture=aligned_picture) if freeze else None
             assert not errors,errors
     assert digest(renamed)==original
     for arm in ('legacy','relink'):
@@ -168,5 +188,9 @@ if __name__=='__main__':
     parser.add_argument('executable',type=Path)
     parser.add_argument('results',type=Path)
     parser.add_argument('--freeze-export',action='store_true')
+    parser.add_argument('--aligned-picture-control',action='store_true')
     args=parser.parse_args()
-    verify(args.executable.resolve(),args.results.resolve(),freeze=args.freeze_export)
+    if args.aligned_picture_control and not args.freeze_export:
+        parser.error('--aligned-picture-control requires --freeze-export')
+    verify(args.executable.resolve(),args.results.resolve(),freeze=args.freeze_export,
+           aligned_picture=args.aligned_picture_control)
