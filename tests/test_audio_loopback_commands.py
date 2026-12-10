@@ -111,12 +111,34 @@ class CommandAuditTests(unittest.TestCase):
             first=rapid_pause(fixture(root,output),mono,mono,pause,interval)
             self.assertEqual(first['classification'],'intentional_pause_silence')
             self.assertEqual(first['observed_quiet_ms'],45)
+            self.assertEqual(first['edge_sequence_jump_ms'],0)
+            self.assertNotIn('repeated_programme',first)
             self.assertEqual(first['following_programme']['longest_dropout_ms'],0)
             output[750*ONE_MS:820*ONE_MS]=0
             second=rapid_pause(fixture(root,output),mono,mono,pause,interval)
             self.assertEqual(second['classification'],'intentional_pause_silence')
             self.assertEqual(second['following_programme']['waveform'],'anomaly_observed')
             self.assertGreaterEqual(second['following_programme']['longest_dropout_ms'],50)
+
+    def test_overlapping_source_edges_verify_replayed_samples_away_from_quiet_boundaries(self):
+        mono=reference()
+        pause=ownership(100,105,1.0,playing=True)
+        interval={'start':ownership(145,150,1.0),'end':clock(1200),'target_seconds':1.0}
+        output=np.zeros(2*RATE,np.float32)
+        output[:200*ONE_MS]=mono[800*ONE_MS:RATE]
+        repeated_start=940*ONE_MS
+        output[245*ONE_MS:]=mono[repeated_start:repeated_start+len(output)-245*ONE_MS]
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work)
+            exact=rapid_pause(fixture(root,output),mono,mono,pause,interval)
+            self.assertEqual(exact['edge_sequence_jump_ms'],-60)
+            self.assertEqual(exact['repeated_programme']['matched_window_ms'],50)
+            self.assertEqual(exact['repeated_programme']['reference_window_ms'],[945,995])
+            self.assertGreater(exact['repeated_programme']['capture_pair_correlation'],.99)
+            output[145*ONE_MS:175*ONE_MS]=mono[1200*ONE_MS:1230*ONE_MS]
+            corrupted=rapid_pause(fixture(root,output),mono,mono,pause,interval)
+            self.assertEqual(corrupted['edge_sequence_jump_ms'],-60)
+            self.assertNotIn('repeated_programme',corrupted)
 
     def test_direct_control_overlap_includes_command_brackets(self):
         editor={'capture_clock_valid':True,'last_audible_command_delay_bounds_ms':[114,121.355]}

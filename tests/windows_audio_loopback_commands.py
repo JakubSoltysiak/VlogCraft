@@ -20,6 +20,8 @@ POSITION_RADIUS_MS = 250
 CORRELATION_MARGIN = .06
 SHORT_PAUSE_SCAN_MS = 350
 SHORT_PAUSE_TOLERANCE_MS = 10
+REPLAY_MINIMUM_MS = 10
+LOCAL_MATCH_RADIUS = 4
 
 
 def millis(ticks):
@@ -174,6 +176,25 @@ def quiet_edge(recording, interval, command):
             'command_bracket_ms':command_bracket(command) if command else None}
 
 
+def repeated_pause_programme(recording, reference, before, after, source_start, source_end):
+    width = source_end - source_start
+    radius = LOCAL_MATCH_RADIUS
+    if width < REPLAY_MINIMUM_MS*SAMPLE_MS or not (radius <= before and after+width+radius <= len(recording.samples)):
+        return None
+    old = recording.samples[before:before+width]
+    new = recording.samples[after:after+width]
+    _,old_score = best_match(old,reference,source_start-radius,source_start+radius)
+    _,new_score = best_match(new,reference,source_start-radius,source_start+radius)
+    _,pair_score = best_match(old,recording.samples,after-radius,after+radius)
+    if min(old_score,new_score,pair_score) < MIN_CORRELATION:
+        return None
+    return {'matched_window_ms':round(width/SAMPLE_MS,3),
+            'reference_window_ms':[round(source_start/SAMPLE_MS,3),round(source_end/SAMPLE_MS,3)],
+            'before_reference_correlation':round(old_score,4),
+            'after_reference_correlation':round(new_score,4),
+            'capture_pair_correlation':round(pair_score,4)}
+
+
 def rapid_pause(recording, reference, reference_average, pause, interval):
     resume=interval['start']
     pause_request=[millis(resume['qpc_before']-pause['qpc_after']),
@@ -194,9 +215,11 @@ def rapid_pause(recording, reference, reference_average, pause, interval):
     radius=POSITION_RADIUS_MS*SAMPLE_MS
     margin=5*SAMPLE_MS
     width=20*SAMPLE_MS
-    old_pos,old_score=best_match(recording.samples[max(0,left-margin-width):left-margin],
+    old_at=max(0,left-margin-width)
+    new_at=right+margin
+    old_pos,old_score=best_match(recording.samples[old_at:left-margin],
                                  reference,target-radius,target+radius)
-    new_pos,new_score=best_match(recording.samples[right+margin:right+margin+width],
+    new_pos,new_score=best_match(recording.samples[new_at:new_at+width],
                                  reference,target-radius,target+radius)
     matches=old_score>=MIN_CORRELATION and new_score>=MIN_CORRELATION
     plausible=pause_request[0]-SHORT_PAUSE_TOLERANCE_MS<=observed<=pause_request[1]+SHORT_PAUSE_TOLERANCE_MS
@@ -207,8 +230,20 @@ def rapid_pause(recording, reference, reference_average, pause, interval):
             'quiet_begins_from_pause_command_ms':range_from_command(recording.qpc(left),recording.qpc(left+SAMPLE_MS),pause),
             'quiet_ends_from_resume_command_ms':range_from_command(recording.qpc(right-SAMPLE_MS),recording.qpc(right),resume),
             'local_capture_clock_valid':valid,'edge_correlations':[round(old_score,4),round(new_score,4)]}
+    if matches and recording.integrity(recording.qpc(old_at),recording.qpc(new_at+width))['valid']:
+        old_edge = old_pos + left-old_at
+        new_edge = new_pos - margin
+        report['edge_sequence_jump_ms'] = round((new_edge-old_edge)/SAMPLE_MS,3)
+        replay_start = new_pos
+        replay_end = old_edge - margin
+        before = old_at + replay_start-old_pos
+        if replay_end > replay_start and recording.integrity(recording.qpc(max(0,before)),
+                                                              recording.qpc(new_at+replay_end-replay_start))['valid']:
+            repeated = repeated_pause_programme(recording,reference,before,new_at,replay_start,replay_end)
+            if repeated:
+                report['repeated_programme'] = repeated
     if classified:
-        begin=recording.qpc(right+margin)
+        begin=recording.qpc(new_at)
         steady=analyze(recording,reference,{'qpc_before':begin,'qpc_after':begin},
                        interval['end'],interval['target_seconds'],reference_average=reference_average)
         report['following_programme']={'waveform':waveform_status(steady),
@@ -217,7 +252,7 @@ def rapid_pause(recording, reference, reference_average, pause, interval):
              'longest_dropout_ms':steady.get('longest_dropout_ms_at_hop_resolution'),
              'longest_unresolved_ms':steady.get('longest_unresolved_ms_at_hop_resolution'),
              'drift_ms':steady.get('drift_ms'),
-             'edge_sequence_jump_ms':round((new_pos-old_pos-width-2*margin)/SAMPLE_MS,3)}
+             'edge_sequence_jump_ms':report.get('edge_sequence_jump_ms')}
     return report
 
 
@@ -344,7 +379,8 @@ def inspect_route(folder, reference_path, control_folders=()):
     report={'analysis':'command-state/1','strict_passed':strict.get('passed'),
             'route':events.get('route',{}).get('name'),'intervals':{},'quiet':{},
             'thresholds':{'edge_probe_ms':EDGE_PROBE_MS,'edge_step_ms':1,'edge_scan_ms':EDGE_SCAN_MS,
-              'old_position_score_margin':CORRELATION_MARGIN,'short_pause_duration_tolerance_ms':SHORT_PAUSE_TOLERANCE_MS},
+              'old_position_score_margin':CORRELATION_MARGIN,'short_pause_duration_tolerance_ms':SHORT_PAUSE_TOLERANCE_MS,
+              'minimum_replay_window_ms':REPLAY_MINIMUM_MS,'replay_match_radius_samples':LOCAL_MATCH_RADIUS},
             'direct_controls':controls,'endpoint_contract_mismatch_count':unmatched}
     for interval in events['intervals']:
         name=interval['name']
