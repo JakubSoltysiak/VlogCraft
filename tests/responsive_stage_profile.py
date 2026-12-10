@@ -1,4 +1,4 @@
-"""Bounded diagnostic of the actual 960p-wide camera monitor recipe. Keep files local."""
+"""Bounded diagnostic of the actual 960-pixel-wide camera monitor recipe. Keep files local."""
 import argparse
 import json
 from pathlib import Path

@@ -13,7 +13,7 @@
 | Native large-file import | A real Windows OLE file drop delivered a 4,832,149,891-byte fixture under a 341-character ordinary path. Late picture beyond 4 GiB matched, source unchanged, no copy and zero remaining owned processes. |
 | Grading and persistence | The independent selective float check reached 0.014584 of its component limit, with exact alpha. Installed chart match median distance fell from 0.1034084 to zero. Paused PNG, Reference and audition matched exactly. An applied camera-video preset survived Undo/Redo, and a live preset removal preserved the decoded frozen movie and PCM. |
 | Output | Installed 12-picture fractional SDR and 24-picture UHD60 PQ controls met the picture and sample-clock limits. Independent HDR10+ validation covered 24/24 records. These checks do not qualify a full master. |
-| Update and retention | Signed 4→5 update verified the editor, retained 23 advanced fixture files byte-for-byte, and reopened the same six-asset graded study. Its existing preset, three assigned profiles and reference pictures all matched. |
+| Update and retention | Signed 4→5 update verified the editor, retained 23 advanced fixture files byte-for-byte, and reopened the same six-asset graded study. Its existing preset, three camera assignments and reference pictures all matched. |
 
 The [feature matrix](FEATURES.md), [editing measurements](docs/RESPONSIVE_STUDIO.md), [camera evidence](docs/CAMERA_MEDIA_LIBRARY.md) and [Setup lifecycle](docs/WINDOWS_MAINTENANCE.md) distinguish source, installed and physical checks and their remaining limits. Owner visual/listening acceptance remains open.
 
