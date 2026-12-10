@@ -17,6 +17,9 @@ internal static class WindowsFileDrop {
     [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left,Top,Right,Bottom; }
     static IntPtr Root(Point at) { return GetAncestor(WindowFromPoint(at),2); }
     [STAThread] static int Main(string[] args) {
+        AppContext.SetSwitch("Switch.System.IO.UseLegacyPathHandling",false);
+        AppContext.SetSwitch("Switch.System.IO.BlockLongPaths",false);
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         SetThreadDpiAwarenessContext(new IntPtr(-4));
         var window=new IntPtr(long.Parse(args[0],CultureInfo.InvariantCulture));RECT rect;
         if(!GetClientRect(window,out rect)) return 2;
@@ -39,24 +42,37 @@ internal static class WindowsFileDrop {
             form.MouseDown+=(s,e)=>{
                 if(stage!=1||e.Button!=MouseButtons.Left)return;
                 stage=2;elapsed.Restart();
-                var result=form.DoDragDrop(data,DragDropEffects.Copy|DragDropEffects.Link);
+                Console.WriteLine("Owned drag source pressed");
+                DragDropEffects result;
+                // OLE's modal pump need not dispatch a WinForms timer. Drive only the
+                // two known physical points independently, and always balance the button.
+                using(var movement=new System.Threading.Timer(o=>{
+                    SetThreadDpiAwarenessContext(new IntPtr(-4));
+                    if(!pressed || Cursor.Position!=origin || Root(target)!=window){cancel=true;release();return;}
+                    Cursor.Position=target;
+                    System.Threading.Thread.Sleep(350);
+                    if(!pressed)return;
+                    if(Cursor.Position==target && Root(target)==window)dropped=true;else cancel=true;
+                    release();
+                },null,150,System.Threading.Timeout.Infinite))
+                try {result=form.DoDragDrop(data,DragDropEffects.Copy|DragDropEffects.Link);}
+                catch(Exception error){Console.Error.WriteLine(error.GetType().Name+": "+error.Message);cancel=true;release();form.Close();return;}
                 Console.WriteLine("OLE completed: "+result+", verified target release: "+dropped);form.Close();
             };
+            Application.ThreadException+=(s,e)=>{Console.Error.WriteLine(e.Exception.GetType().Name);cancel=true;release();form.Close();};
             timer.Interval=35;timer.Tick+=(s,e)=>{
                 if(stage==0){
                     if(Root(origin)!=form.Handle){cancel=true;form.Close();return;}
                     Cursor.Position=origin;
                     if(Root(Cursor.Position)!=form.Handle){cancel=true;form.Close();return;}
                     stage=1;pressed=true;mouse_event(2,0,0,0,UIntPtr.Zero);elapsed.Restart();
-                } else if(stage==2&&elapsed.ElapsedMilliseconds>100){
-                    if(Root(target)!=window){cancel=true;release();return;}
-                    Cursor.Position=target;stage=3;elapsed.Restart();
-                } else if(stage==3&&elapsed.ElapsedMilliseconds>350){
-                    if(Cursor.Position!=target||Root(target)!=window)cancel=true;else dropped=true;
-                    stage=4;release();
-                } else if(elapsed.ElapsedMilliseconds>4000){cancel=true;release();form.Close();}
+                } else if(stage!=2 && elapsed.ElapsedMilliseconds>4000){cancel=true;release();form.Close();}
             };
             form.Shown+=(s,e)=>timer.Start();
+            using(var watchdog=new System.Threading.Timer(s=>{
+                if(pressed){cancel=true;release();Console.Error.WriteLine("Released timed-out test drag");}
+                try {form.BeginInvoke((Action)(()=>form.Close()));} catch(InvalidOperationException) {}
+            },null,6500,System.Threading.Timeout.Infinite))
             try {Application.Run(form);return dropped&&!cancel?0:4;}
             finally {timer.Stop();release();if(Cursor.Position==target||Cursor.Position==origin)Cursor.Position=previous;}
         }

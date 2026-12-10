@@ -64,6 +64,14 @@ Build 4 passed the [full installed WASAPI sequence](benchmarks/responsive-loopba
 
 A separate native Windows OLE drop on the isolated installed editor linked 4,832,149,891 bytes. The last of 120 packets started at byte 4,832,139,194, and a late decoded picture matched the small reference. Source bytes were unchanged, there was no project copy or save prompt and the process job closed empty. The earlier CDP and first OLE attempts had test-harness failures and are retained locally. [Physical drop receipt](benchmarks/responsive-windows-ole.json).
 
+### Installed build 5
+
+The exact short-video/longer-audio export originally delivered only 288 pictures in PR #36 and build 4. Build 5 delivered **324 contiguous pictures at 30000/1001**. The backing track, valid clip gaps and partially transparent layers retained their own behavior. Independent raw witnesses exercised normal cuts, crossing EOF and a seek entirely beyond video EOF at 0.5×, 1× and 2×. The ordinary installed export kept its frozen camera-tag policy during a live profile revision and a privacy change. See the [camera evidence](CAMERA_MEDIA_LIBRARY.md).
+
+The same combined six-asset study retained its version 3 grade, three camera assignments, profiles, favourite, bin, smart collection and a saved user preset after the signed update. The two rendered reference pictures matched before and after the update. In a separate copy of the project, applying that still preset to a camera clip changed 57,600 pixels. The applied Reference was identical to the audition, Undo restored the previous picture and Redo restored the graded picture. Removing the preset while an ordinary export was rendering preserved every decoded video and PCM byte. The original source remained unchanged. [Installed video-grade results](benchmarks/responsive-video-grade.json).
+
+A separate native OLE drop on build 5 used an ordinary 341-character Windows file path (345 characters with the extended-length prefix used by the verifier). The dropped source crossed 4.5 GB, linked without copying and decoded a reference-matching picture beyond the 4 GiB offset. There were no surviving editor processes. The initial Win32 fixture and drag-driver failures, including a timed-out drag, are recorded with the [deep-path receipt](benchmarks/responsive-windows-deep-ole.json).
+
 ## Selective colour math
 
 Versions 1 and 2 retain their existing math. Version 3 operates on straight display-linear Rec.2020/D65 after technical interpretation, exposure and existing luminance, RGB and LUT operations. One unit represents 100 cd/m². Global and three tonal RGB adjustments are specified in stops. Let Y be Rec.2020 luminance and x be clamp(abs(Y),0,1). Shadows, midtones and highlights have weights (1−x)², 2x(1−x) and x². Each channel is multiplied by two raised to the sum of its global offset and its three weighted offsets. Signed inputs retain their sign and extended highlights remain extended. Zero stops give exact identity.
