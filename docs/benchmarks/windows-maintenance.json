@@ -1,0 +1,299 @@
+{
+  "schema": "vlogcraft.windows-maintenance/1",
+  "originalDevelopmentAbsent": true,
+  "legacyDevelopment": {
+    "package": {
+      "ProductName": "VlogCraft Studio Development",
+      "ProductVersion": "3.6.0",
+      "ProductCode": "{AE91E146-3C6B-4D11-9DD8-F1FBF969EB1B}",
+      "UpgradeCode": "{FE8621DD-B297-4852-8AA1-4DB04A690106}"
+    },
+    "msi_sha256": "e07488108c5f96c3ed40df8a6dc144b41aa2f6be52b450bcfae7478870a48a79",
+    "exe_sha256": "591d9b62f3e6118aef9e3e25689db4ca57074eb1d33e9091231c00876f008ed0",
+    "msi_exit": 0,
+    "protected_daily_unchanged": true
+  },
+  "bootstrapUpgrade": {
+    "package": {
+      "ProductName": "VlogCraft Studio Development",
+      "ProductVersion": "3.6.1",
+      "ProductCode": "{FB99D465-0A99-47D7-9EBF-CDC703D08895}",
+      "UpgradeCode": "{FE8621DD-B297-4852-8AA1-4DB04A690106}"
+    },
+    "screens": {
+      "ready": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "progress": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "complete": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      }
+    },
+    "exit": 0
+  },
+  "packagedBuilds": [
+    {
+      "build": 1,
+      "channel": "development",
+      "commit": "615fd5223e2359e61c51eaeb8faff287bee533a3",
+      "msiVersion": "3.6.1",
+      "productCode": "{FB99D465-0A99-47D7-9EBF-CDC703D08895}",
+      "sourceClean": false,
+      "maintenanceHash": "82d3bd552d21761dbfba216840e015a73055c5ed62ec534664cb3448af075c57",
+      "editorHash": null,
+      "artifacts": {
+        "setup": {
+          "name": "VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+          "sha256": "e6b5e33cef8e65f7bb15e15bc066b88ebd6d603c85b9cbd850af5bd53e52643b",
+          "size": 254976
+        },
+        "msi": {
+          "name": "VlogCraft-Studio-Development-3.6.0-x64.msi",
+          "sha256": "36fa7b9412189fec0bf326131b78bb6a81ed670084f7f796b2b17adf9940f69f",
+          "size": 209033168
+        }
+      }
+    },
+    {
+      "build": 2,
+      "channel": "development",
+      "commit": "8f4298e68987f7ee7e837657994bef709d861dbe",
+      "msiVersion": "3.6.2",
+      "productCode": "{E8DDAFB3-4BDC-4895-9F12-F57F0F46E64C}",
+      "sourceClean": true,
+      "maintenanceHash": "ec8eda5a20dd9d30e33fe8390b99401e715cd1b06f7950bbd3cd83a57f3d7de9",
+      "editorHash": "7b8ca5fb856a90051661fe4f1af5d9cb1fefd2169688229461195c542a9cdaf8",
+      "artifacts": {
+        "setup": {
+          "name": "VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+          "sha256": "1381b80710e01510a5b2e90270f3b9727d56a9abf7bbc0af89489c451f7c3c2d",
+          "size": 255488
+        },
+        "msi": {
+          "name": "VlogCraft-Studio-Development-3.6.0-x64.msi",
+          "sha256": "a3f4dcdd40fe5a79a909e318de829ccbf985333050b8cd766d282ea9004d1c1b",
+          "size": 287457324
+        }
+      }
+    },
+    {
+      "build": 3,
+      "channel": "development",
+      "commit": "aa39cb61042397092be2e5d63262945568775ab4",
+      "msiVersion": "3.6.3",
+      "productCode": "{A00D6792-4EFA-4D46-A931-CD784B6F52B7}",
+      "sourceClean": true,
+      "maintenanceHash": "3103ca5c4285072c16152ae6cc11140478e47cb36eff80694329703c02f921bb",
+      "editorHash": "d168571642f1da9a9bc878824279cb3194799a23d33078ae89332e30980a890a",
+      "artifacts": {
+        "setup": {
+          "name": "VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+          "sha256": "3e9fe1dde5488050eee90ebb0f657e2a3d379ce111e7894bd7bb51313e99bfda",
+          "size": 255488
+        },
+        "msi": {
+          "name": "VlogCraft-Studio-Development-3.6.0-x64.msi",
+          "sha256": "41f6ae14d59981e3714c9b66c29853f6cae7acda551c0d250994be04031b4fa8",
+          "size": 287465516
+        }
+      }
+    },
+    {
+      "build": 4,
+      "channel": "development",
+      "commit": "a0ad3b29890d2256d91fa0804d0d85193efb4981",
+      "msiVersion": "3.6.4",
+      "productCode": "{69076F55-46FD-49AE-AD99-E781AA8B577D}",
+      "sourceClean": true,
+      "maintenanceHash": "4e91cbb91381f318fc9030da4017f4362ee6c01cf862a50052baca9cb3167b77",
+      "editorHash": "c975c15cf728669fa9f4e35d1d4756dd77d127a1f1915cfeb998293301caab35",
+      "artifacts": {
+        "setup": {
+          "name": "VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+          "sha256": "9382f0a153b42abd22c30d8abeadfc31aa4d8cc079226f3eb81815b64a7244a3",
+          "size": 255488
+        },
+        "msi": {
+          "name": "VlogCraft-Studio-Development-3.6.0-x64.msi",
+          "sha256": "f738760ef13ca35bd1dcc710630762e1ecf30b18d48bf5b3e92839c93f8a0862",
+          "size": 287461420
+        }
+      }
+    }
+  ],
+  "installedUpdates": [
+    {
+      "fromBuild": 1,
+      "toBuild": 2,
+      "download_cancelled_without_changes": true,
+      "corrupt_payload_rejected": true,
+      "concurrent_operation_excluded": true,
+      "draft_preserved_after_back": true,
+      "progress": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "completed": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686,
+        "exit": 0
+      },
+      "requests": [
+        "/updates.json",
+        "/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "/updates.json",
+        "/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "/VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+        "/updates.json"
+      ],
+      "project_preserved_reopened": true,
+      "daily_unchanged": true,
+      "remainingOwnedProcesses": 0,
+      "membersAtCleanup": 0
+    },
+    {
+      "fromBuild": 2,
+      "toBuild": 3,
+      "download_cancelled_without_changes": true,
+      "corrupt_payload_rejected": true,
+      "concurrent_operation_excluded": true,
+      "draft_preserved_after_back": true,
+      "progress": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "completed": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686,
+        "exit": 0
+      },
+      "stage_reclaimed": true,
+      "requests": [
+        "/updates.json",
+        "/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "/updates.json",
+        "/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "/VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+        "/updates.json"
+      ],
+      "project_preserved_reopened": true,
+      "daily_unchanged": true,
+      "remainingOwnedProcesses": 0,
+      "membersAtCleanup": 0
+    },
+    {
+      "fromBuild": 3,
+      "toBuild": 4,
+      "progress": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "completed": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686,
+        "exit": 0
+      },
+      "stage_reclaimed": true,
+      "requests": [
+        "/updates.json",
+        "/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "/VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+        "/updates.json"
+      ],
+      "project_preserved_reopened": true,
+      "daily_unchanged": true,
+      "remainingOwnedProcesses": 0,
+      "membersAtCleanup": 0
+    }
+  ],
+  "bootstrapRepair": {
+    "missing_package": {
+      "smaller_window": {
+        "dpi": 168,
+        "width": 706,
+        "height": 495
+      },
+      "ready": {
+        "dpi": 168,
+        "width": 706,
+        "height": 495
+      },
+      "result": {
+        "dpi": 168,
+        "width": 706,
+        "height": 495
+      },
+      "exit": 1603
+    },
+    "offline_repair": {
+      "ready": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "progress": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "result": {
+        "dpi": 168,
+        "width": 952,
+        "height": 686
+      },
+      "exit": 0
+    },
+    "daily_unchanged": true
+  },
+  "physicalMonitorDpi": 168,
+  "advancedFixturesAcrossBuild3To4": {
+    "fromBuild": 3,
+    "toBuild": 4,
+    "fixtureFilesByteIdentical": {
+      "project": 2,
+      "project backup": 2,
+      "recovery checkpoint": 2,
+      "linked original": 4,
+      "editor preference": 3,
+      "imported copy": 2,
+      "camera profile or favorite": 2
+    },
+    "cases": {
+      "managed_grade": {
+        "stableAssetIds": 2,
+        "cameraAssignments": 0,
+        "manualBins": 0,
+        "smartCollections": 0,
+        "favourites": 0,
+        "managedGradeVersions": [
+          3
+        ]
+      },
+      "camera_library": {
+        "stableAssetIds": 4,
+        "cameraAssignments": 3,
+        "manualBins": 1,
+        "smartCollections": 1,
+        "favourites": 1,
+        "managedGradeVersions": []
+      }
+    },
+    "presetOverride": "The earlier grading qualification removed its user preset. Any later preset is a separate removal/reinstallation fixture."
+  }
+}

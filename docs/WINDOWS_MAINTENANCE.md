@@ -52,3 +52,16 @@ The corrected Development build 3 came from clean commit `aa39cb61042397092be2e5
 | Setup SHA-256 | `3e9fe1dde5488050eee90ebb0f657e2a3d379ce111e7894bd7bb51313e99bfda` |
 | Installed editor SHA-256 | `d168571642f1da9a9bc878824279cb3194799a23d33078ae89332e30980a890a` |
 | Installed maintenance host SHA-256 | `3103ca5c4285072c16152ae6cc11140478e47cb36eff80694329703c02f921bb` |
+
+Development build 4 came from clean application commit `a0ad3b29890d2256d91fa0804d0d85193efb4981`. Its signed update from installed build 3 downloaded both artifacts, completed Windows Installer with exit `0`, verified the exact registered build, reopened the previous project with identical saved bytes, reported **up to date** on a fresh check and reclaimed the download stage. [Build 4 update review](images/windows-maintenance/build4-editor-update.png), [Build 4 progress](images/windows-maintenance/build4-setup-update.png), [Build 4 completion](images/windows-maintenance/build4-setup-complete.png).
+
+A separate pre-upgrade snapshot of the installed camera and managed-grade fixtures matched all 17 files byte-for-byte after the upgrade. The camera document retained four asset IDs, three camera assignments, one bin and one smart collection. Its local profile and favourite files matched. The grading document retained two asset IDs and its version 3 managed grade. The comparison also covered project backups, recovery checkpoints, linked originals and imported copies. The grading test had removed its user preset before the snapshot. [Machine-readable Windows maintenance evidence](benchmarks/windows-maintenance.json).
+
+| Build 4 identity | Value |
+|---|---|
+| Display and MSI version | `3.6.0`, build 4 / `3.6.4` |
+| Windows Installer ProductCode | `{69076F55-46FD-49AE-AD99-E781AA8B577D}` |
+| MSI SHA-256 | `f738760ef13ca35bd1dcc710630762e1ecf30b18d48bf5b3e92839c93f8a0862` |
+| Setup SHA-256 | `9382f0a153b42abd22c30d8abeadfc31aa4d8cc079226f3eb81815b64a7244a3` |
+| Installed editor SHA-256 | `c975c15cf728669fa9f4e35d1d4756dd77d127a1f1915cfeb998293301caab35` |
+| Installed maintenance host SHA-256 | `4e91cbb91381f318fc9030da4017f4362ee6c01cf862a50052baca9cb3167b77` |
