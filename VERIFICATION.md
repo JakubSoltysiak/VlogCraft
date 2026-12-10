@@ -1,5 +1,12 @@
 # VlogCraft Studio development qualification
 
+## Practical rendering and editing on draft #36
+
+The ordinary Windows Development application was built from `4163964b03ba91b51f9ba4fb5a1e643b14392a81`. The candidate MSI SHA-256 is `ee703332766708cd3b2ef768fb62932d12acc50aa7b316af91f3fac999831167`. Installed EXE SHA-256 is `330782d4ff0efa7a41d3830652ba1f3149434c74ad1d451a8ee5f809e070b778`. The installed bundle, runtime, web files and icon passed verification. The isolated Development channel was used; PR #26 remains the daily editor.
+
+Thirty-four focused colour, composition, camera and route checks passed after the final correction. The matched serial and two-worker real VFR probes also agreed on all 32 graded pictures and their timestamps at three separate ranges. The first long-camera PR #35 trial failed the 150-second cold readiness gate. Its supplementary control took 274.14 s to settle and 271.40 s for an independently checked 360-picture export. The original failure remains recorded. [Render methods, comparators and retained failures](docs/PRACTICAL_RENDERING.md) · [Installed editing and resource evidence](docs/PRACTICAL_EDITING_RESOURCES.md).
+
+
 ## December 9 integrated editing and stabilization
 
 [Draft #35](https://github.com/JakubSoltysiak/VlogCraft/pull/35) combines explicit HLG and Samsung Log, managed grading performance, practical audio, Program Monitor and export recovery. The [integrated verification record](docs/EDIT_STABILITY.md) distinguishes installed measurements from source tests and retains rejected candidates. Historical results below remain associated with their original builds. The final ordinary Development MSI from `8b8f73a6` passed installed mixed-project recovery and the rotation comparison. Its SHA-256 is `c4d9418dd9ffed19702cffa27669a02b2e922d1b03cf9b03852517b086cbdcc6`.
