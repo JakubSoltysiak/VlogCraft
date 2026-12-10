@@ -212,13 +212,13 @@ class MediaLibraryTests(unittest.TestCase):
                 imported=server.add_asset(plain,auto_add=False,ingest_kind='linked')
                 self.assertEqual(imported['id'],copy['id'])
                 self.assertEqual(len(server.STATE['assets']),1)
-                self.assertEqual(Path(copy['path']).parent,local)
+                self.assertEqual(Path(copy['path']).parent,local.resolve())
                 server.STATE['assets'][0]['path']=str(io_path(plain))
                 legacy=server.add_asset(plain,auto_add=False)
                 self.assertEqual(legacy['id'],copy['id'])
                 replacement=server.relink_asset(copy['id'],io_path(plain))
                 self.assertEqual(replacement['id'],copy['id'])
-                self.assertEqual(Path(replacement['path']).parent,local)
+                self.assertEqual(Path(replacement['path']).parent,local.resolve())
 
     def test_foreground_defers_worker_and_cancel_releases_subprocess(self):
         busy=threading.Event()
