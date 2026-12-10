@@ -162,34 +162,24 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    assemble=None
    if patch:
     back,assemble=hdr_layers.patch_canvas(filters,back,f'patch{n}',(w,h),patch)
-   # An untouched contained YUV camera has unit coverage throughout this
-   # rectangle. Resample its linear colour at precisely the old dimensions.
-   # The transparent borders and the finite clip interval are still explicit.
-   opaque_rect=(patch and not still and not adjusted and gain==1 and alpha=='1' and
-                a.get('pixelFormat') in ('yuv420p','yuv420p10le','yuv422p10le','yuv444p10le','p010le','nv12'))
-   if opaque_rect:
-    straight=(hdr_layers.camera_linear(profile,r,contract['sdrWhiteNits'])
-              if profile in color.CAMERA_PROFILES else convert)
-    operations=f'{straight},format=gbrpf32le,{oriented}'
+   # Retain the renderer's original RGBA conversion, premultiplication,
+   # scaler and coverage. Unit-alpha YUV can still acquire small coverage
+   # differences during resampling which a steep creative grade exposes.
+   eligible=(patch and not still and not adjusted and gain==1 and alpha=='1' and
+             not input_graphs and quality!='frame' and r=='limited' and
+             0<=seek<float(a.get('duration') or 0) and not timeline_transitions.present(state) and
+             managed_frame_lanes.admitted(a,profile,source,layer_canvas,count))
+   if eligible:
+    operations=f'{convert},format=gbrapf32le,{oriented},premultiply=inplace=1'
     if source!=layer_canvas:
-     operations+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrpf32le'
-    if (not input_graphs and quality!='frame' and r=='limited' and 0<=seek<float(a.get('duration') or 0) and
-        not timeline_transitions.present(state) and
-        managed_frame_lanes.admitted(a,profile,source,layer_canvas,count)):
-     chain=managed_frame_lanes.graph(input_graphs,n,cadence,operations,count,fps,f'colorLane{n}')
-    else:
-     chain=f'[{n}:v]{cadence}{operations}'
-    chain,_=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=layer_canvas)
-    filters.append(chain+f',trim=end_frame={count},setpts=PTS-STARTPTS,'+
-                   f'tpad=start={local_first-first}:stop={last-local_last}:start_mode=clone:stop_mode=clone[lay{n}]')
-    filters.append(f"[{back}][lay{n}]blend=all_mode=normal:all_opacity=0:enable='gte(n,{local_first-first})*lt(n,{local_last-first})'[base{n}]")
-    filters.append(assemble(f'[base{n}]')+f'null[patched{n}]')
-    return f'patched{n}'
-   input_chain=(hdr_layers.linear_still(filters,n,convert,crop=region_title) if still else
-                f'[{n}:v]{cadence}{convert},format=gbrapf32le')
-   chain=input_chain+f',{oriented},premultiply=inplace=1'
-   if patch and not still and source!=layer_canvas:
-    chain+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrapf32le'
+     operations+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrapf32le'
+    chain=managed_frame_lanes.graph(input_graphs,n,cadence,operations,count,fps,f'colorLane{n}')
+   else:
+    input_chain=(hdr_layers.linear_still(filters,n,convert,crop=region_title) if still else
+                 f'[{n}:v]{cadence}{convert},format=gbrapf32le')
+    chain=input_chain+f',{oriented},premultiply=inplace=1'
+    if patch and not still and source!=layer_canvas:
+     chain+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrapf32le'
    if not patch:chain=hdr_layers.canvas_fit(filters,chain,f'fit{n}',source=source,canvas=(w,h),fit=c.get('fit','contain'),fps=fps,reuse_padding=active_rgb)
    hold=f',loop=loop={max(0,count-1)}:size=1:start=0,setpts=N/({fps}*TB)' if still else ''
    animated_still=still and hdr_layers.still_needs_frame_clock(c)
