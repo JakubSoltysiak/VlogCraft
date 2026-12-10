@@ -31,13 +31,24 @@ def compare(root, candidate_arms=('c1','c2')):
                 done=[t for f in jobs if (t:=json.loads(f.read_bytes()))['status']['status']=='done']
                 if len(done)==1:
                     t=done[0];row['application_export']=(datetime.fromisoformat(t['updated_utc'])-datetime.fromisoformat(t['started_utc'])).total_seconds()
+            elif (folder/'timing.partial.json').exists():
+                result=json.loads((folder/'timing.partial.json').read_bytes())
+                row['partial_through']=result['completed']
+                for field,key in [('window_seconds','window'),('startup_media_seconds','startup'),('reference_seconds','reference'),
+                                  ('available_start_mib','start_available_mib'),('idle_sample_cpu_percent','background_cpu')]:
+                    if field in result:row[key]=result[field]
+                for key in ('fresh','cached'):
+                    if key in result:row[key]=result[key]['seconds']
+                failure=folder/'attempt-error.log'
+                if failure.exists() and 'Composited request exceeded 480 seconds' in failure.read_text(encoding='utf8'):
+                    row['fresh_timeout_seconds']=480
             ownership=folder/'session/process-ownership.json'
             if ownership.exists():
                 observed=json.loads(ownership.read_bytes())
                 row['ownership']={k:observed[k] for k in ('job_members_at_cleanup','remaining_owned_processes',
                     'visible_terminal_windows_before','visible_terminal_windows_after','new_visible_terminal_windows_after') if k in observed}
             if (folder/'witness.json').exists():row['witness']=json.loads((folder/'witness.json').read_bytes())
-            row['startup_gate_passed']=(not (folder/'startup-timeout.json').exists() and not row['error_receipt'])
+            row['startup_gate_passed']=(not (folder/'startup-timeout.json').exists() and 'startup' in row and not row.get('original_attempt'))
             if not row['startup_gate_passed']:unresolved.append(f'{group}/{mode}: bounded startup failed')
             if row['acquisition_failed'] or not row.get('conditions_ok') or 'witness' not in row:
                 unresolved.append(f'{group}/{mode}: missing evidence or failed')
@@ -46,7 +57,9 @@ def compare(root, candidate_arms=('c1','c2')):
         ok=all('witness' in r and r.get('conditions_ok') and not r['acquisition_failed'] for r in rows)
         same=ok and all(r['witness']==rows[0]['witness'] for r in rows)
         fields=('pictures','audio_endpoint_samples','preview','pcm','video','reference')
-        gates[mode]={'all_witnesses_identical':same,
+        observed=[r for r in rows if 'witness' in r]
+        gates[mode]={'all_witnesses_identical':same,'witness_arms':[r['arm'] for r in observed],
+                     'all_available_witnesses_identical':bool(observed) and all(r['witness']==observed[0]['witness'] for r in observed),
                      'agreement':{k:ok and all(r['witness'].get(k)==rows[0]['witness'].get(k) and k in r['witness'] for r in rows) for k in fields}}
         if not same:unresolved.append(f'{mode}: output agreement open')
         if all('export' in r for r in rows):

@@ -65,7 +65,12 @@ def observe(host, stop, rows):
                         script=Path(args[args.index('-/filter_complex')+1])
                         try:
                             if script.is_file() and script.stat().st_size<=2**20:
-                                row['tiled_general_lut']=':i=bilinear,crop=' in script.read_text(encoding='utf8')
+                                graph=script.read_text(encoding='utf8')
+                                row['tiled_general_lut']=':i=bilinear,crop=' in graph
+                                if os.environ.get('VLOGCRAFT_QA_STAGE_IDENTITY')=='1' and kind=='video filter graph and encode':
+                                    row['stage_identity']={'graph_sha256':hashlib.sha256(graph.encode('utf8')).hexdigest(),
+                                        'options':{flag:[value for key,value in zip(args,args[1:]) if key==flag]
+                                                   for flag in ('-filter_complex_threads','-threads','-preset','-crf','-frames:v')}}
                         except (OSError,ValueError):
                             pass
                 cpu = proc.cpu_times()
@@ -123,7 +128,7 @@ def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150, re
             finally:
                 stop.set()
                 worker.join()
-            row['processes']=[dict(kind=x['kind'],sampled_wall_s=x['last']-x['first'],cpu_s=x['cpu_s'],whole_frame_input=x.get('whole_frame_input',False),tiled_general_lut=x.get('tiled_general_lut',False)) for x in sampled.values()]
+            row['processes']=[dict(kind=x['kind'],sampled_wall_s=x['last']-x['first'],cpu_s=x['cpu_s'],whole_frame_input=x.get('whole_frame_input',False),tiled_general_lut=x.get('tiled_general_lut',False),**({'stage_identity':x['stage_identity']} if 'stage_identity' in x else {})) for x in sampled.values()]
             assert not errors,errors
     if retain_reference:
         from PIL import Image
