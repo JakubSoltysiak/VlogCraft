@@ -31,6 +31,11 @@ def compare(root, candidate_arms=('c1','c2')):
                 done=[t for f in jobs if (t:=json.loads(f.read_bytes()))['status']['status']=='done']
                 if len(done)==1:
                     t=done[0];row['application_export']=(datetime.fromisoformat(t['updated_utc'])-datetime.fromisoformat(t['started_utc'])).total_seconds()
+            ownership=folder/'session/process-ownership.json'
+            if ownership.exists():
+                observed=json.loads(ownership.read_bytes())
+                row['ownership']={k:observed[k] for k in ('job_members_at_cleanup','remaining_owned_processes',
+                    'visible_terminal_windows_before','visible_terminal_windows_after','new_visible_terminal_windows_after') if k in observed}
             if (folder/'witness.json').exists():row['witness']=json.loads((folder/'witness.json').read_bytes())
             row['startup_gate_passed']=(not (folder/'startup-timeout.json').exists() and not row['error_receipt'])
             if not row['startup_gate_passed']:unresolved.append(f'{group}/{mode}: bounded startup failed')

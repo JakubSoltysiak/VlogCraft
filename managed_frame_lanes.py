@@ -31,14 +31,18 @@ def _qualified(executable, size, modified):
           '-f','lavfi','-i','testsrc2=s=64x32:r=30000/1001:d=0.4']
     end=['-map','[out]','-an','-frames:v','7','-fps_mode','passthrough',
          '-threads','1','-c:v','rawvideo','-f','framehash','-hash','sha256','-']
+    # A GUI parent has no console to inherit. Without this flag the default
+    # terminal may keep a window for each short-lived capability probe even
+    # after its FFmpeg process and the editor's Windows Job have both exited.
+    quiet = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
     try:
-        version=worker_process.run([executable,'-version'],capture_output=True,timeout=4,check=True)
+        version=worker_process.run([executable,'-version'],capture_output=True,timeout=4,check=True,creationflags=quiet)
         if not version.stdout.startswith(b'ffmpeg version 9.0.2-'):return False
         graphs=[]
         out=graph(graphs,0,'fps=30000/1001:start_time=0:round=up,','null',7,Fraction(30000,1001),'vc')
         def witness(filters):
             options=[x for f in filters for x in ('-filter_complex',f)]
-            result=worker_process.run(base+options+end,capture_output=True,timeout=5,check=True)
+            result=worker_process.run(base+options+end,capture_output=True,timeout=5,check=True,creationflags=quiet)
             return [line for line in result.stdout.splitlines() if not line.startswith(b'#')]
         reference=witness(['[0:v]fps=30000/1001:start_time=0:round=up,trim=end_frame=7[out]'])
         return len(reference)==7 and witness([*graphs,out+'[out]'])==reference
