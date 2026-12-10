@@ -191,7 +191,13 @@ def verify(executable, results):
             complete_dialog(native_dialog(host.pid),unknown)
             page.wait_for_function("state.assets.some(a=>a.ingest==='copy')")
             copied=Path(page.evaluate("state.assets.find(a=>a.ingest==='copy').path"))
-            assert copied.parent==local and digest(copied)==fingerprints[unknown]
+            assert copied.parent.samefile(local) and digest(copied)==fingerprints[unknown]
+            copied_id=page.evaluate("state.assets.find(a=>a.ingest==='copy').id")
+            page.click('#linkBtn')
+            complete_dialog(native_dialog(host.pid),local/copied.name)
+            page.wait_for_function("id=>state.tracks.some(t=>t.clips.some(c=>c.assetId===id))",arg=copied_id)
+            assert page.evaluate("state.assets.length")==2
+            page.click('#undoBtn')
             page.wait_for_function("Object.values(libraryEvidence).some(hit=>hit.status==='unknown')")
             receipts['copy_picker_confirmation_to_cancelled_seconds']=round(cancel_copy(page,host,results,unknown,local),3)
             page.click('#dropBtn')
@@ -203,7 +209,8 @@ def verify(executable, results):
             complete_dialog(native_dialog(host.pid),simulated_phone_copy)
             page.wait_for_function("state.assets.some(a=>a.ingest==='phone-copy')")
             assert digest(simulated_phone_copy)==staged_digest
-            receipts.update(real_native_copy_file_picker=True, cancelled_copy_removed_partial=True,
+            receipts.update(real_native_copy_file_picker=True, copied_path_reuses_asset_identity=True,
+                            cancelled_copy_removed_partial=True,
                             phone_origin_staging=True, physical_mtp=False)
 
             page.click('#dropBtn')

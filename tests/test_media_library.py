@@ -3,6 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -10,6 +11,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import Mock, patch
 
 from PIL import Image
 
@@ -183,9 +185,40 @@ class MediaLibraryTests(unittest.TestCase):
                 self.assertEqual(result['captureMetadata']['video']['nominalRate'],'30000/1001')
                 self.assertEqual(result['captureMetadata']['tags']['deviceId'][0]['value'],SERIAL)
                 self.assertEqual(path.read_bytes(),source.read_bytes())
+                with patch.multiple(server,STATE=server.default_state(),PROJECT=root/'deep-project.json',
+                                    CACHE_WORKERS=Mock()):
+                    ordinary=directory/path.name
+                    first=server.add_asset(ordinary,auto_add=False)
+                    second=server.add_asset(path,auto_add=False)
+                    self.assertEqual(first['id'],second['id'])
+                    self.assertEqual(len(server.STATE['assets']),1)
             finally:
                 self.assertEqual(tree.resolve().parent,root.resolve())
                 shutil.rmtree(io_path(tree))
+
+    @unittest.skipUnless(os.name=='nt','Win32 extended path aliases')
+    def test_windows_copy_and_picker_link_share_one_asset_identity(self):
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work)
+            source=tagged_video(root/'device-original.mp4')
+            local=root/'Copies'
+            local.mkdir()
+            task=media_ingest.Task('copy','Copy',lambda:False)
+            with patch.multiple(server,STATE=server.default_state(),PROJECT=root/'project.json',
+                                CACHE_WORKERS=Mock()):
+                copy=media_ingest.copy_original(source,local,root/'journal',task,
+                    lambda path:server.add_asset(path,auto_add=False,ingest_kind='copy'))
+                plain=local/source.name
+                imported=server.add_asset(plain,auto_add=False,ingest_kind='linked')
+                self.assertEqual(imported['id'],copy['id'])
+                self.assertEqual(len(server.STATE['assets']),1)
+                self.assertEqual(Path(copy['path']).parent,local)
+                server.STATE['assets'][0]['path']=str(io_path(plain))
+                legacy=server.add_asset(plain,auto_add=False)
+                self.assertEqual(legacy['id'],copy['id'])
+                replacement=server.relink_asset(copy['id'],io_path(plain))
+                self.assertEqual(replacement['id'],copy['id'])
+                self.assertEqual(Path(replacement['path']).parent,local)
 
     def test_foreground_defers_worker_and_cancel_releases_subprocess(self):
         busy=threading.Event()

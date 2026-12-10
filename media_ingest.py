@@ -22,6 +22,35 @@ class Cancelled(RuntimeError):
     pass
 
 
+def ordinary_path(path):
+    """Canonical spelling shared by the picker and extended Win32 I/O paths."""
+    location = os.fspath(path)
+    if os.name == 'nt':
+        if location.upper().startswith('\\\\?\\UNC\\'):
+            return '\\\\' + location[8:]
+        if location.startswith('\\\\?\\') and len(location)>5 and location[5]==':':
+            return location[4:]
+    return location
+
+
+def comparable_path(path):
+    return os.path.normcase(os.path.normpath(ordinary_path(path)))
+
+
+def resolve_source(path):
+    resolved = io_path(Path(path).expanduser()).resolve(strict=True)
+    if os.name != 'nt':
+        return resolved
+    normal = Path(ordinary_path(resolved))
+    if len(str(normal).encode('utf-16-le',errors='surrogatepass'))//2<248:
+        try:
+            if normal.samefile(resolved):
+                return normal
+        except OSError:
+            pass
+    return resolved
+
+
 @dataclass
 class Task:
     id: str

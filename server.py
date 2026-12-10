@@ -260,10 +260,11 @@ def classify(path,meta=None):
     raise ValueError(f'Unsupported media type: {Path(path).name}')
 
 def add_asset(path,auto_add=True,*,media_task=None,ingest_kind=None):
-    path=Path(path).expanduser().resolve(strict=True)
+    path=media_ingest.resolve_source(path)
     if not path.is_file():raise ValueError('Not a file: '+str(path))
+    identity=media_ingest.comparable_path(path)
     with LOCK:
-        existing=next((a for a in STATE['assets'] if os.path.normcase(a['path'])==os.path.normcase(str(path))),None)
+        existing=next((a for a in STATE['assets'] if media_ingest.comparable_path(a['path'])==identity),None)
         if existing:return existing
     before=media_ingest.stamp(path.stat())
     meta=probe(project_store.io_path(path),media_task=media_task)
@@ -276,7 +277,7 @@ def add_asset(path,auto_add=True,*,media_task=None,ingest_kind=None):
     if ingest_kind:a['ingest']=ingest_kind
     with LOCK:
         if media_task:media_task.check()
-        existing=next((item for item in STATE['assets'] if Path(item['path'])==path),None)
+        existing=next((item for item in STATE['assets'] if media_ingest.comparable_path(item['path'])==identity),None)
         if existing:return existing
         new=deepcopy(STATE)
         new['assets'].append(a)
@@ -289,7 +290,7 @@ def add_asset(path,auto_add=True,*,media_task=None,ingest_kind=None):
     return a
 
 def relink_asset(aid,path,*,media_task=None):
-    path=path.resolve(strict=True)
+    path=media_ingest.resolve_source(path)
     before=media_ingest.stamp(path.stat())
     meta=probe(project_store.io_path(path),media_task=media_task)
     if media_ingest.stamp(path.stat())!=before:raise ValueError('The source changed during relink')
