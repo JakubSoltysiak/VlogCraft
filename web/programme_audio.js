@@ -56,9 +56,11 @@ class ProgrammeAudioTransport {
   contains(item){
     return this.scheduled.some(range=>range.firstSample===item.firstSample);
   }
-  position(fallback){
+  position(fallback,submitted=false){
     if(!this.scheduled.length)return fallback;
-    const stamp=this.context.getOutputTimestamp?.();
+    // Display follows audible output. A resume must continue after the samples
+    // already submitted to the endpoint, including those still in hardware buffers.
+    const stamp=submitted?null:this.context.getOutputTimestamp?.();
     const now=stamp?.performanceTime?Math.min(this.context.currentTime,
       stamp.contextTime+Math.max(0,performance.now()-stamp.performanceTime)/1000):this.context.currentTime;
     while(this.scheduled.length>1&&now>=this.scheduled[0].until)this.scheduled.shift();

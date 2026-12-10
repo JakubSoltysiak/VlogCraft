@@ -79,7 +79,10 @@ function responseError(data,fallback){return Object.assign(new Error(data?.error
 async function request(path,method='GET',body=null,signal){const o={method,cache:'no-store',signal};if(body!==null){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(body);}const r=await fetch('/api/'+path,o);let data=await r.json().catch(()=>({error:'Unexpected response from local editor'}));if(!r.ok)throw responseError(data,`HTTP ${r.status}`);return data;}
 function toast(message,warning=false){const box=$('toast');box.textContent=message;box.className='toast visible'+(warning?' warn':'');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>box.className='toast',4200);}
 function setSaveStatus(txt){$('saveStatus').textContent=txt;}
-function save(){modified++;recoveryCheckpoint(true);setSaveStatus('Unsaved changes');clearTimeout(saveTimer);saveTimer=setTimeout(()=>void flushSave(),600);}
+function save(){
+ modified++;recoveryCheckpoint(true);setSaveStatus('Unsaved changes');clearTimeout(saveTimer);saveTimer=setTimeout(()=>void flushSave(),600);
+ if(typeof refreshPausedRevision==='function')refreshPausedRevision();
+}
 async function flushSave(){clearTimeout(saveTimer);saveTimer=null;const project=state,s=structuredClone(project);if(s){delete s.luts;delete s.assets;delete s.masteringAdmission;}const savedUndo=undoStack.slice(),savedRedo=redoStack.slice();let rev=modified;if(s){s._desktopEpoch=recoveryEpoch;s._editRevision=rev;}
  const next=saveInFlight.catch(()=>{}).then(async()=>{if(!state)return;const saved=await request('state','POST',s);acknowledgedUndo=savedUndo;acknowledgedRedo=savedRedo;persisted=Math.max(rev,persisted);if(persisted>=modified)setSaveStatus('All changes saved');
   if(state===project&&rev===modified){state.masteringAdmission=saved.masteringAdmission;paintMasteringAdmission();}return saved;});
@@ -874,17 +877,17 @@ let pendingPlayback=null,playbackFrame=null;
 function stopPlayback({previewFailure=false}={}){
  pendingPlayback=null;
  cancelNativePlay();
- const audiblePosition=isPlaying&&renderedSound?renderedSound.position(playhead):null;
+ const wasPlaying=isPlaying;
  isPlaying=false;
  if(playbackFrame!==null)cancelAnimationFrame(playbackFrame);
  playbackFrame=null;
- nativePause();pauseRendered();
+ nativePause();const resumePosition=pauseRendered(wasPlaying?playhead:null);
  if(renderedEnabled()&&(renderedLoading||renderedPrefetch)){
    renderedRequest++;renderedLoading=false;
    cancelRenderedOperation(renderedForeground);cancelRenderedOperation(renderedPrefetch);
    renderedForeground=renderedPrefetch=null;
  }
- if(audiblePosition!==null){playhead=audiblePosition;positionPlayhead();}
+ if(resumePosition!=null){playhead=resumePosition;positionPlayhead();}
  recoveryCheckpoint(false);updateMeter.peak=0;updateMeter.lastPaint=undefined;$('masterMeter').value=-60;referenceChanged();showPlaybackAction(false);
  if(!previewFailure&&renderedEnabled()&&duration()&&!managedMonitorRefusal()&&!textMonitorNeedsHdrChoice()&&
     programmeFrame(playhead)<frameIndex(duration())&&!programmeContains(renderedCurrent,playhead))demandPausedPicture(programmeFrame(playhead));

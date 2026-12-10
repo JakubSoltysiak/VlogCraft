@@ -57,7 +57,7 @@ def observe_drop_close(process, receipt):
     user.PostMessageW.argtypes=[wintypes.HWND,wintypes.UINT,wintypes.WPARAM,wintypes.LPARAM]
     deadline=time.monotonic()+18
     while process.poll() is None and time.monotonic()<deadline:
-        for hwnd in windows(process.pid,include_owned_dialogs=True):
+        for hwnd in windows(process.pid):
             title=ctypes.create_unicode_buffer(256)
             user.GetWindowTextW(wintypes.HWND(hwnd),title,256)
             if title.value in ('Save failed','Close project'):
@@ -113,10 +113,13 @@ def run(exe,folder):
             if isinstance(v,dict) and v.get('status')=='rendering')
         (folder/'import-and-seek.json').write_text(json.dumps({'bytes':asset.stat().st_size,
             'source_sha256':original,'late_picture_matches':True,'close':receipt}),encoding='utf8')
-        observer=threading.Thread(target=observe_drop_close,args=(process,receipt),daemon=True)
+        def watch():
+            try:observe_drop_close(process,receipt)
+            except Exception as error:receipt['observer_error']=repr(error)
+        observer=threading.Thread(target=watch,daemon=True)
         observer.start()
     observer.join(2)
-    assert not observer.is_alive() and not receipt['unexpected_save_question'],receipt
+    assert not observer.is_alive() and 'observer_error' not in receipt and not receipt['unexpected_save_question'],receipt
     assert digest(asset)==original
     report=dict(file_bytes=asset.stat().st_size,last_video_packet_offset=int(last['pos']),pictures=120,
                 late_picture_matches=True,source_sha256=original,no_copy=True,close=receipt)

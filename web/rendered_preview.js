@@ -65,9 +65,21 @@ function renderedClock(){
   if(!programmeContains(item,playhead)||item.media.seeking)return playhead;
   return Math.min(item.end,item.start+item.media.currentTime);
 }
-function pauseRendered(){
+function pauseRendered(at=null){
+  const resume=at!==null&&renderedSound?renderedSound.position(at,true):null;
   renderedSound?.stop();renderedSound=null;
   renderedCurrent?.media.pause();
+  return resume;
+}
+function refreshPausedRevision(){
+  const demand=pausedDemand;
+  if(!demand||demand.revision===modified||isPlaying)return;
+  // Redraw may run before save increments the project revision. Re-admit the
+  // latest picture once the synchronous edit finishes, including Undo/Redo.
+  queueMicrotask(()=>{
+    if(pausedDemand===demand&&state===demand.project&&demand.revision!==modified&&
+       !isPlaying&&renderedEnabled())syncPreview(true);
+  });
 }
 function clearPausedPicture(){
   if(!pausedDemand)return;
