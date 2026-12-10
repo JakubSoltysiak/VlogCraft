@@ -8,6 +8,17 @@
 
 > **Mission:** A free, private, offline-first, genuinely capable Windows filmmaking editor. Give one person Premiere-like creative freedom and professional picture/audio quality without cloud processing, subscriptions, arbitrary source-size limits, or unnecessary complexity. Prioritize editing actual travel/wildlife footage over collecting features. It should be delightful for a casual annual vlog yet powerful when needed.
 
+
+## Current milestone on draft PR #37
+
+The [responsive editing and Windows maintenance candidate](https://github.com/JakubSoltysiak/VlogCraft/pull/37) is stacked above #36. PR #26 remains the daily editor. The complete historical roadmap below remains in force. Track this candidate's precise evidence in [Responsive editing and finishing](docs/RESPONSIVE_STUDIO.md).
+
+- Qualify first-picture adoption, progressive transport, cold and warm seeking, shared ownership and exact programme audio at the selected resolution.
+- Qualify camera evidence, manual interpretation, bins, smart collections, privacy policy and cancellable local ingest in the installed editor.
+- Qualify stills, wheels, keyed local corrections, match proposals, retained presets and final SDR/HDR/HDR10+ deliveries.
+- Qualify the custom Setup, signed update and guarded removal from the installed Development channel. Production distribution requires its own signed hosting and release decision.
+- Continue to retain the previously documented transport failures, Phase 3A export gates, Phase 3B playback gates and Phase 3C recovery/resource gates. This work does not promote any of those routes.
+
 ## Practical rendering, transport and workspace qualification
 
 [Draft #36](https://github.com/JakubSoltysiak/VlogCraft/pull/36) is stacked above #35. PR #26 remains the daily installation. The pre-existing Development MSI, EXE and shortcuts were restored after qualification. [Render control and decision rules](docs/PRACTICAL_RENDERING.md) · [Installed editing and process ownership](docs/PRACTICAL_EDITING_RESOURCES.md).

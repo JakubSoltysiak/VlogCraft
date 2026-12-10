@@ -1,10 +1,50 @@
 # Responsive editing and finishing
 
+## Using the installed candidate
+
+- **Open or seek in Composited.** The current decoded picture appears at the selected monitor size. Press Play to request the movie and its audio. Slow camera grades can visibly prepare again. Reference, a grade audition and the timeline may request the same underlying picture.
+- **Organize a camera shoot.** Choose Camera Profiles to inspect documented capabilities, then use Metadata on a selected clip to review evidence and apply an interpretation. Organize can group clips into bins or save a filter as a smart collection. See [camera ingest, profiles and export privacy](CAMERA_MEDIA_LIBRARY.md) for the differences between linking, making a copy and staging a phone transfer.
+- **Grade a shot.** Open its managed grade dialog, select a tonal range and use the colour wheel or numeric stop fields. Enable local correction to add a feathered selection, then turn on the selection display to check its edges. For a shot match, choose a reference frame, calculate the proposal, adjust its strength and preview it before Apply. A user preset can be removed from the library after use without changing a grade already saved in a project.
+- **Install or maintain the Development editor.** Keep Setup and its matching MSI together. Open Setup to install or repair, or open the editor's maintenance controls to check the configured feed or remove this channel. [Setup, update and removal](WINDOWS_MAINTENANCE.md) includes actual window captures, artifact digests, exceptions and user-data retention.
+
+[Installed shot-match proposal](images/responsive-studio/shot-match.png) · [Installed selection and keys](images/responsive-studio/selective-grading.png). Both images use generated charts. Owner design and listening acceptance remain open.
+
 ## Qualification contract
 
 The installed parent and candidate open separate cold copies of the same project using the same offline session harness, monitor size, AC power and Balanced plan. Record launch to decoded visible picture separately from command to seek completion, Play to media advance, playback buffer boundaries, audio continuity and post-Pause worker quiescence. Crossing the established 150-second ready gate remains a failure even if supplementary acquisition finishes later. Keep every observed arm. A PNG alone cannot qualify playback or audio. A one-second first playback window and up to four seconds of continuation are provisional until measured. Neither policy changes project cadence, resolution or the final renderer.
 
-## Managed selective grade version 3
+## Playback preparation
+
+The playback window begins at the requested frame. A measured single-frame render sets the initial budget to roughly 1.2 seconds of work, between eight pictures and one sequence second. Without a local measurement the window defaults to one second. For an unmastered project, a continuation uses the preceding render's video, audio and mux wall time to target 75% of remaining coverage, bounded between half a second and four seconds. After two installed routes starved, mastered Play and continuations request four seconds each. Interactive audio can reuse up to eight eight-second blocks of uncompressed stereo PCM from the original continuous DSP, keyed by the programme, DSP version and source identity. The maximum retained PCM is 11.72 MiB per live preview worker and is released on close. A speculative read-ahead failure retries the demanded interval. These are preparation heuristics. Slow rendering can still underrun. Frame and sample endpoints remain rational and exclusive. A verified ready movie that contains the requested frame can be reused after a seek.
+
+## Installed observations
+
+The PR #36 Development package and build 2 opened separate cold copies of the same camera project on AC. Times are from the ordinary process launch or command to an observed decoded picture or playing media. They include client observation delay. The Play value is separate from digital device output measured by WASAPI.
+
+| Six seconds of UHD PQ camera footage, 960 × 540 monitor | PR #36 | Build 2 |
+| --- | ---: | ---: |
+| First visible picture | 141.905 s | 4.888 s |
+| Seek to picture 2 | 0.050 s | 2.595 s |
+| Play after seek | 0.307 s | 5.425 s |
+| Initial movie coverage | 360 pictures | 8 pictures |
+| After Pause, time to one full second with no media worker | 1.094 s | 1.079 s |
+| Remaining owned processes | 0 | 0 |
+
+Build 2 shifts work from paused viewing to Play. This pair does not establish a general playback or export speedup. The isolated grade workflow demonstrated a 1280 × 720 current picture, matched a profiled translucent target to a chosen reference, and reduced the measured linear RGB median distance from 0.1034084 to zero on the controlled chart. It also exercised mask inspection, a wheel key at frame 6, preset save/load/removal, Cancel, Undo/Redo, save/reopen and source integrity.
+
+Installed ordinary software exports passed the independent clock, picture and audio checks on 12 SDR pictures and 24 UHD60 Main10 PQ pictures. SDR endpoint was 19,219 samples per channel and HDR endpoint was 19,200. Maximum picture code error was 1.535 for SDR and 1.060 for HDR. Separate static and authored HDR outputs had identical decoded pictures. All 24 authored pictures carried the expected independently checked HDR10+ statistics, with zero maximum metadata error on this neutral-chroma chart. The chart does not qualify every possible colour distribution or a feature-length master.
+
+### Dense mastered playback
+
+On build 2, the installed Original route requested 22 consecutive 15-frame windows. Adjacent requests were 1.859–2.243 s apart for 0.5005 s of new programme. Strict late-play WASAPI dropout measured 1,730 ms Original and 1,670 ms Proxy. The recovered-end probes measured 640 ms on both. Both routes also failed intended playback around the authored silence. Native passed. These were valid-clock failures after lock. The short residual old-position audio after seek was measured separately. No failed arm was discarded. [Per-interval build 2 results](benchmarks/responsive-audio-build2.json) retain the failed and successful measurements.
+
+After correcting read-ahead, a source run on that same dense programme checked integer PCM windows against the independent full-programme WAV. Starting at frame 3200, the first 120 pictures took 3.309 s. The next 120, 120, 120 and 40 took 2.204, 0.199, 2.231 and 0.181 s. All 832,832 samples/channel matched. A previously computed range was returned in 0.018 s. This source result alone cannot qualify device output.
+
+### Matched Windows checks
+
+Use the same six-picture smooth, separable and cross-channel UHD controls and the 360-picture real PQ sequence as PR #36. Record one corrected installed arm in that order and one PR #36 arm in reverse order. Each uses a new project copy and cache, AC Balanced, a one-second worker-quiet interval with the unchanged 150 s deadline, a complete ordinary export and independent decoded picture/audio hashes. Report each result separately. A single pair per fixture is descriptive. All previously timed-out observations remain in the PR #36 record. For workspace switching, the first three cycles per workspace remain subject to the existing +3 ms median second-frame gate, with nine cycles retained. Physical audio captures and builds use separate serial slots.
+
+## Selective colour math
 
 Versions 1 and 2 retain their existing math. Version 3 operates on straight display-linear Rec.2020/D65 after technical interpretation, exposure and existing luminance, RGB and LUT operations. One unit represents 100 cd/m². Global and three tonal RGB adjustments are specified in stops. Let Y be Rec.2020 luminance and x be clamp(abs(Y),0,1). Shadows, midtones and highlights have weights (1−x)², 2x(1−x) and x². Each channel is multiplied by two raised to the sum of its global offset and its three weighted offsets. Signed inputs retain their sign and extended highlights remain extended. Zero stops give exact identity.
 

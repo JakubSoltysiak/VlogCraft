@@ -1,5 +1,10 @@
 # VlogCraft Studio development qualification
 
+## Responsive studio development candidate
+
+[The milestone record](docs/RESPONSIVE_STUDIO.md) separates source checks, isolated installed tests, earlier control measurements and pending gates. The PR #36 installed real-camera control required 141.905 seconds to present a 960×540 picture from its 360-picture range. The candidate's independent selective float check reached 0.014584 of the component limit and copied alpha exactly. The fractional-rate progressive mastered PCM test joined the first and continuation windows byte-for-byte against the continuous original-timeline reference.
+
+
 ## Practical rendering and editing on draft #36
 
 The superseded first Development application was built from `4163964b03ba91b51f9ba4fb5a1e643b14392a81`. Its MSI SHA-256 is `ee703332766708cd3b2ef768fb62932d12acc50aa7b316af91f3fac999831167`. Installed EXE SHA-256 is `330782d4ff0efa7a41d3830652ba1f3149434c74ad1d451a8ee5f809e070b778`. The installed bundle, runtime, web files and icon passed verification. The isolated Development channel was used; PR #26 remains the daily editor.

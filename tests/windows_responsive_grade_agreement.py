@@ -17,6 +17,8 @@ from windows_grade_editor import audition, compare_picture, decoded, image, ref,
 from windows_managed_color_delivery import start, wait_export
 from windows_session import session
 from verify_edit_stability_trials import sha_media
+from windows_managed_grade_editor import clip, command
+import project_store
 
 
 def adopted(page, selector):
@@ -77,9 +79,30 @@ def run(exe, project, dest):
                 d=sha_media(control,stream,options)
                 assert sha_media(frozen,stream,options)==d
                 record['frozen_hashes'][stream]=d
+            command(page,'Edit','Undo')
+            expected=before['tracks'][0]['clips'][0]['managedGrade']
+            page.wait_for_function("state.tracks[0].clips[0].managedGrade.enabled!==false")
+            page.locator('[data-clip="target"]').first.click();command(page,'Clip','Copy color grade')
+            page.locator('[data-clip="reference"]').first.click()
+            untouched=clip(page,'reference')
+            command(page,'Clip','Paste color grade')
+            page.wait_for_function("sel()?.clip.managedGrade?.version===3")
+            assert clip(page,'reference')==dict(untouched,managedGrade=expected)
+            command(page,'Edit','Undo');assert clip(page,'reference')==untouched
+            command(page,'Edit','Redo');command(page,'File','Save project');page.wait_for_function('modified===persisted')
+            record['selective_copy_paste_undo_redo']=True;save()
             assert not errors,errors
+        recovery=dest/'Recover.vlogcraft'
+        recovery.write_text('deliberately damaged disposable copy',encoding='utf8')
+        project_store.backup_path(recovery).write_bytes(doc.read_bytes())
+        with session(exe,dest/'recovery',project_path=recovery,offline=True) as (page,_,__,errors):
+            assert page.evaluate('state.recovered') and clip(page,'target')['managedGrade']==clip(page,'reference')['managedGrade']==expected
+            assert np.array_equal(image(ref(page,frame)),paused)
+            assert not errors,errors
+        record['recovered_picture_and_grades_exact']=True
     assert {p:hash_source(p) for p in paths}==original
     assert json.loads((dest/'session/process-ownership.json').read_bytes())['remaining_owned_processes']==0
+    assert json.loads((dest/'recovery/process-ownership.json').read_bytes())['remaining_owned_processes']==0
     record.update(sources_unchanged=True,remaining_processes=0);save()
     print(json.dumps(record),flush=True)
 

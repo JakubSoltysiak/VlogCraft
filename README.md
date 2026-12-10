@@ -1,5 +1,8 @@
 # VlogCraft Studio for Windows
 
+On [development draft #37](https://github.com/JakubSoltysiak/VlogCraft/pull/37), the Composited monitor can show the current picture before preparing playback. Camera and grade tools are offline-capable. The [milestone guide and verification record](docs/RESPONSIVE_STUDIO.md) describes the candidate and its qualification limits. PR #26 remains the daily installation.
+
+
 Choose **Import media** to link local originals, or **Import a copy** to keep a copy in the project. In a populated edit, **Color** brings the shot’s grade forward and **Audio** opens track mastering and the final mix. The project name opens the switcher. **View** restores the workspace layout. [Installed before and after](docs/UI_REFINEMENT.md) · [Interface guide](docs/UI_DESIGN_SYSTEM.md).
 
 Select a shot and choose **Clip → Color grade…** to adjust curves, blend an embedded LUT and compare the paused frame with the saved grade. [Supported SDR workflow and verification](docs/GRADING_CURVES_AND_LUTS.md).

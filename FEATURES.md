@@ -1,5 +1,15 @@
 # Professional editing capability matrix
 
+## Responsive studio candidate
+
+| Capability | Implementation | Evidence location |
+| --- | --- | --- |
+| Paused picture at selected preview resolution and progressive movie/PCM preparation | Implemented on draft #37 | [Ownership, timing and installed gates](docs/RESPONSIVE_STUDIO.md) |
+| Offline camera profiles, capture evidence and media organisation | Implemented on draft #37 | See the milestone record for physical workflow coverage |
+| Managed wheels, timed controls, stills, local masks, match proposals and presets | Implemented on draft #37 for supported managed software routes | Independent component, still/alpha and animation checks in the milestone record |
+| Development Setup, signed manual update and channel-specific removal | Implemented on draft #37 | Production distribution and release promotion are separate gates |
+
+
 ## Practical rendering and transport on draft #36
 
 | Capability | Scope and evidence |
