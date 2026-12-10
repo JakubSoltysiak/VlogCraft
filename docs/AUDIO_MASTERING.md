@@ -287,6 +287,8 @@ The supplemental analysis distinguishes four observations.
 
 Native PCM request and response-header observations identify the same frame and request query when both are recorded. Composited observations identify a foreground playback-range request and exclude paused-picture requests. These are capture harness observations on the host clock. PCM adoption and audible output remain separate timestamps.
 
+The loopback runner samples the decoded visible Composited range, published worker-stage times, exact PCM bounds and scheduled audio coverage at a nominal 100 ms cadence. The supplement reports the earliest eligible observed sample with its command bracket. It keeps missing fields unavailable for older recordings and does not treat the sample as an exact adoption or first-audio timestamp.
+
 ```powershell
 python tests/windows_audio_loopback_commands.py "$qa/capture/proxy" "$qa/control/reference.wav" --control "$qa/direct-controls/original" --output "$qa/proxy-command-audit.json"
 ```

@@ -34,17 +34,26 @@ from windows_session import session
 
 ROUTES = ("original", "proxy", "native")
 TIMEOUT = 45_000
-TRACE = """() => ({
+TRACE = """() => {
+    const audio = typeof renderedSound === 'undefined' ? null : renderedSound;
+    const program = item => item && {id: item.id, master: item.mastered,
+        start: item.firstFrame, end: item.lastFrame, pcm: item.pcm?.length || 0,
+        first_sample: item.firstSample, last_sample: item.lastSample,
+        decoded_ready_state: item.media?.readyState ?? null, media_hidden: item.media?.hidden ?? null,
+        worker_stage_ms: item.timingsMs || null};
+    return {
     playing: isPlaying, frame: frameIndex(playhead), seconds: playhead,
     engine: $('playbackEngine').value, monitor: $('programPreviewStatus').textContent,
     contextHz: typeof mixer === 'undefined' ? null : mixer?.sampleRate,
     pending: renderedEnabled() ? renderedLoading : !!(nativeState.seeking || nativeState.seekAudio),
-    program: renderedCurrent && {id: renderedCurrent.id, master: renderedCurrent.mastered,
-        start: renderedCurrent.firstFrame, end: renderedCurrent.lastFrame, pcm: renderedCurrent.pcm?.length || 0},
+    program: program(renderedCurrent),
+    prepared_successor: typeof renderedNext === 'undefined' ? null : program(renderedNext),
+    scheduled_audio: audio ? {count: audio.scheduled?.length || 0,
+        remaining_ms: audio.scheduled?.length ? Math.max(0,(audio.scheduled.at(-1).until-audio.context.currentTime)*1000) : 0} : null,
     generation: nativeSelected() ? nativeState.generation : null,
     sent: nativeSelected() ? nativeState.sent : null,
     waiting: nativeSelected() ? nativeState.ack?.waiting : null
-})"""
+};}"""
 
 
 def save_json(path, content):

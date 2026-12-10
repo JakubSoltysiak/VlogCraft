@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from windows_audio_loopback_commands import (
-    control_comparison, interval_clock, rapid_pause, request_evidence, seek_edge,
+    control_comparison, interval_clock, rapid_pause, rendered_adoption, request_evidence, seek_edge,
 )
 from windows_audio_loopback_signal import QPC_HZ, RATE, Recording
 
@@ -143,6 +143,22 @@ class CommandAuditTests(unittest.TestCase):
         self.assertEqual(request_evidence(events,interval)['matching_composited_range_request_delay_bounds_ms'],[6,11])
         events['route']['name']='native'
         self.assertEqual(request_evidence(events,interval)['matching_pcm_response_header_delay_bounds_ms'],[65,70])
+
+    def test_decoded_picture_observation_excludes_hidden_or_unrelated_ranges(self):
+        start={**ownership(100,105,1),'browser_ms':20}
+        interval={'start':start,'end':clock(310),'target_seconds':1}
+        programme={'start':30,'end':62,'decoded_ready_state':2,'media_hidden':False,
+                   'first_sample':48000,'last_sample':99200,'pcm':51200,'worker_stage_ms':{'audio':32}}
+        rows=[
+            {'browser_ms':55,'program':{**programme,'media_hidden':True}},
+            {'browser_ms':75,'program':{**programme,'start':42}},
+            {'browser_ms':95,'program':programme,'scheduled_audio':{'remaining_ms':1024}},
+        ]
+        picked=rendered_adoption({'route':{'name':'original','fps':30},'renderer_trace':rows},interval)
+        self.assertEqual(picked['observed_browser_ms_after_command'],75)
+        self.assertEqual(picked['estimated_sample_delay_after_reply_bounds_ms'],[70,75])
+        self.assertEqual(picked['pcm_frames_in_buffer'],51200)
+        self.assertEqual(picked['published_worker_stage_ms'],{'audio':32})
 
 
 if __name__=='__main__':

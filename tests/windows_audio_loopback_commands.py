@@ -290,6 +290,33 @@ def request_evidence(events,interval):
     return receipt
 
 
+def rendered_adoption(events,interval):
+    """Relate a sampled decoded range to the command using the capture bracket."""
+    route=events.get('route',{})
+    command=interval['start']
+    if route.get('name')=='native' or not route.get('fps') or command.get('browser_ms') is None:
+        return None
+    expected=round(interval['target_seconds']*route['fps'])
+    observed_play_limit=millis(interval['end']-command['qpc_before'])
+    for row in events.get('renderer_trace',[]):
+        delay=row['browser_ms']-command['browser_ms']
+        media=row.get('program')
+        if delay<0 or delay>observed_play_limit or not media:
+            continue
+        if ((media.get('decoded_ready_state') or 0)<2 or media.get('media_hidden') is not False or
+                not media['start']<=expected<media['end']):
+            continue
+        return {'observed_browser_ms_after_command':round(delay,3),
+                'estimated_sample_delay_after_reply_bounds_ms':[round(delay-command_bracket(command),3),round(delay,3)],
+                'nominal_renderer_sample_period_ms':100,'range_first_frame':media['start'],
+                'range_exclusive_end_frame':media['end'],
+                'pcm_first_sample':media.get('first_sample'),'pcm_exclusive_end_sample':media.get('last_sample'),
+                'pcm_frames_in_buffer':media.get('pcm'),
+                'scheduled_audio':row.get('scheduled_audio'),
+                'published_worker_stage_ms':media.get('worker_stage_ms')}
+    return None
+
+
 def read(path):
     return json.loads(path.read_bytes())
 
@@ -326,6 +353,9 @@ def inspect_route(folder, reference_path, control_folders=()):
         if name=='calibration':
             continue
         report['intervals'][name]['request_observations']=request_evidence(events,interval)
+        adoption=rendered_adoption(events,interval)
+        if adoption is not None:
+            report['intervals'][name]['sampled_decoded_range_adoption']=adoption
         edge=seek_edge(recording,reference,interval,result)
         if edge:
             report['intervals'][name]['seek_edge']=edge
