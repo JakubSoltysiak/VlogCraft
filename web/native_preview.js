@@ -2,7 +2,7 @@
 // A transient seek can reuse the decode opportunity when its previous
 // target completes. Releases and keyboard seeks bypass the wait.
 const nativeScrubDeadlineMs=65;
-const nativeState={available:false,blocked:false,seeking:false,seekFrame:0,prepared:false,hdr:false,busy:null,signature:'',generation:0,serial:0,node:null,audioAbort:null,sent:0,ack:null,start:0,metrics:null,timer:null,bounds:''};
+const nativeState={available:false,blocked:false,seeking:false,seekFrame:0,prepared:false,hdr:false,busy:null,stopping:null,startRequest:null,boundsRequest:null,signature:'',generation:0,serial:0,node:null,audioAbort:null,sent:0,ack:null,start:0,metrics:null,timer:null,bounds:''};
 function showPlaybackAction(playing){
  const button=$('playBtn'),label=playing?'Pause':'Play';
  if(button.ariaLabel===label)return;
@@ -78,19 +78,39 @@ function nativeSetAudioPlaying(playing){
  node.parameters?.get('monitor')?.setValueAtTime(playing?1:0,mixer.currentTime);
  node.port.postMessage({type:'play',generation:nativeState.generation,playing});
 }
-function nativeReleaseAudio(){
+function nativeReleaseAudio(cancelPreparation=false){
+ const owner=nativeState.audioOwner;nativeState.audioOwner=null;
  nativeState.audioAbort?.abort();nativeState.audioAbort=null;
+ if(cancelPreparation&&owner)void request('native/audio-cancel','POST',owner).catch(()=>{});
  const node=nativeState.node;nativeState.node=null;if(!node)return;
  try{node.port.postMessage({type:'dispose'});}finally{node.port.onmessage=null;node.port.close();node.disconnect();}
 }
-async function nativeStop(){
+function cancelNativePlay(){
+ const preparing=nativeState.pendingPlay||nativeState.seekAudio===nativeState.serial||isPlaying&&nativeState.seeking;
+ nativeState.pendingPlay=null;
+ if(preparing&&!(nativeState.ack?.queued>0)){
+  nativeState.audioPaused=true;
+  nativeSetAudioPlaying(false);nativeReleaseAudio(true);nativeState.ack=null;
+ }
+}
+function nativeStop(){
+ nativeState.pendingPlay=null;
  if(nativeState.startupWait)nativeState.startupWait.cancelled=true;
  nativeState.serial++;nativeState.pendingSeek=null;nativeState.prepareSeek=null;nativeReleaseAudio();nativeState.metrics=null;nativeState.signature='';nativeState.bounds='';
  nativeState.prepared=false;nativeState.seeking=false;nativeState.scrubbing=false;nativeState.activeSeek=null;nativeState.scrubRequest=null;nativeState.ack=null;clearInterval(nativeState.timer);nativeState.timer=null;
- await request('native/stop','POST',{}).catch(()=>{});
+ if(nativeState.stopping)return nativeState.stopping;
+ const sendStop=()=>request('native/stop','POST',{}).catch(()=>{});
+ const ownedRequests=[nativeState.startRequest,nativeState.boundsRequest].filter(Boolean);
+ // Invalidate server-side preparation promptly. A late successful Start or
+ // bounds update can still create or show a surface, so drain it before reuse.
+ const stopped=Promise.all([sendStop(),nativeState.busy,Promise.allSettled(ownedRequests)])
+  .then(([, ,replies])=>replies.some(reply=>reply.status==='fulfilled')?sendStop():undefined)
+  .finally(()=>{nativeState.stopping=null;});
+ nativeState.stopping=stopped;
+ return stopped;
 }
 function nativeFail(message,code){
- nativePause();nativeState.audioAbort?.abort();isPlaying=false;showPlaybackAction(false);
+ nativeState.pendingPlay=null;nativePause();nativeReleaseAudio(true);isPlaying=false;showPlaybackAction(false);
  setProgramStatus(code==='mastering_admission'||code==='color_contract'?'unsupported':'failed',message);
  if(code==='mastering_admission'){
   nativeState.masteringRefusal={frame:nativePreviewFrame(),signature:nativeSignature()};
@@ -103,12 +123,14 @@ function nativeFail(message,code){
 }
 async function nativeAudio(frame,serial){
  nativeReleaseAudio();const abort=new AbortController();nativeState.audioAbort=abort;
+ const generation=nativeState.generation,token=(nativeState.audioToken||0)+1;
+ nativeState.audioToken=token;nativeState.audioOwner={generation,token};
  nativeState.start=frame/sequenceRate();nativeState.sent=0;nativeState.ack=null;
  if(!mixer)await initializeMixer();
  if(mixer.sampleRate!==48000)throw Error('Native PCM currently requires a 48 kHz audio device');
  if(!nativeState.module){await mixer.audioWorklet.addModule('native_audio_worklet.js');nativeState.module=true;}
  if(abort.signal.aborted||serial!==nativeState.serial)return;
- const generation=nativeState.generation,node=new AudioWorkletNode(mixer,'vlogcraft-pcm',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});
+ const node=new AudioWorkletNode(mixer,'vlogcraft-pcm',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});
  nativeState.node=node;node.connect(bus);node.port.postMessage({type:'reset',generation});
  node.port.onmessage=event=>{
   if(node!==nativeState.node||serial!==nativeState.serial||event.data.generation!==nativeState.generation)return;
@@ -119,7 +141,7 @@ async function nativeAudio(frame,serial){
  void(async()=>{
   let at=frame,next=null;
   const mastered=typeof hasMastering==='function'&&hasMastering();
-  const open=first=>fetch('api/native/audio?generation='+generation+'&frame='+first,{signal:abort.signal});
+  const open=first=>fetch('api/native/audio?generation='+generation+'&frame='+first+'&token='+token,{signal:abort.signal});
   while(at<frameIndex(duration())&&!abort.signal.aborted&&serial===nativeState.serial){
    const incoming=next?await next:{response:await open(at)};
    next=null;
@@ -158,6 +180,7 @@ async function nativeAudio(frame,serial){
  })().catch(error=>{if(!abort.signal.aborted&&error.name!=='AbortError'&&serial===nativeState.serial)nativeFail(error.message,error.code);});
 }
 async function nativeResumeSeekAudio(frame,serial){
+ if(nativeState.audioPaused)return;
  nativeState.seekAudio=serial;
  try{
   await nativeAudio(frame,serial);
@@ -178,6 +201,7 @@ function nativeSeekCompleted(metrics,generation,frame){
  return !metrics?.waiting&&metrics?.completed_generation===generation&&metrics.completed_sequence_frame===frame;
 }
 async function nativeSeek(frame,scrubbing=false){
+ nativeState.audioPaused=false;
  // Releasing on the same frame keeps its decoder and presentation generation.
  if(nativeState.scrubbing&&!scrubbing&&frame===nativeState.seekFrame){
   const serial=nativeState.serial;
@@ -226,6 +250,11 @@ function nativePreviewSeek(frame,scrubbing){
  void seek.catch(error=>{if(serial===nativeState.serial&&nativeState.prepared&&nativeSelected())nativeFail(error.message,error.code);});
 }
 async function nativePrepare(){
+ if(nativeState.stopping){
+  const serial=nativeState.serial;
+  await nativeState.stopping;
+  if(serial!==nativeState.serial||!nativeSelected()||!duration())return;
+ }
  if(nativeState.busy)return nativeState.busy;
  nativePause();nativeState.audioAbort?.abort();
  const serial=++nativeState.serial,replacingSeek=nativeState.seeking||nativeState.scrubbing;
@@ -239,7 +268,9 @@ async function nativePrepare(){
    await flushSave();
    if(!nativeSelected()||serial!==nativeState.serial)return;
    signature=nativeSignature();frame=nativePreviewFrame();
-   result=await request('native/start','POST',{rect:nativeRect(),width:Number($('programResolution').value),microseconds:Math.round(frame/sequenceRate()*1e6)});
+   const start=request('native/start','POST',{rect:nativeRect(),width:Number($('programResolution').value),microseconds:Math.round(frame/sequenceRate()*1e6)});
+   nativeState.startRequest=start;
+   try{result=await start;}finally{nativeState.startRequest=null;}
    if(!nativeSelected()||serial!==nativeState.serial)return;
   }while(nativeState.prepareSeek&&signature!==nativeSignature());
   const seek=nativeState.prepareSeek;nativeState.prepareSeek=null;
@@ -250,7 +281,7 @@ async function nativePrepare(){
   const readyLabel='Original media · '+result.width+' × '+result.height+' preview'+(result.width<state.output.width?' (reduced)':'')+' · '+(result.hdr?'HDR PQ; HDR10+ metadata not applied':'SDR')+' · Native GPU experimental';
   if(seek&&seek.frame!==frame)nativePreviewSeek(seek.frame,seek.scrubbing);
   else if(seek?.scrubbing)nativeState.scrubbing=true;
-  else await nativeAudio(frame,serial);
+  else if(!nativeState.audioPaused)await nativeAudio(frame,serial);
   if(!nativeSelected()||!nativeState.prepared)return;
   clearInterval(nativeState.timer);
   nativeState.timer=setInterval(async()=>{
@@ -260,7 +291,13 @@ async function nativePrepare(){
    nativeState.polling=true;
    try{
     const rect=nativeBoundsRect(),visible=!nativeState.seeking&&!document.querySelector('dialog[open],[data-editor-popover]:not([hidden]),.modal-overlay:not([hidden]),#dropOverlay:not([hidden]),#transferOverlay:not([hidden])')&&(isPlaying||!($('referenceButton').classList.contains('active')||$('scopeChoice').value)),bounds=JSON.stringify([rect,visible]);
-    if(bounds!==nativeState.bounds){nativeState.bounds=bounds;await request('native/bounds','POST',{rect,visible});}
+    if(bounds!==nativeState.bounds){
+      nativeState.bounds=bounds;
+      const update=request('native/bounds','POST',{rect,visible});
+      nativeState.boundsRequest=update;
+      try{await update;}finally{nativeState.boundsRequest=null;}
+      if(generation!==nativeState.generation||serial!==nativeState.serial||!nativeState.prepared)return;
+    }
     // The seek request already placed the exact paused clock anchor.
     // Read complete status without waking the clock loop to repeat that anchor.
     const metrics=nativeState.seeking||nativeState.scrubbing?await request('native/status'):
@@ -332,27 +369,39 @@ async function nativeWaitForStartup(){
  }
 }
 async function nativePlayPause(){
- if(isPlaying){stopPlayback();return;}
- if(nativeState.startupWait){nativeState.startupWait.cancelled=true;return;}
+ if(isPlaying||nativeState.pendingPlay){stopPlayback();return;}
  if(!duration())return;
+ const intent={};nativeState.pendingPlay=intent;nativeState.audioPaused=false;showPlaybackAction(true);
+ try{await nativeStartPlayback(intent);}
+ finally{
+  if(nativeState.pendingPlay===intent){nativeState.pendingPlay=null;if(!isPlaying)showPlaybackAction(false);}
+ }
+}
+async function nativeStartPlayback(intent){
+ const ownsPlay=()=>nativeState.pendingPlay===intent&&nativeSelected();
  nativeState.masteringRefusal=null;
  const playCall=performance.now();
- if(playhead>=duration()-.001){playhead=0;if(nativeState.prepared)await nativeSeek(0);}
- await initializeMixer();if(!nativeState.prepared)await nativePrepare();
- if(!nativeSelected()||!nativeState.prepared)return;
+ if(playhead>=nativeDuration()){playhead=0;if(nativeState.prepared)await nativeSeek(0);}
+ if(!ownsPlay())return;
+ await initializeMixer();
+ if(!ownsPlay())return;
+ if(!nativeState.prepared)await nativePrepare();
+ if(!ownsPlay()||!nativeState.prepared)return;
  const started=performance.now();
  while(nativeState.seeking||nativeState.scrubbing||!nativeState.ack||nativeState.ack.queued<Math.min(12000,(nativeDuration()-nativeState.start)*48000)||!(nativeState.metrics?.completed_frames>0)||nativeState.metrics?.waiting){
-  if(!nativeSelected()||!nativeState.prepared)return;
+  if(!ownsPlay()||!nativeState.prepared)return;
+  if(!nativeState.audioAbort&&!nativeState.node&&!nativeState.seeking&&!nativeState.scrubbing)
+   await nativeAudio(nativePreviewFrame(),nativeState.serial);
   if(performance.now()-started>30000)return nativeFail('Native audio preparation timed out');
   await new Promise(r=>setTimeout(r,10));
  }
  const node=nativeState.node,serial=nativeState.serial;
  const startup=await nativeWaitForStartup();
- if(startup.outcome==='cancelled'||!nativeSelected()||!nativeState.prepared||!node||node!==nativeState.node||serial!==nativeState.serial||isPlaying)return;
+ if(startup.outcome==='cancelled'||!ownsPlay()||!nativeState.prepared||!node||node!==nativeState.node||serial!==nativeState.serial||isPlaying)return;
  isPlaying=true;
  if(nativeState.completionTrace)Object.assign(nativeState.completionTrace,{generation:nativeState.generation,play_call_ms:playCall,play_requested_ms:performance.now(),startup});
  nativeSetAudioPlaying(true);
- showPlaybackAction(true);requestAnimationFrame(animate);
+ schedulePlaybackFrame();
 }
 async function setupNative(){
  const info=await request('native/capabilities');nativeState.available=info.available;

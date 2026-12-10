@@ -54,11 +54,13 @@ class CompletionTrace:
 
 
 class Controller:
- def __init__(self,window,cache,bundle):
+ def __init__(self,window,cache,bundle,*,premix_cache=None):
   self.window=window;self.cache=Path(cache)/'native-preview';project_store.io_path(self.cache).mkdir(exist_ok=True)
   self.bundle=Path(bundle);self.guard=threading.RLock();self.process=None;self.panel=None;self.latest={};self.generation=0;self.snapshot=None
   self.stop_lock=threading.Lock()
-  self.audio_processes=set();self.audio_preparations=Counter();self.audio_ready=threading.Condition(self.guard)
+  self.audio_processes=set();self.audio_workers={};self.audio_preparations=Counter();self.audio_ready=threading.Condition(self.guard)
+  self.audio_cancelled_through=0
+  self.premix_cache=premix_cache
   self.closed=False;self.reader_thread=None;self.clock_position=0
   completion_path=os.environ.get('VLOGCRAFT_COMPLETION_TRACE')
   self.completion_trace=CompletionTrace(completion_path) if completion_path else None
@@ -129,6 +131,7 @@ class Controller:
    with project_store.io_path(self.cache/'native-errors.log').open('w',encoding='utf8') as log:
     process=worker_process.popen([str(exe),'--plan',str(plan_path),'--parent',str(parent)],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,text=True,encoding='utf8',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
    self.process=process;self.snapshot=working;self.generation+=1;generation=self.generation;self.latest={'event':'starting'}
+   self.audio_cancelled_through=0
    if self.completion_trace:self.completion_trace.start(process,plan,started_ns)
    self.reader_thread=threading.Thread(target=self._read,args=(process,),daemon=True);self.reader_thread.start()
   self.clock(data.get('microseconds',0),False,generation)
@@ -148,6 +151,7 @@ class Controller:
    if generation is not None and generation!=self.generation:return {'stale':True,'generation':self.generation}
    if self.snapshot is None:raise ValueError('Native preview is not prepared')
    fps=timing.rate(self.snapshot['output']['fps']);self.generation+=1;generation=self.generation;audio=list(self.audio_processes)
+   self.audio_cancelled_through=0
    self.audio_ready.notify_all()
   self.clock(round(int(frame)/fps*1000000),False,generation)
   for p in audio:self._terminate(p)
@@ -167,6 +171,7 @@ class Controller:
   with self.guard:
    process=self.process;self.process=None;self.snapshot=None;self.generation+=1;reader=self.reader_thread;self.reader_thread=None
    generation=self.generation
+   self.audio_cancelled_through=0
    self.audio_ready.notify_all()
    audio=list(self.audio_processes)
    if process and process.poll() is None:
@@ -185,24 +190,39 @@ class Controller:
   with self.guard:self.closed=True
   self.stop()
   if self.completion_trace:self.completion_trace.save()
- def _reserve_audio(self,generation):
+ def _audio_obsolete(self,generation,token):
+  return self.closed or generation!=self.generation or (token is not None and token<=self.audio_cancelled_through)
+ def cancel_audio(self,generation,token):
+  if type(token) is not int or token<1:raise ValueError('Invalid native PCM request token')
+  with self.audio_ready:
+   if generation!=self.generation:return False
+   self.audio_cancelled_through=max(self.audio_cancelled_through,token)
+   for p,(owner,request) in self.audio_workers.items():
+    if owner==generation and request is not None and request<=token and p.poll() is None:
+     try:p.terminate()
+     except OSError:pass
+   self.audio_ready.notify_all()
+  return True
+ def _reserve_audio(self,generation,token):
   with self.audio_ready:
    deadline=time.monotonic()+.35
    while True:
-    if self.closed or generation!=self.generation or self.snapshot is None:raise ValueError('Obsolete native audio request')
+    if self._audio_obsolete(generation,token) or self.snapshot is None:raise ValueError('Obsolete native audio request')
     if sum(self.audio_preparations.values())+sum(p.poll() is None for p in self.audio_processes)<2:
-     self.audio_preparations[generation]+=1
+     self.audio_preparations[generation,token]+=1
      return self.snapshot
     # A superseded partition releases its slot as the cancellation poll reaps
     # its worker. Allow that cleanup without admitting additional processes.
     remaining=deadline-time.monotonic()
-    if remaining<=0 or not any(old!=generation for old in self.audio_preparations):
+    if remaining<=0 or not any(self._audio_obsolete(*old) for old in (*self.audio_preparations,*self.audio_workers.values())):
      raise ValueError('Native PCM stream budget is busy')
     self.audio_ready.wait(remaining)
- def audio(self,generation,frame):
+ def audio(self,generation,frame,token=None):
   # Retain this immutable snapshot during preparation without holding the
   # decoder's clock or status lock across source probes or FFmpeg partitions.
-  snapshot=self._reserve_audio(generation)
+  if token is not None and (type(token) is not int or token<1):raise ValueError('Invalid native PCM request token')
+  snapshot=self._reserve_audio(generation,token)
+  obsolete=lambda:self._audio_obsolete(generation,token) or self.snapshot is not snapshot
   folder=None
   try:
    state=deepcopy(snapshot);fps=timing.rate(state['output']['fps']);total=timing.frame_at(render_engine.sequence_duration(state),fps)
@@ -216,22 +236,22 @@ class Controller:
     import mastering_dsp
     cmd=mastering_dsp.command(state,timing.sample_at(frame,fps),timing.sample_at(end,fps),
                               None,pipe=True,graph_path=root/'programme.ffgraph',
-                              cancelled=lambda:self.closed or self.generation!=generation or self.snapshot is not snapshot)
+                              cancelled=obsolete,premix_cache=self.premix_cache)
    else:
     cmd=render_engine.segment_command(state,float(frame/fps),float(end/fps),root/'audio.wav',root,'preview','audio')
     cmd=cmd[:-1]+['-f','s16le','pipe:1']
    with self.guard:
-    if self.closed or generation!=self.generation or self.snapshot is not snapshot:raise ValueError('Obsolete native audio preparation')
+    if obsolete():raise ValueError('Obsolete native audio preparation')
     with (root/'error.log').open('wb') as error:
      p=worker_process.popen(cmd,cwd=root,stdout=subprocess.PIPE,stderr=error,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-    self.audio_processes.add(p)
+    self.audio_processes.add(p);self.audio_workers[p]=(generation,token)
   except BaseException:
    if folder is not None:folder.cleanup()
    raise
   finally:
    with self.audio_ready:
-    self.audio_preparations[generation]-=1
-    if not self.audio_preparations[generation]:del self.audio_preparations[generation]
+    self.audio_preparations[generation,token]-=1
+    if not self.audio_preparations[generation,token]:del self.audio_preparations[generation,token]
     self.audio_ready.notify_all()
   def chunks():
    count=0
@@ -241,7 +261,7 @@ class Controller:
     yield None
     while count<samples*4:
      with self.guard:
-      if self.generation!=generation:raise ValueError('Native audio superseded')
+      if obsolete():raise ValueError('Native audio superseded')
      data=p.stdout.read(min(32768,samples*4-count))
      if not data:break
      count+=len(data);yield data
@@ -249,7 +269,8 @@ class Controller:
     if code or count!=samples*4:raise ValueError('Native PCM stream did not complete its sample budget')
    finally:
     self._terminate(p);p.stdout.close()
-    with self.guard:self.audio_processes.discard(p)
+    with self.audio_ready:
+     self.audio_processes.discard(p);self.audio_workers.pop(p,None);self.audio_ready.notify_all()
     folder.cleanup()
   stream=chunks()
   next(stream)

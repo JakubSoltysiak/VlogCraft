@@ -1,8 +1,8 @@
 let renderedTarget=0,renderedDemandBlock=null;
 let renderedEpoch=0,renderedRequest=0,renderedCurrent=null,renderedNext=null,renderedLoading=false;
-let renderedPrefetchRefusal=null,renderedPrefetch=null;
+let renderedPrefetchRefusal=null,renderedPrefetch=null,renderedForeground=null;
 let renderedSound=null,renderedScrubbing=false;
-const renderedDecoders=new Map();
+let renderedView=null,renderedOrder=0;
 // A JS division and the server's rational conversion can land one ULP apart at a cut.
 function programmeFrame(at){
   const coordinate=at*sequenceRate(),nearest=Math.round(coordinate);
@@ -12,6 +12,17 @@ function programmeFrame(at){
 function programmeContains(item,at){
   const frame=programmeFrame(at);
   return item&&frame>=(item.firstFrame??frameIndex(item.start))&&frame<(item.lastFrame??frameIndex(item.end));
+}
+function programmeBlock(frame){return Math.floor(frame/Math.round(sequenceRate()*8));}
+function programmeDuration(){return frameIndex(duration())/sequenceRate();}
+function renderedOperation(){
+  renderedView??=crypto.randomUUID();
+  return {owner:[renderedView,++renderedOrder],controller:new AbortController(),id:null};
+}
+function cancelRenderedOperation(operation){
+  if(!operation)return;
+  operation.controller.abort();
+  if(operation.id)void request('preview/cancel','POST',{id:operation.id,owner:operation.owner}).catch(()=>{});
 }
 let automaticComposited=false;
 function chooseAutomaticComposited(){
@@ -33,22 +44,16 @@ function playProgramAudio(item,at){
 function releaseProgram(item){
   if(!item||item.released)return;
   item.released=true;
-  item.audioAbort?.abort();item.pcm=null;
+  item.pcm=null;
   const media=item.media;
   media.onended=media.onloadeddata=media.onerror=null;
   media.pause();releaseStrip(media);media.removeAttribute('src');media.load();media.remove();
 }
-function cancelRenderedDecode(foregroundOnly){
-  for(const [item,{foreground,cancel}] of renderedDecoders){
-    if(foregroundOnly&&!foreground)continue;
-    renderedDecoders.delete(item);releaseProgram(item);cancel();
-  }
-}
 function invalidateRendered(){
-  renderedEpoch++;renderedRequest++;renderedLoading=false;renderedPrefetchRefusal=null;renderedPrefetch=null;
+  cancelRenderedOperation(renderedForeground);cancelRenderedOperation(renderedPrefetch);
+  renderedEpoch++;renderedRequest++;renderedLoading=false;renderedPrefetchRefusal=null;renderedPrefetch=renderedForeground=null;
   renderedScrubbing=false;
   pauseRendered();
-  cancelRenderedDecode(false);
   releaseProgram(renderedCurrent);releaseProgram(renderedNext);renderedCurrent=renderedNext=null;
   if(renderedEnabled()&&duration())setProgramStatus('preparing','Preparing Composited preview…');
 }
@@ -62,29 +67,32 @@ function pauseRendered(){
   renderedSound?.stop();renderedSound=null;
   renderedCurrent?.media.pause();
 }
-async function fetchProgrammePCM(item){
+async function fetchProgrammePCM(item,signal){
   const {audioUrl,firstSample,lastSample}=item;
   if(!audioUrl||!Number.isInteger(firstSample)||!Number.isInteger(lastSample)||lastSample<=firstSample)
     throw Error('Programme PCM range is missing');
-  const response=await fetch(audioUrl,{signal:item.audioAbort.signal});
+  const response=await fetch(audioUrl,{signal});
   if(!response.ok)throw Error('Cannot load original programme audio');
-  item.pcm=programmeAudioBuffer(await response.arrayBuffer(),lastSample-firstSample);
+  const bytes=await response.arrayBuffer();signal.throwIfAborted();
+  item.pcm=programmeAudioBuffer(bytes,lastSample-firstSample);
 }
-async function fetchProgram(at,epoch,serial=null){
-  const foreground=serial!==null;
+async function fetchProgram(at,epoch,operation,serial=null){
+  const foreground=serial!==null,{signal}=operation.controller;
   const project=state;
-  const superseded=()=>state!==project||!renderedEnabled()||epoch!==renderedEpoch||(foreground&&serial!==renderedRequest);
+  const superseded=()=>signal.aborted||state!==project||!renderedEnabled()||epoch!==renderedEpoch||(foreground&&serial!==renderedRequest);
   // Let a synchronous edit finish registering its save before freezing the range.
   await Promise.resolve();
   if(modified>persisted)await flushSave();
   if(superseded())throw Error('Preview superseded');
   const frame=Math.min(programmeFrame(at),Math.max(0,frameIndex(duration())-1));
-  let info=await request('preview','POST',{frame,width:Number($('programResolution').value),proxies:useProxies,foreground});
+  // Receive the admission receipt even if the request was superseded while posting.
+  let info=await request('preview','POST',{frame,width:Number($('programResolution').value),proxies:useProxies,foreground,owner:operation.owner});
+  operation.id=info.id;
+  if(superseded()){cancelRenderedOperation(operation);throw Error('Preview superseded');}
   while(['queued','rendering'].includes(info.status)){
     if(superseded())throw Error('Preview superseded');
     if(foreground)setProgramStatus('rendering','Compositing '+Math.floor(info.percent/10)*10+'%');
-    await new Promise(resolve=>setTimeout(resolve,160));
-    info=await request('preview/status?id='+info.id);
+    info=await request('preview/status?id='+info.id+'&wait=1','GET',null,signal);
   }
   if(superseded())throw Error('Preview superseded');
   if(info.status!=='ready')throw responseError(info,'Preview cancelled');
@@ -92,20 +100,22 @@ async function fetchProgram(at,epoch,serial=null){
   const media=document.createElement('video');media.className='rendered-program';
   media.playsInline=true;media.preload='auto';media.hidden=true;
   const item={...info,media};
-  if(info.mastered){media.muted=true;item.audioAbort=new AbortController();}
+  if(info.mastered)media.muted=true;
   $('previewStage').append(media);
+  let rejectLoad;
   const loaded=new Promise((resolve,reject)=>{
     media.onloadeddata=resolve;media.onerror=()=>reject(Error('Cannot decode program preview'));
-    renderedDecoders.set(item,{foreground,cancel:()=>reject(Error('Preview superseded'))});
+    rejectLoad=()=>reject(Error('Preview superseded'));
+    signal.addEventListener('abort',rejectLoad,{once:true});
   });
   try{
     media.src=info.url;
-    await Promise.all([loaded,info.mastered?fetchProgrammePCM(item):null]);
+    await Promise.all([loaded,info.mastered?fetchProgrammePCM(item,signal):null]);
     if(superseded())throw Error('Preview superseded');
     return item;
   }catch(error){releaseProgram(item);throw error;}
   finally{
-    renderedDecoders.delete(item);
+    signal.removeEventListener('abort',rejectLoad);
     media.onloadeddata=media.onerror=null;
   }
 }
@@ -115,7 +125,7 @@ function showRenderedProgram(item){
 }
 async function loadProgram(at){
   if(renderedLoading)return;
-  renderedTarget=at;renderedDemandBlock=Math.floor(programmeFrame(at)/Math.round(sequenceRate()*8));
+  renderedTarget=at;renderedDemandBlock=programmeBlock(programmeFrame(at));
   const project=state,epoch=renderedEpoch,serial=++renderedRequest;
   const current=()=>state===project&&epoch===renderedEpoch&&serial===renderedRequest&&renderedEnabled();
   renderedLoading=true;
@@ -125,7 +135,7 @@ async function loadProgram(at){
   setProgramStatus('preparing','Preparing Composited preview…');
   try{
     let item;
-    if(renderedPrefetch?.frame===programmeFrame(at))await renderedPrefetch.ready;
+    if(renderedPrefetch?.block===renderedDemandBlock)await renderedPrefetch.ready;
     if(!current())return;
     if(renderedPrefetchRefusal?.frame===programmeFrame(at)){
       const {error}=renderedPrefetchRefusal;
@@ -133,9 +143,13 @@ async function loadProgram(at){
       throw error;
     }
     if(programmeContains(renderedNext,at)){item=renderedNext;renderedNext=null;}
-    else item=await fetchProgram(at,epoch,serial);
+    else {
+      const operation=renderedOperation();renderedForeground=operation;
+      try{item=await fetchProgram(at,epoch,operation,serial);}
+      finally{if(renderedForeground===operation)renderedForeground=null;}
+    }
     if(!current()){releaseProgram(item);return;}
-    const target=Math.min(renderedTarget,Math.max(0,duration()-1/sequenceRate()));
+    const target=Math.min(renderedTarget,Math.max(0,programmeDuration()-1/sequenceRate()));
     if(!programmeContains(item,target)){
       releaseProgram(item);renderedLoading=false;return loadProgram(target);
     }
@@ -144,13 +158,16 @@ async function loadProgram(at){
     const offset=Math.max(0,target-item.start);
     if(Math.abs(item.media.currentTime-offset)>1/48000)item.media.currentTime=offset;
     if(!item.pcm)item.media.onended=()=>{
-      if(!isPlaying)return;
-      playhead=Math.min(item.end,duration());positionPlayhead();
-      if(playhead>=duration()-1e-6)stopPlayback();else void loadProgram(playhead);
+      if(!isPlaying||renderedCurrent!==item)return;
+      playhead=Math.min(item.end,programmeDuration());positionPlayhead();
+      if((item.lastFrame??programmeFrame(item.end))>=frameIndex(duration()))stopPlayback();else void loadProgram(playhead);
     };
     connectProgram(item);
     showRenderedProgram(item);
-    if(isPlaying&&!renderedScrubbing){playProgramAudio(item,target);await item.media.play();}
+    if(isPlaying&&!renderedScrubbing){
+      playProgramAudio(item,target);
+      await item.media.play().catch(error=>{if(error.name!=='AbortError')throw error;});
+    }
   }catch(error){
     if(current()){
       if(renderedCurrent)renderedCurrent.media.hidden=true;
@@ -163,14 +180,17 @@ async function loadProgram(at){
 function renderedPreview(force,scrubbing=false){
   if(!renderedEnabled())return false;
   $('previewLayers').hidden=true;
-  const at=Math.min(playhead,Math.max(0,duration()-1/sequenceRate()));
+  const at=Math.min(playhead,Math.max(0,programmeDuration()-1/sequenceRate()));
   if(force){
     renderedScrubbing=scrubbing&&hasMastering();
     renderedTarget=at;referenceChanged();
-    const block=Math.floor(programmeFrame(at)/Math.round(sequenceRate()*8));
+    const block=programmeBlock(programmeFrame(at));
+    if(renderedPrefetch&&renderedPrefetch.block!==block&&!programmeContains(renderedCurrent,at)){
+      cancelRenderedOperation(renderedPrefetch);renderedPrefetch=null;renderedPrefetchRefusal=null;
+    }
     if(renderedLoading&&renderedDemandBlock!==block){
       // A newer seek owns adoption. It may immediately use the displayed or cached range.
-      renderedRequest++;renderedLoading=false;cancelRenderedDecode(true);
+      renderedRequest++;renderedLoading=false;cancelRenderedOperation(renderedForeground);renderedForeground=null;
     }
   }
   if(!duration())return true;
@@ -192,21 +212,26 @@ function renderedPreview(force,scrubbing=false){
     }else if(force)item.media.currentTime=at-item.start;
   }else if(force&&Math.abs(item.media.currentTime-(at-item.start))>.001)item.media.currentTime=at-item.start;
   if(item.media.hidden&&!renderedLoading)showRenderedProgram(item);
-  if(playing&&item.media.paused&&!renderedLoading&&!item.media.ended)void item.media.play().catch(e=>toast(e.message,true));
+  if(playing&&item.media.paused&&!renderedLoading&&!item.media.ended)void item.media.play().catch(e=>{
+    if(e.name!=='AbortError'&&item===renderedCurrent&&isPlaying)toast(e.message,true);
+  });
   if(!playing)item.media.pause();
-  if(playing&&!renderedNext&&!renderedPrefetch&&item.end<duration()-1e-6&&renderedPrefetchRefusal?.frame!==programmeFrame(item.end)){
-    const epoch=renderedEpoch,project=state,frame=programmeFrame(item.end);
-    const ready=fetchProgram(item.end,epoch).then(next=>{
-      if(project===state&&epoch===renderedEpoch&&renderedCurrent===item){
+  const frame=item.lastFrame??programmeFrame(item.end);
+  if(playing&&!renderedNext&&!renderedPrefetch&&frame<frameIndex(duration())&&renderedPrefetchRefusal?.frame!==frame){
+    const epoch=renderedEpoch,project=state;
+    const operation=renderedOperation();
+    operation.block=programmeBlock(frame);
+    operation.ready=fetchProgram(item.end,epoch,operation).then(next=>{
+      if(renderedPrefetch===operation&&project===state&&epoch===renderedEpoch&&renderedCurrent===item){
         renderedNext=next;
         if(isPlaying&&next.pcm)renderedSound?.append(next);
       }else releaseProgram(next);
     }).catch(error=>{
-      if(project!==state||epoch!==renderedEpoch||!renderedEnabled())return;
+      if(operation.controller.signal.aborted||project!==state||epoch!==renderedEpoch||!renderedEnabled())return;
       if(error.code==='mastering_admission')renderedPrefetchRefusal={frame,error};
       else toast(error.message,true);
-    }).finally(()=>{if(renderedPrefetch?.ready===ready)renderedPrefetch=null;});
-    renderedPrefetch={frame,ready};
+    }).finally(()=>{if(renderedPrefetch===operation)renderedPrefetch=null;});
+    renderedPrefetch=operation;
   }
   return true;
 }
@@ -214,7 +239,6 @@ function setupRenderedPreview(){
   const change=()=>{
     nativeQualityOptions();stopPlayback();nativeState.blocked=false;nativeState.masteringRefusal=null;if(!nativeSelected())void nativeStop();
     refreshPlayers();
-    if(!renderedEnabled())void request('preview/cancel','POST',{}).catch(e=>toast(e.message,true));
   };
   $('playbackEngine').onchange=()=>{
     automaticComposited=false;

@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('web/monitor.js','utf8')+fs.readFileSync('web/native_preview.js','utf8');
 function transportContext(){
- const sandbox={setTimeout,performance,sequenceRate:()=>60};
+ const sandbox={setTimeout,performance,sequenceRate:()=>60,schedulePlaybackFrame(){}};
  vm.runInNewContext(source+'\nglobalThis.samplesAt=nativeSamplesAt;globalThis.blocks=nativePCMBlocks;',sandbox);
  return sandbox;
 }
@@ -12,6 +12,72 @@ test('coalesced network PCM is split below the ring capacity without losing byte
  assert.equal(parts.reduce((sum,p)=>sum+p.byteLength,0),input.byteLength);
  assert(parts.every(p=>p.byteLength<=32768&&p.byteLength%4===0));
  assert.equal(new Uint8Array(parts[0])[0],123);assert.equal(new Uint8Array(parts.at(-1)).at(-1),77);
+});
+
+test('Native reactivation waits for older start and bounds replies and their matching stop',async()=>{
+ const ctx=transportContext(),calls=[],stops=[];
+ const turn=()=>new Promise(resolve=>setImmediate(resolve));
+ let finishOld,finishBounds;
+ const oldStart=new Promise(resolve=>{finishOld=resolve;});
+ const oldBounds=new Promise(resolve=>{finishBounds=resolve;});
+ const controls={playbackEngine:{value:'native'},programResolution:{value:'960'},programPreviewStatus:{dataset:{}}};
+ Object.assign(ctx,{
+  $:name=>controls[name],state:{tracks:[],output:{width:960},assets:[]},oldBounds,
+  isPlaying:false,playhead:1,frameIndex:time=>Math.round(time*60),duration:()=>10,
+  flushSave:async()=>{},setInterval:()=>1,clearInterval(){},
+  request:async(path,method,payload)=>{
+   calls.push([path,payload.microseconds]);
+   if(path==='native/stop')return new Promise(resolve=>stops.push(resolve));
+   if(payload.microseconds===1000000)return oldStart;
+   return {generation:8,width:960,height:540,endFrame:600};
+  },
+ });
+ vm.runInNewContext(`
+  nativeRect=()=>({x:0,y:0,width:960,height:540,dpr:1});
+  nativeAudio=async()=>{};
+  globalThis.prepare=nativePrepare;
+  globalThis.stop=nativeStop;
+  globalThis.holdPriorBounds=()=>nativeState.boundsRequest=oldBounds;
+  globalThis.ready=()=>nativeState.prepared;
+ `,ctx);
+
+ const old=ctx.prepare();await turn();
+ ctx.holdPriorBounds();
+ const stopped=ctx.stop();
+ ctx.playhead=2;
+ const superseded=ctx.prepare();
+ assert.equal(ctx.stop(),stopped);
+ ctx.playhead=3;
+ const latest=ctx.prepare();
+ assert.deepEqual(calls,[['native/start',1000000],['native/stop',undefined]]);
+
+ stops.shift()();finishOld({generation:4});await turn();
+ assert.equal(ctx.ready(),false);
+ assert.deepEqual(calls,[['native/start',1000000],['native/stop',undefined]]);
+ finishBounds();await turn();
+ assert.deepEqual(calls,[['native/start',1000000],['native/stop',undefined],['native/stop',undefined]]);
+ stops.shift()();
+ await Promise.all([old,stopped,superseded,latest]);
+ assert.equal(ctx.ready(),true);
+ assert.deepEqual(calls.at(-1),['native/start',3000000]);
+ assert.equal(calls.length,4);
+});
+
+test('Native replay restarts at the exact rounded endpoint after a source trim',async()=>{
+ const ctx=transportContext(),seeks=[];
+ const rate=30000/1001;
+ Object.assign(ctx,{
+  $:()=>({value:'native'}),duration:()=>2.404,sequenceRate:()=>rate,
+  frameIndex:time=>Math.round(time*rate),playhead:72/rate,record:frame=>seeks.push(frame),
+  initializeMixer:()=>assert.fail('The completed transport should seek before starting playback'),
+ });
+ await vm.runInNewContext(`
+  nativeState.prepared=true;nativeState.pendingPlay={};
+  nativeSeek=async frame=>{record(frame);nativeState.pendingPlay=null;};
+  nativeStartPlayback(nativeState.pendingPlay);
+ `,ctx);
+ assert.deepEqual(seeks,[0]);
+ assert.equal(ctx.playhead,0);
 });
 test('audio clock excludes pause and underrun gaps without moving backward',()=>{
  const segments=[[1,2,0,48000],[3,4,48000,96000]];
@@ -84,6 +150,34 @@ test('rapid seeks keep the newest destination and advance backend generation in 
  ctx.isPlaying=false;
  vm.runInNewContext('nativePause=()=>{};nativeAudio=async(frame)=>recordAudio(frame);globalThis.scrub=async()=>{nativeState.generation=2;await Promise.all([nativeSeek(10),nativeSeek(20),nativeSeek(30)]);return nativeState.generation;};',Object.assign(ctx,{recordAudio:frame=>audio.push(frame)}));
  assert.equal(await ctx.scrub(),4);assert.deepEqual(seeks,[10,30]);assert.deepEqual(audio,[30]);
+});
+
+test('Stop cancels a cold play intent before it can start a superseded PCM stream',async()=>{
+ const ctx=transportContext(),timers=[],calls=[],buttons=[];
+ Object.assign(ctx,{
+  $:name=>({playbackEngine:{value:'native'},playBtn:{}}[name]),
+  duration:()=>1,frameIndex:t=>Math.round(t*60),playhead:0,isPlaying:false,
+  initializeMixer:async()=>{},setTimeout:cb=>timers.push(cb),
+  request:async(path,method,payload)=>{calls.push([path,payload]);},recordButton:value=>buttons.push(value),
+ });
+ vm.runInNewContext(`
+  nativeState.prepared=true;nativeState.generation=4;
+  nativeState.audioOwner={generation:4,token:6};nativeState.audioAbort={abort(){}};
+  showPlaybackAction=recordButton;
+  stopPlayback=()=>{cancelNativePlay();showPlaybackAction(false);};
+  globalThis.play=nativePlayPause;
+ `,Object.assign(ctx,{stopPlayback(){}}));
+ const starting=ctx.play();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(buttons,[true]);
+ await ctx.play(); // The second activation is Pause while the first is preparing.
+ timers.shift()();
+ await starting;
+ assert.deepEqual(buttons,[true,false]);
+ assert.equal(ctx.isPlaying,false);
+ assert.equal(calls.length,1);
+ assert.equal(calls[0][0],'native/audio-cancel');
+ assert.equal(calls[0][1].token,6);
 });
 
 test('ruler preview seeks anchor the playhead and prepare PCM only at release',async()=>{
@@ -293,9 +387,9 @@ test('a user seek during native start owns the next picture and PCM',async()=>{
  ctx.isPlaying=false;ctx.state.tracks=[];
  const changingMode=vm.runInNewContext('nativePreview(true);nativeState.busy',ctx);
  await turn();
- ctx.seek(5);controls.playbackEngine.value='rendered';await ctx.stop();
+ ctx.seek(5);controls.playbackEngine.value='rendered';const stopping=ctx.stop();
  finishStart({generation:12,width:960,height:540,endFrame:600});
- await changingMode;
+ await Promise.all([changingMode,stopping]);
  assert.deepEqual(seeks,[[240,8]]);
  assert.deepEqual(audio,[[240,9]]);
  assert.deepEqual(played,[[240,9]]);

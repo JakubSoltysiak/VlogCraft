@@ -4,7 +4,7 @@ function setupProjectSwitcher() {
   const panel = $('projectSwitcher');
   const list = $('recentProjectList');
   const search = $('projectSearch');
-  let catalog = null, showAll = false, busy = false;
+  let catalog = null, showAll = false, busy = false, restorePreview = false;
   const desktop = (action, extra={}) => request('desktop','POST',{action,...extra});
 
   function close(restore=true) {
@@ -68,9 +68,15 @@ function setupProjectSwitcher() {
     dialog.returnValue='cancel';dialog.showModal();
     return new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));
   }
+  function resumePreview(){
+    if(!restorePreview)return;
+    restorePreview=false;
+    syncPreview(true);
+  }
   async function switchTo(operation,id) {
     if(busy)return;
     busy=true;close(false);clearTimeout(saveTimer);saveTimer=null;
+    let opened=false;
     try{
       // A save which was already sent remains acknowledged before a decision.
       await saveInFlight.catch(()=>{});
@@ -83,8 +89,19 @@ function setupProjectSwitcher() {
         if(choice==='save')await flushSave();
       }
       const result=await desktop('open-prepared',{ticket:prepared.ticket});
-      if(result.opened){invalidateTimelineClipboard();invalidateGradeSession();}
-      if(result.opened && choice==='discard'){
+      opened=!!result.opened;
+      if(opened){
+        if(isPlaying||pendingPlayback||nativeState.pendingPlay)stopPlayback();
+        const preparing=renderedLoading||renderedPrefetch;
+        const nativeOwned=nativeState.prepared||nativeState.busy;
+        if(preparing)invalidateRendered();
+        if(nativeOwned)void nativeStop();
+        if(preparing||nativeOwned)setProgramStatus('paused','Preview paused');
+        releaseReference();
+        restorePreview=true;
+        invalidateTimelineClipboard();invalidateGradeSession();
+      }
+      if(opened && choice==='discard'){
         const published=await request('state');
         state=published;undoStack=acknowledgedUndo.slice();redoStack=acknowledgedRedo.slice();
         selectedId=null;multiple.clear();rebuildIndex();playhead=Math.min(playhead,duration());
@@ -94,7 +111,8 @@ function setupProjectSwitcher() {
     finally{
       busy=false;
       if(modified>persisted&&!saveTimer)saveTimer=setTimeout(()=>void flushSave(),600);
-      button.focus();
+      if(!opened)button.focus();
+      else if(document.hasFocus())resumePreview();
     }
   }
   button.hidden=false;button.textContent=state.name+' ▾';
@@ -120,6 +138,7 @@ function setupProjectSwitcher() {
   };
   document.addEventListener('pointerdown',e=>{if(!activeDecision&&!panel.hidden&&!panel.contains(e.target)&&!button.contains(e.target))close(false);});
   document.addEventListener('focusin',e=>{if(!activeDecision&&!panel.hidden&&!panel.contains(e.target)&&e.target!==button)close(false);});
+  window.addEventListener('focus',resumePreview);
   void desktop('projects').then(display).catch(error=>toast(error.message,true));
 }
 

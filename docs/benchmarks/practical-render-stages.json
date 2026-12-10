@@ -1,0 +1,264 @@
+{
+  "scope": "Serial exploratory 6-picture 640x360 process timings; independent cumulative FFmpeg invocations including startup. First tiled/rectangular implementation at 2f0c1a2; no unit-coverage specialization.",
+  "observations": [
+    {
+      "stage": "decode",
+      "control_s": 0.08441910007968545,
+      "first_candidate_s": 0.04756380000617355
+    },
+    {
+      "stage": "linear",
+      "control_s": 0.15745470009278506,
+      "first_candidate_s": 0.1147943000542
+    },
+    {
+      "stage": "HLG",
+      "control_s": 0.33795509999617934,
+      "first_candidate_s": 0.2818565000779927
+    },
+    {
+      "stage": "Samsung",
+      "control_s": 0.18100850004702806,
+      "first_candidate_s": 0.16134029999375343
+    },
+    {
+      "stage": "luminance",
+      "control_s": 0.33655070001259446,
+      "first_candidate_s": 0.29423840006347746
+    },
+    {
+      "stage": "component",
+      "control_s": 0.5789172999793664,
+      "first_candidate_s": 0.4925366999814287
+    },
+    {
+      "stage": "cross",
+      "control_s": 2.362189200008288,
+      "first_candidate_s": 1.4236848999280483
+    },
+    {
+      "stage": "merge",
+      "control_s": 2.3570841000182554,
+      "first_candidate_s": 1.4270070999627933
+    },
+    {
+      "stage": "pq",
+      "control_s": 2.55263529997319,
+      "first_candidate_s": 1.539505600114353
+    },
+    {
+      "stage": "encode",
+      "control_s": 2.397896100068465,
+      "first_candidate_s": 1.647664799937047
+    },
+    {
+      "stage": "actual-0",
+      "control_s": 0.08107349998317659,
+      "first_candidate_s": 0.05810740008018911
+    },
+    {
+      "stage": "actual-1",
+      "control_s": 0.12512839992996305,
+      "first_candidate_s": 0.07137660006992519
+    },
+    {
+      "stage": "actual-2",
+      "control_s": 4.713522600010037,
+      "first_candidate_s": 4.528310099965893
+    },
+    {
+      "stage": "actual-3",
+      "control_s": 4.971712699974887,
+      "first_candidate_s": 4.434547100099735
+    },
+    {
+      "stage": "actual-quantize",
+      "control_s": 4.706417900044471,
+      "first_candidate_s": 4.800147800007835
+    }
+  ],
+  "input_thread_probe": {
+    "output": "Six complete float RGB frames and their frame records; only equality and durations are published for camera material.",
+    "rows": [
+      {
+        "source": "chart",
+        "threads": 1,
+        "seconds": 4.1512810999993235,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 4,
+        "seconds": 2.0125490999780595,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 8,
+        "seconds": 1.9205096999648958,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 8,
+        "seconds": 1.9774055000161752,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 4,
+        "seconds": 2.0764633999206126,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "threads": 1,
+        "seconds": 3.885740999947302,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "threads": 1,
+        "seconds": 4.6050851999316365,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "threads": 4,
+        "seconds": 2.1720191000495106,
+        "exact": false
+      },
+      {
+        "source": "camera",
+        "threads": 8,
+        "seconds": 2.22756750008557,
+        "exact": false
+      },
+      {
+        "source": "camera",
+        "threads": 8,
+        "seconds": 2.236791900009848,
+        "exact": false
+      },
+      {
+        "source": "camera",
+        "threads": 4,
+        "seconds": 2.158681600005366,
+        "exact": false
+      },
+      {
+        "source": "camera",
+        "threads": 1,
+        "seconds": 4.798056400031783,
+        "exact": true
+      }
+    ],
+    "decision": "Rejected direct multithreaded zscale. The real PQ source differed at 4 and 8 threads despite exact chart results."
+  },
+  "input_thread_pixel_difference": [
+    {
+      "threads": 4,
+      "pictures": 2,
+      "differing_components": 15873697,
+      "changed_row_count": 2160,
+      "changed_rows": null,
+      "max_abs": 0.3299732208251953,
+      "max_fraction_of_working_limit": 6250.950061150798
+    },
+    {
+      "threads": 8,
+      "pictures": 2,
+      "differing_components": 15873697,
+      "changed_row_count": 2160,
+      "changed_rows": null,
+      "max_abs": 0.3299732208251953,
+      "max_fraction_of_working_limit": 6250.950061150798
+    }
+  ],
+  "whole_frame_trials": {
+    "first_attempt": [
+      {
+        "source": "chart",
+        "lanes": 1,
+        "seconds": 6.247314099920914,
+        "peak_private_mib": 241.85,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "lanes": 2,
+        "seconds": 3.544839399983175,
+        "peak_private_mib": 416.62,
+        "frames": 11,
+        "exact": false
+      }
+    ],
+    "guarded_drain": [
+      {
+        "source": "chart",
+        "lanes": 1,
+        "seconds": 6.5021757000358775,
+        "peak_private_mib": 241.86,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "lanes": 2,
+        "seconds": 4.031282200012356,
+        "peak_private_mib": 416.76,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "lanes": 2,
+        "seconds": 3.9573459998937324,
+        "peak_private_mib": 419.03,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "chart",
+        "lanes": 1,
+        "seconds": 6.2044834000989795,
+        "peak_private_mib": 241.85,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "lanes": 1,
+        "seconds": 7.329069899977185,
+        "peak_private_mib": 484.04,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "lanes": 2,
+        "seconds": 4.991530800005421,
+        "peak_private_mib": 826.23,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "lanes": 2,
+        "seconds": 4.877235900028609,
+        "peak_private_mib": 826.52,
+        "frames": 12,
+        "exact": true
+      },
+      {
+        "source": "camera",
+        "lanes": 1,
+        "seconds": 6.893692199955694,
+        "peak_private_mib": 486.44,
+        "frames": 12,
+        "exact": true
+      }
+    ]
+  }
+}

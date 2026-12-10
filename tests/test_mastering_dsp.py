@@ -1,6 +1,8 @@
 from copy import deepcopy
+import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 from threading import Event
 import unittest
@@ -38,10 +40,10 @@ class MasteringDspTests(unittest.TestCase):
         self.state['tracks'][track]['clips'].append(clip)
         return clip
 
-    def run_audio(self, first, last, *, floating=True):
+    def run_audio(self, first, last, *, floating=True, premix=None):
         result = subprocess.run(
             dsp.command(self.state, first, last, None, floating=floating, pipe=True,
-                        graph_path=self.work/'programme.ffgraph'), capture_output=True)
+                        graph_path=self.work/'programme.ffgraph',premix_cache=premix), capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', 'replace'))
         return result.stdout
 
@@ -108,8 +110,10 @@ class MasteringDspTests(unittest.TestCase):
         self.assertGreater(end, 8*48000)
         self.assertLess(cut_sample, 8*48000)
         for floating, bytes_per_sample in ((True, 8), (False, 4)):
-            reference = self.run_audio(0, end, floating=floating)
+            with patch.object(dsp,'_shared_duck_available',return_value=False):
+                reference = self.run_audio(0, end, floating=floating)
             self.assertEqual(len(reference), end*bytes_per_sample)
+            self.assertEqual(self.run_audio(0, end, floating=floating),reference)
             windows = (0, 22001, cut_sample, 8*48000, end)
             self.assertEqual(reference, b''.join(self.run_audio(first, last, floating=floating)
                              for first, last in zip(windows, windows[1:])))
@@ -164,6 +168,64 @@ class MasteringDspTests(unittest.TestCase):
             self.assertEqual(len(reference), end*8)
             self.assertEqual(self.run_audio(0, end, floating=True), reference)
             self.assertEqual(self.run_audio(first, end, floating=True), reference[first*8:])
+
+    def test_partition_cache_matches_canonical_samples_and_fences_same_size_rewrites(self):
+        source=self.source('tone','aevalsrc=.5*sin(2*PI*221*t)|.25*sin(2*PI*431*t):s=44100:d=1')
+        for i in range(5):
+            self.clip(source,at=3*i,start=.03,end=.13,fadeOut=.02)
+        self.state['output']['mastering']={'version':1,'limiter':{'ceilingDbtp':-3}}
+        end=dsp.bounds(self.state)
+        reference=self.run_audio(0,end)
+        cache=dsp.PremixCache(self.work,max_bytes=1024**2)
+        try:
+            with patch.object(dsp,'PARTITION_INPUTS',2):
+                self.assertEqual(self.run_audio(0,end,premix=cache),reference)
+                self.assertEqual(cache.hits,0)
+                self.assertEqual(self.run_audio(4013,end,premix=cache),reference[4013*8:])
+                self.assertEqual(cache.hits,3)
+                # The path, import data, byte count and modification date stay identical.
+                path=Path(source['path']);stat=path.stat();data=path.read_bytes()
+                start=data.index(b'data')+8
+                path.write_bytes(data[:start]+bytes(len(data)-start))
+                os.utime(path,ns=(stat.st_atime_ns,stat.st_mtime_ns))
+                rewritten=self.run_audio(0,end,premix=cache)
+                self.assertNotEqual(rewritten,reference)
+                self.assertEqual(cache.hits,3)
+                self.assertEqual(rewritten,self.run_audio(0,end))
+                self.assertLessEqual(cache.bytes,cache.max_bytes)
+        finally:
+            cache.close()
+        self.assertFalse(list(self.work.glob('vc-audio-*')))
+
+    def test_partition_cache_files_disappear_on_abrupt_process_exit(self):
+        protected=self.work/'vc-audio-external.f64'
+        protected.write_bytes(b'Independent file in the same directory')
+        program='''
+from pathlib import Path
+import sys
+from mastering_dsp import PremixCache
+root = Path(sys.argv[1])
+part = root/'partition.f64'
+part.write_bytes(bytes(4096))
+cache = PremixCache(root)
+cache.retain('partition', part, 4096, lambda: False)
+assert cache.bytes == 4096
+assert not part.exists()
+print('ready', flush=True)
+sys.stdin.read(1)
+'''
+        with subprocess.Popen([sys.executable,'-c',program,str(self.work)],stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE,stderr=subprocess.PIPE) as worker:
+            try:
+                self.assertEqual(worker.stdout.readline().strip(),b'ready')
+                cached=[item for item in self.work.iterdir() if item!=protected]
+                self.assertEqual([item.stat().st_size for item in cached],[4096] if os.name=='nt' else [])
+                self.assertFalse(any(item.is_dir() for item in cached))
+            finally:
+                worker.kill()
+                worker.communicate(timeout=10)
+        self.assertEqual(list(self.work.iterdir()),[protected])
+        self.assertEqual(protected.read_bytes(),b'Independent file in the same directory')
 
     def test_frozen_ducking_multiplies_manual_gain_and_does_not_change_other_audio(self):
         music = self.source('constant', 'aevalsrc=.5|.25:s=48000:d=2.002')
@@ -240,6 +302,14 @@ class MasteringDspTests(unittest.TestCase):
         np.testing.assert_array_equal(actual, expected)
         first, last = 51321, 87915
         self.assertEqual(self.run_audio(first, last), actual[first:last].tobytes())
+
+    def test_shared_gain_falls_back_when_the_runtime_changes_the_sample_budget(self):
+        with patch.object(dsp,'_shared_duck_support',{}), \
+             patch.object(dsp.shutil,'which',return_value='ffmpeg'), \
+             patch.object(dsp,'_capture',return_value=(0,b'short',b'')) as probe:
+            self.assertFalse(dsp._shared_duck_available(lambda: False))
+            self.assertFalse(dsp._shared_duck_available(lambda: False))
+            probe.assert_called_once()
 
     def test_isolated_measurement_preserves_a_trailing_gap(self):
         mono = self.source('foreground', 'sine=r=48000:d=0.2')

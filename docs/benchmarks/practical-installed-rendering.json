@@ -1,0 +1,2999 @@
+{
+  "units": "seconds except process-tree private memory in MiB and background CPU percent",
+  "attempts": [
+    {
+      "arm": "p1",
+      "mode": "combined",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.2357576999347657,
+      "startup": 7.452999999979511,
+      "reference": 2.1045449000084773,
+      "fresh": 5.067067399970256,
+      "cached": 0.010806199978105724,
+      "export": 32.52783689997159,
+      "memory_mib": 6788.56640625,
+      "start_available_mib": 10875,
+      "background_cpu": 13.1,
+      "conditions_ok": true,
+      "application_export": 32.486485,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 168.515625
+    },
+    {
+      "arm": "p1",
+      "mode": "sharp",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.943349299952388,
+      "startup": 7.045999999972992,
+      "reference": 2.055683200014755,
+      "fresh": 4.998842100030743,
+      "cached": 0.01417429989669472,
+      "export": 35.03727059997618,
+      "memory_mib": 6509.0,
+      "start_available_mib": 10757,
+      "background_cpu": 18.4,
+      "conditions_ok": true,
+      "application_export": 34.992953,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 187.78125
+    },
+    {
+      "arm": "p1",
+      "mode": "cross",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.374739499995485,
+      "startup": 11.656000000075437,
+      "reference": 3.1140990999992937,
+      "fresh": 6.852510400000028,
+      "cached": 0.0136009999550879,
+      "export": 82.14587970008142,
+      "memory_mib": 6595.78515625,
+      "start_available_mib": 10621,
+      "background_cpu": 16.4,
+      "conditions_ok": true,
+      "application_export": 82.088135,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 543.984375
+    },
+    {
+      "arm": "p1",
+      "mode": "long",
+      "error_receipt": true,
+      "original_attempt": {
+        "startup_gate_passed": false,
+        "error": "150-second readiness deadline; no downstream timings"
+      },
+      "supplemental": true,
+      "supplemental_error": false,
+      "acquisition_failed": false,
+      "window": 2.2737054000608623,
+      "startup": 274.13634039997123,
+      "reference": 2.4388835000572726,
+      "fresh": 238.7795648999745,
+      "cached": 0.007491600001230836,
+      "export": 271.4048085999675,
+      "memory_mib": 2220.390625,
+      "start_available_mib": 10767,
+      "background_cpu": 26.4,
+      "conditions_ok": true,
+      "application_export": 271.376651,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": false,
+      "pictures": 360,
+      "audio_endpoint_samples": 288000,
+      "sampled_video_cpu_s": 585.46875
+    },
+    {
+      "arm": "h1",
+      "mode": "combined",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 4.073382600094192,
+      "startup": 7.76500000001397,
+      "reference": 3.3850966000463814,
+      "fresh": 5.384430700098164,
+      "cached": 0.019754600012674928,
+      "export": 40.190942500019446,
+      "memory_mib": 4847.09765625,
+      "start_available_mib": 12052,
+      "background_cpu": 16.4,
+      "conditions_ok": true,
+      "application_export": 40.168618,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 199.4375,
+      "whole_frame_input_observed": false,
+      "general_lut_observed": false
+    },
+    {
+      "arm": "h1",
+      "mode": "sharp",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.416860400000587,
+      "startup": 5.734000000054948,
+      "reference": 3.3933862999547273,
+      "fresh": 5.183177700033411,
+      "cached": 0.017091500107198954,
+      "export": 40.05356729996856,
+      "memory_mib": 4522.13671875,
+      "start_available_mib": 12132,
+      "background_cpu": 14.7,
+      "conditions_ok": true,
+      "application_export": 40.004963,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 209.875,
+      "whole_frame_input_observed": false,
+      "general_lut_observed": false
+    },
+    {
+      "arm": "h1",
+      "mode": "cross",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.543535199947655,
+      "startup": 6.592999999993481,
+      "reference": 3.9048197000520304,
+      "fresh": 5.693981899996288,
+      "cached": 0.020431100041605532,
+      "export": 62.96939209999982,
+      "memory_mib": 5010.0625,
+      "start_available_mib": 12295,
+      "background_cpu": 12.9,
+      "conditions_ok": true,
+      "application_export": 62.940552,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 370.421875,
+      "whole_frame_input_observed": false,
+      "general_lut_observed": true
+    },
+    {
+      "arm": "h1",
+      "mode": "long",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 4.336290800012648,
+      "startup": 235.6362080000108,
+      "reference": 4.631208500009961,
+      "fresh": 233.73170889995527,
+      "cached": 0.01051629998255521,
+      "export": 226.72247729997616,
+      "memory_mib": 2596.86328125,
+      "start_available_mib": 12188,
+      "background_cpu": 73.4,
+      "conditions_ok": true,
+      "application_export": 226.686926,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": false,
+      "pictures": 360,
+      "audio_endpoint_samples": 288000,
+      "sampled_video_cpu_s": 717.703125,
+      "whole_frame_input_observed": true,
+      "general_lut_observed": false
+    },
+    {
+      "arm": "h2",
+      "mode": "long",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.7105842999881133,
+      "startup": 203.31708079995587,
+      "reference": 3.6838029000209644,
+      "fresh": 197.97578019998036,
+      "cached": 0.01003500004298985,
+      "export": 204.02576739992946,
+      "memory_mib": 2586.8125,
+      "start_available_mib": 12521,
+      "background_cpu": 26.7,
+      "conditions_ok": true,
+      "application_export": 203.977622,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": false,
+      "pictures": 360,
+      "audio_endpoint_samples": 288000,
+      "sampled_video_cpu_s": 672.03125,
+      "whole_frame_input_observed": true,
+      "general_lut_observed": false
+    },
+    {
+      "arm": "h2",
+      "mode": "cross",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.5382074000081047,
+      "startup": 6.812000000034459,
+      "reference": 4.25724310008809,
+      "fresh": 6.12397009995766,
+      "cached": 0.01895569998305291,
+      "export": 64.58669629995711,
+      "memory_mib": 5012.0390625,
+      "start_available_mib": 12628,
+      "background_cpu": 15.0,
+      "conditions_ok": true,
+      "application_export": 64.544349,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 375.453125,
+      "whole_frame_input_observed": false,
+      "general_lut_observed": true
+    },
+    {
+      "arm": "h2",
+      "mode": "sharp",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.6379819000139832,
+      "startup": 5.717999999993481,
+      "reference": 3.545493899961002,
+      "fresh": 5.462004800094292,
+      "cached": 0.016445099958218634,
+      "export": 40.009266900015064,
+      "memory_mib": 4520.74609375,
+      "start_available_mib": 12568,
+      "background_cpu": 12.9,
+      "conditions_ok": true,
+      "application_export": 39.96841,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 215.125,
+      "whole_frame_input_observed": false,
+      "general_lut_observed": false
+    },
+    {
+      "arm": "h2",
+      "mode": "combined",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.165695399977267,
+      "startup": 5.609000000054948,
+      "reference": 3.158566299942322,
+      "fresh": 4.823187000001781,
+      "cached": 0.015391499968245625,
+      "export": 38.27807710005436,
+      "memory_mib": 4846.63671875,
+      "start_available_mib": 12551,
+      "background_cpu": 18.6,
+      "conditions_ok": true,
+      "application_export": 38.22614,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 192.40625,
+      "whole_frame_input_observed": false,
+      "general_lut_observed": false
+    },
+    {
+      "arm": "p2",
+      "mode": "long",
+      "error_receipt": true,
+      "acquisition_failed": true,
+      "partial_through": "reference",
+      "window": 4.08709899999667,
+      "startup": 551.7737921000225,
+      "reference": 4.604024500004016,
+      "start_available_mib": 11825,
+      "background_cpu": 26.7,
+      "fresh_timeout_seconds": 480,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": false
+    },
+    {
+      "arm": "p2",
+      "mode": "cross",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 4.8997579999268055,
+      "startup": 18.06200000003446,
+      "reference": 5.248767099925317,
+      "fresh": 12.256603100104257,
+      "cached": 0.018797900062054396,
+      "export": 105.72841199999675,
+      "memory_mib": 6792.30859375,
+      "start_available_mib": 12603,
+      "background_cpu": 73.7,
+      "conditions_ok": true,
+      "application_export": 105.707542,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 679.109375,
+      "whole_frame_input_observed": false,
+      "general_lut_observed": false
+    },
+    {
+      "arm": "p2",
+      "mode": "sharp",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.5937807000009343,
+      "startup": 9.25,
+      "reference": 3.9562556999735534,
+      "fresh": 8.84606850007549,
+      "cached": 0.019194000051356852,
+      "export": 48.590035300003365,
+      "memory_mib": 6513.23046875,
+      "start_available_mib": 12639,
+      "background_cpu": 16.1,
+      "conditions_ok": true,
+      "application_export": 48.554388,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 248.578125,
+      "whole_frame_input_observed": false,
+      "general_lut_observed": false
+    },
+    {
+      "arm": "p2",
+      "mode": "combined",
+      "error_receipt": false,
+      "acquisition_failed": false,
+      "window": 2.1528333999449387,
+      "startup": 8.640999999945052,
+      "reference": 3.5252927999245003,
+      "fresh": 7.873356599942781,
+      "cached": 0.016345800017006695,
+      "export": 44.22290559997782,
+      "memory_mib": 6793.875,
+      "start_available_mib": 12647,
+      "background_cpu": 15.6,
+      "conditions_ok": true,
+      "application_export": 44.169121,
+      "ownership": {
+        "job_members_at_cleanup": 0,
+        "remaining_owned_processes": 0,
+        "visible_terminal_windows_before": 1,
+        "visible_terminal_windows_after": 1,
+        "new_visible_terminal_windows_after": 0
+      },
+      "startup_gate_passed": true,
+      "pictures": 6,
+      "audio_endpoint_samples": 4800,
+      "sampled_video_cpu_s": 220.96875,
+      "whole_frame_input_observed": false,
+      "general_lut_observed": false
+    }
+  ],
+  "gates": {
+    "combined": {
+      "all_witnesses_identical": true,
+      "witness_arms": [
+        "p1",
+        "h1",
+        "h2",
+        "p2"
+      ],
+      "all_available_witnesses_identical": true,
+      "agreement": {
+        "pictures": true,
+        "audio_endpoint_samples": true,
+        "preview": true,
+        "pcm": true,
+        "video": true,
+        "reference": true
+      },
+      "export": {
+        "candidate_over_control": [
+          1.2355860804274554,
+          0.8655712821383125
+        ],
+        "improved_both_pairs": false
+      },
+      "fresh": {
+        "candidate_over_control": [
+          1.062632539707242,
+          0.6125960305210656
+        ],
+        "improved_both_pairs": false
+      },
+      "cached": {
+        "candidate_over_control": [
+          1.8280801810719236,
+          0.9416180273973629
+        ],
+        "improved_both_pairs": false
+      },
+      "startup": {
+        "candidate_over_control": [
+          1.041862337318572,
+          0.6491146858107413
+        ],
+        "improved_both_pairs": false
+      },
+      "reference": {
+        "candidate_over_control": [
+          1.608469650627433,
+          0.8959727543794285
+        ],
+        "improved_both_pairs": false
+      },
+      "window": {
+        "candidate_over_control": [
+          1.821924889362136,
+          1.0059744521023581
+        ],
+        "improved_both_pairs": false
+      },
+      "memory_mib": {
+        "candidate_over_control": [
+          0.714009021372678,
+          0.7133832634174164
+        ],
+        "improved_both_pairs": true
+      }
+    },
+    "sharp": {
+      "all_witnesses_identical": true,
+      "witness_arms": [
+        "p1",
+        "h1",
+        "h2",
+        "p2"
+      ],
+      "all_available_witnesses_identical": true,
+      "agreement": {
+        "pictures": true,
+        "audio_endpoint_samples": true,
+        "preview": true,
+        "pcm": true,
+        "video": true,
+        "reference": true
+      },
+      "export": {
+        "candidate_over_control": [
+          1.1431703044813026,
+          0.823404771225023
+        ],
+        "improved_both_pairs": false
+      },
+      "fresh": {
+        "candidate_over_control": [
+          1.0368756596655724,
+          0.6174499779249596
+        ],
+        "improved_both_pairs": false
+      },
+      "cached": {
+        "candidate_over_control": [
+          1.2058091215626452,
+          0.856783365333799
+        ],
+        "improved_both_pairs": false
+      },
+      "startup": {
+        "candidate_over_control": [
+          0.8137950610384512,
+          0.6181621621614574
+        ],
+        "improved_both_pairs": true
+      },
+      "reference": {
+        "candidate_over_control": [
+          1.6507340722200632,
+          0.8961741021907919
+        ],
+        "improved_both_pairs": false
+      },
+      "window": {
+        "candidate_over_control": [
+          0.8211259193870339,
+          1.0170412248086482
+        ],
+        "improved_both_pairs": false
+      },
+      "memory_mib": {
+        "candidate_over_control": [
+          0.694751377899831,
+          0.6940866157646665
+        ],
+        "improved_both_pairs": true
+      }
+    },
+    "cross": {
+      "all_witnesses_identical": true,
+      "witness_arms": [
+        "p1",
+        "h1",
+        "h2",
+        "p2"
+      ],
+      "all_available_witnesses_identical": true,
+      "agreement": {
+        "pictures": true,
+        "audio_endpoint_samples": true,
+        "preview": true,
+        "pcm": true,
+        "video": true,
+        "reference": true
+      },
+      "export": {
+        "candidate_over_control": [
+          0.7665556973752563,
+          0.6108736060460181
+        ],
+        "improved_both_pairs": true
+      },
+      "fresh": {
+        "candidate_over_control": [
+          0.8309337115338438,
+          0.49964660272841566
+        ],
+        "improved_both_pairs": true
+      },
+      "cached": {
+        "candidate_over_control": [
+          1.5021763185847676,
+          1.0083945504805107
+        ],
+        "improved_both_pairs": false
+      },
+      "startup": {
+        "candidate_over_control": [
+          0.5656314344501382,
+          0.3771453881088176
+        ],
+        "improved_both_pairs": true
+      },
+      "reference": {
+        "candidate_over_control": [
+          1.2539163252874375,
+          0.811093923399395
+        ],
+        "improved_both_pairs": false
+      },
+      "window": {
+        "candidate_over_control": [
+          1.0710796699816931,
+          0.5180270944087486
+        ],
+        "improved_both_pairs": false
+      },
+      "memory_mib": {
+        "candidate_over_control": [
+          0.759585459701123,
+          0.7378991977943803
+        ],
+        "improved_both_pairs": true
+      }
+    },
+    "long": {
+      "all_witnesses_identical": false,
+      "witness_arms": [
+        "p1",
+        "h1",
+        "h2"
+      ],
+      "all_available_witnesses_identical": true,
+      "agreement": {
+        "pictures": false,
+        "audio_endpoint_samples": false,
+        "preview": false,
+        "pcm": false,
+        "video": false,
+        "reference": false
+      }
+    }
+  },
+  "unresolved": [
+    "p1/long: bounded startup failed",
+    "h1/long: bounded startup failed",
+    "h2/long: bounded startup failed",
+    "p2/long: bounded startup failed",
+    "p2/long: missing evidence or failed",
+    "long: output agreement open"
+  ],
+  "four_plane_before_console_fix": {
+    "units": "seconds except process-tree private memory in MiB and background CPU percent",
+    "attempts": [
+      {
+        "arm": "p1",
+        "mode": "combined",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.2357576999347657,
+        "startup": 7.452999999979511,
+        "reference": 2.1045449000084773,
+        "fresh": 5.067067399970256,
+        "cached": 0.010806199978105724,
+        "export": 32.52783689997159,
+        "memory_mib": 6788.56640625,
+        "start_available_mib": 10875,
+        "background_cpu": 13.1,
+        "conditions_ok": true,
+        "application_export": 32.486485,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 168.515625
+      },
+      {
+        "arm": "p1",
+        "mode": "sharp",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.943349299952388,
+        "startup": 7.045999999972992,
+        "reference": 2.055683200014755,
+        "fresh": 4.998842100030743,
+        "cached": 0.01417429989669472,
+        "export": 35.03727059997618,
+        "memory_mib": 6509.0,
+        "start_available_mib": 10757,
+        "background_cpu": 18.4,
+        "conditions_ok": true,
+        "application_export": 34.992953,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 187.78125
+      },
+      {
+        "arm": "p1",
+        "mode": "cross",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.374739499995485,
+        "startup": 11.656000000075437,
+        "reference": 3.1140990999992937,
+        "fresh": 6.852510400000028,
+        "cached": 0.0136009999550879,
+        "export": 82.14587970008142,
+        "memory_mib": 6595.78515625,
+        "start_available_mib": 10621,
+        "background_cpu": 16.4,
+        "conditions_ok": true,
+        "application_export": 82.088135,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 543.984375
+      },
+      {
+        "arm": "p1",
+        "mode": "long",
+        "error_receipt": true,
+        "original_attempt": {
+          "startup_gate_passed": false,
+          "error": "150-second readiness deadline; no downstream timings"
+        },
+        "supplemental": true,
+        "supplemental_error": false,
+        "acquisition_failed": false,
+        "window": 2.2737054000608623,
+        "startup": 274.13634039997123,
+        "reference": 2.4388835000572726,
+        "fresh": 238.7795648999745,
+        "cached": 0.007491600001230836,
+        "export": 271.4048085999675,
+        "memory_mib": 2220.390625,
+        "start_available_mib": 10767,
+        "background_cpu": 26.4,
+        "conditions_ok": true,
+        "application_export": 271.376651,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": false,
+        "pictures": 360,
+        "audio_endpoint_samples": 288000,
+        "sampled_video_cpu_s": 585.46875
+      },
+      {
+        "arm": "f1",
+        "mode": "combined",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 6.077588600106537,
+        "startup": 7.952999999979511,
+        "reference": 2.6243289000121877,
+        "fresh": 4.751584400073625,
+        "cached": 0.017050700029358268,
+        "export": 35.752257400075905,
+        "memory_mib": 4853.60546875,
+        "start_available_mib": 11368,
+        "background_cpu": 10.7,
+        "conditions_ok": true,
+        "application_export": 35.718931,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 18,
+          "visible_terminal_windows_after": 19,
+          "new_visible_terminal_windows_after": 1
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 185.25,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "f1",
+        "mode": "sharp",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.464369900058955,
+        "startup": 6.797000000020489,
+        "reference": 2.940180799923837,
+        "fresh": 4.884729499928653,
+        "cached": 0.014377499930560589,
+        "export": 36.982745600049384,
+        "memory_mib": 4516.55859375,
+        "start_available_mib": 11129,
+        "background_cpu": 28.8,
+        "conditions_ok": true,
+        "application_export": 36.965687,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 19,
+          "visible_terminal_windows_after": 21,
+          "new_visible_terminal_windows_after": 2
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 202.984375,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "f1",
+        "mode": "cross",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.7577428000513464,
+        "startup": 7.422000000020489,
+        "reference": 4.238388299942017,
+        "fresh": 6.314929599990137,
+        "cached": 0.03553530003409833,
+        "export": 65.75184720009565,
+        "memory_mib": 5013.73828125,
+        "start_available_mib": 11080,
+        "background_cpu": 18.6,
+        "conditions_ok": true,
+        "application_export": 65.684888,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 21,
+          "visible_terminal_windows_after": 24,
+          "new_visible_terminal_windows_after": 3
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 367.484375,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": true
+      },
+      {
+        "arm": "f1",
+        "mode": "long",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.508275599917397,
+        "startup": 235.87029500002973,
+        "reference": 5.355237600044347,
+        "fresh": 234.42729959997814,
+        "cached": 0.016746699926443398,
+        "export": 220.46785450004973,
+        "memory_mib": 2592.73046875,
+        "start_available_mib": 11114,
+        "background_cpu": 17.7,
+        "conditions_ok": true,
+        "application_export": 220.395458,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 24,
+          "visible_terminal_windows_after": 27,
+          "new_visible_terminal_windows_after": 3
+        },
+        "startup_gate_passed": false,
+        "pictures": 360,
+        "audio_endpoint_samples": 288000,
+        "sampled_video_cpu_s": 667.984375,
+        "whole_frame_input_observed": true,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "f2",
+        "mode": "long",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.258985499967821,
+        "startup": 218.47301650000736,
+        "reference": 4.5853995999787,
+        "fresh": 219.3312859000871,
+        "cached": 0.01822199998423457,
+        "export": 222.8721513999626,
+        "memory_mib": 2594.984375,
+        "start_available_mib": 10465,
+        "background_cpu": 24.6,
+        "conditions_ok": true,
+        "application_export": 222.825193,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 33,
+          "visible_terminal_windows_after": 36,
+          "new_visible_terminal_windows_after": 3
+        },
+        "startup_gate_passed": false,
+        "pictures": 360,
+        "audio_endpoint_samples": 288000,
+        "sampled_video_cpu_s": 675.28125,
+        "whole_frame_input_observed": true,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "f2",
+        "mode": "cross",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 5.470346100046299,
+        "startup": 6.640999999945052,
+        "reference": 4.144413499976508,
+        "fresh": 5.41943759995047,
+        "cached": 0.02969150000717491,
+        "export": 62.245904200011864,
+        "memory_mib": 5009.51953125,
+        "start_available_mib": 11193,
+        "background_cpu": 11.0,
+        "conditions_ok": true,
+        "application_export": 62.203699,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 36,
+          "visible_terminal_windows_after": 39,
+          "new_visible_terminal_windows_after": 3
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 356.921875,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": true
+      },
+      {
+        "arm": "f2",
+        "mode": "sharp",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 4.0123281999258325,
+        "startup": 6.25,
+        "reference": 3.4721506000496447,
+        "fresh": 6.0893622998846695,
+        "cached": 0.027964700013399124,
+        "export": 43.68673909991048,
+        "memory_mib": 4520.234375,
+        "start_available_mib": 10902,
+        "background_cpu": 13.5,
+        "conditions_ok": true,
+        "application_export": 43.63162,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 39,
+          "visible_terminal_windows_after": 42,
+          "new_visible_terminal_windows_after": 3
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 206.3125,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "f2",
+        "mode": "combined",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 4.434885499998927,
+        "startup": 6.108999999938533,
+        "reference": 3.0232479999540374,
+        "fresh": 5.0376866000005975,
+        "cached": 0.019160399911925197,
+        "export": 36.46803240000736,
+        "memory_mib": 4850.99609375,
+        "start_available_mib": 10694,
+        "background_cpu": 11.5,
+        "conditions_ok": true,
+        "application_export": 36.446432,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 42,
+          "visible_terminal_windows_after": 45,
+          "new_visible_terminal_windows_after": 3
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 178.40625,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "p2",
+        "mode": "long",
+        "error_receipt": true,
+        "acquisition_failed": true,
+        "partial_through": "reference",
+        "window": 4.08709899999667,
+        "startup": 551.7737921000225,
+        "reference": 4.604024500004016,
+        "start_available_mib": 11825,
+        "background_cpu": 26.7,
+        "fresh_timeout_seconds": 480,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": false
+      },
+      {
+        "arm": "p2",
+        "mode": "cross",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 4.8997579999268055,
+        "startup": 18.06200000003446,
+        "reference": 5.248767099925317,
+        "fresh": 12.256603100104257,
+        "cached": 0.018797900062054396,
+        "export": 105.72841199999675,
+        "memory_mib": 6792.30859375,
+        "start_available_mib": 12603,
+        "background_cpu": 73.7,
+        "conditions_ok": true,
+        "application_export": 105.707542,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 679.109375,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "p2",
+        "mode": "sharp",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.5937807000009343,
+        "startup": 9.25,
+        "reference": 3.9562556999735534,
+        "fresh": 8.84606850007549,
+        "cached": 0.019194000051356852,
+        "export": 48.590035300003365,
+        "memory_mib": 6513.23046875,
+        "start_available_mib": 12639,
+        "background_cpu": 16.1,
+        "conditions_ok": true,
+        "application_export": 48.554388,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 248.578125,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "p2",
+        "mode": "combined",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.1528333999449387,
+        "startup": 8.640999999945052,
+        "reference": 3.5252927999245003,
+        "fresh": 7.873356599942781,
+        "cached": 0.016345800017006695,
+        "export": 44.22290559997782,
+        "memory_mib": 6793.875,
+        "start_available_mib": 12647,
+        "background_cpu": 15.6,
+        "conditions_ok": true,
+        "application_export": 44.169121,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 220.96875,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      }
+    ],
+    "gates": {
+      "combined": {
+        "all_witnesses_identical": true,
+        "witness_arms": [
+          "p1",
+          "f1",
+          "f2",
+          "p2"
+        ],
+        "all_available_witnesses_identical": true,
+        "agreement": {
+          "pictures": true,
+          "audio_endpoint_samples": true,
+          "preview": true,
+          "pcm": true,
+          "video": true,
+          "reference": true
+        },
+        "export": {
+          "candidate_over_control": [
+            1.0991280333217341,
+            0.8246412555946041
+          ],
+          "improved_both_pairs": false
+        },
+        "fresh": {
+          "candidate_over_control": [
+            0.9377385428308133,
+            0.6398397603427753
+          ],
+          "improved_both_pairs": true
+        },
+        "cached": {
+          "candidate_over_control": [
+            1.5778627143588337,
+            1.172191014939012
+          ],
+          "improved_both_pairs": false
+        },
+        "startup": {
+          "candidate_over_control": [
+            1.0670870790287634,
+            0.7069783589836107
+          ],
+          "improved_both_pairs": false
+        },
+        "reference": {
+          "candidate_over_control": [
+            1.2469816633523079,
+            0.8575877725727591
+          ],
+          "improved_both_pairs": false
+        },
+        "window": {
+          "candidate_over_control": [
+            2.718357450042045,
+            2.060022619545179
+          ],
+          "improved_both_pairs": false
+        },
+        "memory_mib": {
+          "candidate_over_control": [
+            0.714967664495622,
+            0.7140249259443249
+          ],
+          "improved_both_pairs": true
+        }
+      },
+      "sharp": {
+        "all_witnesses_identical": true,
+        "witness_arms": [
+          "p1",
+          "f1",
+          "f2",
+          "p2"
+        ],
+        "all_available_witnesses_identical": true,
+        "agreement": {
+          "pictures": true,
+          "audio_endpoint_samples": true,
+          "preview": true,
+          "pcm": true,
+          "video": true,
+          "reference": true
+        },
+        "export": {
+          "candidate_over_control": [
+            1.0555258719289202,
+            0.8990884412859741
+          ],
+          "improved_both_pairs": false
+        },
+        "fresh": {
+          "candidate_over_control": [
+            0.977172193516297,
+            0.6883693360313347
+          ],
+          "improved_both_pairs": true
+        },
+        "cached": {
+          "candidate_over_control": [
+            1.0143358074364754,
+            1.4569500853691129
+          ],
+          "improved_both_pairs": false
+        },
+        "startup": {
+          "candidate_over_control": [
+            0.964660800460764,
+            0.6756756756756757
+          ],
+          "improved_both_pairs": true
+        },
+        "reference": {
+          "candidate_over_control": [
+            1.4302694111148708,
+            0.8776355380853809
+          ],
+          "improved_both_pairs": false
+        },
+        "window": {
+          "candidate_over_control": [
+            0.837267224824053,
+            1.5469034062611335
+          ],
+          "improved_both_pairs": false
+        },
+        "memory_mib": {
+          "candidate_over_control": [
+            0.6938943914195729,
+            0.6940080497209106
+          ],
+          "improved_both_pairs": true
+        }
+      },
+      "cross": {
+        "all_witnesses_identical": true,
+        "witness_arms": [
+          "p1",
+          "f1",
+          "f2",
+          "p2"
+        ],
+        "all_available_witnesses_identical": true,
+        "agreement": {
+          "pictures": true,
+          "audio_endpoint_samples": true,
+          "preview": true,
+          "pcm": true,
+          "video": true,
+          "reference": true
+        },
+        "export": {
+          "candidate_over_control": [
+            0.8004278174408604,
+            0.588733936531779
+          ],
+          "improved_both_pairs": true
+        },
+        "fresh": {
+          "candidate_over_control": [
+            0.9215498016595657,
+            0.4421647299572237
+          ],
+          "improved_both_pairs": true
+        },
+        "cached": {
+          "candidate_over_control": [
+            2.612697606899497,
+            1.5795115363502985
+          ],
+          "improved_both_pairs": false
+        },
+        "startup": {
+          "candidate_over_control": [
+            0.6367536032920774,
+            0.36767799800312156
+          ],
+          "improved_both_pairs": true
+        },
+        "reference": {
+          "candidate_over_control": [
+            1.3610319273214453,
+            0.7895975228231175
+          ],
+          "improved_both_pairs": false
+        },
+        "window": {
+          "candidate_over_control": [
+            1.1612822375071412,
+            1.1164523023643245
+          ],
+          "improved_both_pairs": false
+        },
+        "memory_mib": {
+          "candidate_over_control": [
+            0.7601427521481817,
+            0.7375282589279809
+          ],
+          "improved_both_pairs": true
+        }
+      },
+      "long": {
+        "all_witnesses_identical": false,
+        "witness_arms": [
+          "p1",
+          "f1",
+          "f2"
+        ],
+        "all_available_witnesses_identical": true,
+        "agreement": {
+          "pictures": false,
+          "audio_endpoint_samples": false,
+          "preview": false,
+          "pcm": false,
+          "video": false,
+          "reference": false
+        }
+      }
+    },
+    "unresolved": [
+      "p1/long: bounded startup failed",
+      "f1/long: bounded startup failed",
+      "f2/long: bounded startup failed",
+      "p2/long: bounded startup failed",
+      "p2/long: missing evidence or failed",
+      "long: output agreement open"
+    ]
+  },
+  "superseded_candidate_trials": {
+    "units": "seconds except process-tree private memory in MiB and background CPU percent",
+    "attempts": [
+      {
+        "arm": "p1",
+        "mode": "combined",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.2357576999347657,
+        "startup": 7.452999999979511,
+        "reference": 2.1045449000084773,
+        "fresh": 5.067067399970256,
+        "cached": 0.010806199978105724,
+        "export": 32.52783689997159,
+        "memory_mib": 6788.56640625,
+        "start_available_mib": 10875,
+        "background_cpu": 13.1,
+        "conditions_ok": true,
+        "application_export": 32.486485,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 168.515625
+      },
+      {
+        "arm": "p1",
+        "mode": "sharp",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.943349299952388,
+        "startup": 7.045999999972992,
+        "reference": 2.055683200014755,
+        "fresh": 4.998842100030743,
+        "cached": 0.01417429989669472,
+        "export": 35.03727059997618,
+        "memory_mib": 6509.0,
+        "start_available_mib": 10757,
+        "background_cpu": 18.4,
+        "conditions_ok": true,
+        "application_export": 34.992953,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 187.78125
+      },
+      {
+        "arm": "p1",
+        "mode": "cross",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.374739499995485,
+        "startup": 11.656000000075437,
+        "reference": 3.1140990999992937,
+        "fresh": 6.852510400000028,
+        "cached": 0.0136009999550879,
+        "export": 82.14587970008142,
+        "memory_mib": 6595.78515625,
+        "start_available_mib": 10621,
+        "background_cpu": 16.4,
+        "conditions_ok": true,
+        "application_export": 82.088135,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 543.984375
+      },
+      {
+        "arm": "p1",
+        "mode": "long",
+        "error_receipt": true,
+        "original_attempt": {
+          "startup_gate_passed": false,
+          "error": "150-second readiness deadline; no downstream timings"
+        },
+        "supplemental": true,
+        "supplemental_error": false,
+        "acquisition_failed": false,
+        "window": 2.2737054000608623,
+        "startup": 274.13634039997123,
+        "reference": 2.4388835000572726,
+        "fresh": 238.7795648999745,
+        "cached": 0.007491600001230836,
+        "export": 271.4048085999675,
+        "memory_mib": 2220.390625,
+        "start_available_mib": 10767,
+        "background_cpu": 26.4,
+        "conditions_ok": true,
+        "application_export": 271.376651,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": false,
+        "pictures": 360,
+        "audio_endpoint_samples": 288000,
+        "sampled_video_cpu_s": 585.46875
+      },
+      {
+        "arm": "c1",
+        "mode": "combined",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.779656400089152,
+        "startup": 6.202999999979511,
+        "reference": 3.32108259992674,
+        "fresh": 4.946311999927275,
+        "cached": 0.021922299987636507,
+        "export": 37.51434859994333,
+        "memory_mib": 3974.59765625,
+        "start_available_mib": 11714,
+        "background_cpu": 24.2,
+        "conditions_ok": true,
+        "application_export": 37.474168,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 3,
+          "new_visible_terminal_windows_after": 2
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 190.40625,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "c1",
+        "mode": "sharp",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 3.0783603999298066,
+        "startup": 6.407000000006519,
+        "reference": 3.159477000008337,
+        "fresh": 4.7563154000090435,
+        "cached": 0.017028600093908608,
+        "export": 38.33485699992161,
+        "memory_mib": 3726.97265625,
+        "start_available_mib": 11604,
+        "background_cpu": 10.8,
+        "conditions_ok": true,
+        "application_export": 38.280475,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 3,
+          "visible_terminal_windows_after": 5,
+          "new_visible_terminal_windows_after": 2
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 196.046875,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "c1",
+        "mode": "cross",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 4.943455900065601,
+        "startup": 7.23499999998603,
+        "reference": 3.7531189000001177,
+        "fresh": 5.729224699898623,
+        "cached": 0.02533540001604706,
+        "export": 66.48194109997712,
+        "memory_mib": 3932.92578125,
+        "start_available_mib": 11516,
+        "background_cpu": 16.9,
+        "conditions_ok": true,
+        "application_export": 66.400434,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 5,
+          "visible_terminal_windows_after": 7,
+          "new_visible_terminal_windows_after": 2
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 394.84375,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": true
+      },
+      {
+        "arm": "c1",
+        "mode": "long",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.8531177000841126,
+        "startup": 213.83054990007076,
+        "reference": 3.823519399971701,
+        "fresh": 205.11223690002225,
+        "cached": 0.011647999985143542,
+        "export": 201.936244099983,
+        "memory_mib": 2193.859375,
+        "start_available_mib": 11241,
+        "background_cpu": 22.4,
+        "conditions_ok": true,
+        "application_export": 201.898236,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 7,
+          "visible_terminal_windows_after": 10,
+          "new_visible_terminal_windows_after": 3
+        },
+        "startup_gate_passed": false,
+        "pictures": 360,
+        "audio_endpoint_samples": 288000,
+        "sampled_video_cpu_s": 631.296875,
+        "whole_frame_input_observed": true,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "c2",
+        "mode": "long",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 3.9394928000401706,
+        "startup": 184.3890446999576,
+        "reference": 4.062573199975304,
+        "fresh": 186.465684600058,
+        "cached": 0.010418299934826791,
+        "export": 197.62062679999508,
+        "memory_mib": 2185.453125,
+        "start_available_mib": 10932,
+        "background_cpu": 12.4,
+        "conditions_ok": true,
+        "application_export": 197.593415,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 10,
+          "visible_terminal_windows_after": 13,
+          "new_visible_terminal_windows_after": 3
+        },
+        "startup_gate_passed": false,
+        "pictures": 360,
+        "audio_endpoint_samples": 288000,
+        "sampled_video_cpu_s": 627.796875,
+        "whole_frame_input_observed": true,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "c2",
+        "mode": "cross",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.8084977999096736,
+        "startup": 7.60999999998603,
+        "reference": 3.6547130999388173,
+        "fresh": 5.512797600007616,
+        "cached": 0.02176899998448789,
+        "export": 63.534404600039124,
+        "memory_mib": 3938.23828125,
+        "start_available_mib": 11785,
+        "background_cpu": 14.5,
+        "conditions_ok": true,
+        "application_export": 63.499646,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 13,
+          "visible_terminal_windows_after": 15,
+          "new_visible_terminal_windows_after": 2
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 377.203125,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": true
+      },
+      {
+        "arm": "c2",
+        "mode": "sharp",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.819331799983047,
+        "startup": 6.51500000001397,
+        "reference": 3.24279349995777,
+        "fresh": 5.092872199951671,
+        "cached": 0.024643999990075827,
+        "export": 41.51239420007914,
+        "memory_mib": 3727.5703125,
+        "start_available_mib": 11476,
+        "background_cpu": 16.7,
+        "conditions_ok": true,
+        "application_export": 41.428604,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 15,
+          "visible_terminal_windows_after": 17,
+          "new_visible_terminal_windows_after": 2
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 217.09375,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "c2",
+        "mode": "combined",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 4.060307800071314,
+        "startup": 6.045999999972992,
+        "reference": 3.071126199909486,
+        "fresh": 5.3729957999894395,
+        "cached": 0.016410599928349257,
+        "export": 36.55347779998556,
+        "memory_mib": 3973.25390625,
+        "start_available_mib": 11586,
+        "background_cpu": 21.2,
+        "conditions_ok": true,
+        "application_export": 36.492993,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 17,
+          "visible_terminal_windows_after": 18,
+          "new_visible_terminal_windows_after": 1
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 187.375,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "p2",
+        "mode": "long",
+        "error_receipt": true,
+        "acquisition_failed": true,
+        "partial_through": "reference",
+        "window": 4.08709899999667,
+        "startup": 551.7737921000225,
+        "reference": 4.604024500004016,
+        "start_available_mib": 11825,
+        "background_cpu": 26.7,
+        "fresh_timeout_seconds": 480,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": false
+      },
+      {
+        "arm": "p2",
+        "mode": "cross",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 4.8997579999268055,
+        "startup": 18.06200000003446,
+        "reference": 5.248767099925317,
+        "fresh": 12.256603100104257,
+        "cached": 0.018797900062054396,
+        "export": 105.72841199999675,
+        "memory_mib": 6792.30859375,
+        "start_available_mib": 12603,
+        "background_cpu": 73.7,
+        "conditions_ok": true,
+        "application_export": 105.707542,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 679.109375,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "p2",
+        "mode": "sharp",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.5937807000009343,
+        "startup": 9.25,
+        "reference": 3.9562556999735534,
+        "fresh": 8.84606850007549,
+        "cached": 0.019194000051356852,
+        "export": 48.590035300003365,
+        "memory_mib": 6513.23046875,
+        "start_available_mib": 12639,
+        "background_cpu": 16.1,
+        "conditions_ok": true,
+        "application_export": 48.554388,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 248.578125,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      },
+      {
+        "arm": "p2",
+        "mode": "combined",
+        "error_receipt": false,
+        "acquisition_failed": false,
+        "window": 2.1528333999449387,
+        "startup": 8.640999999945052,
+        "reference": 3.5252927999245003,
+        "fresh": 7.873356599942781,
+        "cached": 0.016345800017006695,
+        "export": 44.22290559997782,
+        "memory_mib": 6793.875,
+        "start_available_mib": 12647,
+        "background_cpu": 15.6,
+        "conditions_ok": true,
+        "application_export": 44.169121,
+        "ownership": {
+          "job_members_at_cleanup": 0,
+          "remaining_owned_processes": 0,
+          "visible_terminal_windows_before": 1,
+          "visible_terminal_windows_after": 1,
+          "new_visible_terminal_windows_after": 0
+        },
+        "startup_gate_passed": true,
+        "pictures": 6,
+        "audio_endpoint_samples": 4800,
+        "sampled_video_cpu_s": 220.96875,
+        "whole_frame_input_observed": false,
+        "general_lut_observed": false
+      }
+    ],
+    "gates": {
+      "combined": {
+        "all_witnesses_identical": true,
+        "witness_arms": [
+          "p1",
+          "c1",
+          "c2",
+          "p2"
+        ],
+        "all_available_witnesses_identical": true,
+        "agreement": {
+          "pictures": true,
+          "audio_endpoint_samples": true,
+          "preview": true,
+          "pcm": true,
+          "video": true,
+          "reference": true
+        },
+        "export": {
+          "candidate_over_control": [
+            1.1532998248640411,
+            0.8265734081481043
+          ],
+          "improved_both_pairs": false
+        },
+        "fresh": {
+          "candidate_over_control": [
+            0.9761685822368004,
+            0.6824275938458684
+          ],
+          "improved_both_pairs": true
+        },
+        "cached": {
+          "candidate_over_control": [
+            2.0286779841251263,
+            1.0039643156820186
+          ],
+          "improved_both_pairs": false
+        },
+        "startup": {
+          "candidate_over_control": [
+            0.8322823024280912,
+            0.6996875361661195
+          ],
+          "improved_both_pairs": true
+        },
+        "reference": {
+          "candidate_over_control": [
+            1.5780526231174077,
+            0.8711691125274074
+          ],
+          "improved_both_pairs": false
+        },
+        "window": {
+          "candidate_over_control": [
+            1.2432726498807345,
+            1.8860297318757508
+          ],
+          "improved_both_pairs": false
+        },
+        "memory_mib": {
+          "candidate_over_control": [
+            0.5854840946375253,
+            0.5848288209968537
+          ],
+          "improved_both_pairs": true
+        }
+      },
+      "sharp": {
+        "all_witnesses_identical": false,
+        "witness_arms": [
+          "p1",
+          "c1",
+          "c2",
+          "p2"
+        ],
+        "all_available_witnesses_identical": false,
+        "agreement": {
+          "pictures": true,
+          "audio_endpoint_samples": true,
+          "preview": false,
+          "pcm": true,
+          "video": true,
+          "reference": true
+        },
+        "export": {
+          "candidate_over_control": [
+            1.0941165320094217,
+            0.8543396592279543
+          ],
+          "improved_both_pairs": false
+        },
+        "fresh": {
+          "candidate_over_control": [
+            0.9514834245274105,
+            0.5757215422770251
+          ],
+          "improved_both_pairs": false
+        },
+        "cached": {
+          "candidate_over_control": [
+            1.2013715116807622,
+            1.2839428948700928
+          ],
+          "improved_both_pairs": false
+        },
+        "startup": {
+          "candidate_over_control": [
+            0.9093102469530341,
+            0.7043243243258346
+          ],
+          "improved_both_pairs": false
+        },
+        "reference": {
+          "candidate_over_control": [
+            1.536947424576734,
+            0.819662262977453
+          ],
+          "improved_both_pairs": false
+        },
+        "window": {
+          "candidate_over_control": [
+            1.045869887063558,
+            1.0869584309814748
+          ],
+          "improved_both_pairs": false
+        },
+        "memory_mib": {
+          "candidate_over_control": [
+            0.5725875950606852,
+            0.572307448720663
+          ],
+          "improved_both_pairs": false
+        }
+      },
+      "cross": {
+        "all_witnesses_identical": false,
+        "witness_arms": [
+          "p1",
+          "c1",
+          "c2",
+          "p2"
+        ],
+        "all_available_witnesses_identical": false,
+        "agreement": {
+          "pictures": true,
+          "audio_endpoint_samples": true,
+          "preview": false,
+          "pcm": true,
+          "video": true,
+          "reference": true
+        },
+        "export": {
+          "candidate_over_control": [
+            0.80931559005401,
+            0.6009208253316155
+          ],
+          "improved_both_pairs": false
+        },
+        "fresh": {
+          "candidate_over_control": [
+            0.8360767609923802,
+            0.4497818486070356
+          ],
+          "improved_both_pairs": false
+        },
+        "cached": {
+          "candidate_over_control": [
+            1.8627600985006638,
+            1.1580548844618546
+          ],
+          "improved_both_pairs": false
+        },
+        "startup": {
+          "candidate_over_control": [
+            0.6207103637559374,
+            0.42132654190961755
+          ],
+          "improved_both_pairs": false
+        },
+        "reference": {
+          "candidate_over_control": [
+            1.2052021401634165,
+            0.6962993461818527
+          ],
+          "improved_both_pairs": false
+        },
+        "window": {
+          "candidate_over_control": [
+            2.0816834436261322,
+            0.5731911249395639
+          ],
+          "improved_both_pairs": false
+        },
+        "memory_mib": {
+          "candidate_over_control": [
+            0.596278636747781,
+            0.5798085035290951
+          ],
+          "improved_both_pairs": false
+        }
+      },
+      "long": {
+        "all_witnesses_identical": false,
+        "witness_arms": [
+          "p1",
+          "c1",
+          "c2"
+        ],
+        "all_available_witnesses_identical": false,
+        "agreement": {
+          "pictures": false,
+          "audio_endpoint_samples": false,
+          "preview": false,
+          "pcm": false,
+          "video": false,
+          "reference": false
+        }
+      }
+    },
+    "unresolved": [
+      "p1/long: bounded startup failed",
+      "c1/long: bounded startup failed",
+      "c2/long: bounded startup failed",
+      "p2/long: bounded startup failed",
+      "p2/long: missing evidence or failed",
+      "sharp: output agreement open",
+      "cross: output agreement open",
+      "long: output agreement open"
+    ]
+  },
+  "superseded_candidate": {
+    "application_commit": "4163964b03ba91b51f9ba4fb5a1e643b14392a81",
+    "msi_sha256": "ee703332766708cd3b2ef768fb62932d12acc50aa7b316af91f3fac999831167",
+    "installed_exe_sha256": "330782d4ff0efa7a41d3830652ba1f3149434c74ad1d451a8ee5f809e070b778"
+  },
+  "corrected_picture_candidate": {
+    "application_commit": "9dfb94d7416f36b406b46f8b7e7903bbb6b28007",
+    "msi_sha256": "932e542501bb6441ecbc2ad8cb0300f12f9186f795dbe471bcc6d00879ee91d7",
+    "installed_exe_sha256": "ac17976e54751f55a28085f7b3cf7b0727175805814e48824251f30963e55b08"
+  },
+  "candidate": {
+    "application_commit": "1323ffddc5c20da1ee9900fdf00ccc59a119ec00",
+    "msi_sha256": "e07488108c5f96c3ed40df8a6dc144b41aa2f6be52b450bcfae7478870a48a79",
+    "installed_exe_sha256": "591d9b62f3e6118aef9e3e25689db4ca57074eb1d33e9091231c00876f008ed0"
+  },
+  "six_picture_stages": [
+    {
+      "mode": "encode",
+      "prepare_seconds": 0.08256309991702437,
+      "process_seconds": 30.621452899998985,
+      "cpu_seconds_sampled": 159.953125,
+      "peak_private_mib": 5630.8125,
+      "arm": "parent",
+      "identical": true
+    },
+    {
+      "mode": "encode",
+      "prepare_seconds": 0.09930629993323237,
+      "process_seconds": 26.098158100037836,
+      "cpu_seconds_sampled": 139.625,
+      "peak_private_mib": 3684.48828125,
+      "arm": "corrected",
+      "identical": true
+    },
+    {
+      "mode": "raster",
+      "prepare_seconds": 0.09839920001104474,
+      "process_seconds": 24.800681399996392,
+      "cpu_seconds_sampled": 130.921875,
+      "peak_private_mib": 2860.796875,
+      "arm": "corrected",
+      "identical": true
+    },
+    {
+      "mode": "raster",
+      "prepare_seconds": 0.09855699993204325,
+      "process_seconds": 29.000713299959898,
+      "cpu_seconds_sampled": 150.59375,
+      "peak_private_mib": 4902.203125,
+      "arm": "parent",
+      "identical": true
+    }
+  ],
+  "installed_smooth_stage_identity": {
+    "p2": {
+      "same_as_frozen_source_graph": true,
+      "options": {
+        "-filter_complex_threads": [
+          "8"
+        ],
+        "-threads": [
+          "1",
+          "1",
+          "4"
+        ],
+        "-preset": [
+          "ultrafast"
+        ],
+        "-crf": [
+          "15"
+        ],
+        "-frames:v": [
+          "6"
+        ]
+      }
+    },
+    "h2": {
+      "same_as_frozen_source_graph": true,
+      "options": {
+        "-filter_complex_threads": [
+          "8"
+        ],
+        "-threads": [
+          "1",
+          "1",
+          "4"
+        ],
+        "-preset": [
+          "ultrafast"
+        ],
+        "-crf": [
+          "15"
+        ],
+        "-frames:v": [
+          "6"
+        ]
+      }
+    }
+  },
+  "reverse_camera_conditions": {
+    "observed_startup_seconds": 551.7737921000225,
+    "startup_gate_seconds": 150,
+    "matched_AC_balanced": true,
+    "windows_sleep_resume_events_near_trial": 0,
+    "available_start_mib": 11825,
+    "starting_cpu_percent": 26.7,
+    "interpretation": "Large retained variability. No unique cause established. Do not extrapolate the reverse pair."
+  },
+  "source_checks": [
+    {
+      "first": 0,
+      "pictures": 12,
+      "two_whole_frames": false,
+      "matches_serial": true
+    },
+    {
+      "first": 0,
+      "pictures": 12,
+      "two_whole_frames": true,
+      "matches_serial": true
+    },
+    {
+      "first": 49,
+      "pictures": 7,
+      "two_whole_frames": false,
+      "matches_serial": true
+    },
+    {
+      "first": 49,
+      "pictures": 7,
+      "two_whole_frames": true,
+      "matches_serial": true
+    },
+    {
+      "first": 341,
+      "pictures": 13,
+      "two_whole_frames": false,
+      "matches_serial": true
+    },
+    {
+      "first": 341,
+      "pictures": 13,
+      "two_whole_frames": true,
+      "matches_serial": true
+    }
+  ],
+  "parent_source_comparisons": {
+    "initial": [
+      {
+        "first": 0,
+        "count": 6,
+        "quality": "final",
+        "whole_frames": true,
+        "identical": false
+      },
+      {
+        "first": 49,
+        "count": 7,
+        "quality": "final",
+        "whole_frames": true,
+        "identical": false
+      },
+      {
+        "first": 341,
+        "count": 13,
+        "quality": "final",
+        "whole_frames": true,
+        "identical": false
+      },
+      {
+        "first": 0,
+        "count": 6,
+        "quality": "preview",
+        "whole_frames": true,
+        "identical": false
+      },
+      {
+        "first": 2,
+        "count": 1,
+        "quality": "frame",
+        "whole_frames": false,
+        "identical": false
+      }
+    ],
+    "repaired": [
+      {
+        "first": 0,
+        "count": 6,
+        "quality": "final",
+        "whole_frames": true,
+        "identical": true
+      },
+      {
+        "first": 49,
+        "count": 7,
+        "quality": "final",
+        "whole_frames": true,
+        "identical": true
+      },
+      {
+        "first": 341,
+        "count": 13,
+        "quality": "final",
+        "whole_frames": true,
+        "identical": true
+      },
+      {
+        "first": 0,
+        "count": 6,
+        "quality": "preview",
+        "whole_frames": true,
+        "identical": true
+      },
+      {
+        "first": 2,
+        "count": 1,
+        "quality": "frame",
+        "whole_frames": false,
+        "identical": true
+      }
+    ]
+  },
+  "quantized_preview_comparisons": {
+    "sharp": {
+      "parent": {
+        "quantized_difference": {
+          "changed": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "matches_installed_parent": true,
+        "lanes": false
+      },
+      "current": {
+        "quantized_difference": {
+          "changed": 210871,
+          "maximum": 1,
+          "mean": 0.10169319058641975
+        },
+        "matches_installed_parent": false,
+        "lanes": true
+      },
+      "serial": {
+        "quantized_difference": {
+          "changed": 210871,
+          "maximum": 1,
+          "mean": 0.10169319058641975
+        },
+        "matches_installed_parent": false,
+        "lanes": false
+      },
+      "normal-four": {
+        "quantized_difference": {
+          "changed": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "matches_installed_parent": true,
+        "lanes": false
+      },
+      "legacy-video": {
+        "quantized_difference": {
+          "changed": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "matches_installed_parent": true,
+        "lanes": false
+      },
+      "repaired": {
+        "quantized_difference": {
+          "changed": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "matches_installed_parent": true,
+        "lanes": true
+      }
+    },
+    "cross": {
+      "parent": {
+        "quantized_difference": {
+          "changed": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "matches_installed_parent": true,
+        "lanes": false
+      },
+      "current": {
+        "quantized_difference": {
+          "changed": 270667,
+          "maximum": 1,
+          "mean": 0.1305299961419753
+        },
+        "matches_installed_parent": false,
+        "lanes": true
+      },
+      "serial": {
+        "quantized_difference": {
+          "changed": 270667,
+          "maximum": 1,
+          "mean": 0.1305299961419753
+        },
+        "matches_installed_parent": false,
+        "lanes": false
+      },
+      "normal-four": {
+        "quantized_difference": {
+          "changed": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "matches_installed_parent": true,
+        "lanes": false
+      },
+      "legacy-video": {
+        "quantized_difference": {
+          "changed": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "matches_installed_parent": true,
+        "lanes": false
+      },
+      "repaired": {
+        "quantized_difference": {
+          "changed": 0,
+          "maximum": 0,
+          "mean": 0.0
+        },
+        "matches_installed_parent": true,
+        "lanes": true
+      }
+    }
+  },
+  "short_uhd_spatial_diagnostics": [
+    {
+      "layout": "parent",
+      "seconds": 23.698485699947923,
+      "identical": true
+    },
+    {
+      "layout": "current",
+      "seconds": 18.151221000007354,
+      "identical": true
+    },
+    {
+      "layout": "old-video",
+      "seconds": 20.75865689991042,
+      "identical": true
+    },
+    {
+      "layout": "old-title",
+      "seconds": 18.19394269993063,
+      "identical": true
+    },
+    {
+      "layout": "current",
+      "seconds": 17.927251300076023,
+      "identical": true
+    },
+    {
+      "layout": "parent",
+      "seconds": 21.98851079994347,
+      "identical": true
+    },
+    {
+      "layout": "repaired",
+      "seconds": 18.40407759998925,
+      "identical": true
+    }
+  ],
+  "physical_four_plane_before_console_fix": {
+    "sdr_chart": {
+      "active-static": {
+        "pictures": 12,
+        "encoded_fps": "30000/1001",
+        "maximum_code_error": 1.341138768448559,
+        "mean_code_error": 0.28589437852841587,
+        "metadata_count": 0,
+        "max_metadata_error": null
+      }
+    },
+    "hdr_chart": {
+      "active-static": {
+        "pictures": 24,
+        "encoded_fps": "60",
+        "maximum_code_error": 1.5491389461734002,
+        "mean_code_error": 0.5205450270217926,
+        "metadata_count": 0,
+        "max_metadata_error": null
+      },
+      "active-authored-before-author": {
+        "pictures": 24,
+        "encoded_fps": "60",
+        "maximum_code_error": 1.5491389461734002,
+        "mean_code_error": 0.5205450270217926,
+        "metadata_count": 0,
+        "max_metadata_error": null
+      },
+      "active-authored": {
+        "pictures": 24,
+        "encoded_fps": "60",
+        "maximum_code_error": 1.5491389461734002,
+        "mean_code_error": 0.5205450270217926,
+        "metadata_count": 24,
+        "max_metadata_error": 0
+      }
+    },
+    "mixed": {
+      "sequence_frames": 72,
+      "rate": "30000/1001",
+      "project_path_length": 241,
+      "destination_path_length": 245,
+      "switched_during_export": true,
+      "renderer_recovery": "durable paused draft with Undo and Redo",
+      "save_and_reopen": true,
+      "owned_job_and_output_cleanup": true,
+      "sdr_preview_compare": {
+        "5": [
+          54.117,
+          0
+        ],
+        "23": [
+          51.987,
+          0
+        ],
+        "35": [
+          57.199,
+          0
+        ],
+        "40": [
+          54.151,
+          0
+        ],
+        "60": [
+          56.321,
+          0
+        ]
+      },
+      "hdr10_and_frozen_hdr10plus_decode_identically": true,
+      "deliveries": {
+        "sdr": {
+          "pictures": 72,
+          "rate": "30000/1001",
+          "hdr10plus_records": 0,
+          "max_statistic_error": null,
+          "true_peak": {
+            "lufs": -18.1,
+            "lra": 0.0,
+            "samplePeakDbfs": -10.1,
+            "truePeakDbtp": -9.8
+          },
+          "presented_audio_samples": 115315
+        },
+        "hdr10": {
+          "pictures": 72,
+          "rate": "30000/1001",
+          "hdr10plus_records": 0,
+          "max_statistic_error": null,
+          "true_peak": {
+            "lufs": -18.1,
+            "lra": 0.0,
+            "samplePeakDbfs": -10.1,
+            "truePeakDbtp": -9.8
+          },
+          "presented_audio_samples": 115315
+        },
+        "hdr10plus": {
+          "pictures": 72,
+          "rate": "30000/1001",
+          "hdr10plus_records": 72,
+          "max_statistic_error": 0,
+          "true_peak": {
+            "lufs": -18.1,
+            "lra": 0.0,
+            "samplePeakDbfs": -10.1,
+            "truePeakDbtp": -9.8
+          },
+          "presented_audio_samples": 115315
+        }
+      }
+    },
+    "transition": {
+      "pictures": 12,
+      "rate": 24,
+      "transition": [
+        4,
+        8
+      ],
+      "max_code_error": 0.9999999999961346
+    },
+    "camera": {
+      "input_profile": "pq2020",
+      "source_dynamic_record_observed": true,
+      "test_pixel_aspect": "square",
+      "pictures": 12,
+      "active_neutral_mean_difference": 9.205179398148148,
+      "original_unchanged": true,
+      "audio_endpoint_samples": 9600,
+      "identical_aac_and_presented_pcm": true
+    },
+    "authoring": {
+      "composited_psnr_patch_error": [
+        47.217,
+        0
+      ],
+      "frame": 7,
+      "saved_patch": [
+        93,
+        93,
+        93
+      ],
+      "curves_only_patch": [
+        144,
+        98,
+        118
+      ],
+      "lut_40_percent_patch": [
+        133,
+        98,
+        120
+      ],
+      "lut_100_percent_patch": [
+        112,
+        99,
+        123
+      ]
+    }
+  },
+  "physical": {
+    "sdr_chart": {
+      "active-static": {
+        "pictures": 12,
+        "encoded_fps": "30000/1001",
+        "maximum_code_error": 1.341138768448559,
+        "mean_code_error": 0.28589437852841587,
+        "metadata_count": 0,
+        "max_metadata_error": null
+      }
+    },
+    "hdr_chart": {
+      "active-static": {
+        "pictures": 24,
+        "encoded_fps": "60",
+        "maximum_code_error": 1.5491389461734002,
+        "mean_code_error": 0.5205450270217926,
+        "metadata_count": 0,
+        "max_metadata_error": null
+      },
+      "active-authored-before-author": {
+        "pictures": 24,
+        "encoded_fps": "60",
+        "maximum_code_error": 1.5491389461734002,
+        "mean_code_error": 0.5205450270217926,
+        "metadata_count": 0,
+        "max_metadata_error": null
+      },
+      "active-authored": {
+        "pictures": 24,
+        "encoded_fps": "60",
+        "maximum_code_error": 1.5491389461734002,
+        "mean_code_error": 0.5205450270217926,
+        "metadata_count": 24,
+        "max_metadata_error": 0
+      }
+    },
+    "mixed": {
+      "sequence_frames": 72,
+      "rate": "30000/1001",
+      "project_path_length": 242,
+      "destination_path_length": 245,
+      "switched_during_export": true,
+      "renderer_recovery": "durable paused draft with Undo and Redo",
+      "save_and_reopen": true,
+      "owned_job_and_output_cleanup": true,
+      "sdr_preview_compare": {
+        "5": [
+          54.117,
+          0
+        ],
+        "23": [
+          51.987,
+          0
+        ],
+        "35": [
+          57.199,
+          0
+        ],
+        "40": [
+          54.151,
+          0
+        ],
+        "60": [
+          56.321,
+          0
+        ]
+      },
+      "hdr10_and_frozen_hdr10plus_decode_identically": true,
+      "deliveries": {
+        "sdr": {
+          "pictures": 72,
+          "rate": "30000/1001",
+          "hdr10plus_records": 0,
+          "max_statistic_error": null,
+          "true_peak": {
+            "lufs": -18.1,
+            "lra": 0.0,
+            "samplePeakDbfs": -10.1,
+            "truePeakDbtp": -9.8
+          },
+          "presented_audio_samples": 115315
+        },
+        "hdr10": {
+          "pictures": 72,
+          "rate": "30000/1001",
+          "hdr10plus_records": 0,
+          "max_statistic_error": null,
+          "true_peak": {
+            "lufs": -18.1,
+            "lra": 0.0,
+            "samplePeakDbfs": -10.1,
+            "truePeakDbtp": -9.8
+          },
+          "presented_audio_samples": 115315
+        },
+        "hdr10plus": {
+          "pictures": 72,
+          "rate": "30000/1001",
+          "hdr10plus_records": 72,
+          "max_statistic_error": 0,
+          "true_peak": {
+            "lufs": -18.1,
+            "lra": 0.0,
+            "samplePeakDbfs": -10.1,
+            "truePeakDbtp": -9.8
+          },
+          "presented_audio_samples": 115315
+        }
+      }
+    },
+    "transition": {
+      "pictures": 12,
+      "rate": 24,
+      "transition": [
+        4,
+        8
+      ],
+      "max_code_error": 0.9999999999961346
+    },
+    "camera": {
+      "input_profile": "pq2020",
+      "source_dynamic_record_observed": true,
+      "test_pixel_aspect": "square",
+      "pictures": 12,
+      "active_neutral_mean_difference": 9.205179398148148,
+      "original_unchanged": true,
+      "audio_endpoint_samples": 9600,
+      "identical_aac_and_presented_pcm": true
+    },
+    "authoring": {
+      "composited_psnr_patch_error": [
+        47.217,
+        0
+      ],
+      "frame": 7,
+      "saved_patch": [
+        93,
+        93,
+        93
+      ],
+      "curves_only_patch": [
+        144,
+        98,
+        118
+      ],
+      "lut_40_percent_patch": [
+        133,
+        98,
+        120
+      ],
+      "lut_100_percent_patch": [
+        112,
+        99,
+        123
+      ]
+    }
+  },
+  "installed_terminal_qualification": {
+    "before": 0,
+    "after": 0,
+    "new_matching": 0
+  },
+  "final_regression": {
+    "python_standard": 535,
+    "python_offline": 535,
+    "javascript": 132,
+    "native_build_passed": true,
+    "matrix_stages": [
+      "export",
+      "playback",
+      "recovery",
+      "limited-commit-recovery",
+      "transport-and-ui",
+      "warp-export-device-loss"
+    ]
+  },
+  "restoration": {
+    "development_exe": "370dedd71fc0b75cc127722e2dc30f38a8766640e51f45e0ff7c153fdbdd1785",
+    "development_msi": "72ec043f0702d3f48ce2670d0015da7296c28c4a39916a4d27e87f5e63becb66",
+    "matching_shortcuts": true,
+    "daily_unchanged": true,
+    "protected_hashes": 8,
+    "camera_hashes": 3
+  },
+  "private_media_audit": {
+    "source_count": 3,
+    "private_folder_tracked_files": 0,
+    "private_history_path_matches": 0,
+    "private_content_objects": 0,
+    "private_text_objects": 0,
+    "private_working_text_files": 0,
+    "missing_originals": 0,
+    "original_hashes_verified": true,
+    "changed_originals": 0
+  },
+  "process_and_scratch_audit": {
+    "session_receipts": 89,
+    "receipts_with_remaining_or_forced_processes": 0,
+    "live_owned_media": 0,
+    "remaining_registered_render_dirs": 0
+  },
+  "gates_by_exit": {
+    "actual-candidate": 0,
+    "actual-parent": 1,
+    "binary-capability": 0,
+    "build-candidate": 0,
+    "build-corrected": 0,
+    "build-quiet": 0,
+    "c1-driver": 0,
+    "c1": 0,
+    "c2-driver": 0,
+    "c2": 0,
+    "camera-audit": 0,
+    "candidate-bundle": 0,
+    "chroma-float-driver": 0,
+    "chroma-regression-float-initial": 1,
+    "chroma-regression-float-repaired": 0,
+    "chroma-regression-initial": 1,
+    "chroma-regression-r2-initial": 0,
+    "chroma-regression-r2-repaired": 0,
+    "chroma-regression-repaired": 1,
+    "chroma-test-driver": 1,
+    "chroma-test-r2-driver": 0,
+    "color-focused-r2": 0,
+    "color-focused": 0,
+    "colour-r3": 0,
+    "combined-colour": 1,
+    "conversion-error": 0,
+    "corrected-bundle": 0,
+    "corrected-integrated": 0,
+    "difference-cross": 0,
+    "difference-sharp": 0,
+    "f1-driver": 0,
+    "f1": 0,
+    "f2-driver": 0,
+    "f2": 0,
+    "final-acceptance-driver": 0,
+    "final-grade-author": 0,
+    "final-hdr-combined": 0,
+    "final-hdr-verify": 0,
+    "final-real-pq": 0,
+    "final-sdr-combined": 0,
+    "final-sdr-verify": 0,
+    "final-transition": 0,
+    "fixed-preview-cross": 0,
+    "fixed-preview-sharp": 0,
+    "frame-lane-r2": 0,
+    "frame-lane-trial": 1,
+    "h1-driver": 0,
+    "h1": 0,
+    "h2-driver": 0,
+    "h2": 0,
+    "install-candidate": 0,
+    "install-control": 0,
+    "install-corrected": 0,
+    "install-quiet": 0,
+    "install-reverse-control": 0,
+    "installed-delivery-driver": 0,
+    "layout-1": 0,
+    "layout-2": 0,
+    "layout-3": 0,
+    "layout-4": 0,
+    "layout-5": 0,
+    "layout-6": 0,
+    "layout-7": 0,
+    "layout-camera-initial": 0,
+    "layout-camera-parent": 0,
+    "layout-camera-repaired": 0,
+    "link-deps": 0,
+    "local-js": 0,
+    "local-native": 0,
+    "long-control-followup": 0,
+    "matrix": 0,
+    "mixed-delivery-recovery": 0,
+    "offline-driver": 0,
+    "offline": 0,
+    "opaque-rect-proof": 0,
+    "original-restore-driver": 0,
+    "p1": 1,
+    "p2-driver": 1,
+    "p2": 1,
+    "package-install-driver": 0,
+    "physical-bundle": 0,
+    "post-driver": 0,
+    "post-p1-source": 0,
+    "preview-cross-current": 0,
+    "preview-cross-legacy-video": 0,
+    "preview-cross-normal-four": 0,
+    "preview-cross-parent": 0,
+    "preview-cross-serial": 0,
+    "preview-mismatch-driver": 0,
+    "preview-sharp-current": 0,
+    "preview-sharp-legacy-video": 0,
+    "preview-sharp-normal-four": 0,
+    "preview-sharp-parent": 0,
+    "preview-sharp-serial": 0,
+    "private-media-audit": 0,
+    "process-and-scratch-audit": 0,
+    "profile-candidate": 0,
+    "profile-control": 0,
+    "quiet-bundle": 0,
+    "quiet-final-grade-author": 0,
+    "quiet-final-hdr-combined": 0,
+    "quiet-final-hdr-verify": 0,
+    "quiet-final-real-pq": 0,
+    "quiet-final-sdr-combined": 0,
+    "quiet-final-sdr-verify": 0,
+    "quiet-final-transition": 0,
+    "quiet-gui-console": 0,
+    "quiet-installed-mixed": 0,
+    "quiet-mixed-delivery-recovery": 0,
+    "quiet-package-driver": 0,
+    "quiet-physical-bundle": 0,
+    "quiet-rotated-coverage": 0,
+    "real-source-frames": 0,
+    "record-after-quiet": 0,
+    "record-before-quiet": 0,
+    "render-control-driver": 1,
+    "render-pairs-corrected": 1,
+    "render-pairs-initial": 1,
+    "render-pairs-quiet": 1,
+    "repair-proof-driver": 0,
+    "repository-audit-precommit": 0,
+    "restore-original": 0,
+    "reverse-and-regression": 0,
+    "reverse-install-driver": 0,
+    "rotated-coverage": 0,
+    "scaled-installed": 0,
+    "scaled-repaired": 0,
+    "six-picture-source-r2": 0,
+    "smooth-source-stage-driver": 1,
+    "smooth-stage-1": 1,
+    "smooth-stage-r2-1": 0,
+    "smooth-stage-r2-2": 0,
+    "smooth-stage-r2-3": 0,
+    "smooth-stage-r2-4": 0,
+    "source-convert": 1,
+    "source-corrected-integration": 0,
+    "standard-final-driver": 0,
+    "standard-final": 0,
+    "subject-parent-corrected": 0,
+    "uhd-layout-driver": 1,
+    "uhd-layout-r2-driver": 0,
+    "uninstall-control": 0,
+    "uninstall-first-candidate": 0,
+    "uninstall-integrated": 0,
+    "uninstall-probed-candidate": 0,
+    "uninstall-reverse-control": 0,
+    "whole-frame-proof-r2": 1,
+    "whole-frame-proof-r3": 1,
+    "whole-frame-proof-r4": 1,
+    "whole-frame-proof-r5": 1,
+    "whole-frame-proof-r6": 0,
+    "workspace-candidate-r2": 0,
+    "workspace-candidate": 1,
+    "workspace-corrected": 0,
+    "workspace-quiet": 1,
+    "workspace-reverse": 0
+  }
+}

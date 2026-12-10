@@ -22,13 +22,23 @@ def _cache_path(path):
     return project_store.io_path(path)
 
 
+def request_owner(value):
+    if value is None:return None
+    if (not isinstance(value,list) or len(value)!=2 or not isinstance(value[0],str)
+            or not 1<=len(value[0])<=40 or type(value[1]) is not int or value[1]<1):
+        raise ValueError('Invalid preview request owner')
+    return tuple(value)
+
+
 class PreviewCache:
     def __init__(self,folder,*,max_files=12,max_bytes=512*1024**2):
         self.folder=_cache_path(folder)
         self.render_folder=worker_process.render_staging_parent(folder)
+        self.premix=mastering_dsp.PremixCache(worker_process.render_staging_parent(Path(folder).parent))
         self.guard=threading.RLock()
         self.condition=threading.Condition(self.guard)
         self.jobs=OrderedDict()
+        self.requests=OrderedDict()
         self.closed=False
         self.max_files=max_files;self.max_bytes=max_bytes
         self.protected=set()
@@ -62,7 +72,7 @@ class PreviewCache:
             return False
         return True
 
-    def prepare(self,state,frame,width=1280,proxy_paths=None,*,foreground=False):
+    def prepare(self,state,frame,width=1280,proxy_paths=None,*,foreground=False,owner=None):
         rate=timing.rate(state['output']['fps'])
         total=timing.frame_at(render_engine.sequence_duration(state),rate)
         if type(frame) is not int or not 0<=frame<total:raise ValueError('Seek inside the sequence')
@@ -74,6 +84,11 @@ class PreviewCache:
         key,snapshot=preview_dependencies.project(state,first,last,width,proxy_paths)
         with self.guard:
             if self.closed:raise ValueError('Preview service is closed')
+            if owner:
+                view,request=owner
+                if request<self.requests.get(view,0):return {'id':key,'status':'cancelled'}
+                self.requests[view]=request;self.requests.move_to_end(view)
+                if len(self.requests)>8:self.requests.popitem(last=False)
             # Never evict a derivative that the user has explicitly linked as source.
             self.protected={_cache_path(a['path']) for a in state['assets']}
             for job in list(self.jobs.values()):
@@ -93,6 +108,7 @@ class PreviewCache:
                 if job['status']=='ready' and self._fingerprint(job)!=job.get('_fingerprint'):
                     job['status']='error';self.counters['invalidated']+=1
                 if job['status'] not in ('error','cancelled'):
+                    job['_owner']=owner
                     self.jobs.move_to_end(key);self.counters['hits']+=1
                     return self.status(key)|{'cacheHit':True}
                 del self.jobs[key]
@@ -103,7 +119,7 @@ class PreviewCache:
             job={'id':key,'status':'queued','percent':0,'firstFrame':first,'lastFrame':last,
                  'start':float(first/rate),'end':float(last/rate),'fps':str(rate),
                  'cancel':threading.Event(),'process':None,'path':self.folder/(key+'.mp4'),
-                 'error':None,'_width':width,'mastered':'_programme' in snapshot}
+                 'error':None,'_width':width,'_owner':owner,'mastered':'_programme' in snapshot}
             if job['mastered']:
                 job.update(firstSample=timing.sample_at(first,rate),lastSample=timing.sample_at(last,rate),
                            audioUrl='/preview/'+key+'.wav')
@@ -116,7 +132,7 @@ class PreviewCache:
             if len(pending)>=2:self._cancel(pending[0])
             job['_snapshot']=snapshot
             self._prune()
-            self.condition.notify()
+            self.condition.notify_all()
             return self.status(key)|{'cacheHit':False}
 
     def _fingerprint(self,job):
@@ -144,6 +160,7 @@ class PreviewCache:
             try:process.terminate()
             except OSError:pass
         job['status']='cancelled'
+        self.condition.notify_all()
 
     def _work(self):
         while True:
@@ -165,7 +182,7 @@ class PreviewCache:
                                            lambda command,cwd:self._execute(job,command,cwd),
                                            lambda name:job.update(_stage=name),
                                            **({'programme':state['_programme'], 'programme_pcm':pcm,
-                                               'cancelled':job['cancel'].is_set}
+                                               'cancelled':job['cancel'].is_set,'premix_cache':self.premix}
                                               if '_programme' in state else {}))
                 size=dest.stat().st_size
                 if size+(pcm.stat().st_size if pcm else 0)>self.max_bytes:
@@ -184,9 +201,11 @@ class PreviewCache:
         except mastering_dsp.AdmissionError as error:
             with self.guard:
                 if not job['cancel'].is_set():job.update(error.response(),status='error')
+                self.condition.notify_all()
         except Exception as error:
             with self.guard:
                 if not job['cancel'].is_set():job.update(status='error',error=str(error))
+                self.condition.notify_all()
 
     def _publish(self,job,dest,size,pcm=None):
         path=job['path'];manifest=path.with_suffix('.json');audio=path.with_suffix('.wav')
@@ -210,6 +229,7 @@ class PreviewCache:
                 raise
             job.update(status='ready',percent=100,_fingerprint=self._fingerprint(job))
             self._prune()
+            self.condition.notify_all()
 
     def _execute(self,job,command,cwd):
         offset,weight={'video':(0,85),'audio':(85,10),'segment-mux':(95,4)}.get(job.get('_stage'),(0,85))
@@ -271,10 +291,11 @@ class PreviewCache:
             if len(self.jobs)<=self.max_files+4:break
             if job['status'] not in ('queued','rendering','ready'):del self.jobs[key]
 
-    def status(self,key):
-        with self.guard:
+    def status(self,key,*,wait=False):
+        with self.condition:
             job=self.jobs.get(key)
             if not job:raise ValueError('Preview range expired')
+            if wait:self.condition.wait_for(lambda:job['status'] not in ('queued','rendering'),.15)
             return {k:v for k,v in job.items() if k not in ('cancel','process','path') and not k.startswith('_')}|{'url':'/preview/'+key+'.mp4'}
 
     def metrics(self):
@@ -287,8 +308,13 @@ class PreviewCache:
             self.jobs.move_to_end(key)
             return job['path'].with_suffix('.wav') if pcm else job['path']
 
-    def cancel(self):
+    def cancel(self,key=None,owner=None):
         with self.guard:
+            if key is not None:
+                job=self.jobs.get(key)
+                if job and owner and owner==job['_owner'] and job['status'] in ('queued','rendering'):
+                    self._cancel(job)
+                return
             for job in self.jobs.values():
                 if job['status'] in ('queued','rendering'):self._cancel(job)
 
@@ -299,3 +325,4 @@ class PreviewCache:
                 if job['status'] in ('queued','rendering'):self._cancel(job)
             self.condition.notify_all()
         self.worker.join()
+        self.premix.close()

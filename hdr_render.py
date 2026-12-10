@@ -7,6 +7,7 @@ import grading
 from hdr10plus_bitstream import packet_records
 import hdr_layers
 import managed_grade
+import managed_frame_lanes
 import timeline_transitions
 
 
@@ -95,12 +96,18 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
  filter_threads=min(8 if active_rgb else 4,os.cpu_count() or 1)
  cmd=['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-noauto_conversion_filters',
       '-filter_complex_threads',str(filter_threads),'-y']
- filters=[];back='base0'
+ filters=[];input_graphs=[];back='base0'
  input_count=-1
  if not opaque_camera:
   cmd+=['-f','lavfi','-i',f'color=black:s={w}x{h}:r={fps}:d={engine._num(end-start)}']
   linear='zscale=threads=1:agamma=0:pin=709:tin=709:min=709:rin=limited:p=2020:t=linear:m=gbr:r=full:npl=100,format=gbrpf32le'
-  filters.append('[0:v]'+linear+'[base0]')
+  # The canvas is generated black at the sequence rate. Convert one frame,
+  # then repeat its planes on the original integer PTS clock. Missing media
+  # and gaps still render against the same finite-duration background.
+  if active_rgb and last-first>1:
+   filters.append(f'[0:v]trim=end_frame=1,{linear},loop=loop={last-first-1}:size=1:start=0,setpts=N[base0]')
+  else:
+   filters.append('[0:v]'+linear+'[base0]')
   input_count=0
  def append_layer(back,c):
   nonlocal input_count
@@ -146,10 +153,34 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    filters.append(f'{chain},trim=end_frame={count},setpts=PTS-STARTPTS,'
                   f'tpad=stop={count}:stop_mode=clone[base{n}]')
   elif spatial:
-   input_chain=(hdr_layers.linear_still(filters,n,convert) if still else
-                f'[{n}:v]{cadence}{convert},format=gbrapf32le')
-   chain=input_chain+f',{oriented},premultiply=inplace=1'
-   chain=hdr_layers.canvas_fit(filters,chain,f'fit{n}',source=source,canvas=(w,h),fit=c.get('fit','contain'),fps=fps)
+   # Work on the nontransparent pixels of generated text. Position, sizing,
+   # antialiasing and font resolve on the original canvas before taking the ROI.
+   patch=(hdr_layers.creative_region(c,path,(w,h),source,transform,has_mask,adjusted)
+          if active_rgb else None)
+   region_title=patch if still else None
+   layer_canvas=(patch[2],patch[3]) if patch else (w,h)
+   assemble=None
+   if patch:
+    back,assemble=hdr_layers.patch_canvas(filters,back,f'patch{n}',(w,h),patch)
+   # Retain the renderer's original RGBA conversion, premultiplication,
+   # scaler and coverage. Unit-alpha YUV can still acquire small coverage
+   # differences during resampling which a steep creative grade exposes.
+   eligible=(patch and not still and not adjusted and gain==1 and alpha=='1' and
+             not input_graphs and quality!='frame' and r=='limited' and
+             0<=seek<float(a.get('duration') or 0) and not timeline_transitions.present(state) and
+             managed_frame_lanes.admitted(a,profile,source,layer_canvas,count))
+   if eligible:
+    operations=f'{convert},format=gbrapf32le,{oriented},premultiply=inplace=1'
+    if source!=layer_canvas:
+     operations+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrapf32le'
+    chain=managed_frame_lanes.graph(input_graphs,n,cadence,operations,count,fps,f'colorLane{n}')
+   else:
+    input_chain=(hdr_layers.linear_still(filters,n,convert,crop=region_title) if still else
+                 f'[{n}:v]{cadence}{convert},format=gbrapf32le')
+    chain=input_chain+f',{oriented},premultiply=inplace=1'
+    if patch and not still and source!=layer_canvas:
+     chain+=f',zscale=threads=1:w={layer_canvas[0]}:h={layer_canvas[1]}:filter=bilinear,format=gbrapf32le'
+   if not patch:chain=hdr_layers.canvas_fit(filters,chain,f'fit{n}',source=source,canvas=(w,h),fit=c.get('fit','contain'),fps=fps,reuse_padding=active_rgb)
    hold=f',loop=loop={max(0,count-1)}:size=1:start=0,setpts=N/({fps}*TB)' if still else ''
    animated_still=still and hdr_layers.still_needs_frame_clock(c)
    opacity_only=animated_still and not hdr_layers.still_needs_frame_clock(c,include_opacity=False)
@@ -166,7 +197,7 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
                 managed_grade.has_rgb_work(c,library))
    if not basic_matte:
     chain+=','+hdr_layers.matte_expression(c,at,None if opacity_only else alpha,gain)
-   chain,_=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=(w,h),alpha=True)
+   chain,_=managed_grade.append_filters(filters,chain,f'grade{n}',c,library,jobdir,canvas=layer_canvas,alpha=True)
    tail=f',trim=end_frame={count},setpts=PTS-STARTPTS'
    if local_first>first or local_last<last:
     tail+=f',tpad=start={local_first-first}:start_mode=clone:stop={last-local_last}:stop_mode=clone'
@@ -177,6 +208,9 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
     if not animated_still:chain+=hold
     hdr_layers.picture_alpha(filters,chain+tail+f'[raw{n}];[raw{n}]',f'lay{n}',n)
    filters.append(f"[{back}][lay{n}][lay{n}mask]maskedmerge=enable='gte(n,{local_first-first})*lt(n,{local_last-first})'[base{n}]")
+   if assemble:
+    filters.append(assemble(f'[base{n}]')+f'null[patched{n}]')
+    return f'patched{n}'
   else:
    chain=(f'[{n}:v]{cadence}{convert},format=gbrpf32le,'
           f'{oriented},zscale=threads=1:agamma=0:w={w}:h={h}:filter=bilinear,format=gbrpf32le')
@@ -185,7 +219,7 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
    filters.append(f'{chain},trim=end_frame={count},setpts=PTS+{engine._num(delay)}/TB[lay{n}]')
    # A neutral upright camera covers the whole canvas. Let blend copy the
    # camera plane while preserving its existing cadence and black EOF behavior.
-   mix=("all_mode=normal:all_opacity=0" if copy_opaque_camera else
+   mix=("all_mode=normal:all_opacity=0" if copy_opaque_camera or (active_rgb and alpha=='1' and gain==1) else
         f"all_expr='A*(1-({alpha}))+B*{gain:.12g}*({alpha})'")
    filters.append(f"[{back}][lay{n}]blend={mix}:eof_action=pass:repeatlast=0:enable='gte(t,{engine._num(delay)})*lt(t,{engine._num(until-start)})'[base{n}]")
   return f'base{n}'
@@ -227,6 +261,7 @@ def command(state,start,end,target,jobdir,quality='final',*,camera_context=None,
   tail+=',zscale=threads=1:agamma=0:pin=2020:tin=linear:min=gbr:rin=full:p=709:t=linear:m=gbr:r=full,format=gbrpf32le,tonemap=hable:desat=0:peak=100,zscale=threads=1:agamma=0:pin=709:tin=linear:min=gbr:rin=full:p=709:t=709:m=709:r=limited:npl=100:dither=error_diffusion,format=yuv420p'
  filters.append(f'[{back}]trim=end_frame={last-first}{tail}[finished]')
  script=Path(jobdir)/('hdr_graph_'+Path(target).stem+'.txt');script.write_text(';\n'.join(filters)+'\n',encoding='utf8')
+ for g in input_graphs:cmd+=['-filter_complex',g]
  cmd+=['-/filter_complex',str(script),'-map','[finished]','-an','-frames:v',str(1 if quality=='frame' else last-first),'-r',str(fps)]
  if quality=='frame':
   # PNG requires explicit conversion, never an implicit conversion inside HDR composition.

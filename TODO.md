@@ -2,11 +2,21 @@
 
 **Canonical living document for the owner, ChatGPT, and Codex.**  
 **Project:** [JakubSoltysiak/VlogCraft](https://github.com/JakubSoltysiak/VlogCraft)  
-**Last consolidated:** 2026-12-09\
+**Last consolidated:** 2026-12-10\
 **Source of requirements:** discussions about VlogCraft Studio, the Kenya travel vlog, Samsung Galaxy footage, the 3.0–3.4 development history, and GitHub PR #1.  
 **Current development state:** `codex/studio-3.6.0-unified` on [draft #26](https://github.com/JakubSoltysiak/VlogCraft/pull/26) is the canonical 3.6 development baseline. Main retains the verified 3.3 foundation. Draft [#27](https://github.com/JakubSoltysiak/VlogCraft/pull/27) continues joint export, playback and recovery qualification. Full-project HDR10+, consistent three-layer playback and long-session reliability remain open. [Inclusion and installer](docs/DEVELOPMENT_3_6_BASELINE.md) · [History and sync policy](docs/DEVELOPMENT_3_6_AUDIT.md).
 
 > **Mission:** A free, private, offline-first, genuinely capable Windows filmmaking editor. Give one person Premiere-like creative freedom and professional picture/audio quality without cloud processing, subscriptions, arbitrary source-size limits, or unnecessary complexity. Prioritize editing actual travel/wildlife footage over collecting features. It should be delightful for a casual annual vlog yet powerful when needed.
+
+## Practical rendering, transport and workspace qualification
+
+[Draft #36](https://github.com/JakubSoltysiak/VlogCraft/pull/36) is stacked above #35. PR #26 remains the daily installation. The pre-existing Development MSI, EXE and shortcuts were restored after qualification. [Render control and decision rules](docs/PRACTICAL_RENDERING.md) · [Installed editing and process ownership](docs/PRACTICAL_EDITING_RESOURCES.md).
+
+- **Implemented and checked on installed Windows software.** Precise tiled 3D LUT lookup, the original four-plane spatial path for contained footage, and bounded whole-picture input conversion. The first three-plane candidate changed valid pictures and was rejected. Final deliveries include independent SDR, HDR10 and edited HDR10+ checks. Complete export and fresh preview improved in both paired cross-channel steep UHD trials. The 360-picture camera outputs matched the completed control, but the reverse control exceeded its preview deadline. Its paired throughput gate remains open.
+- **Implemented and checked.** Transport cancellation, verified PCM partition reuse, dirty Reference ownership, final programme-range reuse, and cleanup of superseded media on project switches. Standard Original and Native output passed on the four-plane package. Its Proxy and rapid-command strict gates remain open. The 65-contributor edit, frozen audio and exact PCM windows passed. Preserve these distinctions in the [audio register](docs/AUDIO_MASTERING.md).
+- **Implemented and checked.** Suppress console allocation for all FFmpeg capability probes. The superseded installation left failed-launch windows inside an existing Terminal host even though the editor's owned processes closed. Retain the successful GUI-parent test and installed window counts.
+- **Open software gates.** Reduce cold camera readiness below 150 s with the ordinary colour route. Improve fresh preview and paused Reference consistently, preserve smooth and separable export throughput, and establish workspace latency against both orders. The final 14-cycle workflow verified cache regeneration and cleanup. Audio and Color missed the first matched latency limit. All three workspace medians passed against the reverse control. Preserve every arm. Continue transport investigations only with device and command timing that can separate an editor delay from output buffering.
+- **Requires other evidence.** Confirmed HLG and Samsung Log camera originals, calibrated HDR presentation, another physical local output volume and owner visual/listening review. Broader device coverage, 4K120/8K60 and the full deferred Phase 3 campaigns are unchanged.
 
 ## Current owner priority — everyday editing tools
 

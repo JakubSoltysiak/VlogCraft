@@ -1,5 +1,17 @@
 # Professional editing capability matrix
 
+## Practical rendering and transport on draft #36
+
+| Capability | Scope and evidence |
+| --- | --- |
+| General cross-channel steep 3D LUT | Implemented and numerically verified within the original limits on the managed software route. The narrow-canvas fallback remains available. Both matched UHD cross-channel exports and fresh previews improved. Independent installed checks cover HDR10, edited HDR10+ and SDR. |
+| Contained-shot and caption composition | Four-plane camera resampling and bounded caption composition preserve the qualified picture. Full-canvas fallback covers transforms and masks. Steep previews and a six-second camera sequence are independently compared with PR #35. |
+| Audio preparation and transport | PCM partition reuse, exact retained preview windows and superseded preparation cancellation are implemented. The installed 65-contributor edit and delivery passed. Strict Proxy and rapid-command Windows output gates and owner listening remain open. |
+| Editing and resource ownership | Installed testing covers stale Reference requests, final-range reuse, cache eviction and regeneration, terminal cleanup and edited-project recovery. The 14-cycle workload returned resources on close. Audio and Color missed the first control's workspace timing limit on the final MSI. |
+
+[Paired Windows measurements, rejected experiments and remaining gates](docs/PRACTICAL_RENDERING.md).
+
+
 | Integrated development capability | Current verification |
 |---|---|
 | Integrated editing stabilization, draft #35 | Explicit HLG reference-display and Samsung Log scene normalization, managed grade evaluation, bounded sequential original-audio mixing, keyboard workspace navigation, truthful Program Monitor states, rotated SDR edge coverage and deep export publication. [Measured scope, installed verification and limitations](docs/EDIT_STABILITY.md). |

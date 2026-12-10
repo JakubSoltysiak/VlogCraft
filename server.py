@@ -1507,7 +1507,8 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/native/audio':
                 if not self.check_origin() or self.headers.get('Sec-Fetch-Site')=='cross-site':return self.json_response({'error':'Forbidden origin'},403)
                 if not NATIVE_PLAYBACK:raise ValueError('Native preview is unavailable')
-                args=parse_qs(parsed.query);samples,end,stream=NATIVE_PLAYBACK.audio(int(args['generation'][0]),int(args['frame'][0]))
+                args=parse_qs(parsed.query);token=args.get('token')
+                samples,end,stream=NATIVE_PLAYBACK.audio(int(args['generation'][0]),int(args['frame'][0]),int(token[0]) if token else None)
                 try:
                     self.send_response(200);self.send_header('Content-Type','application/octet-stream');self.send_header('Content-Length',str(samples*4));self.send_header('X-End-Frame',str(end));self.send_header('Cache-Control','no-store');self.end_headers()
                     for chunk in stream:self.wfile.write(chunk)
@@ -1515,7 +1516,8 @@ class Handler(BaseHTTPRequestHandler):
                 finally:stream.close()
                 return
             if path=='/api/preview/status':
-                return self.json_response(PROGRAM_PREVIEW.status(parse_qs(parsed.query).get('id',[''])[0]))
+                args=parse_qs(parsed.query);ident=args.get('id',[''])[0]
+                return self.json_response(PROGRAM_PREVIEW.status(ident,wait=args.get('wait')==['1']))
             if path.startswith('/preview/'):
                 key=path.rsplit('/',1)[-1]
                 if key.endswith('.wav'):
@@ -1722,17 +1724,22 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json_response(NATIVE_PLAYBACK.start(snap,data))
                 if command=='clock':return self.json_response(NATIVE_PLAYBACK.clock(data.get('microseconds',0),data.get('playing',False),int(data.get('generation',-1))))
                 if command=='seek':return self.json_response(NATIVE_PLAYBACK.seek(data['frame'],data.get('generation')))
+                if command=='audio-cancel':return self.json_response({'cancelRequested':NATIVE_PLAYBACK.cancel_audio(data['generation'],data['token'])})
                 if command=='bounds':NATIVE_PLAYBACK.bounds(data['rect'],data.get('visible',True));return self.json_response({'updated':True})
                 if command=='stop':NATIVE_PLAYBACK.stop();return self.json_response({'stopped':True})
                 raise ValueError('Unknown native command')
             if path=='/api/preview/cancel':
-                PROGRAM_PREVIEW.cancel()
+                if 'id' in data:
+                    PROGRAM_PREVIEW.cancel(data['id'],preview_cache.request_owner(data.get('owner')))
+                else:
+                    PROGRAM_PREVIEW.cancel()
                 return self.json_response({'cancelRequested':True})
             if path=='/api/preview':
                 with LOCK:snap=deepcopy(STATE)
                 proxies={a['id']:proxy_path(a) for a in snap['assets'] if proxy_path(a).is_file()} if data.get('proxies',True) else {}
                 return self.json_response(PROGRAM_PREVIEW.prepare(snap,data.get('frame'),data.get('width',1280),proxies,
-                                                               foreground=data.get('foreground') is True))
+                                                               foreground=data.get('foreground') is True,
+                                                               owner=preview_cache.request_owner(data.get('owner'))))
             if path=='/api/lut/import':
                 with LOCK:check_grade_context(data)
                 ident,entry=grading.import_cube(data['text'],str(data.get('name','LUT')))

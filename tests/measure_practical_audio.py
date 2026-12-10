@@ -57,11 +57,13 @@ def reference(state, dest):
                    check=True,stdin=subprocess.DEVNULL)
 
 
-def measure_range(state,root,first,last,label,reference_file):
+def measure_range(state,root,first,last,label,reference_file,premix=None):
     # Source-layout probes start cold for explicitly cold trials.
     if label.startswith('cold'):
         with dsp._source_cache_lock:
             dsp._source_cache.clear()
+        if premix:premix.clear()
+    cache_hits=premix.hits if premix else 0
     begin=time.perf_counter()
     with tempfile.TemporaryDirectory(prefix='pcm-',dir=root) as scratch:
         scratch=Path(scratch)
@@ -71,6 +73,7 @@ def measure_range(state,root,first,last,label,reference_file):
             _, report, _ = observe(cmd,cwd)
             stages.append(report)
         options={'runner':run_partition} if 'runner' in inspect.signature(dsp.command).parameters else {}
+        if premix:options['premix_cache']=premix
         cmd=dsp.command(state,first,last,None,pipe=True,graph_path=script,**options)
         prepared=time.perf_counter()
         data,usage,arrived=observe(cmd,scratch,pcm=True)
@@ -82,6 +85,8 @@ def measure_range(state,root,first,last,label,reference_file):
     return dict(label=label,first=first,last=last,pcm_sha256=sha256(data).hexdigest(),
                 prepare_ms=round((prepared-begin)*1000,1),spawn_to_pcm_ms=round((arrived-prepared)*1000,1),
                 first_pcm_ms=round((arrived-begin)*1000,1),total_ms=round((finished-begin)*1000,1),
+                partition_cache_hits=premix.hits-cache_hits if premix else 0,
+                retained_partition_bytes=premix.bytes if premix else 0,
                 final_worker=usage,partition_workers=stages,
                 maximum_worker_mib=max(item['working_set_mib'] for item in [*stages,usage]),
                 maximum_worker_handles=max(item['handles'] for item in [*stages,usage]),
@@ -122,7 +127,15 @@ def observe(command,folder,*,pcm=False):
 
 
 def cache_check(state,root,frame,reference_file):
-    cache=preview_cache.PreviewCache(root/'composited')
+    phases=[]
+    class ObservedPreview(preview_cache.PreviewCache):
+        def _execute(self,job,command,cwd):
+            start=time.perf_counter()
+            try:super()._execute(job,command,cwd)
+            finally:phases.append({'stage':job.get('_stage'),
+                                   'worker_ms':round((time.perf_counter()-start)*1000,1)})
+
+    cache=ObservedPreview(root/'composited')
     try:
         start=time.perf_counter()
         request=cache.prepare(state,frame,640)
@@ -146,12 +159,13 @@ def cache_check(state,root,frame,reference_file):
             wav.setpos(first)
             assert raw==wav.readframes(last-first)
         return dict(first=first,last=last,first_build_ms=round((built-start)*1000,1),
-                    exact_revisit_ms=round((after-built)*1000,1),bytes=path.stat().st_size,pcm_sha256=sha256(raw).hexdigest())
+                    exact_revisit_ms=round((after-built)*1000,1),phases=phases,
+                    bytes=path.stat().st_size,pcm_sha256=sha256(raw).hexdigest())
     finally:
         cache.close()
 
 
-def run(fixture,root,compare):
+def run(fixture,root,compare,*,focused=False):
     root.mkdir(exist_ok=False,parents=True)
     state=load(fixture/'Admitted.vlogcraft')
     fps=timing.rate(state['output']['fps'])
@@ -166,20 +180,28 @@ def run(fixture,root,compare):
         projects[name]={**count(s),'admission':admission}
     print(json.dumps(projects),flush=True)
     records={}
+    reference_root=compare if focused else root
     for project,name in [('Admitted','reference.wav'),('Native','native-reference.wav')]:
-        reference(load(fixture/(project+'.vlogcraft')),root/name)
-        records[name]=sha256((root/name).read_bytes()).hexdigest()
-        if compare:
-            with wave.open(str(root/name),'rb') as a,wave.open(str(compare/name),'rb') as b:
-                assert a.getparams()==b.getparams() and a.readframes(a.getnframes())==b.readframes(b.getnframes())
-    print('continuous references complete',flush=True)
+        if not focused:
+            reference(load(fixture/(project+'.vlogcraft')),root/name)
+            if compare:
+                with wave.open(str(root/name),'rb') as a,wave.open(str(compare/name),'rb') as b:
+                    assert a.getparams()==b.getparams() and a.readframes(a.getnframes())==b.readframes(b.getnframes())
+        records[name]=sha256((reference_root/name).read_bytes()).hexdigest()
+    print('continuous references identified',flush=True)
     rows=[]
-    for label,frame in [('cold-first',0),('cold-middle',1800),('cold-late',3240),('adjacent-late',3480)]:
-        row=measure_range(state,root,timing.sample_at(frame,fps),timing.sample_at(frame+240,fps),
-                          label,root/'reference.wav')
-        rows.append(row)
-        print(json.dumps(row),flush=True)
-    cached=cache_check(state,root,3480,root/'reference.wav')
+    premix=dsp.PremixCache(root) if hasattr(dsp,'PremixCache') else None
+    try:
+        windows=[] if focused else [('cold-first',0),('cold-middle',1800)]
+        windows.extend([('cold-late',3240),('adjacent-late',3480),('revisit-late',3240)])
+        for label,frame in windows:
+            row=measure_range(state,root,timing.sample_at(frame,fps),timing.sample_at(frame+240,fps),
+                              label,reference_root/'reference.wav',premix)
+            rows.append(row)
+            print(json.dumps(row),flush=True)
+    finally:
+        if premix:premix.close()
+    cached=cache_check(state,root,3480,reference_root/'reference.wav')
     result={'projects':projects,'references':records,'samples':dsp.bounds(state),'windows':rows,'composited':cached}
     (root/'measurements.json').write_text(json.dumps(result,indent=2))
     print(json.dumps(cached),flush=True)
@@ -190,5 +212,7 @@ if __name__=='__main__':
     parser.add_argument('fixture',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--compare',type=Path)
+    parser.add_argument('--focused',action='store_true',help='Reuse --compare PCM references and time only late ranges')
     args=parser.parse_args()
-    run(args.fixture.resolve(),args.output.resolve(),args.compare)
+    if args.focused and not args.compare:parser.error('--focused requires --compare')
+    run(args.fixture.resolve(),args.output.resolve(),args.compare,focused=args.focused)

@@ -17,7 +17,7 @@ FIELD = 'managedGrade'
 VERSION = 1
 IMPLEMENTATION = 'managed-luminance-v1'
 RGB_VERSION = 2
-RGB_IMPLEMENTATION = 'managed-rgb-lut-v2-axis1'
+RGB_IMPLEMENTATION = 'managed-rgb-lut-v2-tiles2'
 RGB_LUT_INTERPRETATION = 'linear-rec2020-1000-v1'
 KNOTS = (0, 18, 100, 400, 1000)
 CHANNELS = ('master', 'red', 'green', 'blue')
@@ -351,6 +351,61 @@ def _append_precise_lut(filters, chain, label, lut, samples, changed, jobdir, ca
             f':i=nearest,crop={width}:{height}:0:0')
 
 
+def _append_tiled_lut(filters, chain, label, lut, samples, changed, jobdir, canvas, alpha):
+    """Two bilinear lookups across original R/G planes and one binary64 B lerp."""
+    width, height = canvas
+    size = len(samples)
+    if width < size:
+        return _append_precise_lut(filters,chain,label,lut,samples,changed,jobdir,canvas,alpha)
+    columns = min(width // size, size)
+    rows = (size + columns - 1) // columns * size
+    fmt = 'gbrapf32le' if alpha else 'gbrpf32le'
+    key = hashlib.sha256(('rg-tiles-v1/' + lut['id']).encode('ascii')).hexdigest()
+    path = io_path(jobdir) / f'lut_{key}_{width}_{fmt}.raw'
+    if not path.exists():
+        atlas = np.zeros((4 if alpha else 3, rows, width), dtype='<f4')
+        for z, slab in enumerate(samples):
+            x, y = z % columns * size, z // columns * size
+            atlas[:3,y:y+size,x:x+size] = slab.transpose(2,0,1)[[1,2,0]]
+        temp = None
+        try:
+            with NamedTemporaryFile(mode='wb',dir=path.parent,delete=False,prefix='vc-lut-write-',suffix='.tmp') as f:
+                temp = Path(f.name)
+                atlas.tofile(f)
+            os.replace(temp,path)
+        finally:
+            if temp is not None:temp.unlink(missing_ok=True)
+    params = 'setparams=colorspace=gbr:range=full'
+    source, lookup, original = [label+s for s in ('Source','Lookup','Original')]
+    keep = alpha or len(changed)!=3
+    branches = f'split=2[{source}][{original}]' if keep else f'null[{source}]'
+    filters.append(f'{chain},{params},{branches}')
+    filters.append(f"movie={path.name}:f=rawvideo:dec_threads=1:"
+                   f"format_opts='video_size={width}x{rows}\\:pixel_format={fmt}',{params}[{lookup}]")
+    scale = repr((size-1)/10)
+    setup = ''.join(f'st({i},clip({p}(X,Y),0,10)*{scale});' for i,p in enumerate('rgb'))
+    setup += f'st(3,min(floor(ld(2)),{size-2}));'
+    def read(plane,z):
+        return f'{plane}(ld(0)+mod({z},{columns})*{size},ld(1)+{height}+floor(({z})/{columns})*{size})'
+    fields=[]
+    for p in 'rgb':
+        v='0'
+        if p in changed:
+            interp=f'lerp({read(p,"ld(3)")},{read(p,"ld(3)+1")},ld(2)-ld(3))'
+            v=(f'if(lt(Y,{height}),{setup}st(4,{p}(X,Y));'
+               f'ld(4)+{lut["strength"]!r}*(10*{interp}-clip(ld(4),0,10)),0)')
+        fields.append(f"{p}='{v}'")
+    if alpha:fields.append("a='0'")
+    out=f'[{source}][{lookup}]vstack=shortest=0,geq='+':'.join(fields)+f':i=bilinear,crop={width}:{height}:0:0'
+    if keep:
+        # Even a bilinear sample at integer X/Y can lose negative zero.
+        # Bypass arithmetic for every unchanged component and the coverage plane.
+        filters.append(out+f'[{label}Evaluated]')
+        mapping=''.join(f'{int(p not in changed)}{i}' for i,p in enumerate('gbra' if alpha else 'gbr'))
+        out=f'[{label}Evaluated][{original}]mergeplanes=0x{mapping}:format={fmt}'
+    return out
+
+
 def append_filters(filters, chain, label, clip, library, jobdir, *, canvas, exposure=1, alpha=False):
     """Append the straight-RGB stage and indicate whether it consumed the technical exposure."""
     settings = for_clip(clip)
@@ -386,6 +441,6 @@ def append_filters(filters, chain, label, clip, library, jobdir, *, canvas, expo
             chain = f'[{source}][{residual}]mix=inputs=2:scale=1:planes={planes}:duration=first'
         else:
             axis = _axis_filter(lut, samples, changed, alpha)
-            chain = chain + ',' + axis if axis else _append_precise_lut(filters, chain, label, lut, samples, changed, jobdir, canvas, alpha)
+            chain = chain + ',' + axis if axis else _append_tiled_lut(filters, chain, label, lut, samples, changed, jobdir, canvas, alpha)
         applied = True
     return chain, applied

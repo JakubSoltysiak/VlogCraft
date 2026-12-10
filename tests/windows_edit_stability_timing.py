@@ -13,12 +13,12 @@ import psutil
 from windows_managed_rgb_delivery import image, power_line, ref, session, timed, write_chart
 
 
-def ready(host, page):
+def ready(host, page, timeout=150):
     page.evaluate('document.fonts.ready.then(()=>true)')
     owner = psutil.Process(host.pid)
     started = time.monotonic()
     quiet = None
-    while time.monotonic() - started < 150:
+    while time.monotonic() - started < timeout:
         running = False
         for child in owner.children(recursive=True):
             try:
@@ -30,16 +30,16 @@ def ready(host, page):
         if quiet and now - quiet >= 1:
             return now - started
         time.sleep(.1)
-    raise TimeoutError('No one-second media-worker idle interval within 150 seconds')
+    raise TimeoutError(f'No one-second media-worker idle interval within {timeout} seconds')
 
 
-def preview(page):
+def preview(page, timeout=150):
     started = time.perf_counter()
     status = page.evaluate("request('preview','POST',{frame:2,width:640,proxies:false,foreground:true})")
     hit = bool(status.get('cacheHit'))
     while status['status'] in ('queued', 'rendering'):
-        if time.perf_counter() - started > 150:
-            raise TimeoutError('Composited request exceeded 150 seconds')
+        if time.perf_counter() - started > timeout:
+            raise TimeoutError(f'Composited request exceeded {timeout} seconds')
         time.sleep(.05)
         status = page.evaluate("id=>request('preview/status?id='+id)", status['id'])
     assert status['status'] == 'ready', status
@@ -58,6 +58,21 @@ def observe(host, stop, rows):
                         'audio' if '-vn' in args or any(str(a).endswith('.wav') for a in args[-1:]) else 'mux or other media')
                 now = time.perf_counter()
                 row = rows.setdefault((proc.pid,proc.create_time()), dict(kind=kind,first=now,last=now,cpu_s=0.))
+                if 'whole_frame_input' not in row:
+                    row['whole_frame_input']=any('colorLane' in arg for arg in args)
+                    row['tiled_general_lut']=False
+                    if '-/filter_complex' in args:
+                        script=Path(args[args.index('-/filter_complex')+1])
+                        try:
+                            if script.is_file() and script.stat().st_size<=2**20:
+                                graph=script.read_text(encoding='utf8')
+                                row['tiled_general_lut']=':i=bilinear,crop=' in graph
+                                if os.environ.get('VLOGCRAFT_QA_STAGE_IDENTITY')=='1' and kind=='video filter graph and encode':
+                                    row['stage_identity']={'graph_sha256':hashlib.sha256(graph.encode('utf8')).hexdigest(),
+                                        'options':{flag:[value for key,value in zip(args,args[1:]) if key==flag]
+                                                   for flag in ('-filter_complex_threads','-threads','-preset','-crf','-frames:v')}}
+                        except (OSError,ValueError):
+                            pass
                 cpu = proc.cpu_times()
                 row.update(last=now,cpu_s=cpu.user+cpu.system)
             except (psutil.NoSuchProcess, psutil.AccessDenied):
@@ -65,24 +80,45 @@ def observe(host, stop, rows):
         stop.wait(.1)
 
 
-def trial(exe, charts, dest, mode):
+def trial(exe, charts, dest, mode, *, make_project=None, preview_timeout=150, retain_reference=False, observe_late_startup=False):
     dest.mkdir(parents=True, exist_ok=False)
     doc = dest/'Short UHD.vlogcraft'
-    write_chart(charts/'hdr', doc, mode, frames=6)
+    if make_project:make_project(doc,mode)
+    else:write_chart(charts/'hdr', doc, mode, frames=6)
     row = dict(mode=mode, start_power=power_line(), idle_sample_cpu_percent=psutil.cpu_percent(interval=1),
                available_start_mib=round(psutil.virtual_memory().available/2**20))
     assert row['start_power']=='AC', row
+    def checkpoint(stage):
+        if not make_project:return
+        (dest/'timing.partial.json').write_text(json.dumps({'completed':stage,**row},indent=2))
+        print(mode,stage,flush=True)
+
     opened=time.perf_counter()
     with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR':str(dest/'prefs')}):
         with session(exe,dest/'session',offline=True,project_path=doc) as (page,host,_,errors):
             row['window_seconds']=time.perf_counter()-opened
-            row['startup_media_seconds']=ready(host,page)
+            startup=time.perf_counter()
+            try:
+                row['startup_media_seconds']=ready(host,page)
+                row['startup_gate_passed']=True
+            except TimeoutError:
+                row['startup_gate_passed']=False
+                (dest/'startup-timeout.json').write_text(json.dumps({'limit_seconds':150,'elapsed':time.perf_counter()-startup}))
+                if not observe_late_startup:raise
+                # Preserve the failed ordinary readiness gate. Independently collect
+                # later operations after visible startup has genuinely gone quiet.
+                ready(host,page,450)
+                row['startup_media_seconds']=time.perf_counter()-startup
+            checkpoint('startup')
             start=time.perf_counter()
             picture=image(ref(page,2))
             row.update(reference_seconds=time.perf_counter()-start,reference_sha256=hashlib.sha256(picture.tobytes()).hexdigest())
-            row['fresh']=preview(page)
-            row['cached']=preview(page)
+            checkpoint('reference')
+            row['fresh']=preview(page,preview_timeout)
+            checkpoint('fresh preview')
+            row['cached']=preview(page,preview_timeout)
             assert not row['fresh']['hit'] and row['cached']['hit'] and row['fresh']['key']==row['cached']['key'],row
+            checkpoint('cached preview')
             stop=threading.Event()
             sampled={}
             worker=threading.Thread(target=observe,args=(host,stop,sampled))
@@ -92,8 +128,11 @@ def trial(exe, charts, dest, mode):
             finally:
                 stop.set()
                 worker.join()
-            row['processes']=[dict(kind=x['kind'],sampled_wall_s=x['last']-x['first'],cpu_s=x['cpu_s']) for x in sampled.values()]
+            row['processes']=[dict(kind=x['kind'],sampled_wall_s=x['last']-x['first'],cpu_s=x['cpu_s'],whole_frame_input=x.get('whole_frame_input',False),tiled_general_lut=x.get('tiled_general_lut',False),**({'stage_identity':x['stage_identity']} if 'stage_identity' in x else {})) for x in sampled.values()]
             assert not errors,errors
+    if retain_reference:
+        from PIL import Image
+        Image.fromarray(picture).save(dest/'reference.png')
     result=subprocess.check_output(['ffmpeg','-v','error','-i',dest/'short.mp4','-map','0:v:0','-pix_fmt','yuv420p10le','-fps_mode','passthrough','-f','hash','-hash','sha256','-'])
     row.update(decoded_sha256=result.decode().strip().split('=')[-1],end_power=power_line())
     assert row['end_power']=='AC' and not list(dest.glob('.vlogcraft_*'))

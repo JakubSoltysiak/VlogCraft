@@ -186,7 +186,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
         server.CHOOSE_COMPARISON_MASTER = choose_comparison_master
     server.DESKTOP_ACTION = project_action
     import native_playback
-    server.NATIVE_PLAYBACK=native_playback.Controller(window,cache,BUNDLE)
+    server.NATIVE_PLAYBACK=native_playback.Controller(window,cache,BUNDLE,premix_cache=server.PROGRAM_PREVIEW.premix)
     import performance_profile
     server.PERFORMANCE_DIAGNOSTICS=performance_profile.Diagnostics(BUNDLE,cache)
     recovery=WindowsRecovery(window,server,cache,url,webview_storage=webview_profile);recovery_bridge._host=recovery;server.DESKTOP_RECOVERY=recovery

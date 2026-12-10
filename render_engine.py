@@ -395,7 +395,8 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
     return cmd
 
 def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage=None,*,
-                 picture_runner=None,picture_only=False,programme=None,programme_pcm=None,cancelled=lambda:False):
+                 picture_runner=None,picture_only=False,programme=None,programme_pcm=None,cancelled=lambda:False,
+                 premix_cache=None):
     """Drain video and audio independently before muxing complete streams."""
     runner=runner or _run
     video=target if picture_only else jobdir/(target.stem+'_video'+target.suffix)
@@ -438,7 +439,7 @@ def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage
         try:
             audio_command=mastering_dsp.command(programme,first_sample,last_sample,audio,
                                                graph_path=jobdir/'monitor-audio.ffgraph',
-                                               runner=runner,cancelled=cancelled)
+                                               runner=runner,cancelled=cancelled,premix_cache=premix_cache)
             runner(audio_command,str(jobdir))
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
             if cancelled():
