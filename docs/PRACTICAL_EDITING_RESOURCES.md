@@ -84,21 +84,25 @@ After the final rendering trial on this build exited, the full audit counted 45 
 
 ## Final installed candidate
 
-Build `1323ffddc5c20da1ee9900fdf00ccc59a119ec00`, Development MSI SHA-256 `e07488108c5f96c3ed40df8a6dc144b41aa2f6be52b450bcfae7478870a48a79`, includes the hidden-console launch correction. It completed all 14 editing cycles, eviction and regeneration, endpoint diagnostics, natural idle and shutdown. It missed the unchanged first-control workspace timing gate in two presets. The executable stopped only at that final assertion and retained its full partial receipt.
+Build `1323ffddc5c20da1ee9900fdf00ccc59a119ec00`, Development MSI SHA-256 `e07488108c5f96c3ed40df8a6dc144b41aa2f6be52b450bcfae7478870a48a79`, includes the hidden-console launch correction. It completed all 14 editing cycles, eviction and regeneration, endpoint diagnostics, natural idle and shutdown. The harness reported two misses at the unchanged first-control workspace timing gate after normal app shutdown. It retained the full measurement receipt as partial.
 
-| First three matched cycles | PR #35 first control median | Final candidate median |
-|---|---:|---:|
-| Audio workspace, second frame | 15.1 ms | 20.4 ms |
-| Edit workspace, second frame | 19.1 ms | 16.1 ms |
-| Color workspace, second frame | 13.9 ms | 17.9 ms |
-| Fresh Composited adoption after grade edit | 5.195 s | 4.448 s |
-| Cached Composited adoption | 69.8 ms | 67.2 ms |
-| Paused Reference | 0.619 s | 0.493 s |
-| Project-switch acknowledgement from secondary | 159.1 ms | 157.5 ms |
-| Cancellation to terminal export state | 309.4 ms | 338.5 ms |
+| First three matched cycles | PR #35 first control median | Final candidate median | PR #35 reverse control median |
+|---|---:|---:|---:|
+| Audio workspace, second frame | 15.1 ms | 20.4 ms | 21.5 ms |
+| Edit workspace, second frame | 19.1 ms | 16.1 ms | 24.4 ms |
+| Color workspace, second frame | 13.9 ms | 17.9 ms | 18.8 ms |
+| Fresh Composited adoption after grade edit | 5.195 s | 4.448 s | 5.914 s |
+| Cached Composited adoption | 69.8 ms | 67.2 ms | 99.4 ms |
+| Paused Reference | 0.619 s | 0.493 s | 0.899 s |
+| Project-switch acknowledgement from secondary | 159.1 ms | 157.5 ms | 127.8 ms |
+| Cancellation to terminal export state | 309.4 ms | 338.5 ms | 454.9 ms |
 
 The Audio and Color second-frame changes were +5.3 and +4.0 ms against the +3 ms limit. Their corresponding synchronous handler medians changed from 6.2 to 6.5 ms and 5.2 to 5.3 ms. Measured from handler return to the second callback, medians changed from 9.2 to 12.3 ms and 8.7 to 12.6 ms. For Edit they changed from 6.5 to 6.4 ms in the handler and 12.6 to 10.1 ms afterward. The harness kept the two animation-frame callbacks together. Median layout and style recalculation counts matched in each workspace and focus held in all nine switches. Sampled background CPU was 25.1% versus 16.7% in the first control. Most observed difference fell after handler return. The receipts leave display callback cadence and system load unresolved. The later 11 cycles had descriptive Audio, Edit and Color second-frame medians of 15.0, 15.5 and 13.7 ms.
+
+The reverse control reused all six exact source hashes and the same Balanced AC scheme. It completed 135.73 paced seconds, 42.35 seconds of actions and 219.55 seconds through idle and shutdown. Against this second control the same candidate prefix was 1.1 ms faster in Audio, 8.3 ms faster in Edit and 0.9 ms faster in Color. The Audio and Color misses against the first control remain open. Synchronous handler medians Audio/Edit/Color were 8.2/9.0/5.4 ms in the reverse control, and handler return to second callback medians were 13.3/13.7/12.0 ms. Median layout and style recalculation counts again matched. Sampled background CPU was 14.0%; the timing order varies across these samples. Fresh adoption was 14.4–24.8% faster than the two control medians, with individual candidate samples of 4.128–4.530 s. The receipt includes individual timings, min/max and percentage changes for each matched operation.
 
 The 630.49-second paced exercise included 161.26 seconds of actions and 723.01 seconds through idle and shutdown. All 14 canceled exports preserved the frozen edit and existing destination, and all 14 abandoned secondary previews canceled without replacing Interactive output. Every Stop retained one picture and one PCM buffer, and every paused Reference toggle released its source. The cache stayed within 12 movies and 6,841,260 bytes, evicted the first creative revision and regenerated identical picture and PCM bytes under the same key. Held-save Reference submitted only frame 40. The rational-rate PCM join, marker seek, exact endpoint, replay and canceled pane-drag preference restoration passed again. One outbound switch reached the secondary foreground naturally and the other 27 used recorded owned-focus recovery. All 28 returns reached the primary in the foreground. All 14 previous project transports stopped on the export returns.
 
 Across 547 samples the two trees peaked at 4,190.5 MiB combined private bytes and 3,144.3 MiB working set. Peak combined WebView renderer and GPU-process private bytes reached 236.5 and 1,573.5 MiB independently. Least sampled system commit headroom was 6,631 MiB. The primary settled from 1,772.0 to 1,505.9 MiB private across 60 seconds of idle after closing the secondary. Renderer private bytes stayed near 136.3 MiB while GPU-process private bytes fell from 719.1 to 455.1 MiB. Both Windows jobs saw the same one pre-existing terminal-class handle before and after the exercise, zero new matching handles and zero handles with an owning PID in either closing job. Both jobs exited naturally with zero remaining descendants. All registered and observed staging was gone at shutdown. [Final installed receipt with the retained timing misses](benchmarks/practical-editing.json).
+
+The reverse control's 103 process samples peaked at 4,256.0 MiB combined private bytes and 3,195.9 MiB working set. Its primary tree went from 1,502.9 to 1,451.5 MiB private during the 60-second idle. Both reverse jobs closed normally with zero remaining descendants and one pre-existing terminal-class handle before and after. The controls and final candidate show scoped editing and idle behavior on this workstation. The sustained resource exercise and end-to-end Phase 3 acceptance retain separate scopes. [All installed editing and ownership trials](benchmarks/practical-editing.json).
