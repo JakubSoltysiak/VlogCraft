@@ -1,0 +1,81 @@
+{
+  "scope": "Offline Windows camera, organization, ingest and capture metadata qualification with synthetic media.",
+  "tested": {
+    "channel": "development",
+    "display_version": "3.6.0",
+    "build": 3,
+    "source_commit": "aa39cb61042397092be2e5d63262945568775ab4",
+    "msi_sha256": "41f6ae14d59981e3714c9b66c29853f6cae7acda551c0d250994be04031b4fa8",
+    "installed_editor_sha256": "d168571642f1da9a9bc878824279cb3194799a23d33078ae89332e30980a890a"
+  },
+  "setup": {
+    "installed_editor": true,
+    "windows_webview_isolated_preferences": true,
+    "offline_proxy": true,
+    "synthetic_video_inputs": 3,
+    "synthetic_phone_staged_stills": 1,
+    "cancelled_copy_fixture_sparse_mib": 1536,
+    "profile_export_and_import": "Native Save As and browser file chooser from a real editor button.",
+    "physical_mtp_device_present": false,
+    "usb_workflow_exercised": "Explicit local destination and import of a generated file staged there to represent an Explorer copy."
+  },
+  "attempts": [
+    {
+      "id": "library-1",
+      "build": 2,
+      "result": "Incomplete harness run",
+      "observation": "The polling predicate accessed an optional project library object before the asynchronous assignment completed."
+    },
+    {
+      "id": "library-2",
+      "build": 2,
+      "result": "Windows path-identity defect confirmed",
+      "observation": "Source and copy SHA-256 matched. The test compared ordinary and extended Windows path spellings. A separate regression using the exact candidate import implementation proved that a subsequent picker link registered a duplicate asset for the existing copied path."
+    },
+    {
+      "id": "library-build3",
+      "build": 3,
+      "result": "Incomplete harness run",
+      "observation": "The native folder test timed out after the first Select Folder confirmation. Copy identity, cancellation, and local phone staging had completed. The harness now confirms again only when the owned Windows dialog remains open after navigating to the typed path."
+    },
+    {
+      "id": "library-build3b",
+      "build": 3,
+      "result": "Incomplete harness run",
+      "observation": "The picker returned the exact requested directory, recursive import completed, and Strip exported successfully. The Export dialog has two Close buttons. The harness now uses its named header control."
+    },
+    {
+      "id": "library-build3c",
+      "build": 3,
+      "result": "Incomplete harness run",
+      "observation": "A test poll returned the previous completed export. The retained editor receipt showed the new job had admitted Retain with four tags. The test now waits for its own Export POST receipt before reading terminal status."
+    },
+    {
+      "id": "library-build3d",
+      "build": 3,
+      "result": "Passed",
+      "observation": "The installed camera, metadata, persistence, cancellation, organization and ordinary MP4 privacy workflow checks completed."
+    }
+  ],
+  "measurements_seconds": {
+    "camera_profile_search_result": 0.075,
+    "metadata_read_visible": 0.257,
+    "copy_picker_confirmation_to_cancelled": 0.98
+  },
+  "passed": {
+    "native_file_picker_and_recursive_folder_picker": true,
+    "profile_search_favorite_create_import_export_and_reopen": true,
+    "embedded_recognition_missing_evidence_and_conflict": true,
+    "rational_rate_and_packet_cadence_in_metadata": true,
+    "explicit_and_batch_camera_assignments_input_defaults_undo_redo": true,
+    "new_timeline_placement_applied_explicit_saved_input": true,
+    "copy_cancelled_partial_removed_and_ordinary_alias_reused_asset_identity": true,
+    "moved_source_relinked_without_changing_asset_or_clip_id": true,
+    "bins_smart_combination_clear_and_sort_persisted": true,
+    "strip_retain_and_copy_inspected_in_actual_outputs": true,
+    "identical_encoded_packets_and_timestamps_across_privacy_policies": true,
+    "synthetic_originals_unchanged_and_copy_hashes_verified": true,
+    "owned_processes_remaining": 0,
+    "new_visible_terminal_windows_after": 0
+  }
+}

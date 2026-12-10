@@ -30,10 +30,16 @@ MP4 delivery defaults to **Strip capture tags**. The final mux disables automati
 
 **Retain from the sole source** uses the one source asset referenced by the timeline. **Copy from a selected source** chooses one asset used in a mixed timeline. The export freezes the choice and recognized values at submission. VlogCraft writes supported, unambiguous fields using MP4 metadata keys for capture date, make, model, serial, software, owner, lens ID and valid ISO 6709 GPS coordinates. Unknown, unsupported and conflicting values are omitted. Receiving players differ in which keys they display. The policy controls capture tags in the container. Scene pixels, sound and original camera data inside preserved compressed video may convey identity or location independently.
 
-These policies apply to ordinary MP4, CPU-authored HDR10+ and the packet-preserving HDR10+ route. Checkpoint and experimental GPU delivery apply the Strip policy. Review MP4s always strip capture tags. Completed jobs report the policy and number of fields written.
+These policies apply to ordinary MP4, CPU-authored HDR10+ and the packet-preserving HDR10+ route. Checkpoint and experimental GPU delivery apply the Strip policy. Review MP4s always strip capture tags. Ordinary export jobs report the effective policy and number of fields written.
 
 ## Verification
 
 `tests/test_media_library.py` exercises the versioned registry, recognized and conflicting evidence, EXIF, media organization persistence, the cancellable worker, and actual MP4 tags. Generated strip, retain and copy exports compare compressed packet hashes and timestamps. Source hashes are checked separately.
 
-`tests/windows_camera_library.py` is the installed offline qualification entry point. It uses synthetic tagged files, OS file dialogs and editor controls. Phone staging exercises local copies of generated files and the Explorer handoff, so its receipt explicitly records the absence of a physically connected MTP device. Installed verification receipts and screenshots belong to the integrated candidate.
+`tests/windows_camera_library.py` is the installed offline qualification entry point. Development build 3 used synthetic tagged files, native Windows file and folder dialogs, an isolated editor data directory and real editor controls. It exercised copy cancellation with a 1,536 MiB sparse fixture, mixed-media batch correction, organization, camera settings and relinking after reopen. The ordinary MP4 Strip, Retain and Copy tests inspected actual tags and compared encoded packet hashes and timestamps. All originals stayed byte-identical.
+
+The profile search result appeared in 75 ms and the metadata read completed visibly in 257 ms. The interval from native copy-picker confirmation through cancellation was 980 ms. Each is a single installed observation on the disposable fixture. The retained Windows path-identity failure reproduced against the previous candidate and passed after the fix. Folder-dialog and export polling harness retries also remain in the receipt. Every attempt released its owned processes.
+
+Phone staging exercised local copies of generated media using the explicit Explorer handoff workflow. A connected MTP device remains a separate physical check. [Installed setup, passed checks and retained attempts](benchmarks/responsive-camera-library.json).
+
+[Camera Profiles recording modes](images/windows-camera/camera-profiles.png) · [Metadata and explicit interpretation](images/windows-camera/media-metadata.png) · [Saved smart collection in the Media Library](images/windows-camera/media-library.png).
