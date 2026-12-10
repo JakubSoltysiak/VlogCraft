@@ -570,6 +570,11 @@ def run(exe, results, cycles, cycle_seconds, idle_seconds, candidate, control, f
                         assert row['cached']['cache_hit'] and row['fresh']['key']==row['cached']['key'],row
                         row['preview_sha256'] = digest_preview(primary,row['fresh']['key'])
                         assert row['preview_sha256']['programme_pcm']==report['cycles'][0]['preview_sha256']['programme_pcm']
+                        if index==0 and cycles>=14:
+                            key=row['fresh']['key']
+                            for suffix in ('mp4','wav'):
+                                shutil.copy2(data_root(primary)/'preview-cache'/f'{key}.{suffix}',
+                                             results/f'first-monitor.{suffix}')
                         row['reference'] = reference(page)
                         row['transport'] = play_pause_seek_stop(page)
                         row['route_handoff'] = route_handoff(page,second,projects)
