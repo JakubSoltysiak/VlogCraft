@@ -548,9 +548,10 @@ def finish_segments(state, output, jobdir, segments, parts, *, review=False, on_
             programme_input=['-f','wav','-i',str(jobdir/'programme.wav'),'-map','0:v:0','-map','1:a:0']
             color_timescale=['-movie_timescale','120000','-video_track_timescale','120000']
         if on_stage:on_stage('final-mux',len(segments),len(segments),0,segments[-1][1],fps)
+        from media_privacy import mux_args
         runner(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-y',
                '-f','concat','-safe','0','-i',str(files),*programme_input,'-c:v','copy',*clocks,'-c:a','aac','-b:a',audio_bitrate,
-               *color_timescale,'-movflags','+faststart',str(part)],str(jobdir))
+               *color_timescale,*mux_args(None if review else state.get('_captureTags')),str(part)],str(jobdir))
         if cancelled():raise RuntimeError('Export cancelled')
         if limiter:
             result=mastering_dsp.verify_peak(part,limiter['ceilingDbtp'],cancelled=cancelled)

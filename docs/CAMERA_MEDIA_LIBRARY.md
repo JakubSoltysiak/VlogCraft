@@ -1,0 +1,39 @@
+# Camera profiles and local media
+
+## Import and organize
+
+**Link files** opens the Windows multi-file picker. Explorer drops of ordinary filesystem files or folders also link to those originals. A library asset keeps its identity when moved between bins. If that path becomes unavailable, use **Relink** on the asset and select a compatible replacement. VlogCraft checks timeline out-points and required audio before reconnecting it.
+
+**Copy, folder or phone** lets you link an entire folder or create copies in a chosen destination. Folder imports recurse through ordinary subfolders and skip unsupported file extensions. Local copies display byte progress in the library. Cancellation leaves completed imports in the project and removes the partial file. An interrupted process cleans up its own staged partial files at the next project open. A complete copy interrupted just before registration remains available at the destination for linking.
+
+For a USB phone listed under **This PC**, choose **USB phone / Explorer** and a permanent local destination. Unlock the phone and select its USB file-transfer mode. Copy the desired items from the phone's media folder in Explorer. Explorer owns progress, cancellation and reconnection for MTP. Then choose the local copies in Studio or drag them in from the destination. A virtual phone location cannot act as a persistent file link. This workflow needs only the USB data connection and Windows Explorer.
+
+**Organize** creates bins and smart collections and moves the visible selection among bins. Ctrl-click or Ctrl-Space extends the selection. View filters combine with each other and with the current smart collection using AND. Search matches every entered word across the asset name and shown media attributes. Sorting and combined filters persist with the project. **Clear** returns to All media and import order. Deleting a bin or smart collection leaves its media assets and timeline references intact. An empty smart rule includes all library media.
+
+## Camera Profiles and Metadata
+
+**Camera Profiles** searches local manufacturer and model names, model identifiers, lenses and modes. Favorite profiles appear first in the profile selectors. The bundled Galaxy S25 Ultra entry lists its five camera modules, the documented 4K and 8K modes, slow motion, 10-bit HDR, Samsung Log, stabilization and microphone options. Each capability cites its manufacturer source and revision or access date. A source may document a capability across regions or camera versions while leaving exact per-lens, per-rate and firmware pairings unspecified.
+
+Create a local camera by entering its manufacturer and model. The JSON editor can add lenses, mode aliases, facts and source references. Save edits as new revisions. Import and export use the same validated `vlogcraft.camera-profile/1` JSON format. The supplied profile file shows the structure and optional raster/rate signatures for later models. The registry stores immutable user revisions and favorites in each product channel's editor data directory. Project assignments retain a profile ID, version and selected names, so an unavailable or revised description does not erase the saved assignment.
+
+Select one or more assets and open **Metadata**. FFprobe container and primary stream data and still-image EXIF are read locally. Camera matching uses exact embedded names or documented aliases. Model-only evidence, competing candidates and conflicts are visible. A known camera and a matching raster/rate are clues about a recording mode. A specific embedded mode tag is a distinct observation. Focal length and aperture stay as captured evidence when a physical lens cannot be confirmed.
+
+The inspector shows the encoded raster, derived orientation, aspect, exact nominal and average rates, codec/profile, bit depth, chroma and color tags, optional HDR side data and audio properties. **Read original metadata** updates legacy assets and samples up to 384 video packets for timestamp cadence. One-tick timestamp variation can reflect quantization. Uniform first packets cannot establish an unchecked remainder. Changes in file size or recorded modification time require relinking. Reading metadata does not change saved raster, timing or interpretation.
+
+**Apply interpretation** can record a camera, lens or mode assignment and an optional independent technical input default. New timeline placements use an explicit default. Select **Also change existing unlocked timeline clips** to apply the input interpretation to established uses in the same project edit. Undo, Redo and recovery include the result. HLG uses the named 1000-nit reference-display interpretation. Samsung Log requires a confirmed capture setting and the separately versioned technical transform. The controls link to the current managed color contract and do not infer a color transfer or lens correction from the device. **Match sequence to source** proposes display dimensions and a supported rate from the actual asset and updates the ordinary export defaults after approval.
+
+The local readout can include GPS, capture date, camera identifiers and owner fields. The app extracts the listed fields from recognized container tags and available EXIF. Camera vendor blocks and proprietary tags that the shipped tools cannot decode remain unknown.
+
+## Export privacy
+
+MP4 delivery defaults to **Strip capture tags**. The final mux disables automatic source tag and chapter inheritance. It leaves compressed picture and audio data, timestamps, color and HDR signalling on their existing render and mux paths.
+
+**Retain from the sole source** uses the one source asset referenced by the timeline. **Copy from a selected source** chooses one asset used in a mixed timeline. The export freezes the choice and recognized values at submission. VlogCraft writes supported, unambiguous fields using MP4 metadata keys for capture date, make, model, serial, software, owner, lens ID and valid ISO 6709 GPS coordinates. Unknown, unsupported and conflicting values are omitted. Receiving players differ in which keys they display. The policy controls capture tags in the container. Scene pixels, sound and original camera data inside preserved compressed video may convey identity or location independently.
+
+These policies apply to ordinary MP4, CPU-authored HDR10+ and the packet-preserving HDR10+ route. Checkpoint and experimental GPU delivery apply the Strip policy. Review MP4s always strip capture tags. Completed jobs report the policy and number of fields written.
+
+## Verification
+
+`tests/test_media_library.py` exercises the versioned registry, recognized and conflicting evidence, EXIF, media organization persistence, the cancellable worker, and actual MP4 tags. Generated strip, retain and copy exports compare compressed packet hashes and timestamps. Source hashes are checked separately.
+
+`tests/windows_camera_library.py` is the installed offline qualification entry point. It uses synthetic tagged files, OS file dialogs and editor controls. Phone staging exercises local copies of generated files and the Explorer handoff, so its receipt explicitly records the absence of a physically connected MTP device. Installed verification receipts and screenshots belong to the integrated candidate.

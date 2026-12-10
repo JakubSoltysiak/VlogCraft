@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VlogCraft Studio</title><link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" href="branding/vlogcraft-approved.ico"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="project_switcher.css"><link rel="stylesheet" href="markers.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="inspector.css"><link rel="stylesheet" href="maintenance.css"><script defer src="maintenance.js"></script></head>
+<link rel="stylesheet" href="media_library.css"><script src="media_library.js"></script>
 <body>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
@@ -71,11 +72,14 @@
       </div>
       <div class="library-actions" id="libraryActions">
         <button id="linkBtn" class="button primary" title="Import and link to original files"><svg aria-hidden="true"><use href="#i-upload"/></svg> Import media…</button>
-        <button id="dropBtn" class="library-quiet-action" title="Import a copy into the project’s media folder"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Import a copy…</span></button>
+        <button id="dropBtn" class="library-quiet-action" title="Import a local copy, folder or phone media"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy, folder or phone…</span></button>
+        <button id="cameraProfilesBtn" class="library-quiet-action"><svg aria-hidden="true"><use href="#i-film"/></svg><span>Camera Profiles</span></button>
       </div>
     </div>
     <input id="fileInput" type="file" multiple accept="video/*,audio/*,image/*,.mkv,.mts,.m2ts,.flac" hidden>
     <div class="library-browser" id="libraryBrowser" hidden>
+      <div class="media-section-row"><select id="mediaCollection" aria-label="Media collection"><option value="all">All media</option></select><button id="mediaOrganize" class="library-quiet-action">Organize…</button><button id="mediaMetadata" class="library-quiet-action" disabled>Metadata</button></div>
+      <div id="mediaActiveFilters" class="media-active-filters" hidden><span id="mediaFilterSummary"></span><button class="library-quiet-action" id="mediaClearFilters">Clear</button></div>
       <label class="library-search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="searchAssets" type="search" aria-label="Search media" placeholder="Search media…" autocomplete="off"></label>
       <div class="library-options">
         <select id="assetFilter" class="compact-select" aria-label="Media type"><option value="all">All types</option><option value="video">Video</option><option value="image">Image</option><option value="audio">Audio</option></select>
@@ -84,6 +88,7 @@
       </div>
     </div>
     <div class="media-list" id="assetList" tabindex="-1" hidden></div>
+    <div id="mediaJob" class="media-job" hidden><span id="mediaJobStatus" role="status"></span><progress id="mediaJobProgress" aria-label="Media job progress"></progress><button id="mediaJobCancel" class="library-quiet-action">Cancel</button></div>
     <div class="library-footer">
       <label id="libraryArchive" class="library-archive" hidden><input type="checkbox" id="showRemovedMedia"> Show removed items</label>
       <span id="diskHint"></span><button class="text-button" id="stopProxy" hidden>Cancel proxy</button>
@@ -217,6 +222,10 @@
     <p id="exportBitrateNote" class="dialog-note"></p>
     </div>
     <div class="render-progress" id="renderProgress" hidden><div class="progress-label"><span id="renderMessage">Preparing…</span><strong id="renderPercent">0%</strong></div><div class="progress"><div id="renderBar"></div></div><p id="renderDetails" class="dialog-note"></p><span id="renderResult"></span><button id="openExportFolder" class="button secondary" hidden>Open output folder</button></div>
+    <details class="fx-panel" id="capturePrivacyPanel"><summary>Capture metadata privacy</summary>
+      <div class="export-settings"><label>GPS and identifying tags<select id="capturePrivacy"><option value="strip">Strip capture tags</option><option value="retain">Retain from the sole source</option><option value="copy">Copy from a selected source</option></select></label><label id="capturePrivacySourceRow" hidden>Source asset<select id="capturePrivacySource"></select></label></div>
+      <p class="dialog-note" id="capturePrivacyNote"></p>
+    </details>
 </div>
     <div class="dialog-actions"><button id="cancelRender" class="button secondary" hidden>Cancel render</button><button id="resumeRender" class="button secondary" hidden>Resume export</button><button class="button secondary" data-close="exportModal">Close</button><button id="startRender" class="button primary"><svg><use href="#i-export"/></svg> Start export</button></div></div></div>
 <div class="modal-overlay" id="aiModal" hidden><div class="dialog ai-dialog"><div class="dialog-top"><div><h2>AI Editing Director <span class="alpha-pill">Beta</span></h2></div><button class="icon-btn modal-close" data-close="aiModal" aria-label="Close dialog" title="Close"><svg><use href="#i-close"/></svg></button></div>
@@ -243,6 +252,57 @@
     <h3 id="maintenanceConfirmationTitle"></h3><p id="maintenanceConfirmationBody"></p>
     <p id="maintenanceDraft" hidden>An unfinished Inspector or grade draft is open. Go back to apply it or continue and discard it. Your saved edits and Undo history are kept.</p>
     <div class="maintenance-actions"><button type="button" class="button secondary" id="maintenanceBack">Go back</button><button type="button" class="button primary" id="maintenanceConfirm"></button></div>
+<div class="modal-overlay" id="mediaOrganizeModal" hidden><div class="dialog media-dialog">
+  <div class="dialog-top"><h2>Organize media</h2><button class="icon-btn modal-close" data-close="mediaOrganizeModal" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body media-dialog-body">
+    <fieldset><legend>Filter and sort</legend><div class="media-form-grid" id="mediaAdvancedFields"></div><div class="media-dialog-actions"><button class="button secondary" id="mediaResetAdvanced">Clear filters</button><button class="button primary" id="mediaApplyAdvanced">Apply filters</button></div></fieldset>
+    <fieldset><legend>Bins and smart collections</legend><div class="media-form-grid"><label>Collection name<input id="mediaCollectionName" maxlength="80" autocomplete="off"></label><label>Move selected assets to<select id="mediaMoveDestination"></select></label></div>
+      <div class="media-dialog-actions"><button class="button secondary" id="mediaNewBin">Create bin</button><button class="button secondary" id="mediaNewSmart">Save smart collection</button><button class="button secondary" id="mediaMoveSelected">Move selected</button></div>
+      <div class="media-dialog-actions"><button class="button secondary" id="mediaUpdateSmart">Update current smart collection</button><button class="button secondary" id="mediaDeleteCollection">Delete current collection</button></div>
+    </fieldset>
+    <p class="dialog-note" id="mediaOrganizeStatus" role="status"></p>
+  </div>
+</div></div>
+<div class="modal-overlay" id="cameraProfilesModal" hidden><div class="dialog media-dialog">
+  <div class="dialog-top"><h2>Camera Profiles</h2><button class="icon-btn modal-close" data-close="cameraProfilesModal" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body media-dialog-body">
+    <div class="media-form-grid"><label>Search camera profiles<input type="search" id="cameraProfileSearch" placeholder="Manufacturer, model, lens or mode" autocomplete="off"></label><label>Camera profile<select id="cameraProfileChoice"></select></label></div>
+    <div class="media-dialog-actions"><label class="media-check"><input id="cameraFavoritesOnly" type="checkbox"> Favorites only</label><button class="button secondary" id="cameraFavorite" aria-pressed="false">Add to favorites</button><button class="button secondary" id="cameraProfileExport">Export profile</button><button class="button secondary" id="cameraProfileImport">Import profile…</button><input id="cameraProfileFile" type="file" accept=".json,application/json" hidden></div>
+    <div id="cameraProfileDetails"></div>
+    <div class="media-dialog-actions"><button class="button primary" id="cameraUseProfile">Use for selected media…</button></div>
+    <details class="media-disclosure"><summary>Create or edit a local profile</summary>
+      <div class="media-form-grid"><label>Manufacturer<input id="cameraNewMake" maxlength="180"></label><label>Model<input id="cameraNewModel" maxlength="180"></label></div>
+      <div class="media-dialog-actions"><button class="button secondary" id="cameraCreateProfile">Create profile</button><button class="button secondary" id="cameraEditProfile">Edit selected profile JSON</button></div>
+      <div id="cameraEditArea" hidden><label class="media-field">Profile revision JSON<textarea id="cameraEditJson" rows="8" spellcheck="false"></textarea></label><button class="button primary" id="cameraSaveProfile">Save new revision</button></div>
+    </details>
+    <p class="dialog-note" id="cameraProfileStatus" role="status"></p>
+  </div>
+</div></div>
+<div class="modal-overlay" id="mediaMetadataModal" hidden><div class="dialog media-dialog">
+  <div class="dialog-top"><h2>Media Metadata</h2><button class="icon-btn modal-close" data-close="mediaMetadataModal" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body media-dialog-body">
+    <div class="media-form-grid"><label>Inspect asset<select id="metadataAsset"></select></label><div class="media-dialog-actions"><button class="button secondary" id="metadataRefresh">Read original metadata</button><button class="button secondary" id="metadataCancel" hidden>Cancel metadata read</button><button class="button secondary" id="metadataMatchSequence">Match sequence to source…</button></div></div>
+    <div id="metadataReadout"></div>
+    <fieldset><legend>Project interpretation</legend>
+      <div class="media-form-grid"><label>Camera profile<select id="metadataProfile"></select></label><label>Lens<select id="metadataLens"></select></label><label>Recording mode<select id="metadataMode"></select></label><label>Input color<select id="metadataInput"></select></label><label>Signal range<select id="metadataRange"><option value="auto">From file</option><option value="limited">Limited</option><option value="full">Full</option></select></label><label>Pixel aspect<select id="metadataAspect"><option value="source">From file</option><option value="square">Square</option></select></label></div>
+      <p class="dialog-note" id="metadataInterpretationNote"></p>
+      <label id="metadataExistingRow" class="media-check"><input id="metadataExisting" type="checkbox"> Also change existing unlocked timeline clips</label>
+      <div class="media-dialog-actions"><button class="button secondary" id="metadataUseDetected">Use detected profile</button><button class="button primary" id="metadataApply">Apply interpretation</button></div>
+    </fieldset>
+    <p class="dialog-note" id="metadataStatus" role="status"></p>
+  </div>
+</div></div>
+<div class="modal-overlay" id="mediaIngestModal" hidden><div class="dialog media-dialog">
+  <div class="dialog-top"><h2>Import media</h2><button class="icon-btn modal-close" data-close="mediaIngestModal" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body media-dialog-body">
+    <div class="media-form-grid"><label>Import method<select id="mediaIngestMode"><option value="copy">Create local copies</option><option value="linked">Link original files</option><option value="phone">USB phone / Explorer</option></select></label><label id="mediaIngestDestinationRow">Local copy destination<input id="mediaIngestDestination" readonly placeholder="Choose a local folder"></label></div>
+    <p class="dialog-note" id="mediaIngestNote"></p>
+    <div class="media-dialog-actions"><button class="button secondary" id="mediaChooseDestination">Choose destination…</button><button class="button secondary" id="mediaUseProjectFolder">Use project media folder</button><button class="button secondary" id="mediaOpenDestination">Open destination in Explorer</button></div>
+    <section id="mediaPhoneGuide" hidden><ol><li>Unlock the phone and select <strong>File transfer</strong> in its USB settings.</li><li>In Explorer, open the phone under <strong>This PC</strong>. Copy the wanted files to the destination above. Explorer shows copy progress and lets you cancel or retry.</li><li>When the copy finishes, select the copied files below or drag them from the local folder into the Media Library.</li></ol></section>
+    <div class="media-dialog-actions"><button class="button primary" id="mediaIngestFiles">Choose files…</button><button class="button secondary" id="mediaIngestFolder">Choose folder…</button></div>
+    <p class="dialog-note" id="mediaIngestStatus" role="status"></p>
+  </div>
+</div></div>
   </section>
 </dialog>
 <dialog id="shortcutsDialog" aria-labelledby="shortcutsTitle">

@@ -3,6 +3,7 @@ let recoveryEpoch=0,recoverySequence=0,recoveryAckSequence=-1,recoveryPending=nu
 function projectEditState({name,tracks,output,markers}){return {name,tracks,output,markers};}
 function recoveryHistoryEntry(entry){
  if(entry.markerOnly===true)return {markers:entry.markers,markerOnly:true};
+ if(entry.libraryOnly===true)return {mediaLibrary:entry.mediaLibrary,libraryOnly:true};
  return projectEditState(entry);
 }
 async function recoveryEncodeHistory(text){

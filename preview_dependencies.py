@@ -62,7 +62,9 @@ def project(state,first,last,width,proxy_paths=None):
     assets=[];files=[]
     for original in state['assets']:
         if original['id'] not in used:continue
-        asset=deepcopy(original);path=Path(asset['path']);identity=file_identity(path)
+        asset={key:deepcopy(value) for key,value in original.items()
+               if key not in ('captureMetadata','sourceModifiedNs','ingest')}
+        path=Path(asset['path']);identity=file_identity(path)
         proxy=(proxy_paths or {}).get(asset['id'])
         if proxy and not asset.get('hdr') and not state['output'].get('color'):
             candidate=Path(proxy)

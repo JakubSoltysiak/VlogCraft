@@ -74,6 +74,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     for folder in (server.MEDIA, server.THUMBS, server.PROXIES, server.REVIEWS, server.EXPORTS):
         io_path(folder).mkdir(parents=True, exist_ok=True)
     server.reconcile_export_jobs()
+    server.media_ingest.recover(server.MEDIA_JOURNAL)
     # A window owns this cache exclusively. These are interrupted transfers.
     for part in server.MEDIA.glob('*.part'):
         if len(part.stem) == 32 and all(c in '0123456789abcdef' for c in part.stem):
@@ -94,10 +95,24 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
     webview.settings['ALLOW_DOWNLOADS'] = True
     webview.settings['ALLOW_FILE_URLS'] = False
 
-    def select_media():
+    def select_media(start_folder=None):
         return window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=True,
+                                         directory=start_folder or '',
                                          file_types=('Media (' + ';'.join('*' + x for x in sorted(server.SUPPORTED)) + ')',
                                                      'All files (*.*)')) or []
+
+    def select_media_folder(start_folder=None):
+        chosen = window.create_file_dialog(webview.FileDialog.FOLDER,
+                                           directory=start_folder or str(project.parent),
+                                           allow_multiple=False)
+        return chosen[0] if chosen else None
+
+    def export_camera_profile(filename):
+        chosen = window.create_file_dialog(webview.FileDialog.SAVE,
+                                           directory=str(project.parent),
+                                           save_filename=filename,
+                                           file_types=('Camera profile JSON (*.json)',))
+        return chosen[0] if chosen else None
 
     def choose_export(suggested=''):
         folder, name = server.export_dialog_defaults(suggested)
@@ -107,6 +122,10 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
 
     server.EXPORT_PREFERENCES = APP_DATA / 'export-location.json'
     server.EDITOR_PREFERENCES = APP_DATA / 'editor-preferences'
+    server.CAMERA_PREFERENCES = APP_DATA / 'camera-profiles'
+    server.CHOOSE_MEDIA_FILES = select_media
+    server.CHOOSE_MEDIA_FOLDER = select_media_folder
+    server.CHOOSE_CAMERA_EXPORT = export_camera_profile
 
     from desktop_projects import DesktopProjects
 
@@ -202,7 +221,7 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
             return
         paths = [f.get('pywebviewFullPath') for f in files]
         if not all(paths):
-            window.run_js("toast('Windows could not resolve this drop. Use Link files.',true)")
+            window.run_js("void openMediaIngest('phone')")
             return
         window.run_js('void importNative(' + json.dumps(paths) + ')')
 
@@ -307,13 +326,17 @@ def run_window(project, explicit, observe_web_responses, response_adapter_fallba
         import audio_cache
         from desktop_recovery import close_owned_resources
         def release_project():
-            if server.EXPORT_THREAD and server.EXPORT_THREAD.is_alive():
+            media = server.MEDIA_JOBS.current
+            owners = [thread for thread in (server.EXPORT_THREAD, media.thread if media else None)
+                      if thread and thread.is_alive()]
+            if owners:
                 # The OS also releases this lock if the entire host exits.
-                def release_after_export():
-                    server.EXPORT_THREAD.join()
+                def release_after_jobs():
+                    for owner in owners:
+                        owner.join()
                     lock_file.close()
-                threading.Thread(target=release_after_export, daemon=True).start()
-                raise TimeoutError('Project lock retained for the draining export')
+                threading.Thread(target=release_after_jobs, daemon=True).start()
+                raise TimeoutError('Project lock retained for draining media or export work')
             lock_file.close()
         close_owned_resources(recovery.event, [
             ('recovery', recovery.close), ('background_jobs', server.stop_background_jobs),

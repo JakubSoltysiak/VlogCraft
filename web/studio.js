@@ -1,5 +1,4 @@
 /* Desktop commands and media job feedback. The server owns paths and cache state. */
-let linking = false;
 let readyProxies = new Set(),readyAudio=new Set();
 let readyWaveforms = new Set();
 
@@ -24,35 +23,13 @@ function audioUrl(id){return readyAudio.has(id)?'/audio/'+id+'?v='+(assetById(id
 let useProxies = localStorage.getItem('useProxies') !== 'false';
 
 async function importNative(paths) {
-  if (linking) return toast('An import is already running', true);
-  linking = true;
-  transferStop = false;
-  let imported = 0;
-  const errors = [];
   try {
-    await flushSave();
-    for (const path of paths) {
-      if (transferStop) break;
-      const name = path.split(/[\\/]/).pop();
-      transferUI('Importing media…', name, 100 * imported / paths.length);
-      $('transferStats').textContent = (imported + 1) + ' / ' + paths.length;
-      const result = await request('import', 'POST', {paths:[path], autoProxy:useProxies});
-      errors.push(...result.errors);
-      for (const asset of result.assets) {
-        if (!state.assets.some(a => a.id === asset.id)) state.assets.push(asset);
-        if (!transferStop) addAsset(asset);
-      }
-      imported++;
-    }
-    await flushSave();
-    toast(errors[0] || (transferStop ? 'Import stopped' : `Imported ${imported} linked ${imported===1?'file':'files'}`), !!errors.length);
+    const library=mediaLibraryState();
+    const bin=library.bins.find(item=>item.id===library.view.collection)?.id;
+    await runMediaTask(()=>request('media/start','POST',{paths,mode:'linked',autoProxy:useProxies}),
+                       {append:true,bin});
   } catch (error) {
     toast(error.message, true);
-  } finally {
-    linking = false;
-    $('transferOverlay').hidden = true;
-    redraw();
-    setTimeout(renderAssets, 900);
   }
 }
 
@@ -109,22 +86,14 @@ function setupStudio() {
   $('stopProxy').onclick = () => request('job/cancel','POST',{job:'proxy'}).catch(e => toast(e.message,true));
   if (state.desktop) {
     setupProjectSwitcher();
-    $('linkBtn').onclick = $('firstImport').onclick = async () => {
-      try { const result = await request('desktop','POST',{action:'media'}); if(result.paths.length) await importNative(result.paths); }
-      catch(error) { toast(error.message,true); }
-    };
+    $('linkBtn').onclick = $('firstImport').onclick = () => void selectMediaForIngest('files', importNative);
     document.querySelector('.drop-card p').textContent = 'Studio links to the original files.';
   }
   $('assetList').addEventListener('click', async e => {
     const id = e.target.closest('[data-relink]')?.dataset.relink;
     if (!id) return;
     try {
-      await flushSave();
-      const result = await request('relink','POST',{assetId:id});
-      if (result.cancelled) return;
-      Object.assign(assetById(id),result.asset,{missing:false});
-      refreshPlayers();
-      redraw();
+      await runMediaTask(()=>request('relink','POST',{assetId:id,async:true}),{relink:true});
     } catch (error) { toast(error.message,true); }
   });
   if (state.recovered) toast('Recovered the previous saved revision. The primary project file was unreadable.',true);
@@ -181,6 +150,7 @@ async function openExport(){
   $('exportWorkflow').onchange=updateExportWorkflow;
   updateExportWorkflow();
   const out=state.output;
+  initCapturePrivacy();
   const preset=[1280,1920,2560,3840,7680].includes(out.width)&&out.height===out.width*9/16;
   $('exportResolution').value=preset?String(out.width):'custom';
   $('customDimensions').hidden=preset;
@@ -263,6 +233,7 @@ function updateExportWorkflow(){
     ? 'Studio checks every decoded picture against the original Main10 raster and verifies HDR10+ and audio.'
     : 'Studio checks every decoded picture, HDR10+ payload and audio sample against the selected master.'].filter(Boolean).join(' ');
   $('exportProfileNote').hidden=!profile;
+  paintCapturePrivacy();
   $('exportProfileNote').textContent=samsung
     ? '3840 × 2160 at 60 fps · HEVC Main10 HDR10+ · CRF 17 · Samsung device playback is pending.'
     : youtube ? '3840 × 2160 at 60 fps · HEVC Main10 HDR10 · CRF 20 · AAC stereo. YouTube processes its own HDR versions.' : '';

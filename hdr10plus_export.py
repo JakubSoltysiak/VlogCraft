@@ -128,7 +128,7 @@ def verify_copy(source,dest,streams,cancelled):
                     raise ValueError('HDR10+ compressed picture/audio or packet timing changed during remux')
 
 
-def render(state,partial,runner,stage,cancelled):
+def render(state,partial,runner,stage,cancelled,*,capture_tags=None):
     source,clip = timeline_source(state)
     streams = media(source)
     identity = source.stat()
@@ -141,10 +141,11 @@ def render(state,partial,runner,stage,cancelled):
         if abs(endpoint*fps-frames)>1:
             raise ValueError('Original audio endpoint differs from the complete video by more than one frame')
     stage('Copying original HDR10+ video and audio',10)
+    from media_privacy import mux_args
     command = ['ffmpeg','-nostdin','-v','error','-y','-copyts','-i',str(source),
-               '-map','0:v:0','-map','0:a:0?','-map_metadata','-1','-map_chapters','-1',
+               '-map','0:v:0','-map','0:a:0?',
                '-c','copy','-tag:v','hvc1','-avoid_negative_ts','disabled',
-               '-video_track_timescale',str(timescale),'-movflags','+faststart',str(partial)]
+               '-video_track_timescale',str(timescale),*mux_args(capture_tags),str(partial)]
     runner(command,str(partial.parent))
     stage('Comparing compressed packets, HDR signalling and timestamps',90)
     verify_copy(source,partial,streams,cancelled)
