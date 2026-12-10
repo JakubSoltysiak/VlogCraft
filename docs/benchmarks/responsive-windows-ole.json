@@ -1,0 +1,14 @@
+{
+  "file_bytes": 4832149891,
+  "last_video_packet_offset": 4832139194,
+  "pictures": 120,
+  "late_picture_matches": true,
+  "source_sha256": "3fb20d950089e3ee394bf5bcc994d8371029249b576d9973e621d2abff310f8d",
+  "no_copy": true,
+  "close": {
+    "confirmed_stop_active_jobs": false,
+    "unexpected_save_question": false,
+    "windows_ole": "OLE completed: Copy, verified target release: True",
+    "active_at_last_seek": []
+  }
+}

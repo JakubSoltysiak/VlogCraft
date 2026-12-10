@@ -1,0 +1,88 @@
+{
+  "tested_executable_sha256": "c975c15cf728669fa9f4e35d1d4756dd77d127a1f1915cfeb998293301caab35",
+  "routes": {
+    "original": {
+      "completed": false,
+      "strict_passed": false,
+      "cause": "nonmonotonic WASAPI packet clock"
+    },
+    "proxy": {
+      "completed": true,
+      "strict_passed": true,
+      "comparison_sha256": "6be57c298c03d14f971ecb4799001b184dfa142f4422003bfa693815aaaa19d1",
+      "intervals": {
+        "calibration": {
+          "passed": true,
+          "matched_probes": 698,
+          "total_probes": 698,
+          "restart_latency_ms_lower_bound": 199.901,
+          "restart_latency_ms_upper_bound": 213.411,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.021,
+          "largest_measured_repetition_ms": 0.021,
+          "start_position_error_ms": 6.583,
+          "unverified_end_tail_ms": 3.417,
+          "capture_clock_valid": true
+        },
+        "rapid_resume": {
+          "passed": true,
+          "matched_probes": 156,
+          "total_probes": 156,
+          "restart_latency_ms_lower_bound": 95.1,
+          "restart_latency_ms_upper_bound": 100.001,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -8.771,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true
+        }
+      },
+      "quiet": {
+        "cold_play_cancelled": true,
+        "rapid_resume_stopped": true
+      }
+    },
+    "native": {
+      "completed": true,
+      "strict_passed": true,
+      "comparison_sha256": "6b2331ebaaa45e214dff02d6a9fa854c2d20b4b2b44bd0f87c6f6b850eb8afbf",
+      "intervals": {
+        "calibration": {
+          "passed": true,
+          "matched_probes": 698,
+          "total_probes": 698,
+          "restart_latency_ms_lower_bound": 194.821,
+          "restart_latency_ms_upper_bound": 214.963,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.021,
+          "largest_measured_repetition_ms": 0.021,
+          "start_position_error_ms": 5.042,
+          "unverified_end_tail_ms": 4.958,
+          "capture_clock_valid": true
+        },
+        "rapid_resume": {
+          "passed": true,
+          "matched_probes": 155,
+          "total_probes": 155,
+          "restart_latency_ms_lower_bound": 75.651,
+          "restart_latency_ms_upper_bound": 80.003,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": 43.354,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true
+        }
+      },
+      "quiet": {
+        "cold_play_cancelled": true,
+        "rapid_resume_stopped": true
+      }
+    }
+  }
+}

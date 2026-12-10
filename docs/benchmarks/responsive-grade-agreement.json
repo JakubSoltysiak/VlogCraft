@@ -1,0 +1,38 @@
+{
+  "paused_matches_legacy": true,
+  "paused_matches_legacy_and_reference": true,
+  "png_rgb_sha256": "9b7041f5a48a0883fae24e30456b765478c4e38b393fdd06cb3659a9d111826c",
+  "audition_matches": true,
+  "start": {
+    "0": [
+      44.882,
+      0
+    ],
+    "3": [
+      45.847,
+      0
+    ]
+  },
+  "continue": {
+    "0": [
+      44.882,
+      0
+    ],
+    "3": [
+      45.847,
+      0
+    ]
+  },
+  "delivery_frame6": [
+    43.663,
+    3
+  ],
+  "frozen_hashes": {
+    "0:v:0": "a0b3a2b61d0ab1aba7d1c52748b665b2ab2d93ad8c40f67646b0d29459ad6af9",
+    "0:a:0": "351a8054b23144894668c6a51d5dbba82f56523ef43cc45b6f4d7060a969c31a"
+  },
+  "selective_copy_paste_undo_redo": true,
+  "recovered_picture_and_grades_exact": true,
+  "sources_unchanged": true,
+  "remaining_processes": 0
+}

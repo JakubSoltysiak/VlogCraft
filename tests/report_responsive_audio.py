@@ -12,7 +12,10 @@ def summarize(root):
     for route in summary['routes']:
         path=root/route/'comparison.json'
         if not path.is_file():
-            result['routes'][route]={'completed':False};continue
+            message=str(summary['routes'][route].get('error',''))
+            result['routes'][route]={'completed':False,'strict_passed':False,
+                'cause':'nonmonotonic WASAPI packet clock' if 'nonmonotonic wasapi' in message.lower() else 'no completed comparison'}
+            continue
         row=read(path)
         fields=('passed','matched_probes','total_probes','restart_latency_ms_lower_bound',
                 'restart_latency_ms_upper_bound','longest_dropout_ms_at_hop_resolution',

@@ -2,13 +2,23 @@
 
 ## Responsive studio candidate
 
-| Capability | Implementation | Evidence location |
-| --- | --- | --- |
-| Paused picture at selected preview resolution and progressive movie/PCM preparation | Implemented on draft #37 | [Ownership, timing and installed gates](docs/RESPONSIVE_STUDIO.md) |
-| Offline camera profiles, capture evidence and media organisation | Implemented on draft #37 | See the milestone record for physical workflow coverage |
-| Managed wheels, timed controls, stills, local masks, match proposals and presets | Implemented on draft #37 for supported managed software routes | Independent component, still/alpha and animation checks in the milestone record |
-| Development Setup, signed manual update and channel-specific removal | Implemented on draft #37 | Production distribution and release promotion are separate gates |
-
+| Workflow | Installed evidence and boundary |
+| --- | --- |
+| First picture and resolution | PR #36 adopted the 960 × 540 PQ camera picture in 141.905 s, build 2 in 4.888 s and build 4 in 4.557 s. The separate grading study adopted a 1280 × 720 picture. Work is deferred to Play. [Picture evidence](docs/RESPONSIVE_STUDIO.md) |
+| Progressive playback and exact programme audio | Four-second mastered continuations and lossless original PCM on build 3 removed observed long-play starvation. Build 4 passed standard Original, Proxy and Native and rapid Proxy and Native. Rapid Original failed its strict gate on a valid retry. Its intentional 57 ms pause was followed by 1.54 s of matched audio. See the [transport evidence](docs/RESPONSIVE_STUDIO.md) for subsequent corrections. |
+| Foreground demand, cache and ownership | Requests carry project revision, dependency identity and per-view ownership. Source checks cover independent cancellation and exact regeneration after eviction. Build 3 reproduced a redraw/save race. Build 4 passed the installed revision replacement, unsupported-route and empty-project cases. |
+| Offline Camera Profiles | Build 3 used the bundled S25 Ultra profile offline, created a user profile and exercised favourites, profile exchange, explicit assignments and reopen. [Installed camera study](docs/CAMERA_MEDIA_LIBRARY.md) |
+| Recognition and metadata | Generated high-confidence, conflicting and unknown evidence were exercised. An absent model on each of three real original recordings remained unknown. No identification is inferred from filenames or advertised modes. |
+| Media organisation | Build 3 exercised bins, compound smart filters, sorting, clearing and persistence with stable clip identities. |
+| Folder, phone and large-file ingest | Linked files, recursive folders, explicit local copies, sparse-copy cancellation and relink exercised. Phone workflow stages a local copy with Explorer. A native OLE drop of a 4,832,149,891-byte file linked the original and decoded a late picture beyond 4 GiB. A physically connected MTP device remains untested. |
+| Capture-tag privacy | Build 3 produced Strip, Retain and Copy MP4s, inspected their tags and matched compressed media packets and clocks. Policies govern container metadata. |
+| Stills, colour wheels and animation | Profiled translucent P3 stills and source-clock animation checked independently. Installed authoring included numeric grading, a wheel key at frame 6 and reopen. Existing legacy and managed grades retain their distinct pipelines. |
+| Qualifiers and masks | Linear luminance and red-minus-blue ranges combine with an optional feathered/inverted programme-frame ellipse. Installed selection and correction auditions differ as expected. Source tests verify partial coverage and exact alpha. Object tracking is outside this mask. |
+| Shot matching and creative presets | Accepted editable proposal reduced chart median distance from 0.1034084 to zero. Build 2 exercised preset save, load, removal, Cancel, Undo/Redo and reopen. Real scenes can have different subject matter. |
+| SDR, HDR10 and HDR10+ | Installed ordinary software delivery passed independent checks on 12 SDR pictures and 24 UHD60 Main10 PQ pictures. All 24 HDR10+ records matched the independent final-picture statistics. Unsupported renderers remain gated. |
+| Signed in-app update | Real installed Development builds discovered, verified, restarted and reopened through a controlled signed feed. Multiple windows, corrupt payload, cancellation and pending drafts were exercised. No public release feed was promoted. [Maintenance evidence](docs/WINDOWS_MAINTENANCE.md) |
+| Custom Setup, repair and removal | Offline Setup and the registered MSI share exact per-user/channel identity. See [installed lifecycle results and screenshots](docs/WINDOWS_MAINTENANCE.md) for the tested transactions, retained files, display settings and restoration. |
+| Physical and owner acceptance | One Windows workstation. Calibrated HDR, additional devices, actual HLG/Log camera footage, owner listening and final visual approval remain open. PR #26 remains Daily. |
 
 ## Practical rendering and transport on draft #36
 

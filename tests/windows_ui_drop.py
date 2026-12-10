@@ -106,8 +106,9 @@ def run(exe,folder,*,ole=False):
                             '/reference:System.Drawing.dll','/out:'+str(bounds),
                             Path(__file__).with_name('WindowsFileDrop.cs')],check=True)
             output=subprocess.run([bounds,str(hwnd),str(x),str(y),str(asset)],timeout=12,
-                                  check=True,capture_output=True,text=True)
+                                  capture_output=True,text=True)
             receipt['windows_ole']=output.stdout.strip()
+            assert output.returncode==0,(output.returncode,output.stdout,output.stderr)
         else:
             dev=page.context.new_cdp_session(page)
             drop=dict(items=[],files=[str(asset)],dragOperationsMask=1)
