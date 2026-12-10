@@ -776,5 +776,25 @@
     "installed_maintenance": true,
     "installed_identity": true,
     "installed_web": true
+  },
+  "finalRestoration": {
+    "removedPR36ProductCode": "{AE91E146-3C6B-4D11-9DD8-F1FBF969EB1B}",
+    "installerExit": 0,
+    "originalDevelopmentAbsentRestored": true,
+    "developmentProgramFilesAbsent": true,
+    "developmentCapturedPreferenceFilesExact": true,
+    "developmentShortcutsAbsent": true,
+    "preExistingDevelopmentProjectCountPreserved": 1,
+    "dailyProductRegistrationExact": true,
+    "dailyVersion": "3.6.0",
+    "dailyExeSha256": "910cf17c67756474c273435e5055814ff3a6652e6966c6d843e1efc4a829aae2",
+    "dailyShortcutBytesExact": true,
+    "dailyPreferenceFileCount": 1,
+    "dailyPreferenceBytesExact": true,
+    "remainingDevelopmentOrStagedMaintenanceProcesses": 0,
+    "remainingDownloadOrHandoffStages": 0,
+    "testStagedHostReaped": true,
+    "visibleTerminalWindows": 0,
+    "maintenanceLogsRetainedOutsideInstallation": true
   }
 }

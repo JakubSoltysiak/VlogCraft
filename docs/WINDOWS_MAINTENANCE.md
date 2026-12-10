@@ -90,3 +90,9 @@ Build 5 offline Repair restored an intentionally removed package-owned asset. Mi
 ## Display and accessibility evidence
 
 The actual distributable was exercised on the workstation's 168 DPI display (175%), with full and constrained window captures. Separate per-process probes sent 125% and 200% layout messages on that same monitor and tested the theme's system-color branch. All three probes verified keyboard Tab order, named checkbox and button roles through native accessibility objects, and Escape cancellation. External UI Automation exposed the action names with generic pane roles in this environment. The owner’s display and contrast settings stayed unchanged. Screen-reader behavior, a physical high-contrast session and movement between differently scaled displays remain open. Owner visual acceptance remains open.
+
+## Workstation restoration
+
+The verified PR #36 Development MSI was reinstalled for the matched controls. After those controls completed, Windows Installer removed its exact registered product with exit `0`. Development registration, program files and both shortcuts returned to their original absent state. Its captured preferences matched, and the pre-existing Development project stayed in its retained folder.
+
+The protected Daily product registration and version, executable SHA-256, Start menu link bytes, absent desktop link and pre-existing preference bytes matched the original snapshot. The final check found zero test-owned Development or staged maintenance processes, zero staging directories and zero visible terminal windows. The test-owned staged executable was reclaimed. Installer logs remain outside the application folder. [Final restoration receipt](benchmarks/windows-maintenance.json).
