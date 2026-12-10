@@ -191,7 +191,7 @@ def serial_records(frames):
 
 
 def author(original, output, work, fps, count, runner, stage, cancelled, owns_process=lambda _:None, *,
-           frame_source=None, picture_records=None):
+           frame_source=None, picture_records=None, capture_tags=None):
     """Author, insert and verify every picture before caller publishes output."""
     original, output, work = map(Path, (original,output,work))
     fps = timing.rate(fps)
@@ -232,9 +232,10 @@ def author(original, output, work, fps, count, runner, stage, cancelled, owns_pr
               str(fragments)],str(work))
     inject(original,fragments,marked,records,width,time_base,fps,count,cancelled)
     fragments.unlink()
+    from media_privacy import mux_args
     runner(ff+['-i',str(marked),'-i',str(original),'-map','0:v','-map','1:a:0?','-c','copy',
               '-tag:v','hvc1','-video_track_timescale',base,'-movie_timescale',base,
-              '-movflags','+faststart',str(output)],str(work))
+              *mux_args(capture_tags),str(output)],str(work))
     stage('Verifying HDR10+ pictures, audio and timestamps', 98)
     verify(original,output,streams,records,width,fps,count,cancelled)
     return count

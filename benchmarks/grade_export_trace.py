@@ -223,9 +223,9 @@ HOOKS = {
             "        grade_trace.mark('command_prepare_begin')\n",
         ),
         (
-            "               *color_timescale,'-movflags','+faststart',str(part)],str(jobdir))\n",
-            "               *color_timescale,'-movflags','+faststart',str(part)],str(jobdir))\n"
-            "        grade_trace.mark('staged_file_complete')\n",
+            "        if cancelled():raise RuntimeError('Export cancelled')\n        if limiter:\n",
+            "        grade_trace.mark('staged_file_complete')\n"
+            "        if cancelled():raise RuntimeError('Export cancelled')\n        if limiter:\n",
         ),
     ),
     'windows_export_process.py': (

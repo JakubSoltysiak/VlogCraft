@@ -3,6 +3,7 @@ let renderedEpoch=0,renderedRequest=0,renderedCurrent=null,renderedNext=null,ren
 let renderedPrefetchRefusal=null,renderedPrefetch=null,renderedForeground=null;
 let renderedSound=null,renderedScrubbing=false;
 let renderedView=null,renderedOrder=0;
+let pausedDemand=null;
 // A JS division and the server's rational conversion can land one ULP apart at a cut.
 function programmeFrame(at){
   const coordinate=at*sequenceRate(),nearest=Math.round(coordinate);
@@ -13,7 +14,7 @@ function programmeContains(item,at){
   const frame=programmeFrame(at);
   return item&&frame>=(item.firstFrame??frameIndex(item.start))&&frame<(item.lastFrame??frameIndex(item.end));
 }
-function programmeBlock(frame){return Math.floor(frame/Math.round(sequenceRate()*8));}
+function programmeBlock(frame){return frame;}
 function programmeDuration(){return frameIndex(duration())/sequenceRate();}
 function renderedOperation(){
   renderedView??=crypto.randomUUID();
@@ -50,6 +51,7 @@ function releaseProgram(item){
   media.pause();releaseStrip(media);media.removeAttribute('src');media.load();media.remove();
 }
 function invalidateRendered(){
+  clearPausedPicture();
   cancelRenderedOperation(renderedForeground);cancelRenderedOperation(renderedPrefetch);
   renderedEpoch++;renderedRequest++;renderedLoading=false;renderedPrefetchRefusal=null;renderedPrefetch=renderedForeground=null;
   renderedScrubbing=false;
@@ -63,9 +65,67 @@ function renderedClock(){
   if(!programmeContains(item,playhead)||item.media.seeking)return playhead;
   return Math.min(item.end,item.start+item.media.currentTime);
 }
-function pauseRendered(){
+function pauseRendered(at=null){
+  const resume=at!==null&&renderedSound?renderedSound.position(at,true):null;
   renderedSound?.stop();renderedSound=null;
   renderedCurrent?.media.pause();
+  return resume;
+}
+function refreshPausedRevision(){
+  const demand=pausedDemand;
+  if(!demand||demand.revision===modified||isPlaying)return;
+  // Redraw may run before save increments the project revision. Re-admit the
+  // latest picture once the synchronous edit finishes, including Undo/Redo.
+  queueMicrotask(()=>{
+    if(pausedDemand===demand&&state===demand.project&&demand.revision!==modified&&
+       !isPlaying&&renderedEnabled())syncPreview(true);
+  });
+}
+function clearPausedPicture(){
+  if(!pausedDemand)return;
+  const demand=pausedDemand;pausedDemand=null;
+  clearTimeout(demand.timer);cancelRenderedOperation(demand.operation);
+  const image=$('pausedProgramImage');image.hidden=true;image.removeAttribute('src');
+}
+function previewContext(){
+  return state?.projectId?{projectId:state.projectId,epoch:recoveryEpoch,revision:modified}:{};
+}
+async function pictureRequest(frame,width,proxies,operation,current,audition=null){
+  await Promise.resolve();
+  if(modified>persisted)await flushSave();
+  if(!current())return null;
+  const signal=operation.controller.signal;
+  let info=await request('preview','POST',{...previewContext(),frame,width,proxies,mode:'picture',foreground:true,owner:operation.owner,...(audition?{audition}:{})});
+  operation.id=info.id;
+  if(!current()){cancelRenderedOperation(operation);return null;}
+  while(['rendering','queued'].includes(info.status)){
+    info=await request('preview/status?id='+info.id+'&wait=1','GET',null,signal);
+    if(!current())return null;
+  }
+  if(info.status!=='ready')throw responseError(info,'Picture unavailable');
+  const image=new Image(),abort=()=>image.removeAttribute('src');
+  signal.addEventListener('abort',abort,{once:true});
+  try{image.src=info.url;await image.decode();image.renderMs=info.timingsMs?.picture;return current()?image:null;}
+  finally{signal.removeEventListener('abort',abort);}
+}
+function demandPausedPicture(frame){
+  const width=Number($('programResolution').value),project=state,revision=modified;
+  if(pausedDemand?.frame===frame&&pausedDemand.width===width&&pausedDemand.project===project&&
+      pausedDemand.revision===revision&&pausedDemand.proxies===useProxies)return;
+  clearPausedPicture();
+  const demand={frame,width,project,revision,proxies:useProxies,operation:renderedOperation()};
+  pausedDemand=demand;
+  const current=()=>pausedDemand===demand&&state===project&&modified===revision&&!isPlaying&&renderedEnabled();
+  setProgramStatus('preparing','Preparing current picture…');
+  demand.timer=setTimeout(async()=>{
+    try{
+      const picture=await pictureRequest(frame,width,demand.proxies,demand.operation,current);
+      if(!picture||!current())return;
+      const image=$('pausedProgramImage');image.src=picture.src;image.hidden=false;
+      demand.ready=true;demand.renderMs=picture.renderMs;
+      setProgramStatus('picture','Current picture · '+picture.naturalHeight+'p'+(state.output.color?' · SDR monitor':'')+' · Play to prepare playback');
+    }catch(error){if(current())setProgramStatus('failed',error.message);}
+  },35);
 }
 async function fetchProgrammePCM(item,signal){
   const {audioUrl,firstSample,lastSample}=item;
@@ -86,7 +146,22 @@ async function fetchProgram(at,epoch,operation,serial=null){
   if(superseded())throw Error('Preview superseded');
   const frame=Math.min(programmeFrame(at),Math.max(0,frameIndex(duration())-1));
   // Receive the admission receipt even if the request was superseded while posting.
-  let info=await request('preview','POST',{frame,width:Number($('programResolution').value),proxies:useProxies,foreground,owner:operation.owner});
+  const mastered=typeof hasMastering==='function'&&hasMastering();
+  const rate=sequenceRate(),upper=Math.round(rate*(foreground&&!mastered?1:4));
+  let frames=upper;
+  if(!mastered&&foreground&&pausedDemand?.renderMs>0){
+    // One compressed picture includes worker startup. It supplies a conservative
+    // first estimate until a real movie has measured all of its render stages.
+    frames=Math.min(upper,Math.max(8,Math.floor(1200/pausedDemand.renderMs)));
+  }else if(!mastered&&!foreground&&renderedCurrent?.timingsMs){
+    const item=renderedCurrent,t=item.timingsMs;
+    const ms=(t.video||0)+(t.audio||0)+(t['segment-mux']||0);
+    if(ms>0){
+      const coverage=Math.max(0,item.end-playhead);
+      frames=Math.min(upper,Math.max(Math.round(rate*.5),Math.floor(.75*coverage*1000*(item.lastFrame-item.firstFrame)/ms)));
+    }
+  }
+  let info=await request('preview','POST',{...previewContext(),frame,width:Number($('programResolution').value),proxies:useProxies,foreground,owner:operation.owner,frames,mode:foreground?'start':'continue'});
   operation.id=info.id;
   if(superseded()){cancelRenderedOperation(operation);throw Error('Preview superseded');}
   while(['queued','rendering'].includes(info.status)){
@@ -120,6 +195,7 @@ async function fetchProgram(at,epoch,operation,serial=null){
   }
 }
 function showRenderedProgram(item){
+  clearPausedPicture();
   item.media.hidden=false;
   setProgramStatus('ready','Composited · '+item.media.videoHeight+'p'+(typeof hasMastering==='function'&&hasMastering()?' · Mastered programme':'')+(hdrMonitorSource&&!state.output.color?' · SDR monitor':'')+(state.output.color?' · SDR tone-mapped monitor'+(state.output.color.output==='hdr10'?' · export remains HDR10 PQ':''):''));
 }
@@ -172,7 +248,7 @@ async function loadProgram(at){
     if(current()){
       if(renderedCurrent)renderedCurrent.media.hidden=true;
       setProgramStatus(error.code==='mastering_admission'?'unsupported':'failed',error.message);
-      toast(error.message,true);stopPlayback();
+      toast(error.message,true);stopPlayback({previewFailure:true});
     }
   }finally{if(serial===renderedRequest)renderedLoading=false;}
 }
@@ -197,6 +273,11 @@ function renderedPreview(force,scrubbing=false){
   const item=renderedCurrent;
   if(!programmeContains(item,at)){
     item?.media.pause();
+    if(item)item.media.hidden=true;
+    if(!isPlaying){
+      demandPausedPicture(programmeFrame(at));return true;
+    }
+    if(pausedDemand&&(!pausedDemand.ready||pausedDemand.frame!==programmeFrame(at)))clearPausedPicture();
     if(!renderedLoading)void loadProgram(playhead);
     return true;
   }

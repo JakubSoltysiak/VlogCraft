@@ -1,5 +1,29 @@
 # VlogCraft Studio development qualification
 
+## Responsive studio development candidate
+
+[Draft PR #37](https://github.com/JakubSoltysiak/VlogCraft/pull/37) stacks on #36. The installed Build 5 application is `a05f4e04cc1ae0afd28311abb9913bce12d4a7df`. EXE SHA-256 `d309d34a4ed9b9ceb506b21db4a8d2c930619cbbbf9e02a4aa813d7a0c78bf2d`. The Development MSI SHA-256 is `5f9dc6ff4acfa7643c4dfb77c98c31f031afa5c58e8a3690ca695819aa427e2d` and the matching Setup SHA-256 is `b0f62a579cd6419eeb98f0fdcb5c7513b7603fbf57927792016c8b00738b4dfc`. Production release signing and Daily promotion are outside this qualification.
+
+| Installed check | Observed result |
+| --- | --- |
+| Correct first camera picture | PR #36 141.905 s, build 2 4.888 s, build 4 4.557 s. Play after the seek took 0.307, 5.425 and 5.933 s respectively. Same AC camera study and monitor size. |
+| Dense audio transport | Build 2 starved. The corrected read-ahead matched 832,832 reference samples/channel at source. Build 4 passed all three standard WASAPI routes and rapid Proxy/Native. Rapid Original had an invalid acquisition and a valid strict failure. Both remain recorded. |
+| Camera and organization | Synthetic evidence, actual Windows dialogs, frozen privacy tags, bins, smart collections, favourite, profile revisions and reopen exercised. Unknown model evidence remained unknown on all three original recordings. Build 5 retained clip and asset identity through 8.3 and long path spellings. |
+| Timeline boundary | Build 4 and PR #36 lost 36 pictures on the actual frozen case. Build 5 delivered 324 rationally contiguous pictures and the expected frozen privacy tags. A held-picture raw witness covered frames and split pulls. |
+| Native large-file import | A real Windows OLE file drop delivered a 4,832,149,891-byte fixture under a 341-character ordinary path. Late picture beyond 4 GiB matched, source unchanged, no copy and zero remaining owned processes. |
+| Grading and persistence | The independent selective float check reached 0.014584 of its component limit, with exact alpha. Installed chart match median distance fell from 0.1034084 to zero. Paused PNG, Reference and audition matched exactly. An applied camera-video preset survived Undo/Redo, and a live preset removal preserved the decoded frozen movie and PCM. |
+| Output | Installed 12-picture fractional SDR and 24-picture UHD60 PQ controls met the picture and sample-clock limits. Independent HDR10+ validation covered 24/24 records. These checks do not qualify a full master. |
+| Matched complete exports | All four decoded controls matched. PR #36 → candidate wall seconds were 26.087 → 26.563, 28.455 → 28.346, 45.148 → 47.002 and 125.899 → 126.973. One pair each. No overall speedup is claimed. |
+| Workspace | PR #36 vs build 4 passed Edit and Color. Audio second-frame median increased 3.5 ms against a +3 ms limit. The earlier build 3 comparison passed. The same first-three-sample gate remains open. |
+| Setup and removal | Build 5 completed real guarded uninstall, removal of its exact MSI registration/shortcuts, clean reinstall/Launch, retained mixed-project reopen, offline Repair, cancel during InstallFiles, and standard registered removal. The 175% monitor was physical. 125%/200% and high-contrast palette checks were per-process simulations. Owner visual and screen-reader acceptance remain open. |
+| Update and retention | Signed 4→5 update verified the editor, retained 23 advanced fixture files byte-for-byte, and reopened the same six-asset graded study. Its existing preset, three camera assignments and reference pictures all matched. |
+
+The [feature matrix](FEATURES.md), [editing measurements](docs/RESPONSIVE_STUDIO.md), [camera evidence](docs/CAMERA_MEDIA_LIBRARY.md) and [Setup lifecycle](docs/WINDOWS_MAINTENANCE.md) distinguish source, installed and physical checks and their remaining limits. Owner visual/listening acceptance remains open.
+
+All three camera originals matched the pre-existing private SHA-256 manifest and each original modification time after the last export. Across 68 recorded Windows Job Object desktop sessions, including failed test attempts, no owned processes remained, no unrelated process was targeted, and no new visible terminal remained in the end snapshots. These checks do not prove the absence of a brief intermediate flash. The final registered removal restored the pre-existing absence of the Development editor, including both shortcuts, and preserved Development data. Daily's registration, original executable, Start shortcut and recorded preferences were unchanged. [Original integrity](docs/benchmarks/responsive-original-integrity.json) · [Session ownership](docs/benchmarks/responsive-process-ownership.json).
+
+All three [Windows CI jobs on the physically tested application](https://github.com/JakubSoltysiak/VlogCraft/actions/runs/48628046167) passed. Standard and loopback-only Python each ran 572 tests with 3 skipped, and all 134 JavaScript tests passed. The hosted runner also exercised native compilation and the package lifecycle. The final PR head adds test harnesses, measurements and documentation after the packaged application commit. Owner review uses the exact Development Setup and MSI identified above; a CI-built package has a separate artifact identity.
+
 ## Practical rendering and editing on draft #36
 
 The superseded first Development application was built from `4163964b03ba91b51f9ba4fb5a1e643b14392a81`. Its MSI SHA-256 is `ee703332766708cd3b2ef768fb62932d12acc50aa7b316af91f3fac999831167`. Installed EXE SHA-256 is `330782d4ff0efa7a41d3830652ba1f3149434c74ad1d451a8ee5f809e070b778`. The installed bundle, runtime, web files and icon passed verification. The isolated Development channel was used; PR #26 remains the daily editor.

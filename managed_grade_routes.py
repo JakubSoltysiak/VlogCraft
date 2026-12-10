@@ -38,7 +38,7 @@ def refuse(state, route, error=ValueError):
         raise error(f'{route} cannot apply the selected camera input interpretation. Choose managed Composited monitoring or ordinary managed delivery.')
     clip = next(active_clips(state['tracks'], state.get('luts', {})), None)
     if clip is not None:
-        name = 'managed creative grade' if clip[managed_grade.FIELD]['version'] == 2 else 'managed luminance curve'
+        name = 'managed creative grade' if clip[managed_grade.FIELD]['version'] >= 2 else 'managed luminance curve'
         raise error(f'{route} cannot apply the {name}. {REMEDY}')
 
 
@@ -47,6 +47,8 @@ def implementation(tracks):
     camera = bool(next(cameras(tracks), None))
     suffix = "+camera-input-v1" if camera else ""
     version_one_active = False
+    if any(c.get(managed_grade.FIELD,{}).get('version')==3 for c in clips(tracks)):
+        return managed_grade.RGB_IMPLEMENTATION+'+selective-v1'+suffix
     for clip in clips(tracks):
         grade = clip.get(managed_grade.FIELD)
         if grade is None:
@@ -63,7 +65,7 @@ def check_delivery(state, request, review):
     camera = list(cameras(state['tracks']))
     if not clips and not camera:
         return False
-    grade = 'managed creative grade' if any(c[managed_grade.FIELD]['version'] == 2 for c in clips) else 'managed luminance curve'
+    grade = 'managed creative grade' if any(c[managed_grade.FIELD]['version'] >= 2 for c in clips) else 'managed luminance curve'
     if camera:
         grade = 'managed camera input interpretation'
     if not state['output'].get('color'):

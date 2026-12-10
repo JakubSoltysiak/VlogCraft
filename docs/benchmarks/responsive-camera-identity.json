@@ -1,0 +1,92 @@
+{
+  "scope": "Installed Development camera identity and export snapshot qualification with an isolated synthetic project, followed by a matched software render diagnosis.",
+  "installed_build": 4,
+  "installed_executable_sha256": "c975c15cf728669fa9f4e35d1d4756dd77d127a1f1915cfeb998293301caab35",
+  "installed_camera_identity": {
+    "actual_windows_83_alias": true,
+    "extended_legacy_path_reopened": true,
+    "short_and_long_native_picker_paths_reused_original_asset_id": true,
+    "native_relink_kept_asset_clip_and_camera_assignment_identity": true,
+    "remaining_owned_processes": 0
+  },
+  "installed_export_privacy": {
+    "frozen_camera_assignment_version": 1,
+    "live_camera_assignment_version_saved_while_rendering": 2,
+    "frozen_policy": "retain",
+    "live_policy_saved_while_rendering": "strip",
+    "recognized_capture_tags_in_delivery": 4
+  },
+  "installed_full_arm_passed": false,
+  "corrected_installed_run": {
+    "build": 5,
+    "source_commit": "a05f4e04cc1ae0afd28311abb9913bce12d4a7df",
+    "msi_sha256": "5f9dc6ff4acfa7643c4dfb77c98c31f031afa5c58e8a3690ca695819aa427e2d",
+    "installed_executable_sha256": "d309d34a4ed9b9ceb506b21db4a8d2c930619cbbbf9e02a4aa813d7a0c78bf2d",
+    "same_nine_tick_recipe_passed": true,
+    "native_legacy_path_identity_and_relink_passed": true,
+    "frozen_privacy_and_live_revision_passed": true,
+    "recognized_capture_tags_in_delivery": 4,
+    "video_packets": 324,
+    "average_rate": "30000/1001",
+    "contiguous_packet_pts_and_durations": true,
+    "original_unchanged": true,
+    "owned_processes_remaining": 0
+  },
+  "picture_timing": {
+    "source_video_packets": 8,
+    "source_video_duration_seconds": 0.26693333333333336,
+    "source_audio_duration_seconds": 0.3,
+    "authored_placements": 36,
+    "requested_picture_ticks_per_placement": 9,
+    "requested_picture_ticks": 324,
+    "nominal_rate": "30000/1001",
+    "video_time_base": "1/120000",
+    "source_renderer_setup": "Same frozen project, source bytes and packaged FFmpeg 9.0.2 for each software render.",
+    "source_renderer_parent_commit": "615fd5223e2359e61c51eaeb8faff287bee533a3",
+    "observations": [
+      {
+        "arm": "Installed Development Build 4",
+        "video_packets": 288,
+        "average_rate": "8640000/323323",
+        "double_length_packet_durations": 35
+      },
+      {
+        "arm": "PR 36 parent software renderer",
+        "video_packets": 288,
+        "average_rate": "8640000/323323",
+        "double_length_packet_durations": 35,
+        "original_unchanged": true
+      },
+      {
+        "arm": "Build 4 software renderer",
+        "video_packets": 288,
+        "average_rate": "8640000/323323",
+        "double_length_packet_durations": 35,
+        "original_unchanged": true
+      },
+      {
+        "arm": "Corrected candidate software renderer",
+        "video_packets": 324,
+        "average_rate": "30000/1001",
+        "contiguous_packet_pts_and_durations": true,
+        "ticks_per_picture": 4004,
+        "original_unchanged": true
+      }
+    ],
+    "audio_duration_in_every_software_render_samples": 518918,
+    "independent_witness": "A lossless source with eight distinct frames has one byte-identical held frame in the corrected nine-tick range. The ordinary cut retained its expected picture bytes and the empty and transparent ranges retained the canvas. The initial raw witness omitted explicit square SAR and used the overlay fallback. The matched witness explicitly selected the opaque path.",
+    "tail_only_witness": {
+      "source_time_base": "1/30000",
+      "baseline_raw_picture_count": 0,
+      "source_seek": "Measured exclusive picture end minus one source tick, with the original demux preroll.",
+      "rates": [0.5, 1, 2],
+      "pictures_in_each_tail": {"frame": 1, "preview": 5, "final": 5},
+      "every_picture_byte_equal_to_last_decoded_source": true,
+      "split_and_unsplit_picture_bytes_equal_at_every_rate": true,
+      "single_picture_one_tick_stream_recovered_its_picture": true,
+      "normal_cut_true_gap_and_transparent_layer_unchanged": true,
+      "audio_command_and_graph_identical": true,
+      "retained_initial_trial": "Tail-only preroll recovered the last decoded picture, but at 2x an unsplit clip held the earlier decimated picture. The corrected graph feeds the same final decoded picture through cadence on both sides of the comparison."
+    }
+  }
+}

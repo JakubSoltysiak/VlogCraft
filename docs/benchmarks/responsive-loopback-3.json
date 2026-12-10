@@ -1,0 +1,530 @@
+{
+  "tested_executable_sha256": "d168571642f1da9a9bc878824279cb3194799a23d33078ae89332e30980a890a",
+  "routes": {
+    "original": {
+      "completed": true,
+      "strict_passed": false,
+      "comparison_sha256": "3d198f37e9cf69020c737b2812c8fc2d5ed0516401c4572eef7febe692fa4232",
+      "intervals": {
+        "calibration": {
+          "passed": true,
+          "matched_probes": 698,
+          "total_probes": 698,
+          "restart_latency_ms_lower_bound": 200.672,
+          "restart_latency_ms_upper_bound": 225.429,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.021,
+          "largest_measured_repetition_ms": 0.021,
+          "start_position_error_ms": 4.562,
+          "unverified_end_tail_ms": 5.438,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "steady_early": {
+          "passed": true,
+          "matched_probes": 2577,
+          "total_probes": 2577,
+          "restart_latency_ms_lower_bound": 1000.171,
+          "restart_latency_ms_upper_bound": 1034.792,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": 5.208,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "resume": {
+          "passed": true,
+          "matched_probes": 193,
+          "total_probes": 193,
+          "restart_latency_ms_lower_bound": 103.105,
+          "restart_latency_ms_upper_bound": 109.997,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -5.771,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "backward_seek": {
+          "passed": true,
+          "matched_probes": 309,
+          "total_probes": 309,
+          "restart_latency_ms_lower_bound": 193.666,
+          "restart_latency_ms_upper_bound": 199.999,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -3.188,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "late_through_end": {
+          "passed": true,
+          "matched_probes": 2435,
+          "total_probes": 2435,
+          "restart_latency_ms_lower_bound": 2943.561,
+          "restart_latency_ms_upper_bound": 2949.992,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -5.312,
+          "unverified_end_tail_ms": 2.979,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "end_to_start_replay": {
+          "passed": true,
+          "matched_probes": 241,
+          "total_probes": 241,
+          "restart_latency_ms_lower_bound": 684.48,
+          "restart_latency_ms_upper_bound": 693.73,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": 6.271,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "authored_silence": {
+          "passed": true,
+          "matched_probes": 261,
+          "total_probes": 309,
+          "restart_latency_ms_lower_bound": 1592.997,
+          "restart_latency_ms_upper_bound": 1599.996,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -4.5,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "rapid_reseek": {
+          "passed": true,
+          "matched_probes": 272,
+          "total_probes": 272,
+          "restart_latency_ms_lower_bound": 850.821,
+          "restart_latency_ms_upper_bound": 859.997,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -3.875,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        }
+      },
+      "quiet": {
+        "paused": false,
+        "stopped": true
+      },
+      "last_audible_ms_after_reply": {
+        "paused": 115,
+        "stopped": 35
+      },
+      "controls": {
+        "paused": {
+          "last_audible_command_delay_bounds_ms": [
+            115.0,
+            122.212
+          ],
+          "matched_control_comparison": {
+            "classification": "editor_tail_after_observed_control_range",
+            "valid_controls": 3,
+            "direct_control_delay_envelope_ms": [
+              105.0,
+              109.617
+            ]
+          },
+          "capture_clock_valid": true
+        },
+        "stopped": {
+          "last_audible_command_delay_bounds_ms": [
+            35.0,
+            41.929
+          ],
+          "matched_control_comparison": {
+            "classification": "editor_tail_before_observed_control_range",
+            "valid_controls": 3,
+            "direct_control_delay_envelope_ms": [
+              105.0,
+              109.617
+            ]
+          },
+          "capture_clock_valid": true
+        }
+      }
+    },
+    "proxy": {
+      "completed": true,
+      "strict_passed": true,
+      "comparison_sha256": "6e6f4e2fd859610873867101f3715a42049340fac5e91d428d0c2e617345a586",
+      "intervals": {
+        "calibration": {
+          "passed": true,
+          "matched_probes": 698,
+          "total_probes": 698,
+          "restart_latency_ms_lower_bound": 199.81,
+          "restart_latency_ms_upper_bound": 219.715,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.021,
+          "largest_measured_repetition_ms": 0.021,
+          "start_position_error_ms": 0.292,
+          "unverified_end_tail_ms": 9.708,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "steady_early": {
+          "passed": true,
+          "matched_probes": 2577,
+          "total_probes": 2577,
+          "restart_latency_ms_lower_bound": 1035.147,
+          "restart_latency_ms_upper_bound": 1075.557,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": 4.438,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "resume": {
+          "passed": true,
+          "matched_probes": 193,
+          "total_probes": 193,
+          "restart_latency_ms_lower_bound": 100.298,
+          "restart_latency_ms_upper_bound": 109.998,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -1.583,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "backward_seek": {
+          "passed": true,
+          "matched_probes": 309,
+          "total_probes": 309,
+          "restart_latency_ms_lower_bound": 193.404,
+          "restart_latency_ms_upper_bound": 199.994,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -4.25,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "late_through_end": {
+          "passed": true,
+          "matched_probes": 2435,
+          "total_probes": 2435,
+          "restart_latency_ms_lower_bound": 3034.2,
+          "restart_latency_ms_upper_bound": 3040.002,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -7.375,
+          "unverified_end_tail_ms": 5.042,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "end_to_start_replay": {
+          "passed": true,
+          "matched_probes": 241,
+          "total_probes": 241,
+          "restart_latency_ms_lower_bound": 766.199,
+          "restart_latency_ms_upper_bound": 773.706,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": 6.292,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "authored_silence": {
+          "passed": true,
+          "matched_probes": 262,
+          "total_probes": 310,
+          "restart_latency_ms_lower_bound": 1624.67,
+          "restart_latency_ms_upper_bound": 1629.991,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -8.771,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "rapid_reseek": {
+          "passed": true,
+          "matched_probes": 272,
+          "total_probes": 272,
+          "restart_latency_ms_lower_bound": 863.324,
+          "restart_latency_ms_upper_bound": 869.993,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -5.604,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        }
+      },
+      "quiet": {
+        "paused": true,
+        "stopped": true
+      },
+      "last_audible_ms_after_reply": {
+        "paused": 104,
+        "stopped": 29
+      },
+      "controls": {
+        "paused": {
+          "last_audible_command_delay_bounds_ms": [
+            104.0,
+            110.007
+          ],
+          "matched_control_comparison": {
+            "classification": "editor_and_direct_control_timing_overlap",
+            "valid_controls": 3,
+            "direct_control_delay_envelope_ms": [
+              105.0,
+              109.617
+            ]
+          },
+          "capture_clock_valid": true
+        },
+        "stopped": {
+          "last_audible_command_delay_bounds_ms": [
+            29.0,
+            36.586
+          ],
+          "matched_control_comparison": {
+            "classification": "editor_tail_before_observed_control_range",
+            "valid_controls": 3,
+            "direct_control_delay_envelope_ms": [
+              105.0,
+              109.617
+            ]
+          },
+          "capture_clock_valid": true
+        }
+      }
+    },
+    "native": {
+      "completed": true,
+      "strict_passed": true,
+      "comparison_sha256": "05d42f63d0e5d03f78607e82b68ccd0cd2659ca0918117952a4f026fad28e5f1",
+      "intervals": {
+        "calibration": {
+          "passed": true,
+          "matched_probes": 698,
+          "total_probes": 698,
+          "restart_latency_ms_lower_bound": 201.589,
+          "restart_latency_ms_upper_bound": 218.31,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.021,
+          "largest_measured_repetition_ms": 0.021,
+          "start_position_error_ms": 1.688,
+          "unverified_end_tail_ms": 8.312,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "steady_early": {
+          "passed": true,
+          "matched_probes": 2578,
+          "total_probes": 2578,
+          "restart_latency_ms_lower_bound": 255.097,
+          "restart_latency_ms_upper_bound": 260.581,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": 9.417,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "resume": {
+          "passed": true,
+          "matched_probes": 187,
+          "total_probes": 187,
+          "restart_latency_ms_lower_bound": 76.509,
+          "restart_latency_ms_upper_bound": 80.008,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": 50.396,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "backward_seek": {
+          "passed": true,
+          "matched_probes": 309,
+          "total_probes": 309,
+          "restart_latency_ms_lower_bound": 424.065,
+          "restart_latency_ms_upper_bound": 429.99,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -5.375,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "late_through_end": {
+          "passed": true,
+          "matched_probes": 2435,
+          "total_probes": 2435,
+          "restart_latency_ms_lower_bound": 2775.331,
+          "restart_latency_ms_upper_bound": 2779.994,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -4.0,
+          "unverified_end_tail_ms": 1.667,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "end_to_start_replay": {
+          "passed": true,
+          "matched_probes": 242,
+          "total_probes": 242,
+          "restart_latency_ms_lower_bound": 289.765,
+          "restart_latency_ms_upper_bound": 295.236,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": 4.771,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "authored_silence": {
+          "passed": true,
+          "matched_probes": 261,
+          "total_probes": 309,
+          "restart_latency_ms_lower_bound": 1324.298,
+          "restart_latency_ms_upper_bound": 1329.996,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.125,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -4.854,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "rapid_reseek": {
+          "passed": true,
+          "matched_probes": 273,
+          "total_probes": 273,
+          "restart_latency_ms_lower_bound": 484.641,
+          "restart_latency_ms_upper_bound": 489.99,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": -6.958,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        }
+      },
+      "quiet": {
+        "paused": true,
+        "stopped": true
+      },
+      "last_audible_ms_after_reply": {
+        "paused": 110,
+        "stopped": 43
+      },
+      "controls": {
+        "paused": {
+          "last_audible_command_delay_bounds_ms": [
+            110.0,
+            115.701
+          ],
+          "matched_control_comparison": {
+            "classification": "editor_tail_after_observed_control_range",
+            "valid_controls": 3,
+            "direct_control_delay_envelope_ms": [
+              97.0,
+              106.361
+            ]
+          },
+          "capture_clock_valid": true
+        },
+        "stopped": {
+          "last_audible_command_delay_bounds_ms": [
+            43.0,
+            49.468
+          ],
+          "matched_control_comparison": {
+            "classification": "editor_tail_before_observed_control_range",
+            "valid_controls": 3,
+            "direct_control_delay_envelope_ms": [
+              97.0,
+              106.361
+            ]
+          },
+          "capture_clock_valid": true
+        }
+      }
+    }
+  }
+}

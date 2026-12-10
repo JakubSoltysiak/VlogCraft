@@ -25,7 +25,8 @@ function fixture(){
     $:element, state:{output:{color:true}}, playhead:4, isPlaying:false, modified:0, persisted:0,
     activeGradeDialog:null, managedGradeMonitor:false, textMonitorNeedsHdrChoice:() => false,
     duration:() => 100, frameIndex:time => time,
-    request:async (_, method, {frame}) => {frames.push(frame);return {image:'frame-'+frame};},
+    AbortController,crypto:require('node:crypto'),
+    request:async (_, method, {frame}) => {frames.push(frame);return {id:String(frame),status:'ready',url:'frame-'+frame};},
     Image:class { decode(){decoded.push(this.src);return Promise.resolve();} },
     setTimeout:callback => {timers.set(++timer,callback);return timer;},
     clearTimeout:id => timers.delete(id),
@@ -34,7 +35,7 @@ function fixture(){
   app.reference = true;
   element('referenceButton').classList = {contains:() => app.reference};
   element('scopeChoice').value = '';
-  vm.runInContext(monitor, app);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../web/rendered_preview.js'),'utf8')+'\n'+monitor, app);
   return {
     app, frames, warnings, decoded, referenceImage,
     change:() => vm.runInContext('referenceChanged()',app),

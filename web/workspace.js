@@ -343,7 +343,8 @@ function setupWorkspace(saved, shortcutOverrides) {
       show('media','Toggle Media Library'),show('inspector','Toggle Inspector'),action('resetLayout','Reset workspace layout',resetLayout),...monitorItems,
       click('zoomIn','Zoom timeline in'),click('zoomOut','Zoom timeline out')],
     Tools:[native('aiBtn','AI Director…'),native('performanceBtn','Local performance diagnostics…'),action('storage','Project storage…',openProjectStorage)],
-    Help:[native('helpBtn','Editing guide, shortcuts and about…'),action('configureKeys','Keyboard shortcuts…',()=>shortcuts.open())],
+    Help:[native('helpBtn','Editing guide, shortcuts and about…'),action('configureKeys','Keyboard shortcuts…',()=>shortcuts.open()),
+      action('maintenance','Updates and uninstall…',()=>openMaintenanceDialog())],
     Tracks:tracks,Monitor:monitorItems
   };
   const clearLibrary=action('clearLibrary','Clear Media Library selection',()=>{librarySelection.clear();syncLibrarySelection();});

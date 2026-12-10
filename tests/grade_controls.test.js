@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const vm = require('node:vm');
 
-const source = readFileSync('web/grade.js', 'utf8');
+const source = readFileSync('web/selective_grade.js','utf8')+'\n'+readFileSync('web/grade.js', 'utf8');
 const plain = value => JSON.parse(JSON.stringify(value));
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
@@ -30,11 +30,12 @@ function fixture() {
     return Object.assign({value: '', files: [], style: {}, attrs: {}, hidden: false,
       setAttribute(key, value) { this.attrs[key] = value; }, removeAttribute(key) { delete this[key]; },
       get valueAsNumber() { return this.value === '' ? NaN : Number(this.value); },
-      replaceChildren() {}, add() {}, setPointerCapture() {}, getContext() { return drawing; },
+      append(){}, closest(){return dialog;}, addEventListener(){},replaceChildren() {}, add() {}, setPointerCapture() {}, getContext() { return drawing; },
       getBoundingClientRect() { return {left: 0, top: 0, width: 260, height: 160}; },
     }, attributes);
   }
-  const document = {body: {append() {}}, createElement() {
+  const document = {body: {append() {}}, createElement(tag) {
+    if(tag!=='dialog')return element();
     dialog = element({classList: {add() {}}, open: false, removed: false});
     Object.defineProperty(dialog, 'innerHTML', {set(html) {
       for (const [tag] of html.matchAll(/<\w+\b[^>]*\sid="[^"]+"[^>]*>/g)) {
@@ -67,6 +68,14 @@ function fixture() {
     snapshot: () => history.push(structuredClone(context.state.tracks)), save: () => {context.modified++;},
     redraw: () => {}, toast: message => messages.push(message), referenceChanged: () => {},
   });
+  Object.assign(context,{AbortController,crypto:require('node:crypto'),sequenceRate:()=>30,
+    programmeFrame:t=>Math.floor(t*30),cancelRenderedOperation:op=>op.controller.abort()});
+  nodes.set('programResolution',element({value:'960'}));
+  // The dialog suite isolates compositor transport. Backend and installed tests
+  // exercise admission, hash identity, cancellation, image decode and CSS adoption.
+  context.pictureRequest=async(frame,width,proxies,op,current,payload)=>{
+    const r=await context.request('preview','POST',payload);return current()?{src:r.image}:null;
+  };
   vm.runInContext(source, context);
   function change(id, value, event = 'oninput') {
     const node = nodes.get(id);

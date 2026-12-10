@@ -11,7 +11,7 @@ function study(){
       stop(){this.stopped=true;}};
     nodes.push(node);return node;
   }};
-  const transport=vm.runInNewContext(code+'\nnew ProgrammeAudioTransport(context,{})',{context});
+  const transport=vm.runInNewContext(code+'\nnew ProgrammeAudioTransport(context,{})',{context,performance:{now:()=>1000}});
   return {transport,context,nodes};
 }
 
@@ -32,6 +32,21 @@ test('scheduled programme joins have no gap or repetition on the original sample
   transport.stop();
   assert.ok(nodes[1].stopped&&nodes[1].disconnected);
   assert.equal(transport.position(.25),.25);
+});
+
+test('pause resumes at the first unsubmitted sample through a queued boundary',()=>{
+  const {transport,context,nodes}=study();
+  const a={start:0,end:1,firstSample:0,lastSample:48000,pcm:{}};
+  const b={start:1,end:2,firstSample:48000,lastSample:96000,pcm:{}};
+  transport.start(a,0);transport.append(b);
+  context.currentTime=nodes[1].when+.025;
+  // The DAC is still playing the previous item, 60 ms behind the submitted cursor.
+  context.getOutputTimestamp=()=>({contextTime:context.currentTime-.060,performanceTime:1000});
+  assert.ok(Math.abs(transport.position(0)-.965)<1e-10);
+  const after=transport.position(0,true);
+  assert.equal(Math.round(after*48000),49200);
+  transport.stop();transport.start(b,after);
+  assert.equal(Math.round(nodes.at(-1).offset*48000),1200);
 });
 
 test('a late prefetch freezes the programme at its end until a new range starts',()=>{

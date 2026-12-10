@@ -1,0 +1,76 @@
+{
+  "policy": {
+    "url": "https://updates.example.invalid/development/update.json",
+    "keyId": "development-test-publisher",
+    "rsaModulus": "b0747b842e8daf56672704bb58085ef2da7fd46b32e11a51c0a7d45b79a2a7eb4b628710c27ea01cd9ec6ad3254df99fa53ab565a6373e2ef89364933699ef38914692a1f4841dfd7af7034e2a0cfbe35e8a4fc2a6c37eb6b6256b6a03a5f8115d1a3fb54423131221c1835721ab3b836c8aec91e810119722c3b74fedbeb2e263762ab210d90c59e36c07bf6185e0b6acfc939fdee353d2b1e4a24bc6c0ccec0f6d81c1b80dde73359eb14387b01699c8d9c8d917de84fe6cd2f82461534240a48ebe2bf2721e2e167fac770774f1396154773ee8b846f849400fdf00ae98dedf86592c530feb40777571184642fa296b7f27c61885c49df986339d1a1bb351"
+  },
+  "release": {
+    "schema": 1,
+    "name": "VlogCraft Studio Development",
+    "channel": "development",
+    "architecture": "x64",
+    "version": "3.6.0",
+    "msiVersion": "3.6.2",
+    "build": 2,
+    "commit": "cccccccccccccccccccccccccccccccccccccccc",
+    "productCode": "{B2FEBD53-D3FE-4FE9-B015-DB497D2DD7AA}",
+    "upgradeCode": "{FE8621DD-B297-4852-8AA1-4DB04A690106}",
+    "minimumWindowsBuild": 19041,
+    "issued": 1800000000,
+    "expires": 1801000000,
+    "notes": "Verified fixture release",
+    "artifacts": {
+      "msi": {
+        "name": "VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "url": "build-2/VlogCraft-Studio-Development-3.6.0-x64.msi",
+        "size": 45,
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "setup": {
+        "name": "VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+        "url": "build-2/VlogCraft-Studio-Development-3.6.0-Setup-x64.exe",
+        "size": 45,
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    }
+  },
+  "signature": "T8s+xOQlrzxJFGVuGFQHFsJ/7Cl8njn9brz8dcDKOZAHb28LpIouQxaWodNsA1ztvCM/C8Z6LPhXtpDCYqQLQ/oPctM5I854/ZVhQqJmhHU7uknJeLmtdfd5k1pXlVJOP9HdDCR7sjbQ8mjDJ10bA9mSFhbt+ROpdYAgANf6SRD7wK2f5G9QsNu//W3CXCeUYDxsS56mAd6uCwCAYrhvL0qA6Nx9yc4YuQv5laq0lw2urTj9WMew/MtU4snV10w4H8VNz6q6qfr1cVD+ZeH5zhweQqoDehG1L5aDnZW+ugObOPsEAtZdCAESBor88m2vXn/tbkf1yw3nvluh7HqxKQ==",
+  "daily": {
+    "policy": {
+      "url": "https://updates.example.invalid/daily/update.json",
+      "keyId": "daily-test-publisher",
+      "rsaModulus": "e7be1dbd26fd57382004d4390d9a6c0a7a4a6eed77fd7de62f1a309b8ab9fdfb6ca1c96b585af556d4baf6853a4d4105adadf65e7c88368dff4023b2865ba38a8b63c1fed06e5a73b0e5352d8cf6da158288b6b2c7f90b3c797052f2bef34f0a15bae2e5bdcf46402663a86c5cc62cce693f5eab09de82861b776fd08a0a2f1b10260c70e6bed07baffc1596aac2f3dcd4b11a35d8aebaf33a716580c6e62d05025eb54fb37a64970d5634251bfb28f8dd98377a3f4fa595c27450d0a3b79cd2742cc827680bd24baa2c7c7fe2ed4bc8034161a0ed957e82847c9c3ef58f32c808ef90f2aa98ada537b6b47473a424df82a2d127f06bb00a11ca16f99459417b"
+    },
+    "release": {
+      "schema": 1,
+      "name": "VlogCraft Studio",
+      "channel": "daily",
+      "architecture": "x64",
+      "version": "3.6.0",
+      "msiVersion": "3.6.2",
+      "build": 2,
+      "commit": "dddddddddddddddddddddddddddddddddddddddd",
+      "productCode": "{6AEDCB16-3EE7-4F56-80DF-4720424414E0}",
+      "upgradeCode": "{09FA364C-4D7B-4B43-A1CF-7D82A0B62F02}",
+      "minimumWindowsBuild": 19041,
+      "issued": 1800000000,
+      "expires": 1801000000,
+      "notes": "Verified fixture release",
+      "artifacts": {
+        "msi": {
+          "name": "VlogCraft-Studio-3.6.0-x64.msi",
+          "url": "build-2/VlogCraft-Studio-3.6.0-x64.msi",
+          "size": 45,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "setup": {
+          "name": "VlogCraft-Studio-3.6.0-Setup-x64.exe",
+          "url": "build-2/VlogCraft-Studio-3.6.0-Setup-x64.exe",
+          "size": 45,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    "signature": "gasHPy2kdkk/RnTubo5e/8pB4LEfDNSMsnU0IMeYOV3QUTRknEKOqVbwrgDLe/4aC48pGW0QCid30VzJ1Mjgaf3s7PyT0dn3Cnpl4ca1ViocpPV4R21ttKSKiIQOADBNjurEzHz4xm/hTlAJvBw/Vsw0NRsn8x9Yd+YT+NFNEvfdMn9iQbvj3mvT6Zycx3nKqnJ0pyaizS6FWQ66N+sBCRDfpplbsZq4xwLpxkwG1O+4Zz8Q0HcOnRqGZS5L88lDc9dAbCtu4OJyd6t/APlJAXSeAWbGTDS0s5hrjmM+6HmRAdvsVqiqBl5tXPqhOs/UYsRlK+V81/vO4lFmp89eMA=="
+  }
+}

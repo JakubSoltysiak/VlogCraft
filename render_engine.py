@@ -43,6 +43,8 @@ GRADES = {
     'mono': ',hue=s=0',
 }
 
+LEGACY_HELD_PICTURE_RECIPE='legacy-sdr-opaque-held-picture-v1'
+
 def clip_length(clip):
     return max(0.0, (float(clip['end'])-float(clip['start']))/float(clip.get('speed', 1)))
 
@@ -198,6 +200,51 @@ def _opaque_base(video,assets,start,end,fps,width,height):
     return timing.frame_at(clip['position'],fps)<=timing.frame_at(start,fps) and timing.frame_at(clip_finish(clip),fps)>=timing.frame_at(end,fps)
 
 
+def _opaque_video(video,assets,start,end,fps,width,height):
+    return (all(c.get('textLayout') in ('title','caption') for _,c in video[1:]) and
+            _opaque_base(video[:1],assets,start,end,fps,width,height))
+
+
+def _source_at(clip,when):
+    return float(clip['start'])+max(0,when-float(clip['position']))*float(clip.get('speed',1))
+
+
+def _opaque_hold(clip,asset,start,end,fps):
+    video_end=asset.get('videoEnd')
+    first=_source_at(clip,start)
+    last=_source_at(clip,float((timing.frame_at(end,fps)-1)/fps))
+    if not isinstance(video_end,(int,float)) or not 0<video_end<=last+1e-9:
+        return False,None
+    if first<video_end-1e-9:
+        return True,None
+    if asset.get('timeBase'):
+        try:
+            tick=float(timing.base_for(asset))
+        except (ArithmeticError,TypeError,ValueError):
+            tick=0
+        if 0<tick<=video_end:
+            # Preserve the last decodable picture on a tail-only pull.
+            inside=video_end-tick
+            if media_seek_microseconds(inside)/1_000_000<video_end:
+                return True,inside
+    return False,None
+
+
+def legacy_preview_recipe(state,first,last):
+    if state['output'].get('color'):
+        return None
+    output=state['output']
+    fps=timing.rate(output['fps'])
+    start,end=float(first/fps),float(last/fps)
+    video,_=active_clips(state,start,end)
+    assets={asset['id']:asset for asset in state['assets']}
+    if _opaque_video(video,assets,start,end,fps,output['width'],output['height']):
+        clip=video[0][1]
+        if _opaque_hold(clip,assets[clip['assetId']],start,end,fps)[0]:
+            return LEGACY_HELD_PICTURE_RECIPE
+    return None
+
+
 def segment_command(state, start, end, target, jobdir, quality='final', stream=None):
     if quality=='review' and stream!='audio':
         managed_grade_routes.refuse(state, 'Review Video')
@@ -224,8 +271,7 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
     video,audio=active_clips(state,start,end)
     if stream=='video':audio=[]
     if stream=='audio':video=[]
-    opaque=(all(c.get('textLayout') in ('title','caption') for _,c in video[1:]) and
-            _opaque_base(video[:1],assets,start,end,fps,w,h))
+    opaque=_opaque_video(video,assets,start,end,fps,w,h)
     background_size='16x16' if stream=='audio' or opaque else f'{w}x{h}'
     cmd=['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-filter_complex_threads','1','-y',
          '-f','lavfi','-i',f'color=c=0x10131a:s={background_size}:r={fps}:d={_num(duration)}',
@@ -240,11 +286,18 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
         return max(start,float(timing.frame_at(c['position'],fps)/fps)) if continuous else start
     def last_time(c):
         return min(end,float(clip_end_frame(c,fps,exact)/fps)) if continuous else end
+    hold_opaque=False
+    held_seek=None
+    if opaque and (quality=='frame' or stream=='video' and quality in ('preview','final')):
+        base_clip=video[0][1]
+        hold_opaque,held_seek=_opaque_hold(base_clip,assets[base_clip['assetId']],first_time(base_clip),end,fps)
+
     def get_input(c,media_type):
         nonlocal source_index
         a=assets[c['assetId']]
-        pos_offset=max(0,first_time(c)-float(c['position']))
-        seek=float(c['start'])+pos_offset*float(c.get('speed',1))
+        seek=_source_at(c,first_time(c))
+        if held_seek is not None and media_type=='video' and c is video[0][1]:
+            seek=held_seek
         key=(c['assetId'],0,1,media_type) if _single_still(a) else (c['assetId'],seek,c.get('speed',1),media_type)
         if key not in inputs:
             _media_input(cmd,a['path'],a['kind'],seek,float(c.get('speed',1)),duration,fps,media_type)
@@ -312,6 +365,10 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
                      'tonemap=hable:desat=0,zscale=t=bt709:m=bt709:p=bt709:r=tv,format=yuv420p,') if hdr else ''
         still = _single_still(a)
         timing_filters = '' if still else f'setpts=PTS/{_num(c.get("speed",1))},fps={fps}:start_time=0:round=up,'
+        if opaque_layer and hold_opaque:
+            # Feed the actual last source picture through the cadence filter
+            # even if a faster clip skipped it on the preceding sequence tick.
+            timing_filters='tpad=stop=2:stop_mode=clone,'+timing_filters+f'tpad=stop={nframes}:stop_mode=clone,'
         expr=(f'[{inp}:v]'+timing_filters+hdr_filters+
               f'scale={targetw}:{targeth}:force_original_aspect_ratio={scalemode}')
         if c.get('fit')=='cover':
@@ -396,7 +453,7 @@ def segment_command(state, start, end, target, jobdir, quality='final', stream=N
 
 def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage=None,*,
                  picture_runner=None,picture_only=False,programme=None,programme_pcm=None,cancelled=lambda:False,
-                 premix_cache=None):
+                 premix_cache=None,programme_audio=None):
     """Drain video and audio independently before muxing complete streams."""
     runner=runner or _run
     video=target if picture_only else jobdir/(target.stem+'_video'+target.suffix)
@@ -437,10 +494,13 @@ def render_range(state,start,end,target,jobdir,quality='final',runner=None,stage
     if stage:stage('audio')
     if programme is not None:
         try:
-            audio_command=mastering_dsp.command(programme,first_sample,last_sample,audio,
+            if programme_audio is not None:
+                programme_audio(first_sample,last_sample,audio,jobdir,runner)
+            else:
+                audio_command=mastering_dsp.command(programme,first_sample,last_sample,audio,
                                                graph_path=jobdir/'monitor-audio.ffgraph',
                                                runner=runner,cancelled=cancelled,premix_cache=premix_cache)
-            runner(audio_command,str(jobdir))
+                runner(audio_command,str(jobdir))
         except (OSError, RuntimeError, subprocess.SubprocessError) as error:
             if cancelled():
                 raise
@@ -548,9 +608,10 @@ def finish_segments(state, output, jobdir, segments, parts, *, review=False, on_
             programme_input=['-f','wav','-i',str(jobdir/'programme.wav'),'-map','0:v:0','-map','1:a:0']
             color_timescale=['-movie_timescale','120000','-video_track_timescale','120000']
         if on_stage:on_stage('final-mux',len(segments),len(segments),0,segments[-1][1],fps)
+        from media_privacy import mux_args
         runner(['ffmpeg','-hide_banner','-nostdin','-loglevel','error','-y',
                '-f','concat','-safe','0','-i',str(files),*programme_input,'-c:v','copy',*clocks,'-c:a','aac','-b:a',audio_bitrate,
-               *color_timescale,'-movflags','+faststart',str(part)],str(jobdir))
+               *color_timescale,*mux_args(None if review else state.get('_captureTags')),str(part)],str(jobdir))
         if cancelled():raise RuntimeError('Export cancelled')
         if limiter:
             result=mastering_dsp.verify_peak(part,limiter['ceilingDbtp'],cancelled=cancelled)

@@ -256,8 +256,9 @@ def repeat_monitor(executable,root,authored):
             page.select_option('#playbackEngine',engine)
             page.evaluate('seek(atFrame(frameIndex(duration())-12))')
             ready=('nativeState.prepared&&!nativeState.seeking' if engine=='native' else
-                   'renderedCurrent?.mastered&&!renderedCurrent.media.seeking&&'
-                   'Math.abs(renderedCurrent.start+renderedCurrent.media.currentTime-playhead)<.045')
+                   '(renderedCurrent?.mastered&&!renderedCurrent.media.hidden&&!renderedCurrent.media.seeking&&'
+                   'Math.abs(renderedCurrent.start+renderedCurrent.media.currentTime-playhead)<.045)||'
+                   "(document.querySelector('#pausedProgramImage:not([hidden])')?.naturalWidth>0&&pausedDemand.frame===programmeFrame(playhead))")
             page.wait_for_function(ready,timeout=60000)
             page.click('#playBtn')
             page.wait_for_function('!isPlaying&&frameIndex(playhead)>=frameIndex(duration())-1',timeout=30000)

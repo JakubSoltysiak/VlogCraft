@@ -68,6 +68,19 @@ test('the true final Composited endpoint stops once when media ends',async()=>{
   assert.deepEqual(stops,[2.4024]);
 });
 
+test('a paused demand redrawn before its save is reissued for the new revision once',async()=>{
+  const queue=[],project={},calls=[];
+  const context={state:project,modified:0,isPlaying:false,queueMicrotask:fn=>queue.push(fn),
+    $:()=>({value:'rendered'}),syncPreview:()=>{calls.push(context.modified);context.demand(context.modified);}};
+  vm.runInNewContext(fs.readFileSync('web/rendered_preview.js','utf8')+
+    'globalThis.demand=revision=>{pausedDemand={project:state,revision}};',context);
+  context.demand(0);context.modified=1;context.refreshPausedRevision();
+  context.modified=2;context.refreshPausedRevision();while(queue.length)queue.shift()();
+  assert.deepEqual(calls,[2]);
+  context.modified=3;context.refreshPausedRevision();context.state={};queue.shift()();
+  assert.deepEqual(calls,[2]);
+});
+
 test('a late Composited admission is cancelled by its specific owner before decoding',async()=>{
   const calls=[];
   let admit;

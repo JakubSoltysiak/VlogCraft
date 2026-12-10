@@ -214,14 +214,23 @@ def workspace_timing(page, cdp, name):
       if(trigger===button)button.click();
       else {trigger.value=name;trigger.dispatchEvent(new Event('change'));}
       const handler=performance.now()-start;
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      return {handler_ms:handler,second_frame_ms:performance.now()-start,active:document.body.dataset.workspace,
+      let firstFrame;
+      await new Promise(resolve=>requestAnimationFrame(()=>{
+        firstFrame=performance.now()-start;requestAnimationFrame(resolve);
+      }));
+      const secondFrame=performance.now()-start;
+      return {handler_ms:handler,first_frame_ms:firstFrame,second_frame_ms:secondFrame,
+        after_handler_ms:secondFrame-handler,between_callbacks_ms:secondFrame-firstFrame,
+        active:document.body.dataset.workspace,
         visibility:document.visibilityState,has_focus:document.hasFocus()};
     }""",name)
     after = metrics()
     assert row['active'] == name, row
     return dict(**row, layouts=after['LayoutCount']-before['LayoutCount'],
-                style_recalculations=after['RecalcStyleCount']-before['RecalcStyleCount'])
+                style_recalculations=after['RecalcStyleCount']-before['RecalcStyleCount'],
+                main_thread_ms={key:1000*(after[key]-before[key]) for key in
+                                ('TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration')
+                                if key in before and key in after})
 
 
 def drag_burst(page):

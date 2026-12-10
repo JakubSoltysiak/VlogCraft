@@ -95,7 +95,7 @@ test('opening Export after renderer recovery reconnects to an active checkpoint 
   return nodes.get(id);
  };
  const c=vm.createContext({$:node,localStorage:{getItem:()=>null},state:{tracks:[],output:{width:3840,height:2160,fps:60,encoder:'libx265'}},
-  openModal:()=>{},initColorControls:()=>{},resumeCheckpointExport:()=>{},duration:()=>3,rateOptions:()=>'',renderPoll:null,
+  openModal:()=>{},initColorControls:()=>{},initCapturePrivacy:()=>{},resumeCheckpointExport:()=>{},duration:()=>3,rateOptions:()=>'',renderPoll:null,
   Option:function(label,value){this.value=value;this.dataset={};},toast:message=>assert.fail(message),
   request:async path=>path==='jobs'?{export:job}:path==='encoders'?{libx265:'HEVC'}:{available:true},
   paintExportJob:record=>painted.push(record),beginJobPoll:which=>{polls.push(which);c.renderPoll=1;}});

@@ -1,0 +1,9 @@
+{
+  "changed_pixel_count": 57600,
+  "live_preset_removal_frozen_decoded_video_and_pcm_equal": true,
+  "camera_original_unchanged": true,
+  "audition_applied_reference_exact": true,
+  "video_undo_redo_exact": true,
+  "zero_remaining_processes": true,
+  "application_commit": "a05f4e04cc1ae0afd28311abb9913bce12d4a7df"
+}

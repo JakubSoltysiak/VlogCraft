@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VlogCraft Studio</title><link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" href="branding/vlogcraft-approved.ico"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="project_switcher.css"><link rel="stylesheet" href="markers.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="inspector.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VlogCraft Studio</title><link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" href="branding/vlogcraft-approved.ico"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="project_switcher.css"><link rel="stylesheet" href="markers.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="inspector.css"><link rel="stylesheet" href="maintenance.css"><script defer src="maintenance.js"></script></head>
+<link rel="stylesheet" href="media_library.css"><script src="media_library.js"></script>
 <body>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
@@ -71,11 +72,14 @@
       </div>
       <div class="library-actions" id="libraryActions">
         <button id="linkBtn" class="button primary" title="Import and link to original files"><svg aria-hidden="true"><use href="#i-upload"/></svg> Import media…</button>
-        <button id="dropBtn" class="library-quiet-action" title="Import a copy into the project’s media folder"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Import a copy…</span></button>
+        <button id="dropBtn" class="library-quiet-action" title="Import a local copy, folder or phone media"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy, folder or phone…</span></button>
+        <button id="cameraProfilesBtn" class="library-quiet-action"><svg aria-hidden="true"><use href="#i-film"/></svg><span>Camera Profiles</span></button>
       </div>
     </div>
     <input id="fileInput" type="file" multiple accept="video/*,audio/*,image/*,.mkv,.mts,.m2ts,.flac" hidden>
     <div class="library-browser" id="libraryBrowser" hidden>
+      <div class="media-section-row"><select id="mediaCollection" aria-label="Media collection"><option value="all">All media</option></select><button id="mediaOrganize" class="library-quiet-action">Organize…</button><button id="mediaMetadata" class="library-quiet-action" disabled>Metadata</button></div>
+      <div id="mediaActiveFilters" class="media-active-filters" hidden><span id="mediaFilterSummary"></span><button class="library-quiet-action" id="mediaClearFilters">Clear</button></div>
       <label class="library-search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="searchAssets" type="search" aria-label="Search media" placeholder="Search media…" autocomplete="off"></label>
       <div class="library-options">
         <select id="assetFilter" class="compact-select" aria-label="Media type"><option value="all">All types</option><option value="video">Video</option><option value="image">Image</option><option value="audio">Audio</option></select>
@@ -84,6 +88,7 @@
       </div>
     </div>
     <div class="media-list" id="assetList" tabindex="-1" hidden></div>
+    <div id="mediaJob" class="media-job" hidden><span id="mediaJobStatus" role="status"></span><progress id="mediaJobProgress" aria-label="Media job progress"></progress><button id="mediaJobCancel" class="library-quiet-action">Cancel</button></div>
     <div class="library-footer">
       <label id="libraryArchive" class="library-archive" hidden><input type="checkbox" id="showRemovedMedia"> Show removed items</label>
       <span id="diskHint"></span><button class="text-button" id="stopProxy" hidden>Cancel proxy</button>
@@ -105,6 +110,7 @@
     <div class="viewer-body">
       <div id="previewStage" class="preview-stage">
         <div id="previewLayers" class="preview-layers"></div>
+        <img id="pausedProgramImage" class="rendered-program" hidden alt="Paused composited programme picture">
         <img id="referenceImage" hidden alt="Reference program frame"><span id="referenceColorLabel" hidden>Reference · SDR tone-mapped monitor</span>
         <canvas id="scopeCanvas" width="210" height="102" hidden aria-label="Paused program frame scope"></canvas>
         <span role="status"><span id="programPreviewStatus" hidden></span></span>
@@ -216,6 +222,10 @@
     <div class="export-settings"><label>Output color<select id="colorOutput"><option value="legacy">SDR Rec.709 · existing workflow</option><option value="sdr">SDR Rec.709 · managed tone map</option><option value="hdr10">HDR10 · Rec.2020 PQ · 10-bit HEVC CPU</option></select></label><label>Video encoder<select id="encoderChoice"><option value="libx264">H.264 · CPU</option></select></label><label>Video bitrate (Mb/s)<input id="outputBitrate" type="number" min="0" max="2000" step=".1" value="0" title="Zero uses quality mode on CPU or a 35 Mb/s hardware target"></label></div>
     <p id="exportBitrateNote" class="dialog-note"></p>
     </div>
+    <details class="fx-panel" id="capturePrivacyPanel"><summary>Capture metadata privacy</summary>
+      <div class="export-settings"><label>GPS and identifying tags<select id="capturePrivacy"><option value="strip">Strip capture tags</option><option value="retain">Retain from the sole source</option><option value="copy">Copy from a selected source</option></select></label><label id="capturePrivacySourceRow" hidden>Source asset<select id="capturePrivacySource"></select></label></div>
+      <p class="dialog-note" id="capturePrivacyNote"></p>
+    </details>
     <div class="render-progress" id="renderProgress" hidden><div class="progress-label"><span id="renderMessage">Preparing…</span><strong id="renderPercent">0%</strong></div><div class="progress"><div id="renderBar"></div></div><p id="renderDetails" class="dialog-note"></p><span id="renderResult"></span><button id="openExportFolder" class="button secondary" hidden>Open output folder</button></div>
 </div>
     <div class="dialog-actions"><button id="cancelRender" class="button secondary" hidden>Cancel render</button><button id="resumeRender" class="button secondary" hidden>Resume export</button><button class="button secondary" data-close="exportModal">Close</button><button id="startRender" class="button primary"><svg><use href="#i-export"/></svg> Start export</button></div></div></div>
@@ -225,7 +235,26 @@
     <div class="ai-section"><h3>Analyze with the API</h3><p>Send selected frames and a timeline manifest to an OpenAI model for analysis. OpenAI bills API use separately from ChatGPT.</p><label class="ai-field">OpenAI API key<input id="apiKey" type="password" autocomplete="off" placeholder="sk-… (not saved)"></label><label class="ai-field">Editing brief<textarea id="aiGoal" rows="2">Review the pacing and suggest edits that fit the footage.</textarea></label><button id="analyzeBtn" class="button ai-btn"><svg><use href="#i-ai"/></svg> Analyze selected frames</button></div></div>
    <div class="ai-proposal"><h3><label for="proposalJson">Edit proposal</label></h3><textarea id="proposalJson" spellcheck="false" placeholder='{"schema":"vlogcraft.timeline/1","summary":"Lower music","actions":[{"type":"edit_clip","trackId":"TRACK_ID","clipId":"CLIP_ID","set":{"volume":0.2}}]}'></textarea><div class="ai-proposal-footer"><button id="previewAiBtn" class="button secondary">Preview edits</button><button id="applyAiBtn" class="button primary" disabled>Apply approved edits</button><button id="undoAiBtn" class="button secondary">Undo applied edits</button></div><pre id="aiResults">No AI edit proposal loaded.</pre></div>
   </div></div></div>
-<div class="modal-overlay" id="performanceModal" hidden><div class="dialog help-dialog"><div class="dialog-top"><h2>Preview diagnostics</h2><button class="icon-btn modal-close" data-close="performanceModal" aria-label="Close dialog" title="Close"><svg><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>Run a local hardware test for a preview recommendation.</p><label><input type="checkbox" id="performanceDisk"> Include bounded 128 MiB storage test</label><pre id="performanceResult" style="white-space:pre-wrap" role="status">Run this optional test when the editor is idle.</pre><div class="dialog-actions"><button class="button secondary" id="performanceRun">Run local test</button><button class="button primary" id="performanceApply" disabled>Apply preview recommendation</button></div></div></div></div><div class="modal-overlay" id="helpModal" hidden><div class="dialog help-dialog"><div class="dialog-top"><div><h2>About and editing shortcuts</h2><p>VlogCraft Studio <span data-app-version></span></p></div><button class="icon-btn modal-close" data-close="helpModal" aria-label="Close dialog" title="Close"><svg><use href="#i-close"/></svg></button></div><div class="dialog-body"><div class="shortcut-grid" id="effectiveShortcuts"></div><p class="dialog-note">Drag footage from the Media Library onto any compatible track. Drag the edges of a timeline clip to trim; drag its center to move. Snap lines appear near the playhead and neighboring clip edges. <strong>Drag from Explorer to import any file size</strong>. Desktop drops link originals. Browser drops create local copies.</p></div></div></div>
+<div class="modal-overlay" id="performanceModal" hidden><div class="dialog help-dialog"><div class="dialog-top"><h2>Preview diagnostics</h2><button class="icon-btn modal-close" data-close="performanceModal" aria-label="Close dialog" title="Close"><svg><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>Run a local hardware test for a preview recommendation.</p><label><input type="checkbox" id="performanceDisk"> Include bounded 128 MiB storage test</label><pre id="performanceResult" style="white-space:pre-wrap" role="status">Run this optional test when the editor is idle.</pre><div class="dialog-actions"><button class="button secondary" id="performanceRun">Run local test</button><button class="button primary" id="performanceApply" disabled>Apply preview recommendation</button></div></div></div></div><div class="modal-overlay" id="helpModal" hidden><div class="dialog help-dialog"><div class="dialog-top"><div><h2>About and editing shortcuts</h2><p>VlogCraft Studio <span data-app-version></span></p></div><button class="icon-btn modal-close" data-close="helpModal" aria-label="Close dialog" title="Close"><svg><use href="#i-close"/></svg></button></div><div class="dialog-body"><button class="button secondary" id="openMaintenance">Updates and uninstall…</button><div class="shortcut-grid" id="effectiveShortcuts"></div><p class="dialog-note">Drag footage from the Media Library onto any compatible track. Drag the edges of a timeline clip to trim; drag its center to move. Snap lines appear near the playhead and neighboring clip edges. <strong>Drag from Explorer to import any file size</strong>. Desktop drops link originals. Browser drops create local copies.</p></div></div></div>
+<dialog id="maintenanceDialog" aria-labelledby="maintenanceProduct">
+  <header><div><h2 id="maintenanceProduct">VlogCraft Studio</h2><p id="maintenanceChannel">Windows maintenance</p></div><form method="dialog"><button id="maintenanceClose" class="button secondary" autofocus>Close</button></form></header>
+  <section><h3>Installed build</h3><p class="maintenance-identity" id="maintenanceInstalled"></p></section>
+  <section class="maintenance-release" id="maintenanceRelease" hidden><h3>Available build</h3><p class="maintenance-identity" id="maintenanceVersion"></p><p id="maintenanceNotes"></p></section>
+  <p id="maintenanceStatus" role="status" aria-live="polite"></p>
+  <progress id="maintenanceProgress" aria-label="Update download progress" hidden></progress>
+  <div class="maintenance-actions" id="maintenanceActions">
+    <button type="button" class="button secondary" id="maintenanceUninstall" data-maintenance="uninstall" hidden>Uninstall…</button>
+    <button type="button" class="button secondary" data-maintenance="cancel" hidden>Cancel update</button>
+    <button type="button" class="button primary" data-maintenance="check" hidden>Check for updates</button>
+    <button type="button" class="button primary" data-maintenance="download" hidden>Download update</button>
+    <button type="button" class="button primary" data-maintenance="update" hidden>Restart and update…</button>
+  </div>
+  <section class="maintenance-confirmation" id="maintenanceConfirmation" aria-labelledby="maintenanceConfirmationTitle" hidden>
+    <h3 id="maintenanceConfirmationTitle"></h3><p id="maintenanceConfirmationBody"></p>
+    <p id="maintenanceDraft" hidden>An unfinished Inspector or grade draft is open. Go back to apply it or continue and discard it. Your saved edits and Undo history are kept.</p>
+    <div class="maintenance-actions"><button type="button" class="button secondary" id="maintenanceBack">Go back</button><button type="button" class="button primary" id="maintenanceConfirm"></button></div>
+  </section>
+</dialog>
 <dialog id="shortcutsDialog" aria-labelledby="shortcutsTitle">
   <header><h2 id="shortcutsTitle">Keyboard shortcuts</h2><form method="dialog"><button class="button secondary">Done</button></form></header>
   <input id="shortcutFilter" type="search" aria-label="Search commands" placeholder="Search commands, keys or context">
@@ -233,4 +262,55 @@
   <footer><span id="shortcutStatus" role="status"></span><button id="resetShortcuts" class="button secondary">Restore defaults</button></footer>
 </dialog>
 <dialog id="switchUnsaved" aria-labelledby="switchUnsavedTitle"><h2 id="switchUnsavedTitle">Save changes before switching projects?</h2><form method="dialog"><button class="button secondary" value="cancel" autofocus>Cancel</button><button class="button secondary" value="discard">Discard</button><button class="button primary" value="save">Save</button></form></dialog>
-<div id="toast" class="toast" role="status"></div><script src="source_frames.js"></script><script src="audio.js"></script><script src="grade.js"></script><script src="effects.js"></script><script src="monitor.js"></script><script src="edit_ops.js"></script><script src="edit_commands.js"></script><script src="nesting.js"></script><script src="timebase.js"></script><script src="timeline.js"></script><script src="motion.js"></script><script src="animation.js"></script><script src="transitions.js"></script><script src="color.js"></script><script src="markers.js"></script><script src="captions.js"></script><script src="clip_clipboard.js"></script><script src="shortcuts.js"></script><script src="workspace.js"></script><script src="project_switcher.js"></script><script src="studio.js"></script><script src="playback_cache.js"></script><script src="programme_audio.js"></script><script src="rendered_preview.js"></script><script src="native_preview.js"></script><script src="performance.js"></script><script src="recovery.js"></script><script src="app.js"></script></body></html>
+<div class="modal-overlay" id="mediaOrganizeModal" hidden><div class="dialog media-dialog">
+  <div class="dialog-top"><h2>Organize media</h2><button class="icon-btn modal-close" data-close="mediaOrganizeModal" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body media-dialog-body">
+    <fieldset><legend>Filter and sort</legend><div class="media-form-grid" id="mediaAdvancedFields"></div><div class="media-dialog-actions"><button class="button secondary" id="mediaResetAdvanced">Clear filters</button><button class="button primary" id="mediaApplyAdvanced">Apply filters</button></div></fieldset>
+    <fieldset><legend>Bins and smart collections</legend><div class="media-form-grid"><label>Collection name<input id="mediaCollectionName" maxlength="80" autocomplete="off"></label><label>Move selected assets to<select id="mediaMoveDestination"></select></label></div>
+      <div class="media-dialog-actions"><button class="button secondary" id="mediaNewBin">Create bin</button><button class="button secondary" id="mediaNewSmart">Save smart collection</button><button class="button secondary" id="mediaMoveSelected">Move selected</button></div>
+      <div class="media-dialog-actions"><button class="button secondary" id="mediaUpdateSmart">Update current smart collection</button><button class="button secondary" id="mediaDeleteCollection">Delete current collection</button></div>
+    </fieldset>
+    <p class="dialog-note" id="mediaOrganizeStatus" role="status"></p>
+  </div>
+</div></div>
+<div class="modal-overlay" id="cameraProfilesModal" hidden><div class="dialog media-dialog">
+  <div class="dialog-top"><h2>Camera Profiles</h2><button class="icon-btn modal-close" data-close="cameraProfilesModal" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body media-dialog-body">
+    <div class="media-form-grid"><label>Search camera profiles<input type="search" id="cameraProfileSearch" placeholder="Manufacturer, model, lens or mode" autocomplete="off"></label><label>Camera profile<select id="cameraProfileChoice"></select></label></div>
+    <div class="media-dialog-actions"><label class="media-check"><input id="cameraFavoritesOnly" type="checkbox"> Favorites only</label><button class="button secondary" id="cameraFavorite" aria-pressed="false">Add to favorites</button><button class="button secondary" id="cameraProfileExport">Export profile</button><button class="button secondary" id="cameraProfileImport">Import profile…</button><input id="cameraProfileFile" type="file" accept=".json,application/json" hidden></div>
+    <div id="cameraProfileDetails"></div>
+    <div class="media-dialog-actions"><button class="button primary" id="cameraUseProfile">Use for selected media…</button></div>
+    <details class="media-disclosure"><summary>Create or edit a local profile</summary>
+      <div class="media-form-grid"><label>Manufacturer<input id="cameraNewMake" maxlength="180"></label><label>Model<input id="cameraNewModel" maxlength="180"></label></div>
+      <div class="media-dialog-actions"><button class="button secondary" id="cameraCreateProfile">Create profile</button><button class="button secondary" id="cameraEditProfile">Edit selected profile JSON</button></div>
+      <div id="cameraEditArea" hidden><label class="media-field">Profile revision JSON<textarea id="cameraEditJson" rows="8" spellcheck="false"></textarea></label><button class="button primary" id="cameraSaveProfile">Save new revision</button></div>
+    </details>
+    <p class="dialog-note" id="cameraProfileStatus" role="status"></p>
+  </div>
+</div></div>
+<div class="modal-overlay" id="mediaMetadataModal" hidden><div class="dialog media-dialog">
+  <div class="dialog-top"><h2>Media Metadata</h2><button class="icon-btn modal-close" data-close="mediaMetadataModal" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body media-dialog-body">
+    <div class="media-form-grid"><label>Inspect asset<select id="metadataAsset"></select></label><div class="media-dialog-actions"><button class="button secondary" id="metadataRefresh">Read original metadata</button><button class="button secondary" id="metadataCancel" hidden>Cancel metadata read</button><button class="button secondary" id="metadataMatchSequence">Match sequence to source…</button></div></div>
+    <div id="metadataReadout"></div>
+    <fieldset><legend>Project interpretation</legend>
+      <div class="media-form-grid"><label>Camera profile<select id="metadataProfile"></select></label><label>Lens<select id="metadataLens"></select></label><label>Recording mode<select id="metadataMode"></select></label><label>Input color<select id="metadataInput"></select></label><label>Signal range<select id="metadataRange"><option value="auto">From file</option><option value="limited">Limited</option><option value="full">Full</option></select></label><label>Pixel aspect<select id="metadataAspect"><option value="source">From file</option><option value="square">Square</option></select></label></div>
+      <p class="dialog-note" id="metadataInterpretationNote"></p>
+      <label id="metadataExistingRow" class="media-check"><input id="metadataExisting" type="checkbox"> Also change existing unlocked timeline clips</label>
+      <div class="media-dialog-actions"><button class="button secondary" id="metadataUseDetected">Use detected profile</button><button class="button primary" id="metadataApply">Apply interpretation</button></div>
+    </fieldset>
+    <p class="dialog-note" id="metadataStatus" role="status"></p>
+  </div>
+</div></div>
+<div class="modal-overlay" id="mediaIngestModal" hidden><div class="dialog media-dialog">
+  <div class="dialog-top"><h2>Import media</h2><button class="icon-btn modal-close" data-close="mediaIngestModal" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body media-dialog-body">
+    <div class="media-form-grid"><label>Import method<select id="mediaIngestMode"><option value="copy">Create local copies</option><option value="linked">Link original files</option><option value="phone">USB phone / Explorer</option></select></label><label id="mediaIngestDestinationRow">Local copy destination<input id="mediaIngestDestination" readonly placeholder="Choose a local folder"></label></div>
+    <p class="dialog-note" id="mediaIngestNote"></p>
+    <div class="media-dialog-actions"><button class="button secondary" id="mediaChooseDestination">Choose destination…</button><button class="button secondary" id="mediaUseProjectFolder">Use project media folder</button><button class="button secondary" id="mediaOpenDestination">Open destination in Explorer</button></div>
+    <section id="mediaPhoneGuide" hidden><ol><li>Unlock the phone and select <strong>File transfer</strong> in its USB settings.</li><li>In Explorer, open the phone under <strong>This PC</strong>. Copy the wanted files to the destination above. Explorer shows copy progress and lets you cancel or retry.</li><li>When the copy finishes, select the copied files below or drag them from the local folder into the Media Library.</li></ol></section>
+    <div class="media-dialog-actions"><button class="button primary" id="mediaIngestFiles">Choose files…</button><button class="button secondary" id="mediaIngestFolder">Choose folder…</button></div>
+    <p class="dialog-note" id="mediaIngestStatus" role="status"></p>
+  </div>
+</div></div>
+<div id="toast" class="toast" role="status"></div><script src="source_frames.js"></script><script src="audio.js"></script><script src="selective_grade.js"></script><script src="grade.js"></script><script src="effects.js"></script><script src="monitor.js"></script><script src="edit_ops.js"></script><script src="edit_commands.js"></script><script src="nesting.js"></script><script src="timebase.js"></script><script src="timeline.js"></script><script src="motion.js"></script><script src="animation.js"></script><script src="transitions.js"></script><script src="color.js"></script><script src="markers.js"></script><script src="captions.js"></script><script src="clip_clipboard.js"></script><script src="shortcuts.js"></script><script src="workspace.js"></script><script src="project_switcher.js"></script><script src="studio.js"></script><script src="playback_cache.js"></script><script src="programme_audio.js"></script><script src="rendered_preview.js"></script><script src="native_preview.js"></script><script src="performance.js"></script><script src="recovery.js"></script><script src="app.js"></script></body></html>

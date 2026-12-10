@@ -43,14 +43,16 @@ def presentation(page):
       const videos=[...$('previewStage').querySelectorAll('video.rendered-program')];
       return {engine:$('playbackEngine').value, empty:!$('emptyPreview').hidden,
         statusVisible:!status.hidden, status:status.textContent, phase:status.dataset.state||null,
-        buffers:videos.length, visibleBuffers:videos.filter(v=>!v.hidden).length,
+        buffers:videos.length, visibleBuffers:videos.filter(v=>!v.hidden).length+
+          (document.querySelector('#pausedProgramImage:not([hidden])')?1:0),
         hasPicture:getActiveClips().length>0, seconds:duration()};
     }""")
 
 
 def ready(page):
     page.wait_for_function(
-        'renderedCurrent?.media?.readyState >= 2 && !renderedCurrent.media.hidden && !renderedLoading',
+        "renderedCurrent?.media?.readyState >= 2 && !renderedCurrent.media.hidden && !renderedLoading || "
+        "document.querySelector('#pausedProgramImage:not([hidden])')?.naturalWidth>0",
         timeout=45000)
     return presentation(page)
 
@@ -68,7 +70,7 @@ def run(exe, results, expectation, entrypoint=None):
     with session(exe, results/'managed', project_path=projects['Managed'], offline=True,
                  entrypoint=entrypoint) as (page, _, _, errors):
         row = ready(page)
-        record('managed_startup', row, not row['empty'] and row['phase'] == 'ready')
+        record('managed_startup', row, not row['empty'] and row['phase'] in ('ready','picture') and row['visibleBuffers']==1)
         if row['empty']:
             page.screenshot(path=str(results/'managed-startup.png'))
         assert not errors, errors
@@ -83,7 +85,7 @@ def run(exe, results, expectation, entrypoint=None):
         }""")
         page.evaluate("()=>{trackById(fixtureTrackId).clips=window.originalClips;redraw();save();}")
         row = ready(page)
-        record('populate_while_composited', row, not row['empty'] and row['phase'] == 'ready')
+        record('populate_while_composited', row, not row['empty'] and row['phase'] in ('ready','picture') and row['visibleBuffers']==1)
 
         page.evaluate("""() => {
           const engine=$('playbackEngine');
@@ -100,7 +102,8 @@ def run(exe, results, expectation, entrypoint=None):
         # Hold a real local media response after the real compositor/cache has supplied it.
         # The old HTML video can only report loadeddata after this test releases the route.
         held = []
-        page.route('**/preview/*.mp4', lambda route: held.append(route))
+        derivative='**/preview/*.png' if page.locator('#pausedProgramImage').count() else '**/preview/*.mp4'
+        page.route(derivative, lambda route: held.append(route))
         page.evaluate('()=>{invalidateRendered();syncPreview(true);}')
         deadline = 100
         while not held and deadline:
@@ -118,7 +121,7 @@ def run(exe, results, expectation, entrypoint=None):
         page.wait_for_timeout(500)
         row = presentation(page)
         record('obsolete_media_completion', row, row['empty'] and not row['statusVisible'] and row['buffers'] == 0)
-        page.unroute('**/preview/*.mp4')
+        page.unroute(derivative)
         page.evaluate("()=>{trackById(fixtureTrackId).clips=window.originalClips;redraw();save();}")
         ready(page)
 

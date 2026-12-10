@@ -1,0 +1,24 @@
+{
+  "file_bytes": 4832149891,
+  "source_path_characters": 345,
+  "last_video_packet_offset": 4832139194,
+  "pictures": 120,
+  "late_picture_matches": true,
+  "source_sha256": "3fb20d950089e3ee394bf5bcc994d8371029249b576d9973e621d2abff310f8d",
+  "no_copy": true,
+  "close": {
+    "confirmed_stop_active_jobs": false,
+    "unexpected_save_question": false,
+    "windows_ole": "Owned drag source pressed\nOLE completed: Copy, verified target release: True",
+    "active_at_last_seek": []
+  },
+  "owned_processes_remaining": 0,
+  "path_measurement": "Includes Windows extended-length prefix. The OLE payload used ordinary path spelling.",
+  "ordinary_ole_path_characters": 341,
+  "retained_setup_attempts": [
+    "Initial Python fixture creation failed before editor startup on a normal long path.",
+    "Windows fsutil rejected the extended-length fixture path. The sparse file was then prepared before moving it beneath the long directory.",
+    "The native QA source timed out and a second run was cancelled by its independent button-release watchdog.",
+    "The native test now transfers and releases the owned drag outside the OLE modal UI loop."
+  ]
+}

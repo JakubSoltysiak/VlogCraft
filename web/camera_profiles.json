@@ -1,0 +1,38 @@
+{
+  "schema": "vlogcraft.camera-profile/1",
+  "id": "samsung-galaxy-s25-ultra",
+  "version": 1,
+  "manufacturer": "Samsung",
+  "model": "Galaxy S25 Ultra",
+  "modelAliases": ["Galaxy S25 Ultra", "SM-S938B", "SM-S938B/DS", "SM-S938W", "SM-S938Q"],
+  "notes": "The original release used Android 15 and One UI 7. Camera features vary with Camera app and firmware version, regional model, lens, resolution and frame rate. A listed capability does not identify a file's recording mode.",
+  "sources": [
+    {"id": "launch", "title": "Samsung US Newsroom launch camera table", "url": "https://news.samsung.com/us/samsung-galaxy-s25-series-sets-standard-of-ai-phone-true-ai-companion-unpacked2025/", "revision": "January 22, 2025"},
+    {"id": "spec", "title": "Samsung Canada Galaxy S25 Ultra camera specifications", "url": "https://www.samsung.com/ca/business/smartphones/galaxy-s/galaxy-s25-ultra-sm-s938wztfxac/", "revision": "SM-S938W · consulted December 10, 2026"},
+    {"id": "b2b", "title": "Samsung US Galaxy S25 Series business specification sheet", "url": "https://images.samsung.com/is/content/samsung/assets/us/business/mobile/phones/galaxy-s25/10102025/S25_Series_B2B_spec_sheet_update_c.pdf", "revision": "October 10, 2025 asset revision"},
+    {"id": "hdr", "title": "Samsung US Galaxy S25 Ultra product features", "url": "https://www.samsung.com/us/smartphones/galaxy-s25-ultra/", "revision": "Consulted December 10, 2026 · no edition number"},
+    {"id": "log", "title": "Samsung Developer Log Video documentation", "url": "https://developer.samsung.com/mobile/samsung-log-video.html", "revision": "Current support table · consulted December 10, 2026"},
+    {"id": "camera", "title": "Samsung US Camera modes and settings", "url": "https://www.samsung.com/us/support/answer/ANS10001353/", "revision": "ANS10001353 · consulted December 10, 2026"},
+    {"id": "steady", "title": "Samsung US Super steady and Zoom-in mic", "url": "https://www.samsung.com/us/support/answer/ANS10002543/", "revision": "ANS10002543 · consulted December 10, 2026"},
+    {"id": "eightk", "title": "Samsung US 8K recording instructions", "url": "https://www.samsung.com/us/support/answer/ANS10002031/", "revision": "ANS10002031 · consulted December 10, 2026"}
+  ],
+  "lenses": [
+    {"id": "wide", "name": "Rear wide", "aliases": [], "facts": {"Aperture": "f/1.7", "Field of view": "85°", "Sensor": "200 MP", "Stabilization": "Optical (OIS)"}, "sources": ["launch"]},
+    {"id": "ultra-wide", "name": "Rear ultrawide", "aliases": [], "facts": {"Aperture": "f/1.9", "Field of view": "120°", "Sensor": "50 MP"}, "sources": ["launch"]},
+    {"id": "tele-3", "name": "Rear 3× telephoto", "aliases": [], "facts": {"Aperture": "f/2.4", "Field of view": "36°", "Sensor": "10 MP", "Optical zoom": "3×", "Stabilization": "Optical (OIS)"}, "sources": ["launch"]},
+    {"id": "tele-5", "name": "Rear 5× telephoto", "aliases": [], "facts": {"Aperture": "f/3.4", "Field of view": "22°", "Sensor": "50 MP", "Optical zoom": "5×", "Stabilization": "Optical (OIS)"}, "sources": ["launch"]},
+    {"id": "front", "name": "Front camera", "aliases": [], "facts": {"Aperture": "f/2.2", "Field of view": "80°", "Sensor": "12 MP", "Focus": "Autofocus"}, "sources": ["launch", "spec"]}
+  ],
+  "modes": [
+    {"id": "uhd60", "name": "4K UHD · 60 fps", "aliases": [], "facts": {"Raster": "3840 × 2160", "Frame rate": "60 fps is documented"}, "sources": ["b2b"], "signature": {"width": 3840, "height": 2160, "rates": ["60"]}},
+    {"id": "eight-k", "name": "8K UHD · 30 fps", "aliases": [], "facts": {"Raster": "7680 × 4320", "Frame rate": "30 fps is documented", "Camera modes": "Video and Pro Video"}, "sources": ["spec", "eightk"], "signature": {"width": 7680, "height": 4320, "rates": ["30"]}},
+    {"id": "slow", "name": "Slow motion", "aliases": [], "facts": {"Raster and speed": "FHD 120/240 fps, UHD 120 fps", "Timing": "Read the recorded file's playback cadence separately"}, "sources": ["spec"]},
+    {"id": "hdr-video", "name": "HDR video", "aliases": [], "facts": {"Bit depth": "10-bit HDR is documented", "HDR10+": "A Galaxy Camera option where available", "Transfer": "Read the stream tags and HDR payload"}, "sources": ["hdr", "camera"]},
+    {"id": "log", "name": "Samsung Log", "aliases": ["Samsung Log"], "facts": {"Codec": "HEVC", "Bit depth": "10 bit", "Camera modes": "Pro Video or Video with Log enabled in Camera settings", "Color workflow": "Confirm the recording profile before choosing the separate Samsung Log technical transform"}, "sources": ["log"]},
+    {"id": "steady", "name": "Super steady", "aliases": [], "facts": {"Stabilization": "Super steady video option", "Available combinations": "Consult the Camera app for options at the chosen resolution and frame rate"}, "sources": ["steady"]}
+  ],
+  "capabilities": [
+    {"id": "audio", "name": "Camera audio", "aliases": [], "facts": {"Microphone options": "Pro Video offers microphone source settings. Zoom-in mic is available in Camera settings.", "Recorded audio format": "Read codec, rate and layout from the imported file."}, "sources": ["camera", "steady"]},
+    {"id": "formats", "name": "Advanced video options", "aliases": [], "facts": {"Recording options": "Samsung documents high-efficiency, high-bitrate and HDR10+ video settings for supported Galaxy Camera modes.", "Actual container, chroma and range": "Inspect the imported file for this recording."}, "sources": ["camera"]}
+  ]
+}

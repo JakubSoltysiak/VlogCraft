@@ -9,6 +9,7 @@ import subprocess
 import worker_process
 import tempfile
 import threading
+import time
 
 import mastering_dsp
 import mastering_settings
@@ -16,6 +17,7 @@ import preview_dependencies
 import project_store
 import render_engine
 import timing
+from programme_preview import ProgrammePreview
 
 
 def _cache_path(path):
@@ -35,6 +37,7 @@ class PreviewCache:
         self.folder=_cache_path(folder)
         self.render_folder=worker_process.render_staging_parent(folder)
         self.premix=mastering_dsp.PremixCache(worker_process.render_staging_parent(Path(folder).parent))
+        self.programme_preview=ProgrammePreview()
         self.guard=threading.RLock()
         self.condition=threading.Condition(self.guard)
         self.jobs=OrderedDict()
@@ -72,16 +75,44 @@ class PreviewCache:
             return False
         return True
 
-    def prepare(self,state,frame,width=1280,proxy_paths=None,*,foreground=False,owner=None):
+    def foreground_busy(self):
+        with self.guard:
+            return any(j['_foreground'] and j['status'] in ('queued','rendering') for j in self.jobs.values())
+
+    def prepare(self,state,frame,width=1280,proxy_paths=None,*,foreground=False,owner=None,mode='range',frames=None):
         rate=timing.rate(state['output']['fps'])
         total=timing.frame_at(render_engine.sequence_duration(state),rate)
         if type(frame) is not int or not 0<=frame<total:raise ValueError('Seek inside the sequence')
-        if width not in (640,960,1280,1920):raise ValueError('Choose a supported preview width')
-        block=round(float(rate)*8)
-        first=frame//block*block;last=min(first+block,total)
-        if mastering_settings.active(state):
+        statistics=mode=='statistics'
+        if width not in ((160,) if statistics else (640,960,1280,1920)):raise ValueError('Choose a supported preview width')
+        if mode not in ('range','picture','statistics','start','continue'):raise ValueError('Unknown preview mode')
+        # Fixed blocks remain readable by older clients. New transport starts at
+        # the requested picture; successors start at the prior exclusive endpoint.
+        picture=mode in ('picture','statistics')
+        block={'range':round(rate*8),'picture':1,'statistics':1,'start':max(1,round(rate)), 'continue':max(1,round(rate*4))}[mode]
+        if mode=='start' and frames is not None and mastering_settings.active(state):
+            block=max(1,round(rate*4))
+        if frames is not None:
+            if mode not in ('start','continue') or type(frames) is not int or not 1<=frames<=block:
+                raise ValueError('Requested buffer is outside its playback preparation window')
+            block=frames
+        first=frame//block*block if mode=='range' else frame
+        last=min(first+block,total)
+        if mode=='start':
+            # A previously completed range may already contain the seek. Recheck
+            # the full dependency projection before attaching its PCM and movie.
+            with self.guard:
+                options=[(j['lastFrame'],j['firstFrame'],j['id']) for j in self.jobs.values()
+                         if j['status']=='ready' and not j['picture'] and j['_width']==width
+                         and j['firstFrame']<=frame<j['lastFrame']<=total and self._fingerprint(j)==j.get('_fingerprint')]
+            for b,a,ident in sorted(options,reverse=True):
+                projected,_=preview_dependencies.project(state,a,b,width,proxy_paths)
+                if projected==ident:
+                    first,last=a,b
+                    break
+        if not picture and mastering_settings.active(state):
             mastering_dsp.check_admission(state,timing.sample_at(last,rate))
-        key,snapshot=preview_dependencies.project(state,first,last,width,proxy_paths)
+        key,snapshot=preview_dependencies.project(state,first,last,width,proxy_paths,picture=picture)
         with self.guard:
             if self.closed:raise ValueError('Preview service is closed')
             if owner:
@@ -93,22 +124,31 @@ class PreviewCache:
             self.protected={_cache_path(a['path']) for a in state['assets']}
             for job in list(self.jobs.values()):
                 if job['status'] not in ('queued','rendering'):continue
-                if foreground and job['id']!=key:
-                    self._cancel(job)
+                if job['id']==key:continue
+                owners=job['_owners']
+                if owner and owners and not any(o[0]==owner[0] for o in owners):continue
+                if foreground:
+                    if owner:owners.difference_update([o for o in owners if o[0]==owner[0]])
+                    if not owners:self._cancel(job)
                     continue
                 if job['lastFrame']>total:
                     changed=True
                 else:
-                    expected,_=preview_dependencies.project(state,job['firstFrame'],job['lastFrame'],job['_width'],proxy_paths)
+                    expected,_=preview_dependencies.project(state,job['firstFrame'],job['lastFrame'],job['_width'],proxy_paths,picture=job['picture'])
                     changed=expected!=job['id']
                 if changed:
-                    self._cancel(job);self.counters['invalidated']+=1
+                    if owner:owners.difference_update([o for o in owners if o[0]==owner[0]])
+                    if not owners:self._cancel(job);self.counters['invalidated']+=1
             if key in self.jobs:
                 job=self.jobs[key]
                 if job['status']=='ready' and self._fingerprint(job)!=job.get('_fingerprint'):
                     job['status']='error';self.counters['invalidated']+=1
                 if job['status'] not in ('error','cancelled'):
-                    job['_owner']=owner
+                    if owner:
+                        owners=job['_owners']
+                        owners.difference_update([o for o in owners if o[0]==owner[0]])
+                        owners.add(owner)
+                    job['_foreground']|=foreground
                     self.jobs.move_to_end(key);self.counters['hits']+=1
                     return self.status(key)|{'cacheHit':True}
                 del self.jobs[key]
@@ -118,8 +158,11 @@ class PreviewCache:
                 raise ValueError(f'Cannot write preview cache: {error}') from error
             job={'id':key,'status':'queued','percent':0,'firstFrame':first,'lastFrame':last,
                  'start':float(first/rate),'end':float(last/rate),'fps':str(rate),
-                 'cancel':threading.Event(),'process':None,'path':self.folder/(key+'.mp4'),
-                 'error':None,'_width':width,'_owner':owner,'mastered':'_programme' in snapshot}
+                 'cancel':threading.Event(),'process':None,'path':self.folder/(key+('.stats' if statistics else '.png' if picture else '.mp4')),
+                 'statistics':statistics,
+                 '_queuedAt':time.monotonic(),'timingsMs':{},
+                 'picture':picture,'error':None,'_width':width,'_owners':{owner} if owner else set(),
+                 '_foreground':foreground,'mastered':'_programme' in snapshot}
             if job['mastered']:
                 job.update(firstSample=timing.sample_at(first,rate),lastSample=timing.sample_at(last,rate),
                            audioUrl='/preview/'+key+'.wav')
@@ -129,7 +172,11 @@ class PreviewCache:
                 return self.status(key)|{'cacheHit':True}
             self.counters['misses']+=1
             pending=[j for j in self.jobs.values() if j['status'] in ('queued','rendering') and j is not job]
-            if len(pending)>=2:self._cancel(pending[0])
+            if len(pending)>=3:
+                # Bound admission without evicting another window's live demand.
+                del self.jobs[key]
+                raise ValueError('Preview workers are busy. Retry when a current request finishes.')
+            if mode in ('start','continue') and job['mastered']:snapshot['_readAheadAudio']=True
             job['_snapshot']=snapshot
             self._prune()
             self.condition.notify_all()
@@ -167,8 +214,9 @@ class PreviewCache:
             with self.condition:
                 while not self.closed and not any(j['status']=='queued' for j in self.jobs.values()):self.condition.wait()
                 if self.closed:return
-                job=next(j for j in self.jobs.values() if j['status']=='queued')
+                job=max((j for j in self.jobs.values() if j['status']=='queued'),key=lambda j:j['_foreground'])
                 snapshot=job.pop('_snapshot');job['status']='rendering'
+                job['timingsMs']['queue']=round((time.monotonic()-job['_queuedAt'])*1000,2)
             self._render(job,snapshot)
 
     def _render(self,job,state):
@@ -177,11 +225,24 @@ class PreviewCache:
             job['status']='rendering'
         try:
             with tempfile.TemporaryDirectory(dir=self.render_folder,prefix='range-') as directory:
-                work=Path(directory);dest=work/'program.mp4';pcm=dest.with_suffix('.wav') if job['mastered'] else None
-                render_engine.render_range(state,job['start'],job['end'],dest,work,'preview',
+                work=Path(directory);dest=work/('program'+job['path'].suffix);pcm=dest.with_suffix('.wav') if job['mastered'] else None
+                if job['statistics']:
+                    import hdr_render
+                    from shot_statistics import summarize
+                    raw=work/'frame.f32'
+                    command=hdr_render.command(state,job['start'],job['end'],raw,work,'analysis')
+                    self._execute(job,command,work)
+                    dest.write_text(json.dumps(summarize(raw,state['output'])),encoding='utf8')
+                elif job['picture']:
+                    command=render_engine.segment_command(state,job['start'],job['end'],dest,work,'frame')
+                    self._execute(job,command,work)
+                else:render_engine.render_range(state,job['start'],job['end'],dest,work,'preview',
                                            lambda command,cwd:self._execute(job,command,cwd),
                                            lambda name:job.update(_stage=name),
                                            **({'programme':state['_programme'], 'programme_pcm':pcm,
+                                               'programme_audio':(lambda a,b,out,d,r:self.programme_preview.write(
+                                                   state['_programmeKey'],state['_programme'],a,b,out,d,r,
+                                                   job['cancel'].is_set,self.premix)) if state.get('_readAheadAudio') else None,
                                                'cancelled':job['cancel'].is_set,'premix_cache':self.premix}
                                               if '_programme' in state else {}))
                 size=dest.stat().st_size
@@ -232,6 +293,7 @@ class PreviewCache:
             self.condition.notify_all()
 
     def _execute(self,job,command,cwd):
+        begin=time.monotonic()
         offset,weight={'video':(0,85),'audio':(85,10),'segment-mux':(95,4)}.get(job.get('_stage'),(0,85))
         command=[command[0],'-progress','pipe:1',*command[1:]]
         with tempfile.TemporaryFile() as errors:
@@ -255,14 +317,17 @@ class PreviewCache:
             finally:
                 if process.poll() is None:process.kill();process.wait()
                 process.stdout.close()
-                with self.guard:job['process']=None
+                with self.guard:
+                    job['process']=None
+                    stage=job.get('_stage','picture' if job['picture'] else 'render')
+                    job['timingsMs'][stage]=round(job['timingsMs'].get(stage,0)+(time.monotonic()-begin)*1000,2)
 
     def _prune(self):
         try:entries=list(self.folder.iterdir())
         except OSError:entries=[]
         files={}
         for path in entries:
-            if not path.match('*.mp4') or not self._owned(path) or path in self.protected:continue
+            if path.suffix not in ('.mp4','.png','.stats') or not self._owned(path) or path in self.protected:continue
             try:files[path]=path.stat()
             except OSError:continue
         sizes={path:info.st_size for path,info in files.items()}
@@ -284,7 +349,7 @@ class PreviewCache:
             self.counters['evicted']+=1
         for path in entries:
             if path.suffix not in ('.json','.wav') or not self._owned(path) or path in self.protected:continue
-            try:orphan=not path.with_suffix('.mp4').exists()
+            try:orphan=not any(path.with_suffix(s).exists() for s in ('.mp4','.png','.stats'))
             except OSError:continue
             if orphan:self._discard(path)
         for key,job in list(self.jobs.items()):
@@ -296,7 +361,7 @@ class PreviewCache:
             job=self.jobs.get(key)
             if not job:raise ValueError('Preview range expired')
             if wait:self.condition.wait_for(lambda:job['status'] not in ('queued','rendering'),.15)
-            return {k:v for k,v in job.items() if k not in ('cancel','process','path') and not k.startswith('_')}|{'url':'/preview/'+key+'.mp4'}
+            return {k:v for k,v in job.items() if k not in ('cancel','process','path') and not k.startswith('_')}|{'url':'/preview/'+job['path'].name}
 
     def metrics(self):
         with self.guard:return dict(self.counters)
@@ -312,8 +377,9 @@ class PreviewCache:
         with self.guard:
             if key is not None:
                 job=self.jobs.get(key)
-                if job and owner and owner==job['_owner'] and job['status'] in ('queued','rendering'):
-                    self._cancel(job)
+                if job and owner and owner in job['_owners'] and job['status'] in ('queued','rendering'):
+                    job['_owners'].discard(owner)
+                    if not job['_owners']:self._cancel(job)
                 return
             for job in self.jobs.values():
                 if job['status'] in ('queued','rendering'):self._cancel(job)
@@ -325,4 +391,5 @@ class PreviewCache:
                 if job['status'] in ('queued','rendering'):self._cancel(job)
             self.condition.notify_all()
         self.worker.join()
+        self.programme_preview.blocks.clear()
         self.premix.close()

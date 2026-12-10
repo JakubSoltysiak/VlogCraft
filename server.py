@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import worker_process
 import tempfile
 import threading
@@ -34,6 +35,11 @@ from app_version import VERSION
 import export_jobs
 import export_scratch
 import editor_preferences
+import media_ingest
+import media_metadata
+import media_organization
+import media_privacy
+import media_services
 import captions
 import project_store
 import animation
@@ -84,6 +90,11 @@ DESKTOP_ACTION=None
 DESKTOP_RECOVERY=None
 EXPORT_PREFERENCES=WORK/'export-location.json'
 EDITOR_PREFERENCES=None
+CAMERA_PREFERENCES=None
+CHOOSE_MEDIA_FILES=None
+CHOOSE_MEDIA_FOLDER=None
+CHOOSE_CAMERA_EXPORT=None
+MEDIA_JOURNAL=WORK/'media-transfers'
 PROXY_QUEUE=collections.deque()
 CURRENT_PROCESS={'export':None,'proxy':None}
 NATIVE_PROJECT_RUNTIME=None
@@ -94,8 +105,19 @@ CANCEL={'export':threading.Event(),'proxy':threading.Event()}
 AI_PREVIEW={'token':None,'digest':None,'created':0}
 
 JOBS['motion']={'status':'idle','percent':0}
+JOBS['media']={'status':'idle'}
 CANCEL['motion']=threading.Event()
 CURRENT_PROCESS['motion']=None
+
+
+def media_job_changed(status):
+    with JOB_LOCK:
+        JOBS['media']={'status':status}
+
+
+MEDIA_JOBS=media_ingest.Jobs(
+    lambda: getattr(PROGRAM_PREVIEW,'foreground_busy',lambda:False)(), media_job_changed, lambda: not EXPORT_CLOSING
+)
 
 
 def motion_source(cid):
@@ -179,11 +201,14 @@ def save_state(candidate=None):
         STATE.clear()
         STATE.update(new)
 
-def probe(path):
+def probe(path, *, media_task=None):
     from audio_edit import wave_format
-    p=worker_process.run(['ffprobe','-v','error','-show_entries',
-                      'format=format_name,duration,start_time:stream=time_base,start_pts,duration_ts,avg_frame_rate,codec_type,codec_name,profile,width,height,r_frame_rate,channels,channel_layout,sample_rate,sample_aspect_ratio,bits_per_raw_sample,color_transfer,color_primaries,color_space,color_range,pix_fmt:stream_side_data',
-                      '-of','json',*wave_format(path),str(path)],capture_output=True,text=True,timeout=75,
+    runner=media_task.run if media_task else worker_process.run
+    fields='format=format_name,duration,start_time:stream=time_base,start_pts,duration_ts,nb_frames,avg_frame_rate,codec_type,codec_name,profile,width,height,r_frame_rate,channels,channel_layout,sample_rate,sample_aspect_ratio,bits_per_raw_sample,color_transfer,color_primaries,color_space,color_range,pix_fmt:stream_side_data'
+    fields+=f':format_tags={media_metadata.SHOW_TAGS}:stream_tags={media_metadata.SHOW_TAGS}'
+    p=runner(['ffprobe','-v','error','-protocol_whitelist','file,pipe,crypto','-show_entries',fields,
+                      '-of','json',*wave_format(path),str(path)],capture_output=True,text=True,
+                      encoding='utf-8',errors='replace',timeout=75,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     if p.returncode:raise ValueError(f'FFprobe could not read {Path(path).name}: {p.stderr[-500:]}')
     info=json.loads(p.stdout);streams=info.get('streams',[])
@@ -203,12 +228,13 @@ def probe(path):
     frame=None
     if v and v.get('color_transfer') in ('smpte2084','arib-std-b67'):
         try:
-            first=worker_process.run(['ffprobe','-v','error','-select_streams','v:0','-read_intervals','%+#1','-show_frames',
+            first=runner(['ffprobe','-v','error','-protocol_whitelist','file,pipe,crypto','-select_streams','v:0','-read_intervals','%+#1','-show_frames',
                 '-show_entries','frame=best_effort_timestamp:frame_side_data','-of','json',str(path)],capture_output=True,text=True,timeout=30,
                 creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             if first.returncode==0:frame=next(iter(json.loads(first.stdout).get('frames',[])),None)
         except (OSError,subprocess.TimeoutExpired,ValueError):pass
     return {'colorMetadata':color_management.metadata(v or {},frame),
+            'captureMetadata':media_metadata.inspect(info,v,a,Path(path)),
             'container':info.get('format',{}).get('format_name',''),'duration':duration,'videoEnd':video_end,'timeBase':(v or a or {}).get('time_base','1/1000000000'),
             'nominalRate':rate,'averageRate':(v or {}).get('avg_frame_rate','0/1'),
             'formatStart':info.get('format',{}).get('start_time','0'),'streamStartPts':(v or a or {}).get('start_pts',0),
@@ -233,19 +259,25 @@ def classify(path,meta=None):
         if meta.get('hasAudio'):return 'audio'
     raise ValueError(f'Unsupported media type: {Path(path).name}')
 
-def add_asset(path,auto_add=True):
-    path=Path(path).expanduser().resolve(strict=True)
+def add_asset(path,auto_add=True,*,media_task=None,ingest_kind=None):
+    path=media_ingest.resolve_source(path)
     if not path.is_file():raise ValueError('Not a file: '+str(path))
+    identity=media_ingest.comparable_path(path)
     with LOCK:
-        existing=next((a for a in STATE['assets'] if os.path.normcase(a['path'])==os.path.normcase(str(path))),None)
+        existing=next((a for a in STATE['assets'] if media_ingest.comparable_path(a['path'])==identity),None)
         if existing:return existing
-    meta=probe(path)
+    before=media_ingest.stamp(path.stat())
+    meta=probe(project_store.io_path(path),media_task=media_task)
     kind=classify(path,meta)
     if kind=='video' and not meta['width']:raise ValueError('No playable video stream: '+path.name)
     if kind=='audio' and not meta['hasAudio']:raise ValueError('No playable audio stream: '+path.name)
-    a={'id':uuid.uuid4().hex,'name':path.name,'path':str(path),'kind':kind,'size':path.stat().st_size,**meta}
+    if media_ingest.stamp(path.stat())!=before:raise ValueError('The source changed during import')
+    a={'id':uuid.uuid4().hex,'name':path.name,'path':str(path),'kind':kind,'size':before[2],
+       'sourceModifiedNs':before[3],**meta}
+    if ingest_kind:a['ingest']=ingest_kind
     with LOCK:
-        existing=next((item for item in STATE['assets'] if Path(item['path'])==path),None)
+        if media_task:media_task.check()
+        existing=next((item for item in STATE['assets'] if media_ingest.comparable_path(item['path'])==identity),None)
         if existing:return existing
         new=deepcopy(STATE)
         new['assets'].append(a)
@@ -257,10 +289,13 @@ def add_asset(path,auto_add=True):
     CACHE_WORKERS.submit(cache_media,a)
     return a
 
-def relink_asset(aid,path):
-    path=path.resolve(strict=True)
-    meta=probe(path)
+def relink_asset(aid,path,*,media_task=None):
+    path=media_ingest.resolve_source(path)
+    before=media_ingest.stamp(path.stat())
+    meta=probe(project_store.io_path(path),media_task=media_task)
+    if media_ingest.stamp(path.stat())!=before:raise ValueError('The source changed during relink')
     with LOCK:
+        if media_task:media_task.check()
         new=deepcopy(STATE)
         asset=next((a for a in new['assets'] if a['id']==aid),None)
         if not asset or classify(path,meta)!=asset['kind']:raise ValueError('Choose media of the same type')
@@ -269,7 +304,8 @@ def relink_asset(aid,path):
             raise ValueError('Replacement ends before a timeline out-point')
         if asset['kind']!='audio' and not meta['width']:raise ValueError('Replacement has no video')
         if any(c['kind']=='audio' for c in used) and not meta['hasAudio']:raise ValueError('Replacement has no audio stream')
-        asset.update(meta,path=str(path),size=path.stat().st_size,name=path.name,cacheId=uuid.uuid4().hex)
+        asset.update(meta,path=str(path),size=before[2],sourceModifiedNs=before[3],name=path.name,
+                     cacheId=uuid.uuid4().hex,ingest='linked')
         if mastering_settings.active(new):
             mastering_settings.validate_project(new,STATE)
         save_state(new)
@@ -508,6 +544,10 @@ def validate_state(d, base=None, *, _nested=False):
         if type(output['captionBurnIn']) is not bool:
             raise ValueError('Caption burn-in must be on or off')
         result['output']['captionBurnIn'] = output['captionBurnIn']
+    if 'mediaLibrary' in output:
+        result['output']['mediaLibrary']=media_organization.validate(output['mediaLibrary'],assets)
+    if 'capturePrivacy' in output:
+        result['output']['capturePrivacy']=media_privacy.validate(output['capturePrivacy'],assets)
     for track in new:
         spans = []
         for clip in track['clips']:
@@ -596,6 +636,8 @@ def validate_document(document):
             raise ValueError('Invalid media path or type')
         if not isinstance(asset['name'],str) or not math.isfinite(float(asset['duration'])):
             raise ValueError('Invalid media metadata')
+        if 'captureMetadata' in asset:
+            media_metadata.validate(asset['captureMetadata'])
     # A readable document with an incompatible selected managed LUT must be
     # preserved, even when an older valid backup exists. Validate clip uses
     # first so their recovery policy and interpretation-specific errors apply.
@@ -762,7 +804,10 @@ def stop_background_jobs():
                     pass
         thread = EXPORT_THREAD
     try:
-        MASTERING_ANALYSIS.close()
+        try:
+            MEDIA_JOBS.close(seal=False)
+        finally:
+            MASTERING_ANALYSIS.close()
     finally:
         if thread:
             thread.join(timeout=10)
@@ -1048,7 +1093,8 @@ def run_export(snapshot,path,review=False,overwrite=False,delivery='render',auth
                 authored=temp/'master.partial.mp4'
                 hdr10plus_master.author(part,authored,temp,snapshot['output']['fps'],authored_frames,
                                         lambda c,d:exec_process(c,d,'export'),authoring_stage,
-                                        CANCEL['export'].is_set,own_analysis)
+                                        CANCEL['export'].is_set,own_analysis,
+                                        capture_tags=snapshot.get('_captureTags'))
                 if CANCEL['export'].is_set():raise RuntimeError('Export cancelled')
                 part=authored
             from mastering_settings import get
@@ -1149,7 +1195,8 @@ def run_hdr10plus_copy(snapshot,path,overwrite):
         with ExitStack() as stack:
             scratch, publication = export_scratch.render_directories(stack,WORK,dest)
             part = scratch/'preserved.mp4'
-            frames = hdr10plus_export.render(snapshot,part,lambda c,d:exec_process(c,d,'export'),stage,cancelled)
+            frames = hdr10plus_export.render(snapshot,part,lambda c,d:exec_process(c,d,'export'),stage,cancelled,
+                                            capture_tags=snapshot.get('_captureTags'))
             if cancelled():
                 raise RuntimeError('Export cancelled')
             part=export_scratch.stage_for_publication(part,publication,cancelled)
@@ -1496,6 +1543,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path=='/api/state':
                 return self.json_response(client_state())
+            if path=='/api/media/status':
+                token=parse_qs(parsed.query).get('id',[None])[0]
+                return self.json_response(MEDIA_JOBS.find(token).public())
+            if path=='/api/camera/profiles':
+                return self.json_response({'profiles':media_services.registry(sys.modules[__name__]).list()})
             if path=='/api/app-info':
                 return self.json_response({'version':VERSION})
             if path=='/api/editor-preferences':
@@ -1520,6 +1572,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response(PROGRAM_PREVIEW.status(ident,wait=args.get('wait')==['1']))
             if path.startswith('/preview/'):
                 key=path.rsplit('/',1)[-1]
+                if key.endswith('.stats'):
+                    stats=PROGRAM_PREVIEW.path(key.removesuffix('.stats'))
+                    if stats.suffix!='.stats':raise ValueError('Expected local shot statistics')
+                    return self.file_response(stats,'application/json')
+                if key.endswith('.png'):
+                    image=PROGRAM_PREVIEW.path(key.removesuffix('.png'))
+                    if image.suffix!='.png':raise ValueError('Expected a preview picture')
+                    return self.file_response(image,'image/png')
                 if key.endswith('.wav'):
                     return self.file_response(PROGRAM_PREVIEW.path(key.removesuffix('.wav'),pcm=True),'audio/wav')
                 return self.file_response(PROGRAM_PREVIEW.path(key.removesuffix('.mp4')),'video/mp4')
@@ -1615,6 +1675,12 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/' or path=='/index.html':return self.file_response(WEB/'index.html','text/html; charset=utf-8')
             if path in ('/branding/vlogcraft-approved.ico',*(f'/branding/vlogcraft-{n}.png' for n in (16,24,32,48,64,128,256))):
                 return self.file_response(WEB/path.lstrip('/'))
+            if path in ('/maintenance.js','/maintenance.css'):
+                return self.file_response(WEB/path.lstrip('/'))
+            if path=='/selective_grade.js':
+                return self.file_response(WEB/'selective_grade.js','text/javascript; charset=utf-8')
+            if path in ('/media_library.js','/media_library.css'):
+                return self.file_response(WEB/path.lstrip('/'))
             if path in ('/app.js','/captions.js','/color.js','/workspace.js','/shortcuts.js','/markers.js','/markers.css','/clip_clipboard.js','/workspace.css','/inspector.css','/project_switcher.js','/project_switcher.css','/studio.js','/animation.js','/transitions.js','/motion.js','/timeline.js','/timebase.js','/edit_ops.js','/edit_commands.js','/monitor.js','/programme_audio.js','/rendered_preview.js','/native_preview.js','/native_audio_worklet.js','/recovery.js','/performance.js','/playback_cache.js','/effects.js','/grade.js','/audio.js','/nesting.js','/source_frames.js','/style.css'):
                 return self.file_response(WEB/path.lstrip('/'))
             return self.json_response({'error':'Not found'},404)
@@ -1691,18 +1757,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response({'id':uid,'offset':0,'chunkBytes':MAX_CHUNK,'copiesToWorkspace':True})
             if path=='/api/upload/finish':
                 uid=str(data.get('id',''))
-                with UPLOAD_LOCK:
-                    u=UPLOADS.get(uid)
-                    if not u:raise ValueError('Unknown transfer')
-                    if u['offset']!=u['size']:raise ValueError('Upload not complete')
-                    tmp=Path(u['tmp'])
-                    final=MEDIA/(uid+'_'+u['name'])
-                    os.replace(tmp,final)
-                    del UPLOADS[uid]
-                try:a=add_asset(final,auto_add=False)
-                except Exception:
-                    final.unlink(missing_ok=True);raise
-                return self.json_response({'asset':a})
+                def finish_upload(task):
+                    with UPLOAD_LOCK:
+                        u=UPLOADS.get(uid)
+                        if not u:raise ValueError('Unknown transfer')
+                        if u['offset']!=u['size']:raise ValueError('Upload not complete')
+                        tmp=Path(u['tmp'])
+                        final=MEDIA/(uid+'_'+u['name'])
+                        os.replace(tmp,final)
+                        del UPLOADS[uid]
+                    try:
+                        task.assets.append(add_asset(final,auto_add=False,media_task=task,ingest_kind='copy'))
+                    except BaseException:
+                        final.unlink(missing_ok=True)
+                        raise
+                task=MEDIA_JOBS.start('Inspecting imported copy',finish_upload)
+                task.thread.join()
+                if not task.assets:raise ValueError(task.errors[0] if task.errors else 'Import cancelled')
+                return self.json_response({'asset':task.assets[0]})
             if path=='/api/upload/cancel':
                 uid=str(data.get('id',''))
                 with UPLOAD_LOCK:u=UPLOADS.pop(uid,None)
@@ -1735,10 +1807,24 @@ class Handler(BaseHTTPRequestHandler):
                     PROGRAM_PREVIEW.cancel()
                 return self.json_response({'cancelRequested':True})
             if path=='/api/preview':
-                with LOCK:snap=deepcopy(STATE)
+                with LOCK:
+                    if 'projectId' in data:check_grade_context(data,required=True,check_revision=True)
+                    snap=deepcopy(STATE)
+                    if data.get('mode')=='statistics':
+                        import shot_statistics
+                        check_grade_context(data,required=True,check_revision=True)
+                        snap=shot_statistics.isolate(snap,data.get('clipId'),data.get('frame'))
+                    if 'audition' in data:
+                        if data.get('mode')!='picture' or not isinstance(data['audition'],dict):raise ValueError('Invalid draft picture request')
+                        check_grade_context(data,required=True,check_revision=True)
+                        spec=data['audition']
+                        check_grade_targets(snap,{'clipId':spec.get('clipId'),'grade':spec.get('grade'),'frame':data.get('frame')},True)
+                        if spec.get('selection') is True:snap['_selectionClip']=spec['clipId']
                 proxies={a['id']:proxy_path(a) for a in snap['assets'] if proxy_path(a).is_file()} if data.get('proxies',True) else {}
                 return self.json_response(PROGRAM_PREVIEW.prepare(snap,data.get('frame'),data.get('width',1280),proxies,
                                                                foreground=data.get('foreground') is True,
+                                                               mode=data.get('mode','range'),
+                                                               frames=data.get('frames'),
                                                                owner=preview_cache.request_owner(data.get('owner'))))
             if path=='/api/lut/import':
                 with LOCK:check_grade_context(data)
@@ -1751,6 +1837,21 @@ class Handler(BaseHTTPRequestHandler):
                     check_grade_context(data)
                     new=deepcopy(STATE);new.setdefault('luts',{})[ident]=entry;save_state(new)
                 return self.json_response({'id':ident,'name':entry['name'],'size':entry['size']})
+            if path=='/api/grade/presets':
+                import grade_presets
+                folder=EDITOR_PREFERENCES or WORK/'editor-preferences'
+                with LOCK:
+                    check_grade_context(data,required=True)
+                    op=data.get('operation');name=data.get('name')
+                    if op=='save':grade_presets.save(folder,name,data.get('grade'),STATE.get('luts',{}))
+                    elif op=='remove':grade_presets.remove(folder,name)
+                    elif op=='load':
+                        entry=grade_presets.read(folder,name)
+                        if set(entry['luts'])-STATE.get('luts',{}).keys():
+                            new=deepcopy(STATE);new.setdefault('luts',{}).update(entry['luts']);save_state(new)
+                        return self.json_response({'grade':entry['grade'],'luts':{k:{'name':v['name'],'size':v['size']} for k,v in entry['luts'].items()}})
+                    elif op!='list':raise ValueError('Unknown creative preset operation')
+                    return self.json_response({'names':grade_presets.names(folder)})
             if path=='/api/grade/table':
                 look=grading.validate(data.get('look',{}));ident=data.get('lutId')
                 with LOCK:
@@ -1871,18 +1972,20 @@ class Handler(BaseHTTPRequestHandler):
                 paths=choose_files()
                 if not paths:return self.json_response({'cancelled':True})
                 if len(paths)!=1:raise ValueError('Select one replacement file')
-                return self.json_response({'asset':relink_asset(aid,Path(paths[0]))})
+                task=media_services.start_relink(sys.modules[__name__],aid,paths[0])
+                if data.get('async') is True:return self.json_response(task.public())
+                task.thread.join()
+                if not task.assets:raise ValueError(task.errors[0] if task.errors else 'Relink cancelled')
+                return self.json_response({'asset':task.assets[0]})
             if path=='/api/import':
                 paths=data.get('paths')
                 if paths is None:paths=choose_files()
-                if not isinstance(paths,(list,tuple)):raise ValueError('Expected a list of media paths')
-                assets=[];errs=[]
-                for item in paths:
-                    try:assets.append(add_asset(item,auto_add=False))
-                    except Exception as ex:errs.append(str(ex))
-                for asset in assets:
-                    if data.get('autoProxy') and needs_proxy(asset):queue_proxy(asset)
-                return self.json_response({'assets':assets,'errors':errs})
+                if paths in ([], ()):return self.json_response({'assets':[],'errors':[]})
+                task=media_services.start_ingest(sys.modules[__name__],{**data,'paths':paths,'mode':'linked'})
+                task.thread.join()
+                return self.json_response({'assets':task.assets,'errors':task.errors})
+            if path.startswith(('/api/camera/','/api/media/')):
+                return self.json_response(media_services.respond(sys.modules[__name__],path[5:],data))
             if path=='/api/state':
                 with LOCK:
                     if DESKTOP_RECOVERY:DESKTOP_RECOVERY.model.check_epoch(data.get('_desktopEpoch',0))
@@ -1967,6 +2070,10 @@ class Handler(BaseHTTPRequestHandler):
                     delivery not in {'render','hdr10plus-copy',*AUTHORED_DELIVERIES,*HDR_DELIVERY_PROFILES} or
                     (review and delivery!='render')):
                     raise ValueError('Unknown export delivery mode')
+                restricted=any(key in data for key in ('checkpointExport','experimentalFirstExport',
+                               'comparisonMaster','experimentalMixedExport','experimentalMixedFirstExport'))
+                capture_tags=media_privacy.freeze(snap,review=review,restricted=restricted)
+                if capture_tags:snap['_captureTags']=capture_tags
                 from mastering_settings import active
                 managed_grade_routes.check_delivery(snap, data, review)
                 creative_transform = managed_grade_routes.implementation(snap['tracks'])
@@ -2063,7 +2170,9 @@ class Handler(BaseHTTPRequestHandler):
                     require_export_slot()
                     CANCEL['export'].clear()
                     status = dict(status='rendering',percent=0,path=None,error=None,message='Preparing export',
-                                  stage='preparing',frames=0,encodedSeconds=0,delivery=delivery)
+                                  stage='preparing',frames=0,encodedSeconds=0,delivery=delivery,
+                                  capturePrivacy=('strip' if review else snap['output'].get('capturePrivacy',{}).get('policy','strip')),
+                                  captureTagsWritten=len(capture_tags))
                     receipt = export_jobs.start(WORK,snap,dest,{
                         'review':review, 'overwrite':overwrite, 'experimental_first_export':first_time,
                         'comparison_master':str(comparison) if comparison is not None else None,
@@ -2092,6 +2201,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response({'started':True,'url':'/download/'+dest.name if review else None})
             if path=='/api/job/cancel':
                 kind=data.get('job','export')
+                if kind=='media':
+                    MEDIA_JOBS.cancel_current()
+                    return self.json_response({'cancelled':True})
                 if kind not in ('export','proxy','motion'):raise ValueError('Invalid job')
                 with JOB_LOCK:
                     if kind=='export' and JOBS[kind].get('_published'):
@@ -2158,6 +2270,7 @@ def main():
     for app in ('ffmpeg','ffprobe'):
         if not shutil.which(app):raise SystemExit(f'{app} not in PATH. Windows: winget install Gyan.FFmpeg')
     for p in (MEDIA,THUMBS,PROXIES,REVIEWS,EXPORTS):p.mkdir(parents=True,exist_ok=True)
+    media_ingest.recover(MEDIA_JOURNAL)
     reconcile_export_jobs()
     with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as http, ExitStack() as cleanup:
         http.daemon_threads=True

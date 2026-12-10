@@ -1,5 +1,10 @@
 # Architecture and continuation
 
+## Responsive preview and managed selective colour
+
+The single project preview worker admits still-picture, movie and bounded linear-statistics requests. A resolved range owns its media and PCM endpoints. Each request carries its view generation and dependency projection. A still has no programme DSP dependency. See [the rendering contract](docs/RESPONSIVE_STUDIO.md) before changing cache identity, clip-clock evaluation or the float pipeline.
+
+
 ## 3.6.0 Phase 3B editing transport
 
 The playback worker owns up to three decoders. After acknowledging an exact paused picture it can prepare an upcoming source within two sequence seconds. At most two inactive decoders share a 896 MiB budget for decoded texture arrays. Only one unopened source starts preparation at a time. A compatible source returning at the same media boundary can continue from its queued pictures. A discontinuous source resets to its requested timestamp. The compositor retains submitted pictures until its GPU queries complete. The presentation loop services every active layer while waiting for an exact picture.

@@ -6,8 +6,10 @@ function setProgramStatus(phase,text=''){
 }
 
 let referenceTimer=null,referenceBusy=false,referenceDemand=null;
+let referenceView=null,referenceOrder=0;
 function releaseReference(){
   clearTimeout(referenceTimer);
+  if(referenceDemand?.operation)cancelRenderedOperation(referenceDemand.operation);
   referenceDemand=null;
   const image=$('referenceImage');
   image.hidden=true;
@@ -36,10 +38,11 @@ async function renderReference(){
   try{
     if(modified>persisted)await flushSave();
     if(!ownsMonitor())return;
-    const result=await request('program/frame','POST',{frame});
-    if(!ownsMonitor())return;
-    const image=new Image();image.src=result.image;await image.decode();
-    if(!ownsMonitor())return;
+    referenceView??=crypto.randomUUID();
+    const operation={owner:[referenceView,++referenceOrder],controller:new AbortController(),id:null};
+    demand.operation=operation;
+    const image=await pictureRequest(frame,Number($('programResolution').value)||960,false,operation,ownsMonitor);
+    if(!image||!ownsMonitor())return;
     if(showReference){
       $('referenceImage').src=image.src;$('referenceImage').hidden=false;
       $('referenceColorLabel').hidden=!state.output.color;

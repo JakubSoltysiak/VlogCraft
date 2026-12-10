@@ -1,0 +1,121 @@
+{
+  "parent-long": {
+    "exe_sha256": "591d9b62f3e6118aef9e3e25689db4ca57074eb1d33e9091231c00876f008ed0",
+    "ac_start": "AC",
+    "operations": [
+      {
+        "action": "open",
+        "visible_s": 141.90495019999798,
+        "monitor": {
+          "first": 0,
+          "last": 360,
+          "width": 960,
+          "height": 540
+        }
+      },
+      {
+        "action": "seek",
+        "visible_s": 0.04961229999753414,
+        "monitor": {
+          "first": 0,
+          "last": 360,
+          "width": 960,
+          "height": 540
+        }
+      },
+      {
+        "action": "play",
+        "visible_s": 0.30693809999502264,
+        "monitor": {
+          "first": 0,
+          "last": 360,
+          "width": 960,
+          "height": 540
+        }
+      }
+    ],
+    "window_s": 7.205849699996179,
+    "quiescence_s": 1.0939999999973224,
+    "errors": [],
+    "ac_end": "AC",
+    "owned": 0
+  },
+  "candidate-long": {
+    "exe_sha256": "7b8ca5fb856a90051661fe4f1af5d9cb1fefd2169688229461195c542a9cdaf8",
+    "ac_start": "AC",
+    "operations": [
+      {
+        "action": "open",
+        "visible_s": 4.887759299999743,
+        "monitor": {
+          "frame": 0,
+          "width": 960,
+          "height": 540
+        }
+      },
+      {
+        "action": "seek",
+        "visible_s": 2.5949651000046288,
+        "monitor": {
+          "frame": 2,
+          "width": 960,
+          "height": 540
+        }
+      },
+      {
+        "action": "play",
+        "visible_s": 5.424838799997815,
+        "monitor": {
+          "first": 2,
+          "last": 10,
+          "width": 960,
+          "height": 540
+        }
+      }
+    ],
+    "window_s": 2.1761496999970404,
+    "quiescence_s": 1.0789999999979045,
+    "errors": [],
+    "ac_end": "AC",
+    "owned": 0
+  },
+  "camera-open-4": {
+    "exe_sha256": "c975c15cf728669fa9f4e35d1d4756dd77d127a1f1915cfeb998293301caab35",
+    "ac_start": "AC",
+    "operations": [
+      {
+        "action": "open",
+        "visible_s": 4.556826299995009,
+        "monitor": {
+          "frame": 0,
+          "width": 960,
+          "height": 540
+        }
+      },
+      {
+        "action": "seek",
+        "visible_s": 2.45747520000441,
+        "monitor": {
+          "frame": 2,
+          "width": 960,
+          "height": 540
+        }
+      },
+      {
+        "action": "play",
+        "visible_s": 5.933274499999243,
+        "monitor": {
+          "first": 2,
+          "last": 10,
+          "width": 960,
+          "height": 540
+        }
+      }
+    ],
+    "window_s": 2.197674299997743,
+    "quiescence_s": 1.1089999999967404,
+    "errors": [],
+    "ac_end": "AC",
+    "owned": 0
+  }
+}
