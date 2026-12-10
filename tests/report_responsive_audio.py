@@ -31,7 +31,10 @@ def summarize(root):
             for k,v in audit['intervals'].items():
                 r['intervals'][k].update(waveform=v.get('programme_waveform'),
                     preroll_only_clock_errors=v.get('timestamp_errors_confined_to_preroll'))
+                if 'rapid_pause' in v:r['intervals'][k]['rapid_pause']=v['rapid_pause']
             r['last_audible_ms_after_reply']={k:v.get('last_audible_ms_after_reply') for k,v in audit['quiet'].items()}
+            r['controls']={k:{field:v.get(field) for field in ('last_audible_command_delay_bounds_ms',
+                'matched_control_comparison','capture_clock_valid')} for k,v in audit['quiet'].items()}
     return result
 
 

@@ -1,0 +1,325 @@
+{
+  "tested_executable_sha256": "d168571642f1da9a9bc878824279cb3194799a23d33078ae89332e30980a890a",
+  "routes": {
+    "original": {
+      "completed": true,
+      "strict_passed": false,
+      "comparison_sha256": "89210037f792834d8d4f7872548d5a58d0f2d69bdfb51f327140b121fc1764a9",
+      "intervals": {
+        "calibration": {
+          "passed": true,
+          "matched_probes": 698,
+          "total_probes": 698,
+          "restart_latency_ms_lower_bound": 202.212,
+          "restart_latency_ms_upper_bound": 221.687,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.021,
+          "largest_measured_repetition_ms": 0.021,
+          "start_position_error_ms": 8.312,
+          "unverified_end_tail_ms": 1.688,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "rapid_resume": {
+          "passed": false,
+          "matched_probes": 164,
+          "total_probes": 171,
+          "restart_latency_ms_lower_bound": -12.024,
+          "restart_latency_ms_upper_bound": -6.234,
+          "longest_dropout_ms_at_hop_resolution": 40,
+          "longest_unresolved_ms_at_hop_resolution": 70,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 32.812,
+          "start_position_error_ms": 6.229,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "anomaly_observed",
+          "preroll_only_clock_errors": false,
+          "rapid_pause": {
+            "classification": "intentional_pause_silence",
+            "command_spacing_bounds_ms": [
+              53.993,
+              66.477
+            ],
+            "observed_quiet_ms": 54,
+            "quiet_begins_from_pause_command_ms": [
+              102.008,
+              109.704
+            ],
+            "quiet_ends_from_resume_command_ms": [
+              95.226,
+              102.016
+            ],
+            "local_capture_clock_valid": true,
+            "edge_correlations": [
+              0.8962,
+              0.9939
+            ],
+            "edge_sequence_jump_ms": -58.812,
+            "repeated_programme": {
+              "matched_window_ms": 48.812,
+              "reference_window_ms": [
+                12838.292,
+                12887.104
+              ],
+              "before_reference_correlation": 0.9549,
+              "after_reference_correlation": 0.9946,
+              "capture_pair_correlation": 0.9619
+            },
+            "following_programme": {
+              "waveform": "matched_without_detected_discontinuity",
+              "capture_clock_valid": true,
+              "matched_duration_seconds": 1.59,
+              "longest_dropout_ms": 0,
+              "longest_unresolved_ms": 0,
+              "drift_ms": 0.0,
+              "edge_sequence_jump_ms": -58.812
+            }
+          }
+        }
+      },
+      "quiet": {
+        "cold_play_cancelled": true,
+        "rapid_resume_stopped": true
+      },
+      "last_audible_ms_after_reply": {
+        "cold_play_cancelled": null,
+        "rapid_resume_stopped": 97
+      },
+      "controls": {
+        "cold_play_cancelled": {
+          "last_audible_command_delay_bounds_ms": null,
+          "matched_control_comparison": {
+            "classification": "insufficient_matched_control_evidence",
+            "valid_controls": 3
+          },
+          "capture_clock_valid": true
+        },
+        "rapid_resume_stopped": {
+          "last_audible_command_delay_bounds_ms": [
+            97.0,
+            101.852
+          ],
+          "matched_control_comparison": {
+            "classification": "editor_tail_before_observed_control_range",
+            "valid_controls": 3,
+            "direct_control_delay_envelope_ms": [
+              105.0,
+              109.617
+            ]
+          },
+          "capture_clock_valid": true
+        }
+      }
+    },
+    "proxy": {
+      "completed": true,
+      "strict_passed": false,
+      "comparison_sha256": "9a040b28e28dbc27b464cc87353afd3064cebccec2240c3edcaaf671b5abaa88",
+      "intervals": {
+        "calibration": {
+          "passed": true,
+          "matched_probes": 698,
+          "total_probes": 698,
+          "restart_latency_ms_lower_bound": 200.45,
+          "restart_latency_ms_upper_bound": 213.401,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.021,
+          "largest_measured_repetition_ms": 0.021,
+          "start_position_error_ms": 6.604,
+          "unverified_end_tail_ms": 3.396,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "rapid_resume": {
+          "passed": false,
+          "matched_probes": 164,
+          "total_probes": 171,
+          "restart_latency_ms_lower_bound": -14.681,
+          "restart_latency_ms_upper_bound": -9.471,
+          "longest_dropout_ms_at_hop_resolution": 40,
+          "longest_unresolved_ms_at_hop_resolution": 70,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 36.062,
+          "start_position_error_ms": 9.479,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "anomaly_observed",
+          "preroll_only_clock_errors": false,
+          "rapid_pause": {
+            "classification": "intentional_pause_silence",
+            "command_spacing_bounds_ms": [
+              57.703,
+              68.925
+            ],
+            "observed_quiet_ms": 54,
+            "quiet_begins_from_pause_command_ms": [
+              106.003,
+              113.015
+            ],
+            "quiet_ends_from_resume_command_ms": [
+              96.09,
+              102.3
+            ],
+            "local_capture_clock_valid": true,
+            "edge_correlations": [
+              0.8755,
+              0.993
+            ],
+            "edge_sequence_jump_ms": -62.062,
+            "repeated_programme": {
+              "matched_window_ms": 52.062,
+              "reference_window_ms": [
+                12835.312,
+                12887.375
+              ],
+              "before_reference_correlation": 0.9495,
+              "after_reference_correlation": 0.9942,
+              "capture_pair_correlation": 0.9569
+            },
+            "following_programme": {
+              "waveform": "matched_without_detected_discontinuity",
+              "capture_clock_valid": true,
+              "matched_duration_seconds": 1.59,
+              "longest_dropout_ms": 0,
+              "longest_unresolved_ms": 0,
+              "drift_ms": 0.0,
+              "edge_sequence_jump_ms": -62.062
+            }
+          }
+        }
+      },
+      "quiet": {
+        "cold_play_cancelled": true,
+        "rapid_resume_stopped": true
+      },
+      "last_audible_ms_after_reply": {
+        "cold_play_cancelled": null,
+        "rapid_resume_stopped": 101
+      },
+      "controls": {
+        "cold_play_cancelled": {
+          "last_audible_command_delay_bounds_ms": null,
+          "matched_control_comparison": {
+            "classification": "insufficient_matched_control_evidence",
+            "valid_controls": 3
+          },
+          "capture_clock_valid": true
+        },
+        "rapid_resume_stopped": {
+          "last_audible_command_delay_bounds_ms": [
+            101.0,
+            106.338
+          ],
+          "matched_control_comparison": {
+            "classification": "editor_and_direct_control_timing_overlap",
+            "valid_controls": 3,
+            "direct_control_delay_envelope_ms": [
+              105.0,
+              109.617
+            ]
+          },
+          "capture_clock_valid": true
+        }
+      }
+    },
+    "native": {
+      "completed": true,
+      "strict_passed": false,
+      "comparison_sha256": "a9d837ee62c45ab768e3daf5cdd6f6df0c0b6426c14bf48c4e9bdfe819b398df",
+      "intervals": {
+        "calibration": {
+          "passed": true,
+          "matched_probes": 698,
+          "total_probes": 698,
+          "restart_latency_ms_lower_bound": 193.943,
+          "restart_latency_ms_upper_bound": 217.825,
+          "longest_dropout_ms_at_hop_resolution": 0,
+          "longest_unresolved_ms_at_hop_resolution": 0,
+          "largest_measured_omission_ms": 0.021,
+          "largest_measured_repetition_ms": 0.021,
+          "start_position_error_ms": 2.167,
+          "unverified_end_tail_ms": 7.833,
+          "capture_clock_valid": true,
+          "waveform": "matched_without_detected_discontinuity",
+          "preroll_only_clock_errors": false
+        },
+        "rapid_resume": {
+          "passed": false,
+          "matched_probes": 159,
+          "total_probes": 164,
+          "restart_latency_ms_lower_bound": -4.167,
+          "restart_latency_ms_upper_bound": -0.212,
+          "longest_dropout_ms_at_hop_resolution": 20,
+          "longest_unresolved_ms_at_hop_resolution": 50,
+          "largest_measured_omission_ms": 0.0,
+          "largest_measured_repetition_ms": 0.0,
+          "start_position_error_ms": 0.208,
+          "unverified_end_tail_ms": null,
+          "capture_clock_valid": true,
+          "waveform": "anomaly_observed",
+          "preroll_only_clock_errors": false,
+          "rapid_pause": {
+            "classification": "ambiguous_quiet_interval",
+            "command_spacing_bounds_ms": [
+              47.966,
+              55.818
+            ],
+            "observed_quiet_ms": 35,
+            "quiet_begins_from_pause_command_ms": [
+              108.004,
+              112.901
+            ],
+            "quiet_ends_from_resume_command_ms": [
+              90.083,
+              95.038
+            ],
+            "local_capture_clock_valid": true,
+            "edge_correlations": [
+              0.8997,
+              0.9949
+            ],
+            "edge_sequence_jump_ms": -13.0
+          }
+        }
+      },
+      "quiet": {
+        "cold_play_cancelled": true,
+        "rapid_resume_stopped": true
+      },
+      "last_audible_ms_after_reply": {
+        "cold_play_cancelled": null,
+        "rapid_resume_stopped": 103
+      },
+      "controls": {
+        "cold_play_cancelled": {
+          "last_audible_command_delay_bounds_ms": null,
+          "matched_control_comparison": {
+            "classification": "insufficient_matched_control_evidence",
+            "valid_controls": 3
+          },
+          "capture_clock_valid": true
+        },
+        "rapid_resume_stopped": {
+          "last_audible_command_delay_bounds_ms": [
+            103.0,
+            107.858
+          ],
+          "matched_control_comparison": {
+            "classification": "editor_and_direct_control_timing_overlap",
+            "valid_controls": 3,
+            "direct_control_delay_envelope_ms": [
+              97.0,
+              106.361
+            ]
+          },
+          "capture_clock_valid": true
+        }
+      }
+    }
+  }
+}

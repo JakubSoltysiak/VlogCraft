@@ -76,7 +76,7 @@ def observe_drop_close(process, receipt):
         time.sleep(.05)
 
 
-def run(exe,folder):
+def run(exe,folder,*,ole=False):
     folder=folder.resolve()
     folder.mkdir(parents=True,exist_ok=False)
     os.environ['VLOGCRAFT_PREFERENCES_DIR']=str(folder/'preferences')
@@ -94,10 +94,25 @@ def run(exe,folder):
     project=folder/'Window and drop study.vlogcraft'
     receipt={'confirmed_stop_active_jobs':False,'unexpected_save_question':False}
     with session(exe,folder/'session',project_path=project,offline=True) as (page,process,_,errors):
-        dev=page.context.new_cdp_session(page)
-        drop=dict(items=[],files=[str(asset)],dragOperationsMask=1)
-        for event in ('dragEnter','dragOver','drop'):
-            dev.send('Input.dispatchDragEvent',dict(type=event,x=250,y=190,data=drop))
+        if ole:
+            from window_geometry import owned_window
+            from window_visibility import request_focus
+            hwnd=owned_window(process);assert request_focus(hwnd)
+            x,y=page.evaluate("""()=>{const r=$('mediaLibrary').getBoundingClientRect();
+                 return [(r.left+r.width*.5)/innerWidth,(r.top+r.height*.66)/innerHeight]}""")
+            bounds=folder/'WindowsFileDrop.exe'
+            compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+            subprocess.run([compiler,'/nologo','/target:exe','/reference:System.Windows.Forms.dll',
+                            '/reference:System.Drawing.dll','/out:'+str(bounds),
+                            Path(__file__).with_name('WindowsFileDrop.cs')],check=True)
+            output=subprocess.run([bounds,str(hwnd),str(x),str(y),str(asset)],timeout=12,
+                                  check=True,capture_output=True,text=True)
+            receipt['windows_ole']=output.stdout.strip()
+        else:
+            dev=page.context.new_cdp_session(page)
+            drop=dict(items=[],files=[str(asset)],dragOperationsMask=1)
+            for event in ('dragEnter','dragOver','drop'):
+                dev.send('Input.dispatchDragEvent',dict(type=event,x=250,y=190,data=drop))
         page.wait_for_function('state.assets.length===1 && !!sel()',timeout=25000)
         linked=page.evaluate('state.assets[0]')
         assert Path(linked['path'])==asset and linked['size']==asset.stat().st_size
@@ -130,5 +145,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('exe',type=Path)
     parser.add_argument('results',type=Path)
+    parser.add_argument('--ole',action='store_true',help='Use native Windows OLE FileDrop with an owned destination')
     args=parser.parse_args()
-    run(args.exe,args.results)
+    run(args.exe,args.results,ole=args.ole)
