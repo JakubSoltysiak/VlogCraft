@@ -166,7 +166,7 @@ def verify_installed(product, receipt):
     return identity
 
 
-def update(prior, bundle, envelope, folder, port):
+def update(prior, bundle, envelope, folder, port, smoke=False):
     current = json.loads(prior.read_bytes())
     candidate = json.loads(bundle.read_bytes())
     assert current['upgradeCode'] == candidate['upgradeCode'] == CODE
@@ -182,45 +182,19 @@ def update(prior, bundle, envelope, folder, port):
             status(page, 'An authenticated build is available')
             assert f'build {candidate["build"]}' in page.locator('#maintenanceVersion').inner_text()
             page.screenshot(path=folder/'editor-update-review.png')
-            publisher['mode'] = 'slow'
-            page.get_by_role('button', name='Download update').click()
-            page.locator('#maintenanceProgress').wait_for(state='visible')
-            page.get_by_role('button', name='Cancel update').click()
-            status(page, 'Update cancelled')
-            evidence['download_cancelled_without_changes'] = related_products(CODE) == [current['productCode']]
-            assert evidence['download_cancelled_without_changes']
-            publisher['mode'] = 'corrupt'
-            page.get_by_role('button', name='Check for updates').click()
-            status(page, 'An authenticated build is available')
-            page.get_by_role('button', name='Download update').click()
-            status(page, 'failed verification', 90000)
-            evidence['corrupt_payload_rejected'] = related_products(CODE) == [current['productCode']]
-            assert evidence['corrupt_payload_rejected']
-            publisher['mode'] = 'normal'
-            page.get_by_role('button', name='Retry download').click()
+            if not smoke:
+                exercise_download_failures(page, publisher, current, evidence)
+            download = 'Download update' if smoke else 'Retry download'
+            page.get_by_role('button', name=download).click()
             status(page, 'are verified', 90000)
-            with session(EXE, folder/'concurrent-update', offline=True, automation=automation) as (other, _, _, _):
-                panel(other)
-                other.get_by_role('button', name='Check for updates').click()
-                status(other, 'already handling maintenance')
-                evidence['concurrent_operation_excluded'] = True
-            dismiss_panel(page)
-            page.locator('[data-tab="project"]').click()
-            page.locator('#sequenceAspect').select_option('custom')
-            page.locator('#sequenceWidth').fill('1198')
-            panel(page)
-            page.get_by_role('button', name='Restart and update…').click()
-            assert page.locator('#maintenanceDraft').is_visible()
-            page.get_by_role('button', name='Go back').click()
-            dismiss_panel(page)
-            assert page.locator('#sequenceWidth').input_value() == '1198'
-            evidence['draft_preserved_after_back'] = True
+            if not smoke:
+                exercise_update_ownership(page, folder, automation, evidence)
             before = sha256(project)
             endpoint = page._vlogcraft_cdp_endpoint
-            panel(page)
             page.get_by_role('button', name='Restart and update…').click()
             page._vlogcraft_intentional_detach = True
-            page.get_by_role('button', name='Discard draft and continue', exact=True).click()
+            proceed = 'Restart and update' if smoke else 'Discard draft and continue'
+            page.get_by_role('button', name=proceed, exact=True).click()
             proc = owned_setup(candidate['artifacts']['setup']['name'])
             stage = Path(proc.info['exe']).parent
             hwnd, _ = wait_controls(proc.pid, texts=('Updating Studio', 'Installed → proposed'))
@@ -243,6 +217,44 @@ def update(prior, bundle, envelope, folder, port):
     evidence['requests'] = publisher['requests']
     evidence['project_preserved_reopened'] = True
     return evidence
+
+
+def exercise_download_failures(page, publisher, current, evidence):
+    publisher['mode'] = 'slow'
+    page.get_by_role('button', name='Download update').click()
+    page.locator('#maintenanceProgress').wait_for(state='visible')
+    page.get_by_role('button', name='Cancel update').click()
+    status(page, 'Update cancelled')
+    evidence['download_cancelled_without_changes'] = related_products(CODE) == [current['productCode']]
+    assert evidence['download_cancelled_without_changes']
+    publisher['mode'] = 'corrupt'
+    page.get_by_role('button', name='Check for updates').click()
+    status(page, 'An authenticated build is available')
+    page.get_by_role('button', name='Download update').click()
+    status(page, 'failed verification', 90000)
+    evidence['corrupt_payload_rejected'] = related_products(CODE) == [current['productCode']]
+    assert evidence['corrupt_payload_rejected']
+    publisher['mode'] = 'normal'
+
+
+def exercise_update_ownership(page, folder, automation, evidence):
+    with session(EXE, folder/'concurrent-update', offline=True, automation=automation) as (other, _, _, _):
+        panel(other)
+        other.get_by_role('button', name='Check for updates').click()
+        status(other, 'already handling maintenance')
+        evidence['concurrent_operation_excluded'] = True
+    dismiss_panel(page)
+    page.locator('[data-tab="project"]').click()
+    page.locator('#sequenceAspect').select_option('custom')
+    page.locator('#sequenceWidth').fill('1198')
+    panel(page)
+    page.get_by_role('button', name='Restart and update…').click()
+    assert page.locator('#maintenanceDraft').is_visible()
+    page.get_by_role('button', name='Go back').click()
+    dismiss_panel(page)
+    assert page.locator('#sequenceWidth').input_value() == '1198'
+    evidence['draft_preserved_after_back'] = True
+    panel(page)
 
 
 def uninstall(bundle, folder):
@@ -304,6 +316,7 @@ if __name__ == '__main__':
     parser.add_argument('--previous', type=Path)
     parser.add_argument('--signed-feed', type=Path)
     parser.add_argument('--port', type=int, default=18473)
+    parser.add_argument('--smoke', action='store_true', help='Repeat the installed signed upgrade and reopen')
     args = parser.parse_args()
     folder = args.results.resolve()
     folder.mkdir(parents=True, exist_ok=True)
@@ -311,7 +324,8 @@ if __name__ == '__main__':
     with patch.dict(os.environ, {'VLOGCRAFT_PREFERENCES_DIR': str(folder/'retained-preferences')}):
         if args.stage == 'update':
             assert args.previous and args.signed_feed
-            result = update(args.previous.resolve(), args.receipt.resolve(), args.signed_feed.resolve(), folder, args.port)
+            result = update(args.previous.resolve(), args.receipt.resolve(), args.signed_feed.resolve(),
+                            folder, args.port, args.smoke)
         else:
             result = uninstall(args.receipt.resolve(), folder)
     result['daily_unchanged'] = channel_state(DAILY, DAILY_CODE) == daily

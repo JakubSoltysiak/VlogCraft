@@ -31,7 +31,8 @@ def assert_development(package, present):
     assert related_products(CODE) == expected
 
 
-def run_setup(setup, folder, name, first, action, page, finish, *, expected, resize=False, launch=False):
+def run_setup(setup, folder, name, first, action, page, finish, *, expected, resize=False, launch=False,
+              no_desktop=False):
     env = dict(os.environ, VLOGCRAFT_PREFERENCES_DIR=str(folder/'launch-preferences')) if launch else None
     proc = subprocess.Popen([str(setup)], cwd=setup.parent, env=env)
     report = {}
@@ -41,6 +42,9 @@ def run_setup(setup, folder, name, first, action, page, finish, *, expected, res
             assert ctypes.windll.user32.SetWindowPos(hwnd, None, 0, 0, 730, 559, 0x2 | 0x4)
             report['smaller_window'] = capture(hwnd, folder/f'{name}-resized.png', check=None)
         if button:
+            if no_desktop:
+                hwnd, choice = wait_controls(proc.pid, button='Create a desktop shortcut')
+                click(hwnd, choice)
             report['ready'] = capture(hwnd, folder/f'{name}-ready.png', check=None)
             click(hwnd, button)
         if page:
@@ -102,7 +106,7 @@ def cancel_repair(setup, folder):
             proc.wait(timeout=180)
 
 
-def exercise(setup, package, folder, stage):
+def exercise(setup, package, folder, stage, no_desktop=False):
     assert setup.resolve(strict=True).parent == package.resolve(strict=True).parent
     folder.mkdir(parents=True, exist_ok=False)
     daily = channel_state(DAILY, DAILY_CODE)
@@ -134,10 +138,12 @@ def exercise(setup, package, folder, stage):
             welcome(setup, package, folder/'welcome')
             report['clean_install'] = run_setup(
                 setup, folder, 'clean', 'Welcome to Setup', 'Install', 'Installing Studio',
-                ('Installation complete', 'Launch Studio'), expected=0, launch=True,
+                ('Installation complete', 'Launch Studio'), expected=0, launch=True, no_desktop=no_desktop,
             )
             assert_development(package, True)
-            assert shortcuts(DEV) == [str(PROGRAMS/DEV/'VlogCraftStudio.exe')]*2
+            expected = str(PROGRAMS/DEV/'VlogCraftStudio.exe')
+            assert shortcuts(DEV) == [expected, '-' if no_desktop else expected]
+            report['desktop_shortcut_created'] = not no_desktop
         elif stage == 'cancel-repair':
             assert_development(package, True)
             original = channel_state(DEV, CODE)
@@ -157,5 +163,7 @@ if __name__ == '__main__':
     for argument in ('setup', 'msi', 'results'):
         parser.add_argument(argument, type=Path)
     parser.add_argument('--stage', choices=('repair', 'clean', 'cancel-repair'), required=True)
+    parser.add_argument('--no-desktop', action='store_true', help='Deselect the desktop shortcut during clean Setup')
     args = parser.parse_args()
-    print(json.dumps(exercise(args.setup.resolve(), args.msi.resolve(), args.results.resolve(), args.stage), indent=2))
+    print(json.dumps(exercise(args.setup.resolve(), args.msi.resolve(), args.results.resolve(), args.stage,
+                              args.no_desktop), indent=2))
