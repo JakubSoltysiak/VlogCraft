@@ -17,6 +17,7 @@ import color_management
 import server
 import timing
 from test_media_library import GPS, SERIAL, output_info, tagged_video
+from test_studio import mark_sparse, sparse_length
 from windows_export_workflow import complete_dialog, native_dialog
 from windows_hdr10plus import wait_export
 from windows_session import session
@@ -69,12 +70,34 @@ def export(page, host, results, policy, source_id):
     return [{key:value for key,value in packet.items() if key!='pos'} for packet in info['packets']]
 
 
+def cancel_copy(page, host, results, seed, local):
+    source=results/'Large staged transfer.mp4'
+    source.write_bytes(seed.read_bytes())
+    mark_sparse(source)
+    with source.open('r+b') as handle:
+        sparse_length(handle,1536*1024**2)
+    page.click('#dropBtn')
+    page.select_option('#mediaIngestMode','copy')
+    page.click('#mediaIngestFiles')
+    complete_dialog(native_dialog(host.pid),source)
+    page.click('#mediaJobCancel',timeout=8000)
+    page.wait_for_function("!mediaTaskPending",timeout=12000)
+    assert page.evaluate("request('jobs').then(j=>j.media.status)")=='cancelled'
+    assert page.evaluate("state.assets.every(a=>a.name!=='Large staged transfer.mp4')")
+    assert not (local/source.name).exists()
+    assert not list(local.glob('.vlogcraft-*.part'))
+    assert source.stat().st_size==1536*1024**2
+
+
 def verify(executable, results):
     results.mkdir(parents=True,exist_ok=False)
     project=results/'Media study.vlogcraft'
     source=tagged_video(results/'Generated tagged video.mp4')
     unknown=tagged_video(results/'SM-S938B with no tags.mp4',tags=False)
-    conflict=tagged_video(results/'Conflicting camera evidence.mkv',stream_model='Synthetic model B')
+    folder=results/'Recursive import'
+    (folder/'Camera').mkdir(parents=True)
+    conflict=tagged_video(folder/'Camera'/'Conflicting camera evidence.mkv',stream_model='Synthetic model B')
+    (folder/'skip this note.txt').write_text('Synthetic folder fixture',encoding='utf-8')
     starter=server.default_state()
     starter['name']='Media study'
     starter['output'].update(width=160,height=90,fps='30000/1001',encoder='libx264',preset='ultrafast',
@@ -124,8 +147,12 @@ def verify(executable, results):
             assert page.evaluate("!state.tracks.flatMap(t=>t.clips)[0].inputColor")
             page.click('#redoBtn')
             assert page.evaluate("state.tracks.flatMap(t=>t.clips)[0].inputColor.profile")=='rec709'
+            page.locator('.asset-card').filter(has_text=source.name).locator('[data-add]').click()
+            page.wait_for_function("state.tracks.flatMap(t=>t.clips).filter(c=>c.inputColor?.profile==='rec709').length===2")
+            page.click('#undoBtn')
             receipts.update(real_native_file_picker=True, profile_search_and_favorite=True,
-                            capture_confidence_and_rational_rate=True, interpretation_undo_redo=True)
+                            capture_confidence_and_rational_rate=True, interpretation_undo_redo=True,
+                            new_placement_uses_asset_input=True)
 
             page.click('#cameraProfilesBtn')
             page.get_by_text('Create or edit a local profile',exact=True).click()
@@ -158,6 +185,7 @@ def verify(executable, results):
             copied=Path(page.evaluate("state.assets.find(a=>a.ingest==='copy').path"))
             assert copied.parent==local and digest(copied)==fingerprints[unknown]
             page.wait_for_function("Object.values(libraryEvidence).some(hit=>hit.status==='unknown')")
+            cancel_copy(page,host,results,unknown,local)
             page.click('#dropBtn')
             page.select_option('#mediaIngestMode','phone')
             page.get_by_text('File transfer',exact=True).wait_for()
@@ -167,17 +195,31 @@ def verify(executable, results):
             complete_dialog(native_dialog(host.pid),simulated_phone_copy)
             page.wait_for_function("state.assets.some(a=>a.ingest==='phone-copy')")
             assert digest(simulated_phone_copy)==staged_digest
-            receipts.update(real_native_copy_file_picker=True, phone_origin_staging=True, physical_mtp=False)
+            receipts.update(real_native_copy_file_picker=True, cancelled_copy_removed_partial=True,
+                            phone_origin_staging=True, physical_mtp=False)
 
-            backend=page.evaluate("""path=>runMediaTask(()=>request('media/start','POST',
-                {paths:[path],mode:'linked',autoProxy:false}))""",str(conflict))
-            assert backend is None
+            page.click('#dropBtn')
+            page.select_option('#mediaIngestMode','linked')
+            page.click('#mediaIngestFolder')
+            complete_dialog(native_dialog(host.pid),folder)
             page.wait_for_function("Object.values(libraryEvidence).some(hit=>hit.status==='conflicting')")
+            assert page.evaluate("state.assets.length")==4
             select_card(page,conflict.name)
             page.click('#mediaMetadata')
             page.get_by_text('Conflicting embedded camera identifiers',exact=True).wait_for()
             close_dialog(page,'mediaMetadataModal')
-            receipts['missing_and_conflicting_capture_evidence']=True
+            receipts.update(missing_and_conflicting_capture_evidence=True,real_native_recursive_folder_picker=True)
+            select_card(page,conflict.name)
+            page.locator('.asset-card').filter(has_text=staged.name).locator('[data-select]').click(modifiers=['Control'])
+            page.click('#mediaMetadata')
+            profile=page.locator('#metadataProfile option').filter(has_text='Synthetic Offline test body').get_attribute('value')
+            page.select_option('#metadataProfile',profile)
+            assert page.locator('#metadataInput').is_disabled()
+            page.click('#metadataApply')
+            page.wait_for_function("""Object.values(mediaLibraryState().assignments)
+                .filter(row=>row.profile?.model==='Offline test body').length===2""")
+            close_dialog(page,'mediaMetadataModal')
+            receipts['batch_camera_override_without_implicit_color']=True
 
             select_card(page,source.name)
             page.click('#mediaOrganize')
